@@ -1,0 +1,26 @@
+{
+  "status": "complete",
+  "cases": [
+    {
+      "name": "q10-after-7-queries",
+      "status": "ok"
+    }
+  ],
+  "cost": {
+    "model_calls": 2,
+    "by_role": {
+      "helper": 1,
+      "actor": 1
+    },
+    "tokens": {
+      "prompt_tokens": 6039,
+      "completion_tokens": 120,
+      "total_tokens": 6159
+    },
+    "usage_complete": true,
+    "generation_seconds": 8.89881759812124,
+    "external_model_api_cost_usd": 0,
+    "gpu_cost_usd": null
+  },
+  "scope": "Advice and optional next-action inspection; no SQL execution, benchmark scoring or baseline run."
+}

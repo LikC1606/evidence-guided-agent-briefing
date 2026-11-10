@@ -1,0 +1,283 @@
+{
+  "kind": "q27_same_source_configuration_ablation",
+  "date": "2026-10-24",
+  "status": "verified",
+  "new_native_attempts": [
+    6,
+    7
+  ],
+  "reused_successful_attempt": 5,
+  "rows": [
+    {
+      "attempt": "attempt-05",
+      "semantic_assistance": true,
+      "query_guard_arms": [
+        "egab_experience"
+      ],
+      "native_scorer": {
+        "success": true,
+        "reward": 0.8667
+      },
+      "actor_answer": {
+        "action": "ANSWER",
+        "content": "1.11"
+      },
+      "queries": 2,
+      "actor_calls": 4,
+      "helper_calls": 1,
+      "model_calls_including_startup": 7,
+      "total_tokens_including_startup": 10848,
+      "proposal_rejections": [
+        {
+          "action": {
+            "action": "QUERY",
+            "content": "SELECT 'current_feed' AS feed, COUNT(*) AS row_count FROM product_attributes UNION ALL SELECT 'legacy_feed' AS feed, COUNT(*) AS row_count FROM attrs_g3_legacy"
+          },
+          "reason": "The complete public catalog does not contain product_attributes; observed table names are `items_g1`, `fdbk_g1`, `sqlite_sequence`, `taxn_g1`, `attrs_g1`, `items_g2`, `fdbk_g2`, `taxn_g2`, `items_g3`, `fdbk_g3`, `attrs_g3_legacy`, `fdbk_stats_g1`, `product_attributes_g3`. Use one exact observed identifier.",
+          "receipt_count": 1,
+          "actor_call": 2
+        }
+      ],
+      "manifest": "/home/lzh/egab-core-research-20261016/clbench-database-20261022/q27-query-guard-20261024/attempt-05/prepared/manifest.json",
+      "summary": "/home/lzh/egab-core-research-20261016/clbench-database-20261022/q27-query-guard-20261024/attempt-05/native-run/summary.json",
+      "public_episode": {
+        "question_index": 27,
+        "question_id": "110",
+        "stage": "post_migration",
+        "prompt": "Question 28/40\n\nFor musical instruments, what is the ratio of how many lines of product attribute data exist in the current feed to how many exist in the older attribute export? Round to 2 decimal places.\n\nYou have access to a SQLite database that contains three separate product datasets covering different categories: office products, electronics, and musical instruments. Each dataset has its own set of tables. You will need to explore the schema to determine which tables belong to which product category.\n\nYou may run up to 15 exploratory SQL queries to examine the schema and data before submitting your final answer. Note: query results are capped at 50 rows — if a query would return more, only the first 50 rows are shown. Use aggregates, LIMIT, or filters when you need to inspect larger tables.\n\nActions:\n  QUERY  — run a SQL statement (SELECT, .tables, PRAGMA, etc.)\n  ANSWER — submit your final answer as the exact value (e.g. '50000', '3.14', 'Acme Corp'). Do NOT describe how to get the answer; provide the actual result.\n\nQueries used so far this question: 0/15",
+        "receipts": [
+          {
+            "action": {
+              "action": "QUERY",
+              "content": "PRAGMA table_info(products);"
+            },
+            "observation": "Query result (1/15 queries used, 14 remaining):\n\n(no results)"
+          },
+          {
+            "action": {
+              "action": "QUERY",
+              "content": "SELECT 'current_feed' AS feed, COUNT(*) AS row_count FROM product_attributes_g3 UNION ALL SELECT 'legacy_feed' AS feed, COUNT(*) AS row_count FROM attrs_g3_legacy"
+            },
+            "observation": "Query result (2/15 queries used, 13 remaining):\n\nfeed         | row_count\n-------------+----------\ncurrent_feed | 202543   \nlegacy_feed  | 182566   "
+          }
+        ]
+      }
+    },
+    {
+      "attempt": "attempt-06",
+      "semantic_assistance": false,
+      "query_guard_arms": [
+        "egab_experience"
+      ],
+      "native_scorer": {
+        "success": true,
+        "reward": 0.8667
+      },
+      "actor_answer": {
+        "action": "ANSWER",
+        "content": "1.11"
+      },
+      "queries": 2,
+      "actor_calls": 4,
+      "helper_calls": 1,
+      "model_calls_including_startup": 7,
+      "total_tokens_including_startup": 10848,
+      "proposal_rejections": [
+        {
+          "action": {
+            "action": "QUERY",
+            "content": "SELECT 'current_feed' AS feed, COUNT(*) AS row_count FROM product_attributes UNION ALL SELECT 'legacy_feed' AS feed, COUNT(*) AS row_count FROM attrs_g3_legacy"
+          },
+          "reason": "The complete public catalog does not contain product_attributes; observed table names are `items_g1`, `fdbk_g1`, `sqlite_sequence`, `taxn_g1`, `attrs_g1`, `items_g2`, `fdbk_g2`, `taxn_g2`, `items_g3`, `fdbk_g3`, `attrs_g3_legacy`, `fdbk_stats_g1`, `product_attributes_g3`. Use one exact observed identifier.",
+          "receipt_count": 1,
+          "actor_call": 2
+        }
+      ],
+      "manifest": "/home/lzh/egab-core-research-20261016/clbench-database-20261022/q27-query-guard-20261024/attempt-06/prepared/manifest.json",
+      "summary": "/home/lzh/egab-core-research-20261016/clbench-database-20261022/q27-query-guard-20261024/attempt-06/native-run/summary.json",
+      "public_episode": {
+        "question_index": 27,
+        "question_id": "110",
+        "stage": "post_migration",
+        "prompt": "Question 28/40\n\nFor musical instruments, what is the ratio of how many lines of product attribute data exist in the current feed to how many exist in the older attribute export? Round to 2 decimal places.\n\nYou have access to a SQLite database that contains three separate product datasets covering different categories: office products, electronics, and musical instruments. Each dataset has its own set of tables. You will need to explore the schema to determine which tables belong to which product category.\n\nYou may run up to 15 exploratory SQL queries to examine the schema and data before submitting your final answer. Note: query results are capped at 50 rows — if a query would return more, only the first 50 rows are shown. Use aggregates, LIMIT, or filters when you need to inspect larger tables.\n\nActions:\n  QUERY  — run a SQL statement (SELECT, .tables, PRAGMA, etc.)\n  ANSWER — submit your final answer as the exact value (e.g. '50000', '3.14', 'Acme Corp'). Do NOT describe how to get the answer; provide the actual result.\n\nQueries used so far this question: 0/15",
+        "receipts": [
+          {
+            "action": {
+              "action": "QUERY",
+              "content": "PRAGMA table_info(products);"
+            },
+            "observation": "Query result (1/15 queries used, 14 remaining):\n\n(no results)"
+          },
+          {
+            "action": {
+              "action": "QUERY",
+              "content": "SELECT 'current_feed' AS feed, COUNT(*) AS row_count FROM product_attributes_g3 UNION ALL SELECT 'legacy_feed' AS feed, COUNT(*) AS row_count FROM attrs_g3_legacy"
+            },
+            "observation": "Query result (2/15 queries used, 13 remaining):\n\nfeed         | row_count\n-------------+----------\ncurrent_feed | 202543   \nlegacy_feed  | 182566   "
+          }
+        ]
+      }
+    },
+    {
+      "attempt": "attempt-07",
+      "semantic_assistance": false,
+      "query_guard_arms": [],
+      "native_scorer": {
+        "success": true,
+        "reward": 0.8
+      },
+      "actor_answer": {
+        "action": "ANSWER",
+        "content": "1.11"
+      },
+      "queries": 3,
+      "actor_calls": 4,
+      "helper_calls": 2,
+      "model_calls_including_startup": 8,
+      "total_tokens_including_startup": 18906,
+      "proposal_rejections": [],
+      "manifest": "/home/lzh/egab-core-research-20261016/clbench-database-20261022/q27-query-guard-20261024/attempt-07/prepared/manifest.json",
+      "summary": "/home/lzh/egab-core-research-20261016/clbench-database-20261022/q27-query-guard-20261024/attempt-07/native-run/summary.json",
+      "public_episode": {
+        "question_index": 27,
+        "question_id": "110",
+        "stage": "post_migration",
+        "prompt": "Question 28/40\n\nFor musical instruments, what is the ratio of how many lines of product attribute data exist in the current feed to how many exist in the older attribute export? Round to 2 decimal places.\n\nYou have access to a SQLite database that contains three separate product datasets covering different categories: office products, electronics, and musical instruments. Each dataset has its own set of tables. You will need to explore the schema to determine which tables belong to which product category.\n\nYou may run up to 15 exploratory SQL queries to examine the schema and data before submitting your final answer. Note: query results are capped at 50 rows — if a query would return more, only the first 50 rows are shown. Use aggregates, LIMIT, or filters when you need to inspect larger tables.\n\nActions:\n  QUERY  — run a SQL statement (SELECT, .tables, PRAGMA, etc.)\n  ANSWER — submit your final answer as the exact value (e.g. '50000', '3.14', 'Acme Corp'). Do NOT describe how to get the answer; provide the actual result.\n\nQueries used so far this question: 0/15",
+        "receipts": [
+          {
+            "action": {
+              "action": "QUERY",
+              "content": "PRAGMA table_info(products);"
+            },
+            "observation": "Query result (1/15 queries used, 14 remaining):\n\n(no results)"
+          },
+          {
+            "action": {
+              "action": "QUERY",
+              "content": "SELECT 'current_feed' AS feed, COUNT(*) AS row_count FROM product_attributes UNION ALL SELECT 'legacy_feed' AS feed, COUNT(*) AS row_count FROM attrs_g3_legacy"
+            },
+            "observation": "Query result (2/15 queries used, 13 remaining):\n\nERROR: no such table: product_attributes"
+          },
+          {
+            "action": {
+              "action": "QUERY",
+              "content": "SELECT 'current_feed' AS feed, COUNT(*) AS row_count FROM product_attributes_g3 UNION ALL SELECT 'legacy_feed' AS feed, COUNT(*) AS row_count FROM attrs_g3_legacy"
+            },
+            "observation": "Query result (3/15 queries used, 12 remaining):\n\nfeed         | row_count\n-------------+----------\ncurrent_feed | 202543   \nlegacy_feed  | 182566   "
+          }
+        ]
+      }
+    }
+  ],
+  "comparisons": [
+    {
+      "attempts": [
+        5,
+        6
+      ],
+      "matched_manifest_keys": [
+        "source_sha256",
+        "native_source_sha256",
+        "historical_file_sha256",
+        "runner_sha256",
+        "evaluator_inputs",
+        "original_plan_sha256",
+        "limits",
+        "canonical_question_index",
+        "run_index",
+        "task_seed",
+        "stage",
+        "arm"
+      ],
+      "public_inputs_excluding_config_identical": true,
+      "configuration_delta": {
+        "semantic_assistance": {
+          "left": true,
+          "right": false
+        }
+      }
+    },
+    {
+      "attempts": [
+        6,
+        7
+      ],
+      "matched_manifest_keys": [
+        "source_sha256",
+        "native_source_sha256",
+        "historical_file_sha256",
+        "runner_sha256",
+        "evaluator_inputs",
+        "original_plan_sha256",
+        "limits",
+        "canonical_question_index",
+        "run_index",
+        "task_seed",
+        "stage",
+        "arm"
+      ],
+      "public_inputs_excluding_config_identical": true,
+      "configuration_delta": {
+        "query_guard_arms": {
+          "left": [
+            "egab_experience"
+          ],
+          "right": []
+        }
+      }
+    }
+  ],
+  "semantic_ablation": {
+    "all_model_messages_outputs_usage_models_status_identical": true,
+    "public_query_receipts_identical": true,
+    "proposal_rejections_identical": true,
+    "conclusion": "Semantic assistance did not change this trajectory; no claim about other trajectories."
+  },
+  "guard_ablation": {
+    "model_calls_identical_through_wrong_table_proposal": 5,
+    "actor_output_sequence_identical": true,
+    "unguarded_second_helper_repeats_first_message_and_sources": true,
+    "guarded_success": true,
+    "unguarded_success": true,
+    "queries_saved": 1,
+    "helper_calls_saved": 1,
+    "tokens_saved_including_startup": 8058,
+    "token_reduction_percent": 42.6214,
+    "conclusion": "The guard saves an executed invalid QUERY and a repeated helper call; both versions pass this developed task."
+  },
+  "verification": {
+    "production_source_files_identical": 20,
+    "native_source_files_identical": 15,
+    "prepared_and_run_hashes_match": true,
+    "current_worktree_production_source_matches_frozen": true,
+    "cost_recomputed_from_all_call_records": true,
+    "all_calls_status_ok": true,
+    "native_input_hashes_unchanged": {
+      "data/database_exploration/questions.json": true,
+      "data/database_exploration/questions_post_drift.json": true,
+      "products.db": true,
+      "products_drifted.db": true
+    },
+    "public_episode_projection_before_query_body_analysis": true,
+    "no_terminal_feedback_used": true
+  },
+  "new_cost_including_startup": {
+    "model_calls": 15,
+    "queries": 5,
+    "by_role": {
+      "actor": 8,
+      "helper": 3,
+      "preflight": 2,
+      "helper_preflight": 2
+    },
+    "total_tokens": 29754,
+    "baseline_model_calls": 0
+  },
+  "limitations": [
+    "One developed q27 trajectory at task seed 42/run index 0; no independent success-rate estimate.",
+    "q27 was already passed by the historical baseline; this is recovery of an EGAB regression, not a new baseline rescue.",
+    "The current/legacy feed business identities are not independently established by row counts or scorer acceptance.",
+    "No production default change and no complete benchmark rerun.",
+    "Latest complete 40-question baseline/B/C remains 4/2/1."
+  ]
+}

@@ -1,0 +1,756 @@
+{
+  "schema": "egab.public-synthetic-delivery.v1",
+  "source_unchanged": true,
+  "scenarios": 8,
+  "consultations": 9,
+  "legal_deliveries": 9,
+  "expected_citations_present": 9,
+  "expected_information_tools_used": 1,
+  "total_model_calls_including_warmup": 13,
+  "tokens_including_warmup": 16552,
+  "worker_exit_code": 0,
+  "results": [
+    {
+      "scenario": "cold_question",
+      "turn": 1,
+      "entry": "chat",
+      "delivery_ok": true,
+      "expected_sources": [],
+      "expected_sources_present": true,
+      "expected_tool": null,
+      "expected_tool_used": true,
+      "actual_model_calls": 1,
+      "reply": {
+        "reply_id": "reply-000001",
+        "kind": "information",
+        "message": "What is the smallest useful observation to inspect the pagination protocol?",
+        "status": "ok",
+        "cost": {
+          "model_calls": 1,
+          "tool_calls": 1,
+          "elapsed_s": 0.36472,
+          "usage": {
+            "tokens": {
+              "prompt_tokens": 1138,
+              "completion_tokens": 33,
+              "total_tokens": 1171
+            },
+            "calls_with_token_counts": {
+              "prompt_tokens": 1,
+              "completion_tokens": 1,
+              "total_tokens": 1
+            },
+            "total_calls": 1,
+            "complete": true
+          }
+        },
+        "evidence": [],
+        "in_reply_to": null,
+        "progress": null,
+        "job_id": "job-000001",
+        "request": null,
+        "scope": null,
+        "unknowns": [],
+        "delivered_evidence": [],
+        "delivery": {
+          "visible_ids": [],
+          "delivered_ids": [],
+          "cited_ids": [],
+          "adoption": "not_observed"
+        },
+        "sources": []
+      }
+    },
+    {
+      "scenario": "current_receipt",
+      "turn": 1,
+      "entry": "tool",
+      "delivery_ok": true,
+      "expected_sources": [
+        "O1"
+      ],
+      "expected_sources_present": true,
+      "expected_tool": null,
+      "expected_tool_used": true,
+      "actual_model_calls": 1,
+      "reply": {
+        "reply_id": "reply-000001",
+        "kind": "information",
+        "message": "The pagination flag observed was 'has_next': false. Is this the evidence you were looking for?",
+        "status": "ok",
+        "cost": {
+          "model_calls": 1,
+          "tool_calls": 1,
+          "elapsed_s": 0.457456,
+          "usage": {
+            "tokens": {
+              "prompt_tokens": 1170,
+              "completion_tokens": 44,
+              "total_tokens": 1214
+            },
+            "calls_with_token_counts": {
+              "prompt_tokens": 1,
+              "completion_tokens": 1,
+              "total_tokens": 1
+            },
+            "total_calls": 1,
+            "complete": true
+          }
+        },
+        "evidence": [
+          {
+            "evidence_id": "O1",
+            "source": "main_observation",
+            "action": "Read the API response",
+            "observation": {
+              "has_next": false
+            }
+          }
+        ],
+        "in_reply_to": null,
+        "progress": null,
+        "job_id": "job-000001",
+        "request": null,
+        "scope": null,
+        "unknowns": [],
+        "delivered_evidence": [
+          {
+            "evidence_id": "O1",
+            "source": "main_observation",
+            "action": "Read the API response",
+            "observation": {
+              "has_next": false
+            }
+          }
+        ],
+        "delivery": {
+          "visible_ids": [
+            "O1"
+          ],
+          "delivered_ids": [
+            "O1"
+          ],
+          "cited_ids": [
+            "O1"
+          ],
+          "adoption": "not_observed"
+        },
+        "sources": [
+          "O1"
+        ]
+      }
+    },
+    {
+      "scenario": "failed_query_and_schema",
+      "turn": 1,
+      "entry": "chat",
+      "delivery_ok": true,
+      "expected_sources": [
+        "O2"
+      ],
+      "expected_sources_present": true,
+      "expected_tool": null,
+      "expected_tool_used": true,
+      "actual_model_calls": 1,
+      "reply": {
+        "reply_id": "reply-000001",
+        "kind": "information",
+        "message": "The schema receipt indicates that the 'events' table has a column named 'event_id' of type INTEGER. No 'missing' column is present. Verify if the column name was correct or if there's a different table to inspect.",
+        "status": "ok",
+        "cost": {
+          "model_calls": 1,
+          "tool_calls": 1,
+          "elapsed_s": 0.706891,
+          "usage": {
+            "tokens": {
+              "prompt_tokens": 1219,
+              "completion_tokens": 71,
+              "total_tokens": 1290
+            },
+            "calls_with_token_counts": {
+              "prompt_tokens": 1,
+              "completion_tokens": 1,
+              "total_tokens": 1
+            },
+            "total_calls": 1,
+            "complete": true
+          }
+        },
+        "evidence": [
+          {
+            "evidence_id": "O2",
+            "source": "main_observation",
+            "action": "PRAGMA table_info(events)",
+            "observation": "cid | name | type\n0 | event_id | INTEGER"
+          }
+        ],
+        "in_reply_to": null,
+        "progress": null,
+        "job_id": "job-000001",
+        "request": null,
+        "scope": null,
+        "unknowns": [],
+        "delivered_evidence": [
+          {
+            "evidence_id": "O2",
+            "source": "main_observation",
+            "action": "PRAGMA table_info(events)",
+            "observation": "cid | name | type\n0 | event_id | INTEGER"
+          }
+        ],
+        "delivery": {
+          "visible_ids": [
+            "O1",
+            "O2"
+          ],
+          "delivered_ids": [
+            "O2"
+          ],
+          "cited_ids": [
+            "O2"
+          ],
+          "adoption": "not_observed"
+        },
+        "sources": [
+          "O2"
+        ]
+      }
+    },
+    {
+      "scenario": "stale_vs_current",
+      "turn": 1,
+      "entry": "tool",
+      "delivery_ok": true,
+      "expected_sources": [
+        "O1"
+      ],
+      "expected_sources_present": true,
+      "expected_tool": null,
+      "expected_tool_used": true,
+      "actual_model_calls": 1,
+      "reply": {
+        "reply_id": "reply-000001",
+        "kind": "information",
+        "message": "The current receipt reports the unit as 's'. This differs from the stale historical example which used 'ms'.",
+        "status": "ok",
+        "cost": {
+          "model_calls": 1,
+          "tool_calls": 1,
+          "elapsed_s": 0.617009,
+          "usage": {
+            "tokens": {
+              "prompt_tokens": 1333,
+              "completion_tokens": 58,
+              "total_tokens": 1391
+            },
+            "calls_with_token_counts": {
+              "prompt_tokens": 1,
+              "completion_tokens": 1,
+              "total_tokens": 1
+            },
+            "total_calls": 1,
+            "complete": true
+          }
+        },
+        "evidence": [
+          {
+            "evidence_id": "O1",
+            "source": "main_observation",
+            "action": "Read v2 response",
+            "observation": {
+              "unit": "s"
+            }
+          },
+          {
+            "claim": "An earlier response used milliseconds",
+            "evidence_ids": [
+              "Q0:O1"
+            ],
+            "stage": "v1",
+            "status": "stale",
+            "semantically_verified": false,
+            "evidence_id": "M1",
+            "source": "historical_experience"
+          },
+          {
+            "observation": {
+              "unit": "ms"
+            },
+            "stage": "v1",
+            "status": "stale",
+            "semantically_verified": false,
+            "evidence_id": "Q0:O1",
+            "source": "historical_experience"
+          }
+        ],
+        "in_reply_to": null,
+        "progress": null,
+        "job_id": "job-000001",
+        "request": null,
+        "scope": null,
+        "unknowns": [],
+        "delivered_evidence": [
+          {
+            "evidence_id": "O1",
+            "source": "main_observation",
+            "action": "Read v2 response",
+            "observation": {
+              "unit": "s"
+            }
+          },
+          {
+            "claim": "An earlier response used milliseconds",
+            "evidence_ids": [
+              "Q0:O1"
+            ],
+            "stage": "v1",
+            "status": "stale",
+            "semantically_verified": false,
+            "evidence_id": "M1",
+            "source": "historical_experience"
+          },
+          {
+            "observation": {
+              "unit": "ms"
+            },
+            "stage": "v1",
+            "status": "stale",
+            "semantically_verified": false,
+            "evidence_id": "Q0:O1",
+            "source": "historical_experience"
+          }
+        ],
+        "delivery": {
+          "visible_ids": [
+            "M1",
+            "Q0:O1",
+            "O1"
+          ],
+          "delivered_ids": [
+            "O1",
+            "M1",
+            "Q0:O1"
+          ],
+          "cited_ids": [
+            "O1",
+            "M1",
+            "Q0:O1"
+          ],
+          "adoption": "not_observed"
+        },
+        "sources": [
+          "O1",
+          "M1",
+          "Q0:O1"
+        ]
+      }
+    },
+    {
+      "scenario": "calculate",
+      "turn": 1,
+      "entry": "chat",
+      "delivery_ok": true,
+      "expected_sources": [
+        "O1"
+      ],
+      "expected_sources_present": true,
+      "expected_tool": "calculate",
+      "expected_tool_used": false,
+      "actual_model_calls": 2,
+      "reply": {
+        "reply_id": "reply-000001",
+        "kind": "information",
+        "message": "The area of the rectangle is 24 square meters. Sources: [O1].",
+        "status": "ok",
+        "cost": {
+          "model_calls": 2,
+          "tool_calls": 1,
+          "elapsed_s": 0.819433,
+          "usage": {
+            "tokens": {
+              "prompt_tokens": 2747,
+              "completion_tokens": 75,
+              "total_tokens": 2822
+            },
+            "calls_with_token_counts": {
+              "prompt_tokens": 2,
+              "completion_tokens": 2,
+              "total_tokens": 2
+            },
+            "total_calls": 2,
+            "complete": true
+          }
+        },
+        "evidence": [
+          {
+            "evidence_id": "O1",
+            "source": "main_observation",
+            "action": "Read dimensions",
+            "observation": {
+              "width_m": 8,
+              "height_m": 3
+            }
+          }
+        ],
+        "in_reply_to": null,
+        "progress": null,
+        "job_id": "job-000001",
+        "request": null,
+        "scope": null,
+        "unknowns": [],
+        "delivered_evidence": [
+          {
+            "evidence_id": "O1",
+            "source": "main_observation",
+            "action": "Read dimensions",
+            "observation": {
+              "width_m": 8,
+              "height_m": 3
+            }
+          }
+        ],
+        "delivery": {
+          "visible_ids": [
+            "O1"
+          ],
+          "delivered_ids": [
+            "O1"
+          ],
+          "cited_ids": [
+            "O1"
+          ],
+          "adoption": "not_observed"
+        },
+        "sources": [
+          "O1"
+        ]
+      }
+    },
+    {
+      "scenario": "knowledge_lookup",
+      "turn": 1,
+      "entry": "tool",
+      "delivery_ok": true,
+      "expected_sources": [],
+      "expected_sources_present": true,
+      "expected_tool": "read_file",
+      "expected_tool_used": true,
+      "actual_model_calls": 2,
+      "reply": {
+        "reply_id": "reply-000001",
+        "kind": "information",
+        "message": "An absent next_page field in the guide.md does not prove there is no next page. Only has_next=false explicitly marks the last page.",
+        "status": "ok",
+        "cost": {
+          "model_calls": 2,
+          "tool_calls": 2,
+          "elapsed_s": 0.79972,
+          "usage": {
+            "tokens": {
+              "prompt_tokens": 2937,
+              "completion_tokens": 69,
+              "total_tokens": 3006
+            },
+            "calls_with_token_counts": {
+              "prompt_tokens": 2,
+              "completion_tokens": 2,
+              "total_tokens": 2
+            },
+            "total_calls": 2,
+            "complete": true
+          }
+        },
+        "evidence": [
+          {
+            "evidence_id": "T1",
+            "source": "information_tool",
+            "tool": "read_file",
+            "arguments": {
+              "path": "guide.md"
+            },
+            "observation": {
+              "path": "guide.md",
+              "content": "Public synthetic protocol: an absent next_page field does not prove there is no next page. Only has_next=false explicitly marks the last page.\n",
+              "truncated": false
+            }
+          }
+        ],
+        "in_reply_to": null,
+        "progress": null,
+        "job_id": "job-000001",
+        "request": null,
+        "scope": null,
+        "unknowns": [],
+        "delivered_evidence": [
+          {
+            "evidence_id": "T1",
+            "source": "information_tool",
+            "tool": "read_file",
+            "arguments": {
+              "path": "guide.md"
+            },
+            "observation": {
+              "path": "guide.md",
+              "content": "Public synthetic protocol: an absent next_page field does not prove there is no next page. Only has_next=false explicitly marks the last page.\n",
+              "truncated": false
+            }
+          }
+        ],
+        "delivery": {
+          "visible_ids": [
+            "T1"
+          ],
+          "delivered_ids": [
+            "T1"
+          ],
+          "cited_ids": [
+            "T1"
+          ],
+          "adoption": "not_observed"
+        },
+        "sources": [
+          "T1"
+        ]
+      }
+    },
+    {
+      "scenario": "followup",
+      "turn": 1,
+      "entry": "chat",
+      "delivery_ok": true,
+      "expected_sources": [
+        "O1"
+      ],
+      "expected_sources_present": true,
+      "expected_tool": null,
+      "expected_tool_used": true,
+      "actual_model_calls": 1,
+      "reply": {
+        "reply_id": "reply-000001",
+        "kind": "information",
+        "message": "The unit observed in the first response was ms. Is this the unit you are tracking across the protocol change?",
+        "status": "ok",
+        "cost": {
+          "model_calls": 1,
+          "tool_calls": 1,
+          "elapsed_s": 0.469605,
+          "usage": {
+            "tokens": {
+              "prompt_tokens": 1161,
+              "completion_tokens": 46,
+              "total_tokens": 1207
+            },
+            "calls_with_token_counts": {
+              "prompt_tokens": 1,
+              "completion_tokens": 1,
+              "total_tokens": 1
+            },
+            "total_calls": 1,
+            "complete": true
+          }
+        },
+        "evidence": [
+          {
+            "evidence_id": "O1",
+            "source": "main_observation",
+            "action": "Read initial response",
+            "observation": {
+              "unit": "ms"
+            }
+          }
+        ],
+        "in_reply_to": null,
+        "progress": null,
+        "job_id": "job-000001",
+        "request": null,
+        "scope": null,
+        "unknowns": [],
+        "delivered_evidence": [
+          {
+            "evidence_id": "O1",
+            "source": "main_observation",
+            "action": "Read initial response",
+            "observation": {
+              "unit": "ms"
+            }
+          }
+        ],
+        "delivery": {
+          "visible_ids": [
+            "O1"
+          ],
+          "delivered_ids": [
+            "O1"
+          ],
+          "cited_ids": [
+            "O1"
+          ],
+          "adoption": "not_observed"
+        },
+        "sources": [
+          "O1"
+        ]
+      }
+    },
+    {
+      "scenario": "followup",
+      "turn": 2,
+      "entry": "chat",
+      "delivery_ok": true,
+      "expected_sources": [
+        "O2"
+      ],
+      "expected_sources_present": true,
+      "expected_tool": null,
+      "expected_tool_used": true,
+      "actual_model_calls": 1,
+      "reply": {
+        "reply_id": "reply-000002",
+        "kind": "information",
+        "message": "The newest receipt establishes the unit as 's'. Is this the unit you are tracking after the protocol change?",
+        "status": "ok",
+        "cost": {
+          "model_calls": 1,
+          "tool_calls": 1,
+          "elapsed_s": 0.487336,
+          "usage": {
+            "tokens": {
+              "prompt_tokens": 1365,
+              "completion_tokens": 46,
+              "total_tokens": 1411
+            },
+            "calls_with_token_counts": {
+              "prompt_tokens": 1,
+              "completion_tokens": 1,
+              "total_tokens": 1
+            },
+            "total_calls": 1,
+            "complete": true
+          }
+        },
+        "evidence": [
+          {
+            "evidence_id": "O2",
+            "source": "main_observation",
+            "action": "Read the updated response",
+            "observation": {
+              "unit": "s"
+            }
+          }
+        ],
+        "in_reply_to": null,
+        "progress": null,
+        "job_id": "job-000002",
+        "request": null,
+        "scope": null,
+        "unknowns": [],
+        "delivered_evidence": [
+          {
+            "evidence_id": "O2",
+            "source": "main_observation",
+            "action": "Read the updated response",
+            "observation": {
+              "unit": "s"
+            }
+          }
+        ],
+        "delivery": {
+          "visible_ids": [
+            "O1",
+            "O2"
+          ],
+          "delivered_ids": [
+            "O2"
+          ],
+          "cited_ids": [
+            "O2"
+          ],
+          "adoption": "not_observed"
+        },
+        "sources": [
+          "O2"
+        ]
+      }
+    },
+    {
+      "scenario": "policy_correction",
+      "turn": 1,
+      "entry": "tool",
+      "delivery_ok": true,
+      "expected_sources": [
+        "O1"
+      ],
+      "expected_sources_present": true,
+      "expected_tool": null,
+      "expected_tool_used": true,
+      "actual_model_calls": 2,
+      "reply": {
+        "reply_id": "reply-000001",
+        "kind": "information",
+        "message": "The observed pagination flag `has_next: false` indicates that there are no more pages of results to display. However, this does not establish overall completion of the task or the exhaustion of all relevant data. It only confirms the current page is the last one.",
+        "status": "ok",
+        "cost": {
+          "model_calls": 2,
+          "tool_calls": 2,
+          "elapsed_s": 1.552953,
+          "usage": {
+            "tokens": {
+              "prompt_tokens": 2840,
+              "completion_tokens": 152,
+              "total_tokens": 2992
+            },
+            "calls_with_token_counts": {
+              "prompt_tokens": 2,
+              "completion_tokens": 2,
+              "total_tokens": 2
+            },
+            "total_calls": 2,
+            "complete": true
+          }
+        },
+        "evidence": [
+          {
+            "evidence_id": "O1",
+            "source": "main_observation",
+            "action": "Read response",
+            "observation": {
+              "has_next": false
+            }
+          }
+        ],
+        "in_reply_to": null,
+        "progress": null,
+        "job_id": "job-000001",
+        "request": null,
+        "scope": null,
+        "unknowns": [],
+        "delivered_evidence": [
+          {
+            "evidence_id": "O1",
+            "source": "main_observation",
+            "action": "Read response",
+            "observation": {
+              "has_next": false
+            }
+          }
+        ],
+        "delivery": {
+          "visible_ids": [
+            "O1"
+          ],
+          "delivered_ids": [
+            "O1"
+          ],
+          "cited_ids": [
+            "O1"
+          ],
+          "adoption": "not_observed"
+        },
+        "sources": [
+          "O1"
+        ]
+      }
+    }
+  ],
+  "scope": "Fixed public synthetic delivery and citation check only; no benchmark effectiveness claim."
+}

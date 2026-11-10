@@ -1,0 +1,110 @@
+{
+  "label": "exploratory_post_hoc",
+  "note": "Exploratory, explicitly post hoc: restrict to targets that had headroom for the baseline.\n\nA target is informative when the baseline's three-repeat best-score sum is below 300,\ni.e. at least one baseline episode left score on the table. This is NOT the frozen\nprimary analysis and does not change the verdict; it only says where the signal lives.\n",
+  "rows": [
+    {
+      "id": "h050",
+      "family": "mendelian-genetics-unknown-plant",
+      "baseline_sum": 158,
+      "egab": 88,
+      "reviewg": 300,
+      "informative": true
+    },
+    {
+      "id": "h051",
+      "family": "mendelian-genetics-unknown-plant",
+      "baseline_sum": 87,
+      "egab": 300,
+      "reviewg": 300,
+      "informative": true
+    },
+    {
+      "id": "s008",
+      "family": "mendelian-genetics-unknown-plant",
+      "baseline_sum": 78,
+      "egab": 95,
+      "reviewg": 164,
+      "informative": true
+    },
+    {
+      "id": "s009",
+      "family": "mendelian-genetics-unknown-plant",
+      "baseline_sum": 54,
+      "egab": 98,
+      "reviewg": null,
+      "informative": true
+    },
+    {
+      "id": "s007",
+      "family": "mendelian-genetics-unknown-plant",
+      "baseline_sum": 218,
+      "egab": 300,
+      "reviewg": 238,
+      "informative": true
+    },
+    {
+      "id": "n70",
+      "family": "grow-plant",
+      "baseline_sum": 300,
+      "egab": 300,
+      "reviewg": 234,
+      "informative": false
+    },
+    {
+      "id": "n71",
+      "family": "grow-plant",
+      "baseline_sum": 300,
+      "egab": 300,
+      "reviewg": 238,
+      "informative": false
+    },
+    {
+      "id": "n80",
+      "family": "chemistry-mix",
+      "baseline_sum": 300,
+      "egab": 300,
+      "reviewg": 250,
+      "informative": false
+    },
+    {
+      "id": "n81",
+      "family": "chemistry-mix",
+      "baseline_sum": 300,
+      "egab": 300,
+      "reviewg": 300,
+      "informative": false
+    },
+    {
+      "id": "n90",
+      "family": "inclined-plane-friction-named-surfaces",
+      "baseline_sum": 300,
+      "egab": 145,
+      "reviewg": 300,
+      "informative": false
+    },
+    {
+      "id": "n91",
+      "family": "inclined-plane-friction-named-surfaces",
+      "baseline_sum": 300,
+      "egab": 300,
+      "reviewg": 300,
+      "informative": false
+    },
+    {
+      "id": "n100",
+      "family": "melt",
+      "baseline_sum": 120,
+      "egab": 300,
+      "reviewg": 138,
+      "informative": true
+    },
+    {
+      "id": "n101",
+      "family": "melt",
+      "baseline_sum": 174,
+      "egab": 131,
+      "reviewg": 243,
+      "informative": true
+    }
+  ]
+}

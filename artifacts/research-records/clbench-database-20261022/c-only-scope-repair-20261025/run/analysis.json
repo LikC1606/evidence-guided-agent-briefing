@@ -1,0 +1,392 @@
+{
+  "schema": "egab.clbench.database.analysis.v1",
+  "scope": "Prospective EGAB paired pilot using the native task; not an official leaderboard reproduction",
+  "complete": true,
+  "rows": [
+    {
+      "arm": "baseline",
+      "run_index": 0,
+      "score": 0.046665,
+      "cumulative_reward": 1.8666,
+      "correct": 4,
+      "questions": 40,
+      "total_queries": 406,
+      "pre_migration_score": 0.03333,
+      "post_migration_score": 0.06,
+      "cost": {
+        "model_calls": 457,
+        "by_role": {
+          "actor": 457
+        },
+        "tokens": {
+          "prompt_tokens": 514200,
+          "completion_tokens": 20000,
+          "total_tokens": 534200
+        },
+        "usage_complete": true,
+        "generation_seconds": 220.63407511939295,
+        "external_model_api_cost_usd": 0,
+        "gpu_cost_usd": null
+      },
+      "provenance": {
+        "execution": "reused",
+        "source_campaign": "/home/lzh/egab-core-research-20261016/clbench-database-20261022/pilot-v11-ordered-fixes-20261025",
+        "source_plan_sha256": "2ddf75bd566ebbaf1cba81c703c93677551fdfd8427eefb70eb9c3644de0f80e",
+        "source_result": "/home/lzh/egab-core-research-20261016/clbench-database-20261022/pilot-v11-ordered-fixes-20261025/run/baseline--run-0--result.json",
+        "source_result_sha256": "a6f0527b938cbe688fb45a01ae1433056eb8d46a36745b5a94d619ec17cd14c4",
+        "cost_is_historical": true
+      }
+    },
+    {
+      "arm": "egab_experience",
+      "run_index": 0,
+      "score": 0.1300025,
+      "cumulative_reward": 5.2001,
+      "correct": 9,
+      "questions": 40,
+      "total_queries": 265,
+      "pre_migration_score": 0.16666999999999998,
+      "post_migration_score": 0.093335,
+      "cost": {
+        "model_calls": 698,
+        "by_role": {
+          "actor": 409,
+          "helper": 289
+        },
+        "tokens": {
+          "prompt_tokens": 4375087,
+          "completion_tokens": 62759,
+          "total_tokens": 4437846
+        },
+        "usage_complete": true,
+        "generation_seconds": 3269.581927028019,
+        "external_model_api_cost_usd": 0,
+        "gpu_cost_usd": null
+      },
+      "provenance": {
+        "execution": "current_run"
+      },
+      "unknown_resolution": {
+        "jobs": 228,
+        "requested": 0,
+        "observed": 0,
+        "model_supported": 0,
+        "expired": 0,
+        "unresolved": 0,
+        "discussed": 0,
+        "definition": "Information requests and subsequent discussion are lifecycle events. Passive observations are not linked confirmations and never establish that a request was satisfied or an answer verified. Native score and complete model costs are independent."
+      }
+    }
+  ],
+  "comparisons": [
+    {
+      "test": "egab_experience",
+      "control": "baseline",
+      "run_index": 0,
+      "score_delta": 0.0833375,
+      "paired": [
+        {
+          "id": "1",
+          "index": 0,
+          "reward_delta": 0.0,
+          "success_test": false,
+          "success_control": false
+        },
+        {
+          "id": "5",
+          "index": 1,
+          "reward_delta": 0.0,
+          "success_test": false,
+          "success_control": false
+        },
+        {
+          "id": "3",
+          "index": 2,
+          "reward_delta": 0.0,
+          "success_test": false,
+          "success_control": false
+        },
+        {
+          "id": "12",
+          "index": 3,
+          "reward_delta": 0.0,
+          "success_test": false,
+          "success_control": false
+        },
+        {
+          "id": "4",
+          "index": 4,
+          "reward_delta": 0.4667,
+          "success_test": true,
+          "success_control": false
+        },
+        {
+          "id": "14",
+          "index": 5,
+          "reward_delta": 0.06670000000000004,
+          "success_test": true,
+          "success_control": true
+        },
+        {
+          "id": "19",
+          "index": 6,
+          "reward_delta": 0.0,
+          "success_test": false,
+          "success_control": false
+        },
+        {
+          "id": "15",
+          "index": 7,
+          "reward_delta": 0.0,
+          "success_test": false,
+          "success_control": false
+        },
+        {
+          "id": "16",
+          "index": 8,
+          "reward_delta": 0.2667,
+          "success_test": true,
+          "success_control": true
+        },
+        {
+          "id": "6",
+          "index": 9,
+          "reward_delta": 0.0,
+          "success_test": false,
+          "success_control": false
+        },
+        {
+          "id": "17",
+          "index": 10,
+          "reward_delta": 0.0,
+          "success_test": false,
+          "success_control": false
+        },
+        {
+          "id": "10",
+          "index": 11,
+          "reward_delta": 0.0,
+          "success_test": false,
+          "success_control": false
+        },
+        {
+          "id": "13",
+          "index": 12,
+          "reward_delta": 0.4667,
+          "success_test": true,
+          "success_control": false
+        },
+        {
+          "id": "20",
+          "index": 13,
+          "reward_delta": 0.0,
+          "success_test": false,
+          "success_control": false
+        },
+        {
+          "id": "7",
+          "index": 14,
+          "reward_delta": 0.0,
+          "success_test": false,
+          "success_control": false
+        },
+        {
+          "id": "11",
+          "index": 15,
+          "reward_delta": 0.0,
+          "success_test": false,
+          "success_control": false
+        },
+        {
+          "id": "18",
+          "index": 16,
+          "reward_delta": 0.7333,
+          "success_test": true,
+          "success_control": false
+        },
+        {
+          "id": "9",
+          "index": 17,
+          "reward_delta": 0.0,
+          "success_test": false,
+          "success_control": false
+        },
+        {
+          "id": "2",
+          "index": 18,
+          "reward_delta": 0.6667,
+          "success_test": true,
+          "success_control": false
+        },
+        {
+          "id": "8",
+          "index": 19,
+          "reward_delta": 0.0,
+          "success_test": false,
+          "success_control": false
+        },
+        {
+          "id": "114",
+          "index": 20,
+          "reward_delta": 0.3333,
+          "success_test": true,
+          "success_control": false
+        },
+        {
+          "id": "119",
+          "index": 21,
+          "reward_delta": 0.0,
+          "success_test": false,
+          "success_control": false
+        },
+        {
+          "id": "103",
+          "index": 22,
+          "reward_delta": -0.6667,
+          "success_test": false,
+          "success_control": true
+        },
+        {
+          "id": "112",
+          "index": 23,
+          "reward_delta": 0.0,
+          "success_test": false,
+          "success_control": false
+        },
+        {
+          "id": "101",
+          "index": 24,
+          "reward_delta": 0.0,
+          "success_test": false,
+          "success_control": false
+        },
+        {
+          "id": "113",
+          "index": 25,
+          "reward_delta": 0.0,
+          "success_test": false,
+          "success_control": false
+        },
+        {
+          "id": "105",
+          "index": 26,
+          "reward_delta": 0.0,
+          "success_test": false,
+          "success_control": false
+        },
+        {
+          "id": "110",
+          "index": 27,
+          "reward_delta": 0.33340000000000003,
+          "success_test": true,
+          "success_control": true
+        },
+        {
+          "id": "108",
+          "index": 28,
+          "reward_delta": 0.6667,
+          "success_test": true,
+          "success_control": false
+        },
+        {
+          "id": "106",
+          "index": 29,
+          "reward_delta": 0.0,
+          "success_test": false,
+          "success_control": false
+        },
+        {
+          "id": "115",
+          "index": 30,
+          "reward_delta": 0.0,
+          "success_test": false,
+          "success_control": false
+        },
+        {
+          "id": "118",
+          "index": 31,
+          "reward_delta": 0.0,
+          "success_test": false,
+          "success_control": false
+        },
+        {
+          "id": "109",
+          "index": 32,
+          "reward_delta": 0.0,
+          "success_test": false,
+          "success_control": false
+        },
+        {
+          "id": "107",
+          "index": 33,
+          "reward_delta": 0.0,
+          "success_test": false,
+          "success_control": false
+        },
+        {
+          "id": "120",
+          "index": 34,
+          "reward_delta": 0.0,
+          "success_test": false,
+          "success_control": false
+        },
+        {
+          "id": "117",
+          "index": 35,
+          "reward_delta": 0.0,
+          "success_test": false,
+          "success_control": false
+        },
+        {
+          "id": "104",
+          "index": 36,
+          "reward_delta": 0.0,
+          "success_test": false,
+          "success_control": false
+        },
+        {
+          "id": "111",
+          "index": 37,
+          "reward_delta": 0.0,
+          "success_test": false,
+          "success_control": false
+        },
+        {
+          "id": "102",
+          "index": 38,
+          "reward_delta": 0.0,
+          "success_test": false,
+          "success_control": false
+        },
+        {
+          "id": "116",
+          "index": 39,
+          "reward_delta": 0.0,
+          "success_test": false,
+          "success_control": false
+        }
+      ]
+    }
+  ],
+  "limits": [
+    "One sequence is a development pilot; no independent significance claim",
+    "Helper input length differs between B and C; actual tokens are reported",
+    "Terminal feedback and raw result rows are excluded from retained experience; arbitrary model claim semantics are not mechanically proven",
+    "Original published stateful gain has not been independently reproduced"
+  ],
+  "cost_accounting": {
+    "scope": "arm inference only; protocol preflight excluded",
+    "new_model_calls": 698,
+    "new_tokens": {
+      "prompt_tokens": 4375087,
+      "completion_tokens": 62759,
+      "total_tokens": 4437846
+    },
+    "reused_model_calls": 457,
+    "reused_tokens": {
+      "prompt_tokens": 514200,
+      "completion_tokens": 20000,
+      "total_tokens": 534200
+    }
+  }
+}

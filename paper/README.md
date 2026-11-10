@@ -3,6 +3,13 @@
 Target: a full conference manuscript in four to six weeks, starting 2026-10-18.
 This is the current working draft; it is not a submission or a validated method.
 
+Repository navigation (updated 2026-11-10): [current manuscript](manuscript.md),
+[experiment records](../experiments/README.md), and
+[current collaboration system](../docs/system.md). The experiment index also
+records the later 13-target ScienceWorld batch and ALFWorld/database development
+campaigns. Those later systems and datasets are separate from the compact
+experience arm in this manuscript; their scores are not pooled.
+
 Research question (revised 2026-10-21, after the confirmatory test): **does
 source-derived procedural experience improve a failing host's correctness?**
 The candidate claim — experience is a failure-recovery intervention and compact

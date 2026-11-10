@@ -1,0 +1,137 @@
+{
+  "source_experiment_sha256": "57ccc51bbfcc44bfc36713f06a849735458ead3f9f89cad2a85f2870be07a4fc",
+  "targets": [
+    {
+      "id": "h000",
+      "task_name": "boil",
+      "variation": 21,
+      "task_group_id": "scienceworld/boil/test/21",
+      "arms": [
+        "baseline",
+        "raw",
+        "egab"
+      ]
+    },
+    {
+      "id": "h001",
+      "task_name": "boil",
+      "variation": 28,
+      "task_group_id": "scienceworld/boil/test/28",
+      "arms": [
+        "baseline",
+        "raw",
+        "egab"
+      ]
+    },
+    {
+      "id": "h010",
+      "task_name": "measure-melting-point-unknown-substance",
+      "variation": 238,
+      "task_group_id": "scienceworld/measure-melting-point-unknown-substance/test/238",
+      "arms": [
+        "baseline",
+        "raw",
+        "egab"
+      ]
+    },
+    {
+      "id": "h011",
+      "task_name": "measure-melting-point-unknown-substance",
+      "variation": 298,
+      "task_group_id": "scienceworld/measure-melting-point-unknown-substance/test/298",
+      "arms": [
+        "baseline",
+        "raw",
+        "egab"
+      ]
+    },
+    {
+      "id": "h020",
+      "task_name": "grow-fruit",
+      "variation": 120,
+      "task_group_id": "scienceworld/grow-fruit/test/120",
+      "arms": [
+        "baseline",
+        "raw",
+        "egab"
+      ]
+    },
+    {
+      "id": "h021",
+      "task_name": "grow-fruit",
+      "variation": 121,
+      "task_group_id": "scienceworld/grow-fruit/test/121",
+      "arms": [
+        "baseline",
+        "raw",
+        "egab"
+      ]
+    },
+    {
+      "id": "h030",
+      "task_name": "inclined-plane-determine-angle",
+      "variation": 150,
+      "task_group_id": "scienceworld/inclined-plane-determine-angle/test/150",
+      "arms": [
+        "baseline",
+        "raw",
+        "egab"
+      ]
+    },
+    {
+      "id": "h031",
+      "task_name": "inclined-plane-determine-angle",
+      "variation": 155,
+      "task_group_id": "scienceworld/inclined-plane-determine-angle/test/155",
+      "arms": [
+        "baseline",
+        "raw",
+        "egab"
+      ]
+    },
+    {
+      "id": "h040",
+      "task_name": "inclined-plane-friction-unnamed-surfaces",
+      "variation": 126,
+      "task_group_id": "scienceworld/inclined-plane-friction-unnamed-surfaces/test/126",
+      "arms": [
+        "baseline",
+        "raw",
+        "egab"
+      ]
+    },
+    {
+      "id": "h041",
+      "task_name": "inclined-plane-friction-unnamed-surfaces",
+      "variation": 149,
+      "task_group_id": "scienceworld/inclined-plane-friction-unnamed-surfaces/test/149",
+      "arms": [
+        "baseline",
+        "raw",
+        "egab"
+      ]
+    },
+    {
+      "id": "h050",
+      "task_name": "mendelian-genetics-unknown-plant",
+      "variation": 462,
+      "task_group_id": "scienceworld/mendelian-genetics-unknown-plant/test/462",
+      "arms": [
+        "baseline",
+        "raw",
+        "egab"
+      ]
+    },
+    {
+      "id": "h051",
+      "task_name": "mendelian-genetics-unknown-plant",
+      "variation": 395,
+      "task_group_id": "scienceworld/mendelian-genetics-unknown-plant/test/395",
+      "arms": [
+        "baseline",
+        "raw",
+        "egab"
+      ]
+    }
+  ]
+}

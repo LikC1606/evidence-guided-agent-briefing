@@ -1,0 +1,144 @@
+{
+  "schema": "egab.alfworld.collaboration.v1",
+  "arms": [
+    "react_baseline",
+    "react_egab"
+  ],
+  "campaign": "alfworld-collaboration-20261022-v8-smoke",
+  "paper": "https://arxiv.org/abs/2610.07335v1",
+  "upstream_commit": "aec69c9c57704695ffd0465c3abf9ec60185dc5e",
+  "model": "Qwen/Qwen2.5-7B-Instruct",
+  "model_revision": "a09a35458c702b33eeacc393d103063234e8bc28",
+  "pilot_root": "/home/lzh/egab-core-research-20261016/benchmark-selection-20261022",
+  "input_hashes": {
+    "pilot-plan.json": "43718b5e155e5b461e9f6e9b87094f1e64048ca3943e9ea93d2a3a6f9ec2ba47",
+    "run_pilot.py": "f612b7b7b369935e9fa7d25aebdd1c67525418ed74b3fcebb461848e33e6232a",
+    "upstream-base-config.yaml": "2fb5f24f344eaaf14d517605a27c248b9bb1bce445ca22f5fc4eb8a6d3156863",
+    "sag-upstream/SAG_alfworld.py": "a1b497d9fae721778cbff68dbaa5f869ac607f7530eaba9a7a77b25338c191f4",
+    "sag-upstream/prompots/alfworld_3prompts_1.json": "0d0a9083d7e24b50807d45b76509875cf9ab706e9924efd0e12a6196796484f2",
+    "hf-pinned-tree.json": "6dfbca430295bb95ffafe2c04a2ffbadc1851045f8ff96f78b8909036035dcff",
+    "model-path.txt": "b2127819e53aa07164f10067289460172a127948ea9368837dae860f2935392e"
+  },
+  "source_hashes": {
+    "scripts/__init__.py": "aad5bce0b0dfce649bd36ed600a49619d4394fe6035f0de6753b3a2abfd06489",
+    "scripts/benchmark_alfworld.py": "ead0cd808dca96d6e496fb10844e93fc158ec86e2c10543f98eb63a2efcbc754",
+    "scripts/agent.py": "549a4d6a43be57b78ce82867969d5443600bc55b14df6d09e8dd482c4cf5ba7e",
+    "scripts/agent_model.py": "71970a24e990eec71f93c586179ab09990332ddcb5e53f42bf4c6cd714173ee6",
+    "scripts/agent_tools.py": "db82be5168b29597c475a565d87d029812299efd9442e6d4398ba7d2f0c803fb",
+    "scripts/collaboration_agent.py": "c092888bf613a19221bce8b8f6b76e9a58bb0ec0f3002c43b077e797924de41b",
+    "scripts/operation_memory.py": "05a70429350241ad0cce3286bfaf52ef228f9a911ee9ec7a502d1caf480208bb",
+    "scripts/fire_memory_conditions.py": "46aefbd022dcfe14973b2b45ff7ded9c0b2b804eb18c58b70b943cfe6352696d"
+  },
+  "split": "valid_seen",
+  "train_eval": "eval_in_distribution",
+  "tasks": [
+    {
+      "id": "look_at_obj-03",
+      "family": "look_at_obj",
+      "gamefile": "json_2.1.1/valid_seen/look_at_obj_in_light-Pillow-None-DeskLamp-323/trial_T20190908_053153_077977/game.tw-pddl",
+      "sha256": "4a2d09b3a7eba449f42984bd4c9550e2ec10e63e711941bb932eb5e49f7e0bb4"
+    },
+    {
+      "id": "pick_cool_then_place-08",
+      "family": "pick_cool_then_place",
+      "gamefile": "json_2.1.1/valid_seen/pick_cool_then_place_in_recep-Plate-None-Cabinet-27/trial_T20190906_173120_350651/game.tw-pddl",
+      "sha256": "a95f7eadf81e51d3acf35913312acddaf0df3b8e2b3f43f6618b3fb9f4914009"
+    },
+    {
+      "id": "pick_two_obj-11",
+      "family": "pick_two_obj",
+      "gamefile": "json_2.1.1/valid_seen/pick_two_obj_and_place-Book-None-Desk-302/trial_T20190906_181233_363875/game.tw-pddl",
+      "sha256": "a032de7156b99bd2297a6df1d9382fa24c2c4986fd18ea25a8ef10cb15e77817"
+    }
+  ],
+  "seed": 20261022,
+  "repeats": 1,
+  "native_step_limit": 50,
+  "max_actor_calls": 29,
+  "max_generation_calls_per_episode": 45,
+  "max_generated_tokens": 4500,
+  "actor_max_new_tokens": 100,
+  "egab_max_new_tokens": 256,
+  "egab_max_model_calls": 8,
+  "egab_max_steps_per_ask": 2,
+  "egab_max_requests": 4,
+  "wall_seconds_per_episode": 900,
+  "egab_timeout_per_ask": 60,
+  "scope": "Diagnostic smoke comparison on a selected subset of previously exposed tasks; not an efficacy estimate",
+  "information": "Both models receive the same two original public ReAct demonstrations for the task family, in _1 then _0 order. They are examples from other episodes, not evidence about this episode. EGAB receives the task, the current question, public executed actions/observations, actor-call counts, and bounded host validation feedback about the previous reply. Recent raw main-agent outputs are saved only in receipt audit fields, not supplied as helper context. No reward, won, game files, oracle, other episodes beyond the two public demos, memory bank, or environment tools.",
+  "public_demonstrations": {
+    "look_at_obj-03": [
+      {
+        "id": "react_examine_1",
+        "sha256": "cb095c1f0bfa8ac7e86ca8a076e2e1807915ebdde112992c7cb386e1f579c328"
+      },
+      {
+        "id": "react_examine_0",
+        "sha256": "e7cebc3a88f7f673bd2d5a6f713d9eab838e2571bb2f635f592cedf959f70172"
+      }
+    ],
+    "pick_cool_then_place-08": [
+      {
+        "id": "react_cool_1",
+        "sha256": "3c400d681e3f3d1760f9c78af1c360f2de66ba7fe77d6ac9b578b6050a656029"
+      },
+      {
+        "id": "react_cool_0",
+        "sha256": "c29d4fcdc0a6e1c97b3231de67d0ed1e2d2c620c75f60d276772da214db915b8"
+      }
+    ],
+    "pick_two_obj-11": [
+      {
+        "id": "react_puttwo_1",
+        "sha256": "802b6f2caf4d3e47c9382b7d13ba9bbc7993ca8386f62313a7c55dae818b4229"
+      },
+      {
+        "id": "react_puttwo_0",
+        "sha256": "2dde33511ff7708dd452cc47773c246982eb4c72d6867668b40e7fa25e8eb203"
+      }
+    ]
+  },
+  "budget": "All actor calls including asking/reconsideration, EGAB generations, generated tokens and elapsed time share the episode limits. Equal ceilings do not imply equal actual spending.",
+  "intervention": "Only react_egab receives the optional ask_egab interface, its own persistent episode conversation, and bounded post-reply normalization/repetition feedback; original host actions, fallbacks, terminal scoring and actor weights are shared.",
+  "interface_format": "event-driven-v8: the original native prompt passes through unchanged until the first collaboration request; EGAB sees the actor's two public family demos in a separate reference message; after help, brief instructions and prior exchanges precede the native transcript; the latest EGAB reply and concrete-command requirement are repeated immediately before the generation boundary; EGAB is consulted after four thought-only turns, repeated identical public action outcomes, or at the final eight actor calls; recent raw main-agent outputs are audited separately from model context; the next request includes bounded host validation feedback on the prior reply; after a reply, commands that would normalize to the just-repeated action or cannot be resolved are rejected for up to four total actor calls; normalization preview preserves the host's raw-then-stripped order",
+  "egab_auto_triggers": {
+    "consecutive_thinks": 4,
+    "identical_action_observations": 2,
+    "remaining_actor_calls": 8,
+    "max_stagnation_checkins": 1,
+    "max_budget_checkins": 1
+  },
+  "egab_post_reply_action_required": true,
+  "egab_post_reply_max_actor_calls": 4,
+  "egab_post_reply_immediate_retries": 3,
+  "egab_recent_main_agent_outputs": "audit_only",
+  "egab_host_validation_feedback": true,
+  "online_sft": false,
+  "online_demo_updates": false,
+  "schedule": [
+    {
+      "task": "look_at_obj-03",
+      "arm": "react_egab"
+    },
+    {
+      "task": "pick_cool_then_place-08",
+      "arm": "react_egab"
+    },
+    {
+      "task": "look_at_obj-03",
+      "arm": "react_baseline"
+    },
+    {
+      "task": "pick_two_obj-11",
+      "arm": "react_baseline"
+    },
+    {
+      "task": "pick_cool_then_place-08",
+      "arm": "react_baseline"
+    },
+    {
+      "task": "pick_two_obj-11",
+      "arm": "react_egab"
+    }
+  ]
+}

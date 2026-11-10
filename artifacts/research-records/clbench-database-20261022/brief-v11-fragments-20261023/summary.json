@@ -1,0 +1,34 @@
+{
+  "status": "complete",
+  "cases": [
+    {
+      "name": "q10-after-7-queries",
+      "status": "ok"
+    },
+    {
+      "name": "q29-after-14-queries",
+      "status": "ok"
+    },
+    {
+      "name": "q29-after-15-queries",
+      "status": "no_information"
+    }
+  ],
+  "cost": {
+    "model_calls": 7,
+    "by_role": {
+      "helper": 4,
+      "actor_next": 3
+    },
+    "tokens": {
+      "prompt_tokens": 37398,
+      "completion_tokens": 393,
+      "total_tokens": 37791
+    },
+    "usage_complete": true,
+    "generation_seconds": 15.105814665090293,
+    "external_model_api_cost_usd": 0,
+    "gpu_cost_usd": null
+  },
+  "scope": "Advice and optional next-action inspection; no SQL execution, benchmark scoring or baseline run."
+}

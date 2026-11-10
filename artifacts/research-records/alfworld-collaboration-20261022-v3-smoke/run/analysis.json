@@ -1,0 +1,37 @@
+{
+  "status": "ok",
+  "scope": "Diagnostic smoke comparison on a selected subset of previously exposed tasks; not an efficacy estimate",
+  "arms": {
+    "react_baseline": {
+      "successes": 2,
+      "episodes": 3,
+      "mean_model_calls": 22,
+      "mean_actor_calls": 22,
+      "mean_egab_calls": 0,
+      "mean_egab_requests": 0,
+      "mean_prompt_tokens": 44160.666666666664,
+      "mean_generated_tokens": 226.33333333333334,
+      "mean_steps": 18.333333333333332,
+      "mean_seconds": 6.586333164091532
+    },
+    "react_egab": {
+      "successes": 1,
+      "episodes": 3,
+      "mean_model_calls": 24.333333333333332,
+      "mean_actor_calls": 23,
+      "mean_egab_calls": 1.3333333333333333,
+      "mean_egab_requests": 1,
+      "mean_prompt_tokens": 56929,
+      "mean_generated_tokens": 361,
+      "mean_steps": 19.333333333333332,
+      "mean_seconds": 8.66141180934695
+    }
+  },
+  "paired": {
+    "egab_wins": 0,
+    "egab_losses": 1,
+    "ties": 2,
+    "exact_mcnemar_p": 1.0
+  },
+  "receipts_verified": 6
+}

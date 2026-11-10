@@ -1,0 +1,174 @@
+{
+  "schema": "egab.alfworld.collaboration.v1",
+  "arms": [
+    "react_baseline",
+    "react_egab"
+  ],
+  "collaboration_interface_revision": 6,
+  "campaign": "alfworld-collaboration-rev6-smoke-20261027",
+  "paper": "https://arxiv.org/abs/2610.07335v1",
+  "upstream_commit": "aec69c9c57704695ffd0465c3abf9ec60185dc5e",
+  "model": "Qwen/Qwen2.5-7B-Instruct",
+  "model_revision": "a09a35458c702b33eeacc393d103063234e8bc28",
+  "pilot_root": "/home/lzh/egab-core-research-20261016/benchmark-selection-20261022",
+  "input_hashes": {
+    "pilot-plan.json": "43718b5e155e5b461e9f6e9b87094f1e64048ca3943e9ea93d2a3a6f9ec2ba47",
+    "run_pilot.py": "f612b7b7b369935e9fa7d25aebdd1c67525418ed74b3fcebb461848e33e6232a",
+    "upstream-base-config.yaml": "2fb5f24f344eaaf14d517605a27c248b9bb1bce445ca22f5fc4eb8a6d3156863",
+    "sag-upstream/SAG_alfworld.py": "a1b497d9fae721778cbff68dbaa5f869ac607f7530eaba9a7a77b25338c191f4",
+    "sag-upstream/prompots/alfworld_3prompts_1.json": "0d0a9083d7e24b50807d45b76509875cf9ab706e9924efd0e12a6196796484f2",
+    "hf-pinned-tree.json": "6dfbca430295bb95ffafe2c04a2ffbadc1851045f8ff96f78b8909036035dcff",
+    "model-path.txt": "b2127819e53aa07164f10067289460172a127948ea9368837dae860f2935392e"
+  },
+  "source_hashes": {
+    "scripts/__init__.py": "aad5bce0b0dfce649bd36ed600a49619d4394fe6035f0de6753b3a2abfd06489",
+    "scripts/benchmark_alfworld.py": "73b0c94cec7af1ab7ea97074835052b86b50fa52fa6f6ff9b6465039a88745bf",
+    "scripts/agent.py": "9d50083ce9073b0e25eacf3f64e8ef8465550ca6c366f9c63bf8b053413f3b02",
+    "scripts/agent_model.py": "71970a24e990eec71f93c586179ab09990332ddcb5e53f42bf4c6cd714173ee6",
+    "scripts/agent_tools.py": "db82be5168b29597c475a565d87d029812299efd9442e6d4398ba7d2f0c803fb",
+    "scripts/collaboration_agent.py": "106a068495a7efb1fbfd2303e35a22c5f2354822b0e5aee4e6d48902cc0ec2b4",
+    "scripts/operation_memory.py": "05a70429350241ad0cce3286bfaf52ef228f9a911ee9ec7a502d1caf480208bb",
+    "scripts/fire_memory_conditions.py": "46aefbd022dcfe14973b2b45ff7ded9c0b2b804eb18c58b70b943cfe6352696d",
+    "scripts/collaboration_domain.py": "bf443d648ac288f7ff150e1e2fe83caa7d65c0321f127a34b2afb2dd4b0a7b29",
+    "scripts/collaboration_information.py": "dbe06d38a3b4df8e2c3a79e6374ca3dfa7aaa7fbdd9875a3d9e646365a6be366",
+    "scripts/collaboration_evidence.py": "92969d4df2480ffb5068d14b2515aa05d535660b5479aabed6f0e6802d1642de",
+    "scripts/experience_memory.py": "2280324f9983c0f186fdb91f82ffaadc188cb79752e2321298477889af346fd9",
+    "scripts/collaboration_reply.py": "f72b79a4f47980f216c3dea1b555f7efe7325962885188458abfc233fa2f3e94",
+    "scripts/collaboration_legacy.py": "7d1f68793f6496be44e6c68625a329d45a165a833626fb29226670bd1dac31ab",
+    "scripts/database_evidence.py": "85a64337de0eef1d39bb1348267c532186f729a10403182b6743bf09f6283233",
+    "scripts/database_assistance.py": "b4c03217d0d3fb13b2e253f63f9c42563e7661542cf7839202f0207518409d71",
+    "scripts/database_task_contract.py": "36c5adbbfc228a0e8d6e5f03e98768873c5dc72e61ec341c285f97590589b6a3",
+    "scripts/database_investigation.py": "a0414f173666ab5e4c52f79648067986d3336a4265ff8efb39576e1919824ac3"
+  },
+  "split": "valid_seen",
+  "train_eval": "eval_in_distribution",
+  "tasks": [
+    {
+      "id": "look_at_obj-03",
+      "family": "look_at_obj",
+      "gamefile": "json_2.1.1/valid_seen/look_at_obj_in_light-Pillow-None-DeskLamp-323/trial_T20190908_053153_077977/game.tw-pddl",
+      "sha256": "4a2d09b3a7eba449f42984bd4c9550e2ec10e63e711941bb932eb5e49f7e0bb4"
+    },
+    {
+      "id": "pick_cool_then_place-08",
+      "family": "pick_cool_then_place",
+      "gamefile": "json_2.1.1/valid_seen/pick_cool_then_place_in_recep-Plate-None-Cabinet-27/trial_T20190906_173120_350651/game.tw-pddl",
+      "sha256": "a95f7eadf81e51d3acf35913312acddaf0df3b8e2b3f43f6618b3fb9f4914009"
+    },
+    {
+      "id": "pick_cool_then_place-09",
+      "family": "pick_cool_then_place",
+      "gamefile": "json_2.1.1/valid_seen/pick_cool_then_place_in_recep-Egg-None-Microwave-24/trial_T20190908_234112_645480/game.tw-pddl",
+      "sha256": "651fa7ad4578b010ad51325de3841689858ccd2c686cdef2ad45a994e7de5e53"
+    }
+  ],
+  "seed": 20261022,
+  "repeats": 1,
+  "native_step_limit": 50,
+  "max_actor_calls": 29,
+  "max_generation_calls_per_episode": 45,
+  "max_generated_tokens": 4500,
+  "actor_max_new_tokens": 100,
+  "egab_max_new_tokens": 256,
+  "egab_max_model_calls": 8,
+  "egab_max_delivery_chars": 12000,
+  "egab_max_steps_per_ask": 2,
+  "egab_max_requests": 4,
+  "wall_seconds_per_episode": 900,
+  "egab_timeout_per_ask": 60,
+  "scope": "Diagnostic smoke comparison on a selected subset of previously exposed tasks; not an efficacy estimate",
+  "pool": null,
+  "information": "Both models receive the same two original public ReAct demonstrations for the task family, in _1 then _0 order. They are examples from other episodes, not evidence about this episode. EGAB receives the task, explicit chat messages, public executed actions/observations and actor-call counts. Observations are passive information, not proof that an information request was satisfied. No reward, won, game files, oracle, other episodes beyond the two public demos, memory bank, or environment tools.",
+  "public_demonstrations": {
+    "look_at_obj-03": [
+      {
+        "id": "react_examine_1",
+        "sha256": "cb095c1f0bfa8ac7e86ca8a076e2e1807915ebdde112992c7cb386e1f579c328"
+      },
+      {
+        "id": "react_examine_0",
+        "sha256": "e7cebc3a88f7f673bd2d5a6f713d9eab838e2571bb2f635f592cedf959f70172"
+      }
+    ],
+    "pick_cool_then_place-08": [
+      {
+        "id": "react_cool_1",
+        "sha256": "3c400d681e3f3d1760f9c78af1c360f2de66ba7fe77d6ac9b578b6050a656029"
+      },
+      {
+        "id": "react_cool_0",
+        "sha256": "c29d4fcdc0a6e1c97b3231de67d0ed1e2d2c620c75f60d276772da214db915b8"
+      }
+    ],
+    "pick_cool_then_place-09": [
+      {
+        "id": "react_cool_1",
+        "sha256": "3c400d681e3f3d1760f9c78af1c360f2de66ba7fe77d6ac9b578b6050a656029"
+      },
+      {
+        "id": "react_cool_0",
+        "sha256": "c29d4fcdc0a6e1c97b3231de67d0ed1e2d2c620c75f60d276772da214db915b8"
+      }
+    ]
+  },
+  "budget": "All actor calls including asking/reconsideration, EGAB generations, generated tokens and elapsed time share the episode limits. Equal ceilings do not imply equal actual spending.",
+  "intervention": "Only react_egab receives the optional ask_egab chat interface. Original host actions, normalization, fallbacks, terminal scoring and actor weights are shared. A reply reaches the actor only if it carries a command the host would execute exactly as written; prose, or a command the host would rewrite, is not delivered, and one bounded re-ask follows a failed delivery. A command the host would replace with a different interaction is refused back to the actor instead of substituted while at least 4 actor calls remain. The stagnation check-in fires on every recurrence of the K=2 loop; the low-actor-budget check-in fires at most once per episode. Voluntary chat is unbounded up to the shared actor-call and request ceilings. There is no forced action after a reply.",
+  "interface_format": "explicit-chat-v3: the common session chat tool handles every request. The native transcript is unchanged up to its continuation marker; a short optional-tool notice, plus the bounded projection of earlier chat turns once any exist, is appended immediately before that marker, so the two think:/action demonstrations no longer precede it. Replies retain only message, sources, delivered_evidence and optional progress; ordinary actions and thoughts follow the unchanged host execution path. Public observations are recorded passively and continuing a discussion needs another explicit chat with no response IDs.",
+  "egab_auto_triggers": {
+    "stagnation": "every time 2 identical (action, observation) public steps occur, or once per episode after 4 consecutive thought-only actor turns; bounded only by the request ceiling",
+    "low_actor_budget": "at most once per episode: on the final 8 actor calls"
+  },
+  "egab_instruction_placement": "appended immediately before the trailing continuation marker of the native transcript, never prepended",
+  "egab_notice_text": "OPTIONAL COLLABORATION TOOL: EGAB can discuss this task and your public observations.\nYou remain responsible for choosing and executing household actions. Continue with exactly\none household command, or one line `ask_egab: <specific question>`.\nA chat request spends one actor turn. EGAB sees this task, your chat messages and the actions\nand observations you actually executed; it never executes actions and its advice is unverified.\nEGAB returns one exact household command, checked against the environment before you see it.\nIf the environment would silently replace one of your commands, it will not execute it and will\ntell you instead, so you can choose again.\nRequests left in this episode: <requests>.",
+  "egab_hard_request_ceiling": false,
+  "egab_post_reply_action_required": true,
+  "egab_host_validation_feedback": false,
+  "egab_reply_command_gate": true,
+  "egab_reply_command_gate_max_attempts": 2,
+  "egab_reply_command_gate_ungated_kinds": [
+    "question",
+    "abstain"
+  ],
+  "egab_command_identity_guard": true,
+  "egab_command_identity_guard_min_actor_calls_left": 4,
+  "egab_command_identity_guard_max_refusals": 3,
+  "egab_command_identity_guard_exempt_prefixes": [
+    "go to ",
+    "look around",
+    "inventory",
+    "help",
+    "put ",
+    "move ",
+    "drop "
+  ],
+  "egab_evidence_pack": true,
+  "egab_loop_trigger": "every K=2 identical (action, observation) public step, bounded by the request ceiling (revision 6)",
+  "online_sft": false,
+  "online_demo_updates": false,
+  "schedule": [
+    {
+      "task": "look_at_obj-03",
+      "arm": "react_egab"
+    },
+    {
+      "task": "pick_cool_then_place-08",
+      "arm": "react_egab"
+    },
+    {
+      "task": "look_at_obj-03",
+      "arm": "react_baseline"
+    },
+    {
+      "task": "pick_cool_then_place-09",
+      "arm": "react_baseline"
+    },
+    {
+      "task": "pick_cool_then_place-08",
+      "arm": "react_baseline"
+    },
+    {
+      "task": "pick_cool_then_place-09",
+      "arm": "react_egab"
+    }
+  ]
+}

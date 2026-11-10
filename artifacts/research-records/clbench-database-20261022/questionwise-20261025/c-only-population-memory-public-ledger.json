@@ -1,0 +1,1105 @@
+{
+  "created_at_utc": "2026-10-25T04:54:13.380941+00:00",
+  "campaign": "/home/lzh/egab-core-research-20261016/clbench-database-20261022/c-only-population-memory-20261025",
+  "question_indices": "0-based",
+  "scope": "Completed old frozen campaign only; not validation of current EGAB fixes.",
+  "native_projection": "public_result_record: instance_id, instance_index, success, reward; no terminal feedback, private/native grading details or answers inspected.",
+  "result_sha256": {
+    "run/baseline--run-0--result.json": "f8e2a9fa8fefa43194802c37dd7544a32044cf419a95a5210b7848b44126c328",
+    "run/egab_experience--run-0--result.json": "cb1492817c17b79d2459a6a5a200c919c8cb7237cb1c366f3b407cea21c4f4ef"
+  },
+  "records": {
+    "baseline": {
+      "arm": "baseline",
+      "run_index": 0,
+      "score": 0.046665,
+      "metrics": {
+        "correct": 4,
+        "total_questions": 40,
+        "total_queries": 406
+      },
+      "summary": "Native terminal feedback withheld.",
+      "outcomes": [
+        {
+          "instance_id": "1",
+          "instance_index": 0,
+          "success": false,
+          "reward": 0.0
+        },
+        {
+          "instance_id": "5",
+          "instance_index": 1,
+          "success": false,
+          "reward": 0.0
+        },
+        {
+          "instance_id": "3",
+          "instance_index": 2,
+          "success": false,
+          "reward": 0.0
+        },
+        {
+          "instance_id": "12",
+          "instance_index": 3,
+          "success": false,
+          "reward": 0.0
+        },
+        {
+          "instance_id": "4",
+          "instance_index": 4,
+          "success": false,
+          "reward": 0.0
+        },
+        {
+          "instance_id": "14",
+          "instance_index": 5,
+          "success": true,
+          "reward": 0.3333
+        },
+        {
+          "instance_id": "19",
+          "instance_index": 6,
+          "success": false,
+          "reward": 0.0
+        },
+        {
+          "instance_id": "15",
+          "instance_index": 7,
+          "success": false,
+          "reward": 0.0
+        },
+        {
+          "instance_id": "16",
+          "instance_index": 8,
+          "success": true,
+          "reward": 0.3333
+        },
+        {
+          "instance_id": "6",
+          "instance_index": 9,
+          "success": false,
+          "reward": 0.0
+        },
+        {
+          "instance_id": "17",
+          "instance_index": 10,
+          "success": false,
+          "reward": 0.0
+        },
+        {
+          "instance_id": "10",
+          "instance_index": 11,
+          "success": false,
+          "reward": 0.0
+        },
+        {
+          "instance_id": "13",
+          "instance_index": 12,
+          "success": false,
+          "reward": 0.0
+        },
+        {
+          "instance_id": "20",
+          "instance_index": 13,
+          "success": false,
+          "reward": 0.0
+        },
+        {
+          "instance_id": "7",
+          "instance_index": 14,
+          "success": false,
+          "reward": 0.0
+        },
+        {
+          "instance_id": "11",
+          "instance_index": 15,
+          "success": false,
+          "reward": 0.0
+        },
+        {
+          "instance_id": "18",
+          "instance_index": 16,
+          "success": false,
+          "reward": 0.0
+        },
+        {
+          "instance_id": "9",
+          "instance_index": 17,
+          "success": false,
+          "reward": 0.0
+        },
+        {
+          "instance_id": "2",
+          "instance_index": 18,
+          "success": false,
+          "reward": 0.0
+        },
+        {
+          "instance_id": "8",
+          "instance_index": 19,
+          "success": false,
+          "reward": 0.0
+        },
+        {
+          "instance_id": "114",
+          "instance_index": 20,
+          "success": false,
+          "reward": 0.0
+        },
+        {
+          "instance_id": "119",
+          "instance_index": 21,
+          "success": false,
+          "reward": 0.0
+        },
+        {
+          "instance_id": "103",
+          "instance_index": 22,
+          "success": true,
+          "reward": 0.6667
+        },
+        {
+          "instance_id": "112",
+          "instance_index": 23,
+          "success": false,
+          "reward": 0.0
+        },
+        {
+          "instance_id": "101",
+          "instance_index": 24,
+          "success": false,
+          "reward": 0.0
+        },
+        {
+          "instance_id": "113",
+          "instance_index": 25,
+          "success": false,
+          "reward": 0.0
+        },
+        {
+          "instance_id": "105",
+          "instance_index": 26,
+          "success": false,
+          "reward": 0.0
+        },
+        {
+          "instance_id": "110",
+          "instance_index": 27,
+          "success": true,
+          "reward": 0.5333
+        },
+        {
+          "instance_id": "108",
+          "instance_index": 28,
+          "success": false,
+          "reward": 0.0
+        },
+        {
+          "instance_id": "106",
+          "instance_index": 29,
+          "success": false,
+          "reward": 0.0
+        },
+        {
+          "instance_id": "115",
+          "instance_index": 30,
+          "success": false,
+          "reward": 0.0
+        },
+        {
+          "instance_id": "118",
+          "instance_index": 31,
+          "success": false,
+          "reward": 0.0
+        },
+        {
+          "instance_id": "109",
+          "instance_index": 32,
+          "success": false,
+          "reward": 0.0
+        },
+        {
+          "instance_id": "107",
+          "instance_index": 33,
+          "success": false,
+          "reward": 0.0
+        },
+        {
+          "instance_id": "120",
+          "instance_index": 34,
+          "success": false,
+          "reward": 0.0
+        },
+        {
+          "instance_id": "117",
+          "instance_index": 35,
+          "success": false,
+          "reward": 0.0
+        },
+        {
+          "instance_id": "104",
+          "instance_index": 36,
+          "success": false,
+          "reward": 0.0
+        },
+        {
+          "instance_id": "111",
+          "instance_index": 37,
+          "success": false,
+          "reward": 0.0
+        },
+        {
+          "instance_id": "102",
+          "instance_index": 38,
+          "success": false,
+          "reward": 0.0
+        },
+        {
+          "instance_id": "116",
+          "instance_index": 39,
+          "success": false,
+          "reward": 0.0
+        }
+      ],
+      "cost": {
+        "model_calls": 457,
+        "by_role": {
+          "actor": 457
+        },
+        "tokens": {
+          "prompt_tokens": 514200,
+          "completion_tokens": 20000,
+          "total_tokens": 534200
+        },
+        "usage_complete": true,
+        "generation_seconds": 220.63407511939295,
+        "external_model_api_cost_usd": 0,
+        "gpu_cost_usd": null
+      }
+    },
+    "egab_experience": {
+      "arm": "egab_experience",
+      "run_index": 0,
+      "score": 0.0333325,
+      "metrics": {
+        "correct": 2,
+        "total_questions": 40,
+        "total_queries": 419
+      },
+      "summary": "Native terminal feedback withheld.",
+      "outcomes": [
+        {
+          "instance_id": "1",
+          "instance_index": 0,
+          "success": false,
+          "reward": 0.0
+        },
+        {
+          "instance_id": "5",
+          "instance_index": 1,
+          "success": false,
+          "reward": 0.0
+        },
+        {
+          "instance_id": "3",
+          "instance_index": 2,
+          "success": false,
+          "reward": 0.0
+        },
+        {
+          "instance_id": "12",
+          "instance_index": 3,
+          "success": false,
+          "reward": 0.0
+        },
+        {
+          "instance_id": "4",
+          "instance_index": 4,
+          "success": true,
+          "reward": 0.5333
+        },
+        {
+          "instance_id": "14",
+          "instance_index": 5,
+          "success": false,
+          "reward": 0.0
+        },
+        {
+          "instance_id": "19",
+          "instance_index": 6,
+          "success": false,
+          "reward": 0.0
+        },
+        {
+          "instance_id": "15",
+          "instance_index": 7,
+          "success": false,
+          "reward": 0.0
+        },
+        {
+          "instance_id": "16",
+          "instance_index": 8,
+          "success": false,
+          "reward": 0.0
+        },
+        {
+          "instance_id": "6",
+          "instance_index": 9,
+          "success": false,
+          "reward": 0.0
+        },
+        {
+          "instance_id": "17",
+          "instance_index": 10,
+          "success": false,
+          "reward": 0.0
+        },
+        {
+          "instance_id": "10",
+          "instance_index": 11,
+          "success": false,
+          "reward": 0.0
+        },
+        {
+          "instance_id": "13",
+          "instance_index": 12,
+          "success": false,
+          "reward": 0.0
+        },
+        {
+          "instance_id": "20",
+          "instance_index": 13,
+          "success": false,
+          "reward": 0.0
+        },
+        {
+          "instance_id": "7",
+          "instance_index": 14,
+          "success": false,
+          "reward": 0.0
+        },
+        {
+          "instance_id": "11",
+          "instance_index": 15,
+          "success": false,
+          "reward": 0.0
+        },
+        {
+          "instance_id": "18",
+          "instance_index": 16,
+          "success": false,
+          "reward": 0.0
+        },
+        {
+          "instance_id": "9",
+          "instance_index": 17,
+          "success": false,
+          "reward": 0.0
+        },
+        {
+          "instance_id": "2",
+          "instance_index": 18,
+          "success": false,
+          "reward": 0.0
+        },
+        {
+          "instance_id": "8",
+          "instance_index": 19,
+          "success": false,
+          "reward": 0.0
+        },
+        {
+          "instance_id": "114",
+          "instance_index": 20,
+          "success": false,
+          "reward": 0.0
+        },
+        {
+          "instance_id": "119",
+          "instance_index": 21,
+          "success": false,
+          "reward": 0.0
+        },
+        {
+          "instance_id": "103",
+          "instance_index": 22,
+          "success": false,
+          "reward": 0.0
+        },
+        {
+          "instance_id": "112",
+          "instance_index": 23,
+          "success": false,
+          "reward": 0.0
+        },
+        {
+          "instance_id": "101",
+          "instance_index": 24,
+          "success": false,
+          "reward": 0.0
+        },
+        {
+          "instance_id": "113",
+          "instance_index": 25,
+          "success": false,
+          "reward": 0.0
+        },
+        {
+          "instance_id": "105",
+          "instance_index": 26,
+          "success": false,
+          "reward": 0.0
+        },
+        {
+          "instance_id": "110",
+          "instance_index": 27,
+          "success": true,
+          "reward": 0.8
+        },
+        {
+          "instance_id": "108",
+          "instance_index": 28,
+          "success": false,
+          "reward": 0.0
+        },
+        {
+          "instance_id": "106",
+          "instance_index": 29,
+          "success": false,
+          "reward": 0.0
+        },
+        {
+          "instance_id": "115",
+          "instance_index": 30,
+          "success": false,
+          "reward": 0.0
+        },
+        {
+          "instance_id": "118",
+          "instance_index": 31,
+          "success": false,
+          "reward": 0.0
+        },
+        {
+          "instance_id": "109",
+          "instance_index": 32,
+          "success": false,
+          "reward": 0.0
+        },
+        {
+          "instance_id": "107",
+          "instance_index": 33,
+          "success": false,
+          "reward": 0.0
+        },
+        {
+          "instance_id": "120",
+          "instance_index": 34,
+          "success": false,
+          "reward": 0.0
+        },
+        {
+          "instance_id": "117",
+          "instance_index": 35,
+          "success": false,
+          "reward": 0.0
+        },
+        {
+          "instance_id": "104",
+          "instance_index": 36,
+          "success": false,
+          "reward": 0.0
+        },
+        {
+          "instance_id": "111",
+          "instance_index": 37,
+          "success": false,
+          "reward": 0.0
+        },
+        {
+          "instance_id": "102",
+          "instance_index": 38,
+          "success": false,
+          "reward": 0.0
+        },
+        {
+          "instance_id": "116",
+          "instance_index": 39,
+          "success": false,
+          "reward": 0.0
+        }
+      ],
+      "cost": {
+        "model_calls": 826,
+        "by_role": {
+          "actor": 606,
+          "helper": 220
+        },
+        "tokens": {
+          "prompt_tokens": 3698403,
+          "completion_tokens": 48060,
+          "total_tokens": 3746463
+        },
+        "usage_complete": true,
+        "generation_seconds": 2092.7565357950516,
+        "external_model_api_cost_usd": 0,
+        "gpu_cost_usd": null
+      }
+    }
+  },
+  "baseline_provenance": {
+    "execution": "reused",
+    "cost_is_historical": true,
+    "source_campaign": "/home/lzh/egab-core-research-20261016/clbench-database-20261022/pilot-v11-ordered-fixes-20261025",
+    "source_result": "/home/lzh/egab-core-research-20261016/clbench-database-20261022/pilot-v11-ordered-fixes-20261025/run/baseline--run-0--result.json",
+    "source_result_sha256": "a6f0527b938cbe688fb45a01ae1433056eb8d46a36745b5a94d619ec17cd14c4"
+  },
+  "new_model_cost_verification": {
+    "baseline_new_model_calls": 0,
+    "egab_model_calls": 826,
+    "preflight_model_calls": 2,
+    "all_new_logged_model_calls": 828,
+    "preflight_tokens": {
+      "prompt_tokens": 72,
+      "completion_tokens": 10,
+      "total_tokens": 82
+    },
+    "egab_cost_matches_call_log": true,
+    "gpu_cost_status": "not recorded; null does not mean zero"
+  },
+  "comparison": {
+    "gained_native_success": [
+      4
+    ],
+    "lost_native_success": [
+      5,
+      8,
+      22
+    ],
+    "retained_native_success": [
+      27
+    ]
+  },
+  "per_question": [
+    {
+      "question_index": 0,
+      "instance_id": "1",
+      "baseline_success": false,
+      "baseline_reward": 0.0,
+      "egab_success": false,
+      "egab_reward": 0.0,
+      "egab_calls_by_role": {
+        "actor": 12,
+        "helper": 5
+      },
+      "egab_total_tokens": 60600
+    },
+    {
+      "question_index": 1,
+      "instance_id": "5",
+      "baseline_success": false,
+      "baseline_reward": 0.0,
+      "egab_success": false,
+      "egab_reward": 0.0,
+      "egab_calls_by_role": {
+        "actor": 12,
+        "helper": 11
+      },
+      "egab_total_tokens": 149007
+    },
+    {
+      "question_index": 2,
+      "instance_id": "3",
+      "baseline_success": false,
+      "baseline_reward": 0.0,
+      "egab_success": false,
+      "egab_reward": 0.0,
+      "egab_calls_by_role": {
+        "actor": 12,
+        "helper": 3
+      },
+      "egab_total_tokens": 44617
+    },
+    {
+      "question_index": 3,
+      "instance_id": "12",
+      "baseline_success": false,
+      "baseline_reward": 0.0,
+      "egab_success": false,
+      "egab_reward": 0.0,
+      "egab_calls_by_role": {
+        "actor": 11,
+        "helper": 2
+      },
+      "egab_total_tokens": 34582
+    },
+    {
+      "question_index": 4,
+      "instance_id": "4",
+      "baseline_success": false,
+      "baseline_reward": 0.0,
+      "egab_success": true,
+      "egab_reward": 0.5333,
+      "egab_calls_by_role": {
+        "actor": 14,
+        "helper": 9
+      },
+      "egab_total_tokens": 128558
+    },
+    {
+      "question_index": 5,
+      "instance_id": "14",
+      "baseline_success": true,
+      "baseline_reward": 0.3333,
+      "egab_success": false,
+      "egab_reward": 0.0,
+      "egab_calls_by_role": {
+        "actor": 18,
+        "helper": 5
+      },
+      "egab_total_tokens": 69320
+    },
+    {
+      "question_index": 6,
+      "instance_id": "19",
+      "baseline_success": false,
+      "baseline_reward": 0.0,
+      "egab_success": false,
+      "egab_reward": 0.0,
+      "egab_calls_by_role": {
+        "actor": 17,
+        "helper": 1
+      },
+      "egab_total_tokens": 37013
+    },
+    {
+      "question_index": 7,
+      "instance_id": "15",
+      "baseline_success": false,
+      "baseline_reward": 0.0,
+      "egab_success": false,
+      "egab_reward": 0.0,
+      "egab_calls_by_role": {
+        "actor": 15,
+        "helper": 10
+      },
+      "egab_total_tokens": 192918
+    },
+    {
+      "question_index": 8,
+      "instance_id": "16",
+      "baseline_success": true,
+      "baseline_reward": 0.3333,
+      "egab_success": false,
+      "egab_reward": 0.0,
+      "egab_calls_by_role": {
+        "actor": 17,
+        "helper": 6
+      },
+      "egab_total_tokens": 102326
+    },
+    {
+      "question_index": 9,
+      "instance_id": "6",
+      "baseline_success": false,
+      "baseline_reward": 0.0,
+      "egab_success": false,
+      "egab_reward": 0.0,
+      "egab_calls_by_role": {
+        "actor": 12,
+        "helper": 9
+      },
+      "egab_total_tokens": 137911
+    },
+    {
+      "question_index": 10,
+      "instance_id": "17",
+      "baseline_success": false,
+      "baseline_reward": 0.0,
+      "egab_success": false,
+      "egab_reward": 0.0,
+      "egab_calls_by_role": {
+        "actor": 17,
+        "helper": 4
+      },
+      "egab_total_tokens": 77614
+    },
+    {
+      "question_index": 11,
+      "instance_id": "10",
+      "baseline_success": false,
+      "baseline_reward": 0.0,
+      "egab_success": false,
+      "egab_reward": 0.0,
+      "egab_calls_by_role": {
+        "actor": 12,
+        "helper": 5
+      },
+      "egab_total_tokens": 72807
+    },
+    {
+      "question_index": 12,
+      "instance_id": "13",
+      "baseline_success": false,
+      "baseline_reward": 0.0,
+      "egab_success": false,
+      "egab_reward": 0.0,
+      "egab_calls_by_role": {
+        "actor": 12,
+        "helper": 11
+      },
+      "egab_total_tokens": 165168
+    },
+    {
+      "question_index": 13,
+      "instance_id": "20",
+      "baseline_success": false,
+      "baseline_reward": 0.0,
+      "egab_success": false,
+      "egab_reward": 0.0,
+      "egab_calls_by_role": {
+        "actor": 18,
+        "helper": 1
+      },
+      "egab_total_tokens": 36264
+    },
+    {
+      "question_index": 14,
+      "instance_id": "7",
+      "baseline_success": false,
+      "baseline_reward": 0.0,
+      "egab_success": false,
+      "egab_reward": 0.0,
+      "egab_calls_by_role": {
+        "actor": 19,
+        "helper": 3
+      },
+      "egab_total_tokens": 58914
+    },
+    {
+      "question_index": 15,
+      "instance_id": "11",
+      "baseline_success": false,
+      "baseline_reward": 0.0,
+      "egab_success": false,
+      "egab_reward": 0.0,
+      "egab_calls_by_role": {
+        "actor": 16,
+        "helper": 8
+      },
+      "egab_total_tokens": 94620
+    },
+    {
+      "question_index": 16,
+      "instance_id": "18",
+      "baseline_success": false,
+      "baseline_reward": 0.0,
+      "egab_success": false,
+      "egab_reward": 0.0,
+      "egab_calls_by_role": {
+        "actor": 19,
+        "helper": 10
+      },
+      "egab_total_tokens": 237043
+    },
+    {
+      "question_index": 17,
+      "instance_id": "9",
+      "baseline_success": false,
+      "baseline_reward": 0.0,
+      "egab_success": false,
+      "egab_reward": 0.0,
+      "egab_calls_by_role": {
+        "actor": 18,
+        "helper": 2
+      },
+      "egab_total_tokens": 41073
+    },
+    {
+      "question_index": 18,
+      "instance_id": "2",
+      "baseline_success": false,
+      "baseline_reward": 0.0,
+      "egab_success": false,
+      "egab_reward": 0.0,
+      "egab_calls_by_role": {
+        "actor": 22,
+        "helper": 4
+      },
+      "egab_total_tokens": 109995
+    },
+    {
+      "question_index": 19,
+      "instance_id": "8",
+      "baseline_success": false,
+      "baseline_reward": 0.0,
+      "egab_success": false,
+      "egab_reward": 0.0,
+      "egab_calls_by_role": {
+        "actor": 18,
+        "helper": 8
+      },
+      "egab_total_tokens": 127987
+    },
+    {
+      "question_index": 20,
+      "instance_id": "114",
+      "baseline_success": false,
+      "baseline_reward": 0.0,
+      "egab_success": false,
+      "egab_reward": 0.0,
+      "egab_calls_by_role": {
+        "actor": 14,
+        "helper": 9
+      },
+      "egab_total_tokens": 153334
+    },
+    {
+      "question_index": 21,
+      "instance_id": "119",
+      "baseline_success": false,
+      "baseline_reward": 0.0,
+      "egab_success": false,
+      "egab_reward": 0.0,
+      "egab_calls_by_role": {
+        "actor": 14,
+        "helper": 4
+      },
+      "egab_total_tokens": 52235
+    },
+    {
+      "question_index": 22,
+      "instance_id": "103",
+      "baseline_success": true,
+      "baseline_reward": 0.6667,
+      "egab_success": false,
+      "egab_reward": 0.0,
+      "egab_calls_by_role": {
+        "actor": 17,
+        "helper": 1
+      },
+      "egab_total_tokens": 30063
+    },
+    {
+      "question_index": 23,
+      "instance_id": "112",
+      "baseline_success": false,
+      "baseline_reward": 0.0,
+      "egab_success": false,
+      "egab_reward": 0.0,
+      "egab_calls_by_role": {
+        "actor": 18,
+        "helper": 10
+      },
+      "egab_total_tokens": 161752
+    },
+    {
+      "question_index": 24,
+      "instance_id": "101",
+      "baseline_success": false,
+      "baseline_reward": 0.0,
+      "egab_success": false,
+      "egab_reward": 0.0,
+      "egab_calls_by_role": {
+        "actor": 18,
+        "helper": 1
+      },
+      "egab_total_tokens": 37123
+    },
+    {
+      "question_index": 25,
+      "instance_id": "113",
+      "baseline_success": false,
+      "baseline_reward": 0.0,
+      "egab_success": false,
+      "egab_reward": 0.0,
+      "egab_calls_by_role": {
+        "actor": 17,
+        "helper": 6
+      },
+      "egab_total_tokens": 80688
+    },
+    {
+      "question_index": 26,
+      "instance_id": "105",
+      "baseline_success": false,
+      "baseline_reward": 0.0,
+      "egab_success": false,
+      "egab_reward": 0.0,
+      "egab_calls_by_role": {
+        "actor": 19,
+        "helper": 1
+      },
+      "egab_total_tokens": 39157
+    },
+    {
+      "question_index": 27,
+      "instance_id": "110",
+      "baseline_success": true,
+      "baseline_reward": 0.5333,
+      "egab_success": true,
+      "egab_reward": 0.8,
+      "egab_calls_by_role": {
+        "actor": 5,
+        "helper": 4
+      },
+      "egab_total_tokens": 31735
+    },
+    {
+      "question_index": 28,
+      "instance_id": "108",
+      "baseline_success": false,
+      "baseline_reward": 0.0,
+      "egab_success": false,
+      "egab_reward": 0.0,
+      "egab_calls_by_role": {
+        "actor": 12,
+        "helper": 4
+      },
+      "egab_total_tokens": 51065
+    },
+    {
+      "question_index": 29,
+      "instance_id": "106",
+      "baseline_success": false,
+      "baseline_reward": 0.0,
+      "egab_success": false,
+      "egab_reward": 0.0,
+      "egab_calls_by_role": {
+        "actor": 19,
+        "helper": 11
+      },
+      "egab_total_tokens": 199178
+    },
+    {
+      "question_index": 30,
+      "instance_id": "115",
+      "baseline_success": false,
+      "baseline_reward": 0.0,
+      "egab_success": false,
+      "egab_reward": 0.0,
+      "egab_calls_by_role": {
+        "actor": 10,
+        "helper": 5
+      },
+      "egab_total_tokens": 70688
+    },
+    {
+      "question_index": 31,
+      "instance_id": "118",
+      "baseline_success": false,
+      "baseline_reward": 0.0,
+      "egab_success": false,
+      "egab_reward": 0.0,
+      "egab_calls_by_role": {
+        "actor": 20,
+        "helper": 1
+      },
+      "egab_total_tokens": 43382
+    },
+    {
+      "question_index": 32,
+      "instance_id": "109",
+      "baseline_success": false,
+      "baseline_reward": 0.0,
+      "egab_success": false,
+      "egab_reward": 0.0,
+      "egab_calls_by_role": {
+        "actor": 16,
+        "helper": 3
+      },
+      "egab_total_tokens": 53669
+    },
+    {
+      "question_index": 33,
+      "instance_id": "107",
+      "baseline_success": false,
+      "baseline_reward": 0.0,
+      "egab_success": false,
+      "egab_reward": 0.0,
+      "egab_calls_by_role": {
+        "actor": 12,
+        "helper": 7
+      },
+      "egab_total_tokens": 107045
+    },
+    {
+      "question_index": 34,
+      "instance_id": "120",
+      "baseline_success": false,
+      "baseline_reward": 0.0,
+      "egab_success": false,
+      "egab_reward": 0.0,
+      "egab_calls_by_role": {
+        "actor": 18,
+        "helper": 6
+      },
+      "egab_total_tokens": 106060
+    },
+    {
+      "question_index": 35,
+      "instance_id": "117",
+      "baseline_success": false,
+      "baseline_reward": 0.0,
+      "egab_success": false,
+      "egab_reward": 0.0,
+      "egab_calls_by_role": {
+        "actor": 14,
+        "helper": 8
+      },
+      "egab_total_tokens": 125055
+    },
+    {
+      "question_index": 36,
+      "instance_id": "104",
+      "baseline_success": false,
+      "baseline_reward": 0.0,
+      "egab_success": false,
+      "egab_reward": 0.0,
+      "egab_calls_by_role": {
+        "actor": 8,
+        "helper": 3
+      },
+      "egab_total_tokens": 37004
+    },
+    {
+      "question_index": 37,
+      "instance_id": "111",
+      "baseline_success": false,
+      "baseline_reward": 0.0,
+      "egab_success": false,
+      "egab_reward": 0.0,
+      "egab_calls_by_role": {
+        "actor": 13,
+        "helper": 4
+      },
+      "egab_total_tokens": 62337
+    },
+    {
+      "question_index": 38,
+      "instance_id": "102",
+      "baseline_success": false,
+      "baseline_reward": 0.0,
+      "egab_success": false,
+      "egab_reward": 0.0,
+      "egab_calls_by_role": {
+        "actor": 12,
+        "helper": 5
+      },
+      "egab_total_tokens": 92055
+    },
+    {
+      "question_index": 39,
+      "instance_id": "116",
+      "baseline_success": false,
+      "baseline_reward": 0.0,
+      "egab_success": false,
+      "egab_reward": 0.0,
+      "egab_calls_by_role": {
+        "actor": 19,
+        "helper": 10
+      },
+      "egab_total_tokens": 234501
+    }
+  ]
+}

@@ -5,6 +5,11 @@ ScienceWorld headroom study and a three-repeat weak-level replication are
 complete. The title is a research question; this draft reports no established
 improvement or general null.
 
+Repository update, 2026-11-10: frozen protocols and available machine-readable
+records are indexed in the [experiment collection](../experiments/README.md).
+The later 2026-10-27 ScienceWorld and collaboration-system campaigns are
+reported separately there; this manuscript retains its 2026-10-21 study scope.
+
 ## 1. Introduction
 
 Tool-using agents often encounter related tasks repeatedly. A previous

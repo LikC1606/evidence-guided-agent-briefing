@@ -4,13 +4,13 @@
 
 EGAB（Evidence-Guided Agent Briefing）是配合已有主 Agent 的独立协作 Agent。它使用公开观察、资料工具和受支持的经验回答问题；主 Agent 负责规划、环境动作和最终提交。
 
-当前工作树增加动作前可选建议 `brief()`，检索使用原始结构化字段，helper 可见本题已知属性、执行尝试和剩余预算。数据库新冻结默认 protocol 11，不给 actor 添加 ASK_EGAB 入口提示。最新完整v11测试使用原7B actor、14B helper、brief模式，baseline复用历史结果；baseline、无经验EGAB、保留经验EGAB各40题答对4/1/2题，仍有负收益。开发通过 `freeze --baseline-from` 复用配置匹配的 baseline，来源和历史成本单独标记。
+当前工作树增加动作前可选建议 `brief()`，检索使用原始结构化字段，helper 可见本题已知属性、执行尝试和剩余预算。数据库新冻结默认 protocol 11，不给 actor 添加 ASK_EGAB 入口提示。较早完整v11测试使用原7B actor、14B helper、brief模式，baseline复用历史结果；baseline、无经验EGAB、保留经验EGAB各40题答对4/1/2题。后续32B helper的scope-repair完整冻结为9/40，对照复用baseline为4/40，见[公开账本](../artifacts/research-records/clbench-database-20261022/questionwise-20261025/c-only-final-public-ledger.md)。它早于后续逐题修改，当前源码尚无新的完整40题验收。各轮配置、成本与适用范围见[实验索引](../experiments/README.md)。开发通过 `freeze --baseline-from` 复用配置匹配的 baseline，来源和历史成本单独标记。
 
-指定开发题q10曾在原7B actor及14B helper配置下取得原生通过，详见[单题记录](../../egab-core-research-20261016/clbench-database-20261022/q10-until-pass-20261024/review.md)。后续完整运行使用本轮实际历史，q10在B/C均失败，单题成功尚未稳定复现；完整成绩及输入分叉见[本轮记录](../../egab-core-research-20261016/clbench-database-20261022/pilot-v11-14b-20261024/review.md)。
+指定开发题q10曾在原7B actor及14B helper配置下取得原生通过，详见[单题记录](../artifacts/research-records/clbench-database-20261022/q10-until-pass-20261024/review.md)。后续完整运行使用本轮实际历史，q10在B/C均失败，单题成功尚未稳定复现；完整成绩及输入分叉见[本轮记录](../artifacts/research-records/clbench-database-20261022/pilot-v11-14b-20261024/review.md)。
 
-后续[q27单条建议修复](../../egab-core-research-20261016/clbench-database-20261022/q27-single-command-20261024/review.md)原生通过，3 QUERY后提交1.11、reward=0.8；上轮为5 QUERY、reward=0.6667，总token从31,843降至26,581。数据库Adapter拒绝单个明确命令块中的多语句，helper在原预算内合成CTE，actor补ROUND后执行。最终864项回归、32子测试通过，旧q8的11个公开前缀仍静默；没有新完整40题结果。helper仍有错误能力描述，feed角色也缺全面独立核验；这些局部结果不证明一般建议质量或经验净收益。
+后续[q27单条建议修复](../artifacts/research-records/clbench-database-20261022/q27-single-command-20261024/review.md)原生通过，3 QUERY后提交1.11、reward=0.8；上轮为5 QUERY、reward=0.6667，总token从31,843降至26,581。数据库Adapter拒绝单个明确命令块中的多语句，helper在原预算内合成CTE，actor补ROUND后执行。最终864项回归、32子测试通过，旧q8的11个公开前缀仍静默；没有新完整40题结果。helper仍有错误能力描述，feed角色也缺全面独立核验；这些局部结果不证明一般建议质量或经验净收益。
 
-后续[q27 public-evidence query guard 与 semantic assistance](../../egab-core-research-20261016/clbench-database-20261022/q27-query-guard-20261024/review.md)针对actor把正确表名改错的轨迹启用显式guard干预。最终 attempt-05原生通过，2 QUERY、4 actor、1 helper，reward=0.8667、10,848 token；未重跑baseline。guard保留合法PRAGMA，基于完整目录拒绝不存在表名并把纠正反馈交给actor。前四次相同方向的开发尝试均未通过，已保留；本结果不代表默认实验臂或整体40题获益，表的feed业务身份仍待独立确认。当前完整baseline/B/C为4/2/1。
+后续[q27 public-evidence query guard 与 semantic assistance](../artifacts/research-records/clbench-database-20261022/q27-query-guard-20261024/review.md)针对actor把正确表名改错的轨迹启用显式guard干预。最终 attempt-05原生通过，2 QUERY、4 actor、1 helper，reward=0.8667、10,848 token；未重跑baseline。guard保留合法PRAGMA，基于完整目录拒绝不存在表名并把纠正反馈交给actor。前四次相同方向的开发尝试均未通过，已保留；本结果不代表默认实验臂或整体40题获益，表的feed业务身份仍待独立确认。当前完整baseline/B/C为4/2/1。
 
 ## 常用 interface
 
@@ -156,7 +156,7 @@ EGAB 本体接受独立模型注入。数据库 benchmark 也可在冻结时用 
 
 分析保留原 C-vs-A/B 逐题对照，并增加 control_vs_baseline、B_vs_control、C_vs_control 的原生分数和完整调用/token/生成耗时差值。control-vs-baseline 衡量加入求助入口及空帮助路径的整体影响，B/C-vs-control 衡量真实协作相对空帮助的影响；它们不单独证明建议语义或主 Agent 采用。真实四臂已完成：B/C 与空帮助 reward 相同，token 分别多 5.62%/6.92%，没有观察到额外收益。
 
-本轮修复历史结构进度定位、缺列诊断多余的表角色推断及数据库 request 遗漏 SQLite 环境三个输入问题；独立 helper 接入后相关回归为 710 项及 32 个子测试通过，全仓仍有历史失败。7B/14B 两例同输入诊断已完成：7B 仍重复查结构或混淆字段，14B 只给泛泛找表/字段建议且不引用来源，均未通过建议质量检查。保留全部证据的 14B 精简视图仍编造 brand 或混淆数值标记与文本标签，未并入运行时；此前两项表达试验也已撤回。本轮共 10 次 helper、56,638 token，另计 4 次启动、164 token；没有 actor、SQL、评分或 baseline，也没有新任务收益，详见[最新报告](../../egab-core-research-20261016/clbench-database-20261022/source-bound-advice-20261024/review.md)。[此前完整/精简对照](../../egab-core-research-20261016/clbench-database-20261022/adapter-view-evidence-load-20261024/run/review.md)与[原题决策回放](../../egab-core-research-20261016/clbench-database-20261022/brief-v11-task-decision-fragments-20261023/review.md)的负面结果继续保留。回放使用新预算重建公开状态，不是旧会话精确续跑；复用 baseline 的冻结副本、来源和历史成本独立记录，run 不创建其会话或推理。
+本轮修复历史结构进度定位、缺列诊断多余的表角色推断及数据库 request 遗漏 SQLite 环境三个输入问题；独立 helper 接入后相关回归为 710 项及 32 个子测试通过，全仓仍有历史失败。7B/14B 两例同输入诊断已完成：7B 仍重复查结构或混淆字段，14B 只给泛泛找表/字段建议且不引用来源，均未通过建议质量检查。保留全部证据的 14B 精简视图仍编造 brand 或混淆数值标记与文本标签，未并入运行时；此前两项表达试验也已撤回。本轮共 10 次 helper、56,638 token，另计 4 次启动、164 token；没有 actor、SQL、评分或 baseline，也没有新任务收益，详见[最新报告](../artifacts/research-records/clbench-database-20261022/source-bound-advice-20261024/review.md)。[此前完整/精简对照](../../egab-core-research-20261016/clbench-database-20261022/adapter-view-evidence-load-20261024/run/review.md)与[原题决策回放](../../egab-core-research-20261016/clbench-database-20261022/brief-v11-task-decision-fragments-20261023/review.md)的负面结果继续保留。回放使用新预算重建公开状态，不是旧会话精确续跑；复用 baseline 的冻结副本、来源和历史成本独立记录，run 不创建其会话或推理。
 
 v9b 冻结前通过594项相关测试及32个子测试、Python3.10干净安装25/25及wheel构建152项必需文件检查；18项冻结源码hash与当时工作树一致。这些历史检查不代表本轮工作树验证。真实模型公开合成预检r5早于末次长T投影修复，为9/9合法交付且含预期引用，但两个预期资料工具仅一个实际执行，计算场景未执行calculate，不能据此主张末次修复后的真实模型行为、语义正确或任务收益。pilot-v9在冻结和合成预检后发现长T来源问题，未进入真实benchmark推理；修复后的全新pilot-v9b通过原生120题合成预检，再从头完成真实三臂120题，未拼接旧A。
 

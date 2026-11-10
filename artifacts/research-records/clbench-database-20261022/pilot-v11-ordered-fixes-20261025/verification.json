@@ -1,0 +1,128 @@
+{
+  "verified": true,
+  "campaign": "/home/lzh/egab-core-research-20261016/clbench-database-20261022/pilot-v11-ordered-fixes-20261025",
+  "episodes": 80,
+  "new_baseline_calls": 0,
+  "configuration": {
+    "model": "Qwen/Qwen2.5-7B-Instruct",
+    "assistance_mode": "brief",
+    "query_guard_arms": [
+      "egab_no_experience",
+      "egab_experience"
+    ],
+    "semantic_assistance": false
+  },
+  "helper_model": "Qwen/Qwen2.5-14B-Instruct",
+  "arm_metrics": {
+    "baseline": {
+      "correct": 4,
+      "total_questions": 40,
+      "total_queries": 406
+    },
+    "egab_no_experience": {
+      "correct": 1,
+      "total_questions": 40,
+      "total_queries": 383
+    },
+    "egab_experience": {
+      "correct": 2,
+      "total_questions": 40,
+      "total_queries": 304
+    }
+  },
+  "arm_scores": {
+    "baseline": 0.046665,
+    "egab_no_experience": 0.0083325,
+    "egab_experience": 0.03
+  },
+  "startup": {
+    "model_calls": 2,
+    "by_role": {
+      "preflight": 1,
+      "helper_preflight": 1
+    },
+    "tokens": {
+      "prompt_tokens": 72,
+      "completion_tokens": 10,
+      "total_tokens": 82
+    },
+    "usage_complete": true,
+    "generation_seconds": 10.101717561949044,
+    "external_model_api_cost_usd": 0,
+    "gpu_cost_usd": null
+  },
+  "new_inference": {
+    "model_calls": 1008,
+    "by_role": {
+      "actor": 819,
+      "helper": 189
+    },
+    "tokens": {
+      "prompt_tokens": 2156050,
+      "completion_tokens": 46725,
+      "total_tokens": 2202775
+    },
+    "usage_complete": true,
+    "generation_seconds": 868.1706372189801,
+    "external_model_api_cost_usd": 0,
+    "gpu_cost_usd": null
+  },
+  "all_new_cost_including_startup": {
+    "model_calls": 1010,
+    "by_role": {
+      "preflight": 1,
+      "helper_preflight": 1,
+      "actor": 819,
+      "helper": 189
+    },
+    "tokens": {
+      "prompt_tokens": 2156122,
+      "completion_tokens": 46735,
+      "total_tokens": 2202857
+    },
+    "usage_complete": true,
+    "generation_seconds": 878.2723547809292,
+    "external_model_api_cost_usd": 0,
+    "gpu_cost_usd": null
+  },
+  "historical_baseline_cost": {
+    "model_calls": 457,
+    "by_role": {
+      "actor": 457
+    },
+    "tokens": {
+      "prompt_tokens": 514200,
+      "completion_tokens": 20000,
+      "total_tokens": 534200
+    },
+    "usage_complete": true,
+    "generation_seconds": 220.63407511939295,
+    "external_model_api_cost_usd": 0,
+    "gpu_cost_usd": null
+  },
+  "call_statuses": {
+    "ok": 1010
+  },
+  "C_target_success": {
+    "22": false,
+    "35": false,
+    "39": false
+  },
+  "baseline_comparison": {
+    "egab_no_experience": {
+      "rescued": [],
+      "regressed": [
+        5,
+        22,
+        27
+      ]
+    },
+    "egab_experience": {
+      "rescued": [],
+      "regressed": [
+        5,
+        22
+      ]
+    }
+  }
+}

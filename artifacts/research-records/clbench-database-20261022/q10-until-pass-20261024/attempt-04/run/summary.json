@@ -1,0 +1,58 @@
+{
+  "status": "graded",
+  "canonical_question_index": 10,
+  "run_index": 0,
+  "arm": "egab_experience",
+  "actor_answer": {
+    "action": "ANSWER",
+    "content": "Fender"
+  },
+  "native_scorer": {
+    "success": true,
+    "reward": 0.5333
+  },
+  "fatal_error": null,
+  "cost": {
+    "model_calls": 13,
+    "by_role": {
+      "preflight": 1,
+      "helper_preflight": 1,
+      "actor": 8,
+      "helper": 3
+    },
+    "tokens": {
+      "prompt_tokens": 33291,
+      "completion_tokens": 408,
+      "total_tokens": 33699
+    },
+    "usage_complete": true,
+    "generation_seconds": 20.75188930495642,
+    "external_model_api_cost_usd": 0,
+    "gpu_cost_usd": null
+  },
+  "startup_cost_is_included": true,
+  "baseline_run": false,
+  "source_sha256": {
+    "scripts/__init__.py": "aad5bce0b0dfce649bd36ed600a49619d4394fe6035f0de6753b3a2abfd06489",
+    "scripts/agent.py": "9d50083ce9073b0e25eacf3f64e8ef8465550ca6c366f9c63bf8b053413f3b02",
+    "scripts/agent_model.py": "71970a24e990eec71f93c586179ab09990332ddcb5e53f42bf4c6cd714173ee6",
+    "scripts/agent_tools.py": "db82be5168b29597c475a565d87d029812299efd9442e6d4398ba7d2f0c803fb",
+    "scripts/benchmark_database.py": "b34df29199d3db43a22d0903ce96275069846e05d67aa70c4188c38b0339ad24",
+    "scripts/collaboration_agent.py": "2a3fda2ff5e1a8037ea6bd0abfefe4f079b20c245315254ca42a09ef3d189659",
+    "scripts/collaboration_domain.py": "7341e557cbb78780a73ffb6666a8b55e9e303297e6fea51bff4e63c461d2176a",
+    "scripts/collaboration_evidence.py": "9a3adee3e0e2e2941f5a655c1b5497f6a5dc2478fda5557ce29e9a9a33b82789",
+    "scripts/collaboration_information.py": "dbe06d38a3b4df8e2c3a79e6374ca3dfa7aaa7fbdd9875a3d9e646365a6be366",
+    "scripts/collaboration_legacy.py": "7d1f68793f6496be44e6c68625a329d45a165a833626fb29226670bd1dac31ab",
+    "scripts/collaboration_reply.py": "aa4cdf81bfcba80382a9dc8387ee0c184a6e889ded1a35bc23c8b7c8a62f9a25",
+    "scripts/database_assistance.py": "a43ede0c20a77e80f897fc401e50d9da72dcad7165b40fca2e05500bbcc54567",
+    "scripts/database_evidence.py": "5445b0a28947a7f808abda98202dd6348b790a424d50de973ed348b4e20833be",
+    "scripts/database_investigation.py": "0cc9fd844bc73a4d92c8a62cccd80d6df2fc38a657bbcc883d90ad2e68268104",
+    "scripts/database_task_contract.py": "ecd14c180db773b4c286bd2e9c2374a4a8216eb33067b93724f30dd20461cf67",
+    "scripts/experience_memory.py": "fd158c99800d7dec76c044d90a5fe1393c5177981b15b9f2c2d206b10882de0d",
+    "scripts/fire_memory_conditions.py": "46aefbd022dcfe14973b2b45ff7ded9c0b2b804eb18c58b70b943cfe6352696d",
+    "scripts/local_model_worker.py": "7b54101be38f38ef4988823d7f9c14804981ec5c6ec702417fc1cbce08bad5c2",
+    "scripts/operation_memory.py": "05a70429350241ad0cce3286bfaf52ef228f9a911ee9ec7a502d1caf480208bb",
+    "scripts/replay_database_collaboration.py": "dfd4fbf41816215288b1b7c3fee4179534123c2ff29833fd32e7a1d83a5ebab7"
+  },
+  "terminal_feedback_withheld": true
+}

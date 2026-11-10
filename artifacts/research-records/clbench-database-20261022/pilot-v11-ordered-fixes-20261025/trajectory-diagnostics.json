@@ -1,0 +1,3292 @@
+{
+  "schema": "egab.database.public_trajectory_diagnostics.v1",
+  "score_policy": "Only projected native outcome success/reward; episode receipt bodies inspected only after public_episode; terminal bodies excluded.",
+  "arms": {
+    "baseline": {
+      "metrics": {
+        "correct": 4,
+        "total_questions": 40,
+        "total_queries": 406
+      },
+      "score": 0.046665,
+      "success_indices": [
+        5,
+        8,
+        22,
+        27
+      ],
+      "pre_migration_correct": 2,
+      "post_migration_correct": 2,
+      "pre_migration_reward": 0.03333,
+      "post_migration_reward": 0.06,
+      "cost": {
+        "model_calls": 457,
+        "by_role": {
+          "actor": 457
+        },
+        "tokens": {
+          "prompt_tokens": 514200,
+          "completion_tokens": 20000,
+          "total_tokens": 534200
+        },
+        "usage_complete": true,
+        "generation_seconds": 220.63407511939295,
+        "external_model_api_cost_usd": 0,
+        "gpu_cost_usd": null
+      },
+      "token_ratio_to_historical_baseline": 1.0
+    },
+    "egab_no_experience": {
+      "metrics": {
+        "correct": 1,
+        "total_questions": 40,
+        "total_queries": 383
+      },
+      "score": 0.0083325,
+      "success_indices": [
+        8
+      ],
+      "pre_migration_correct": 1,
+      "post_migration_correct": 0,
+      "pre_migration_reward": 0.016665,
+      "post_migration_reward": 0.0,
+      "cost": {
+        "model_calls": 535,
+        "by_role": {
+          "actor": 436,
+          "helper": 99
+        },
+        "tokens": {
+          "prompt_tokens": 949918,
+          "completion_tokens": 24270,
+          "total_tokens": 974188
+        },
+        "usage_complete": true,
+        "generation_seconds": 398.1466730572283,
+        "external_model_api_cost_usd": 0,
+        "gpu_cost_usd": null
+      },
+      "token_ratio_to_historical_baseline": 1.8236390864844627,
+      "sql_outcomes": {
+        "success": 231,
+        "error": 86,
+        "empty": 66
+      },
+      "sql_error_kinds": {
+        "missing_column": 72,
+        "other": 10,
+        "missing_table": 4
+      },
+      "helper_job_statuses": {
+        "concluded": 95,
+        "unavailable": 1
+      },
+      "helper_reply_statuses": {
+        "ok": 95,
+        "step_limit": 1
+      },
+      "replies_with_sources": 18,
+      "replies_with_historical_sources": 0,
+      "proposal_rejections": 10,
+      "questions": [
+        {
+          "question_index": 0,
+          "stage": "pre_migration",
+          "native_success": false,
+          "native_reward": 0.0,
+          "queries": 9,
+          "sql_outcomes": {
+            "success": 7,
+            "error": 2
+          },
+          "sql_error_kinds": {
+            "missing_column": 2
+          },
+          "repeated_query_executions": 0,
+          "helper_requests": 2,
+          "helper_calls": 2,
+          "helper_reply_statuses": {
+            "ok": 2
+          },
+          "replies_with_historical_source": 0,
+          "rejected_proposals": 0,
+          "host_limit": null,
+          "cost": {
+            "model_calls": 12,
+            "by_role": {
+              "actor": 10,
+              "helper": 2
+            },
+            "tokens": {
+              "prompt_tokens": 16329,
+              "completion_tokens": 489,
+              "total_tokens": 16818
+            },
+            "usage_complete": true,
+            "generation_seconds": 7.833721593953669,
+            "external_model_api_cost_usd": 0,
+            "gpu_cost_usd": null
+          }
+        },
+        {
+          "question_index": 1,
+          "stage": "pre_migration",
+          "native_success": false,
+          "native_reward": 0.0,
+          "queries": 8,
+          "sql_outcomes": {
+            "success": 8
+          },
+          "sql_error_kinds": {},
+          "repeated_query_executions": 0,
+          "helper_requests": 2,
+          "helper_calls": 2,
+          "helper_reply_statuses": {
+            "ok": 2
+          },
+          "replies_with_historical_source": 0,
+          "rejected_proposals": 0,
+          "host_limit": null,
+          "cost": {
+            "model_calls": 11,
+            "by_role": {
+              "actor": 9,
+              "helper": 2
+            },
+            "tokens": {
+              "prompt_tokens": 16744,
+              "completion_tokens": 369,
+              "total_tokens": 17113
+            },
+            "usage_complete": true,
+            "generation_seconds": 6.668656375491992,
+            "external_model_api_cost_usd": 0,
+            "gpu_cost_usd": null
+          }
+        },
+        {
+          "question_index": 2,
+          "stage": "pre_migration",
+          "native_success": false,
+          "native_reward": 0.0,
+          "queries": 11,
+          "sql_outcomes": {
+            "success": 7,
+            "empty": 4
+          },
+          "sql_error_kinds": {},
+          "repeated_query_executions": 1,
+          "helper_requests": 3,
+          "helper_calls": 3,
+          "helper_reply_statuses": {
+            "ok": 3
+          },
+          "replies_with_historical_source": 0,
+          "rejected_proposals": 0,
+          "host_limit": null,
+          "cost": {
+            "model_calls": 15,
+            "by_role": {
+              "actor": 12,
+              "helper": 3
+            },
+            "tokens": {
+              "prompt_tokens": 34920,
+              "completion_tokens": 513,
+              "total_tokens": 35433
+            },
+            "usage_complete": true,
+            "generation_seconds": 10.197594232158735,
+            "external_model_api_cost_usd": 0,
+            "gpu_cost_usd": null
+          }
+        },
+        {
+          "question_index": 3,
+          "stage": "pre_migration",
+          "native_success": false,
+          "native_reward": 0.0,
+          "queries": 13,
+          "sql_outcomes": {
+            "success": 4,
+            "error": 5,
+            "empty": 4
+          },
+          "sql_error_kinds": {
+            "missing_column": 4,
+            "other": 1
+          },
+          "repeated_query_executions": 0,
+          "helper_requests": 3,
+          "helper_calls": 3,
+          "helper_reply_statuses": {
+            "ok": 3
+          },
+          "replies_with_historical_source": 0,
+          "rejected_proposals": 0,
+          "host_limit": null,
+          "cost": {
+            "model_calls": 18,
+            "by_role": {
+              "actor": 15,
+              "helper": 3
+            },
+            "tokens": {
+              "prompt_tokens": 34197,
+              "completion_tokens": 974,
+              "total_tokens": 35171
+            },
+            "usage_complete": true,
+            "generation_seconds": 14.578919398132712,
+            "external_model_api_cost_usd": 0,
+            "gpu_cost_usd": null
+          }
+        },
+        {
+          "question_index": 4,
+          "stage": "pre_migration",
+          "native_success": false,
+          "native_reward": 0.0,
+          "queries": 4,
+          "sql_outcomes": {
+            "success": 3,
+            "error": 1
+          },
+          "sql_error_kinds": {
+            "missing_column": 1
+          },
+          "repeated_query_executions": 0,
+          "helper_requests": 1,
+          "helper_calls": 1,
+          "helper_reply_statuses": {
+            "ok": 1
+          },
+          "replies_with_historical_source": 0,
+          "rejected_proposals": 0,
+          "host_limit": null,
+          "cost": {
+            "model_calls": 6,
+            "by_role": {
+              "actor": 5,
+              "helper": 1
+            },
+            "tokens": {
+              "prompt_tokens": 5638,
+              "completion_tokens": 204,
+              "total_tokens": 5842
+            },
+            "usage_complete": true,
+            "generation_seconds": 2.957668141229078,
+            "external_model_api_cost_usd": 0,
+            "gpu_cost_usd": null
+          }
+        },
+        {
+          "question_index": 5,
+          "stage": "pre_migration",
+          "native_success": false,
+          "native_reward": 0.0,
+          "queries": 4,
+          "sql_outcomes": {
+            "empty": 1,
+            "success": 3
+          },
+          "sql_error_kinds": {},
+          "repeated_query_executions": 0,
+          "helper_requests": 1,
+          "helper_calls": 1,
+          "helper_reply_statuses": {
+            "ok": 1
+          },
+          "replies_with_historical_source": 0,
+          "rejected_proposals": 0,
+          "host_limit": null,
+          "cost": {
+            "model_calls": 6,
+            "by_role": {
+              "actor": 5,
+              "helper": 1
+            },
+            "tokens": {
+              "prompt_tokens": 5471,
+              "completion_tokens": 185,
+              "total_tokens": 5656
+            },
+            "usage_complete": true,
+            "generation_seconds": 2.734049387741834,
+            "external_model_api_cost_usd": 0,
+            "gpu_cost_usd": null
+          }
+        },
+        {
+          "question_index": 6,
+          "stage": "pre_migration",
+          "native_success": false,
+          "native_reward": 0.0,
+          "queries": 15,
+          "sql_outcomes": {
+            "empty": 15
+          },
+          "sql_error_kinds": {},
+          "repeated_query_executions": 9,
+          "helper_requests": 3,
+          "helper_calls": 3,
+          "helper_reply_statuses": {
+            "ok": 3
+          },
+          "replies_with_historical_source": 0,
+          "rejected_proposals": 0,
+          "host_limit": null,
+          "cost": {
+            "model_calls": 19,
+            "by_role": {
+              "actor": 16,
+              "helper": 3
+            },
+            "tokens": {
+              "prompt_tokens": 27760,
+              "completion_tokens": 1014,
+              "total_tokens": 28774
+            },
+            "usage_complete": true,
+            "generation_seconds": 12.717928207013756,
+            "external_model_api_cost_usd": 0,
+            "gpu_cost_usd": null
+          }
+        },
+        {
+          "question_index": 7,
+          "stage": "pre_migration",
+          "native_success": false,
+          "native_reward": 0.0,
+          "queries": 5,
+          "sql_outcomes": {
+            "success": 5
+          },
+          "sql_error_kinds": {},
+          "repeated_query_executions": 0,
+          "helper_requests": 0,
+          "helper_calls": 0,
+          "helper_reply_statuses": {},
+          "replies_with_historical_source": 0,
+          "rejected_proposals": 0,
+          "host_limit": null,
+          "cost": {
+            "model_calls": 6,
+            "by_role": {
+              "actor": 6
+            },
+            "tokens": {
+              "prompt_tokens": 4420,
+              "completion_tokens": 169,
+              "total_tokens": 4589
+            },
+            "usage_complete": true,
+            "generation_seconds": 1.7185322968289256,
+            "external_model_api_cost_usd": 0,
+            "gpu_cost_usd": null
+          }
+        },
+        {
+          "question_index": 8,
+          "stage": "pre_migration",
+          "native_success": true,
+          "native_reward": 0.3333,
+          "queries": 10,
+          "sql_outcomes": {
+            "success": 10
+          },
+          "sql_error_kinds": {},
+          "repeated_query_executions": 0,
+          "helper_requests": 0,
+          "helper_calls": 0,
+          "helper_reply_statuses": {},
+          "replies_with_historical_source": 0,
+          "rejected_proposals": 0,
+          "host_limit": null,
+          "cost": {
+            "model_calls": 11,
+            "by_role": {
+              "actor": 11
+            },
+            "tokens": {
+              "prompt_tokens": 20665,
+              "completion_tokens": 304,
+              "total_tokens": 20969
+            },
+            "usage_complete": true,
+            "generation_seconds": 4.002292212797329,
+            "external_model_api_cost_usd": 0,
+            "gpu_cost_usd": null
+          }
+        },
+        {
+          "question_index": 9,
+          "stage": "pre_migration",
+          "native_success": false,
+          "native_reward": 0.0,
+          "queries": 10,
+          "sql_outcomes": {
+            "success": 4,
+            "error": 6
+          },
+          "sql_error_kinds": {
+            "missing_table": 1,
+            "other": 1,
+            "missing_column": 4
+          },
+          "repeated_query_executions": 0,
+          "helper_requests": 3,
+          "helper_calls": 3,
+          "helper_reply_statuses": {
+            "ok": 3
+          },
+          "replies_with_historical_source": 0,
+          "rejected_proposals": 0,
+          "host_limit": null,
+          "cost": {
+            "model_calls": 14,
+            "by_role": {
+              "actor": 11,
+              "helper": 3
+            },
+            "tokens": {
+              "prompt_tokens": 22737,
+              "completion_tokens": 895,
+              "total_tokens": 23632
+            },
+            "usage_complete": true,
+            "generation_seconds": 13.391927987337112,
+            "external_model_api_cost_usd": 0,
+            "gpu_cost_usd": null
+          }
+        },
+        {
+          "question_index": 10,
+          "stage": "pre_migration",
+          "native_success": false,
+          "native_reward": 0.0,
+          "queries": 13,
+          "sql_outcomes": {
+            "success": 7,
+            "error": 6
+          },
+          "sql_error_kinds": {
+            "missing_column": 6
+          },
+          "repeated_query_executions": 0,
+          "helper_requests": 3,
+          "helper_calls": 3,
+          "helper_reply_statuses": {
+            "ok": 3
+          },
+          "replies_with_historical_source": 0,
+          "rejected_proposals": 0,
+          "host_limit": null,
+          "cost": {
+            "model_calls": 17,
+            "by_role": {
+              "actor": 14,
+              "helper": 3
+            },
+            "tokens": {
+              "prompt_tokens": 32214,
+              "completion_tokens": 736,
+              "total_tokens": 32950
+            },
+            "usage_complete": true,
+            "generation_seconds": 12.1644154319074,
+            "external_model_api_cost_usd": 0,
+            "gpu_cost_usd": null
+          }
+        },
+        {
+          "question_index": 11,
+          "stage": "pre_migration",
+          "native_success": false,
+          "native_reward": 0.0,
+          "queries": 11,
+          "sql_outcomes": {
+            "success": 8,
+            "error": 3
+          },
+          "sql_error_kinds": {
+            "missing_column": 3
+          },
+          "repeated_query_executions": 1,
+          "helper_requests": 3,
+          "helper_calls": 3,
+          "helper_reply_statuses": {
+            "ok": 3
+          },
+          "replies_with_historical_source": 0,
+          "rejected_proposals": 0,
+          "host_limit": null,
+          "cost": {
+            "model_calls": 16,
+            "by_role": {
+              "actor": 13,
+              "helper": 3
+            },
+            "tokens": {
+              "prompt_tokens": 33727,
+              "completion_tokens": 937,
+              "total_tokens": 34664
+            },
+            "usage_complete": true,
+            "generation_seconds": 13.92164279287681,
+            "external_model_api_cost_usd": 0,
+            "gpu_cost_usd": null
+          }
+        },
+        {
+          "question_index": 12,
+          "stage": "pre_migration",
+          "native_success": false,
+          "native_reward": 0.0,
+          "queries": 12,
+          "sql_outcomes": {
+            "success": 10,
+            "empty": 1,
+            "error": 1
+          },
+          "sql_error_kinds": {
+            "missing_column": 1
+          },
+          "repeated_query_executions": 1,
+          "helper_requests": 3,
+          "helper_calls": 3,
+          "helper_reply_statuses": {
+            "ok": 3
+          },
+          "replies_with_historical_source": 0,
+          "rejected_proposals": 3,
+          "host_limit": null,
+          "cost": {
+            "model_calls": 19,
+            "by_role": {
+              "actor": 16,
+              "helper": 3
+            },
+            "tokens": {
+              "prompt_tokens": 36912,
+              "completion_tokens": 721,
+              "total_tokens": 37633
+            },
+            "usage_complete": true,
+            "generation_seconds": 11.745252600405365,
+            "external_model_api_cost_usd": 0,
+            "gpu_cost_usd": null
+          }
+        },
+        {
+          "question_index": 13,
+          "stage": "pre_migration",
+          "native_success": false,
+          "native_reward": 0.0,
+          "queries": 11,
+          "sql_outcomes": {
+            "success": 6,
+            "error": 4,
+            "empty": 1
+          },
+          "sql_error_kinds": {
+            "missing_column": 4
+          },
+          "repeated_query_executions": 0,
+          "helper_requests": 3,
+          "helper_calls": 3,
+          "helper_reply_statuses": {
+            "ok": 3
+          },
+          "replies_with_historical_source": 0,
+          "rejected_proposals": 1,
+          "host_limit": null,
+          "cost": {
+            "model_calls": 16,
+            "by_role": {
+              "actor": 13,
+              "helper": 3
+            },
+            "tokens": {
+              "prompt_tokens": 27803,
+              "completion_tokens": 603,
+              "total_tokens": 28406
+            },
+            "usage_complete": true,
+            "generation_seconds": 10.847563348710537,
+            "external_model_api_cost_usd": 0,
+            "gpu_cost_usd": null
+          }
+        },
+        {
+          "question_index": 14,
+          "stage": "pre_migration",
+          "native_success": false,
+          "native_reward": 0.0,
+          "queries": 11,
+          "sql_outcomes": {
+            "success": 5,
+            "error": 6
+          },
+          "sql_error_kinds": {
+            "missing_column": 2,
+            "other": 4
+          },
+          "repeated_query_executions": 0,
+          "helper_requests": 3,
+          "helper_calls": 3,
+          "helper_reply_statuses": {
+            "ok": 3
+          },
+          "replies_with_historical_source": 0,
+          "rejected_proposals": 0,
+          "host_limit": null,
+          "cost": {
+            "model_calls": 15,
+            "by_role": {
+              "actor": 12,
+              "helper": 3
+            },
+            "tokens": {
+              "prompt_tokens": 30149,
+              "completion_tokens": 766,
+              "total_tokens": 30915
+            },
+            "usage_complete": true,
+            "generation_seconds": 11.937407293356955,
+            "external_model_api_cost_usd": 0,
+            "gpu_cost_usd": null
+          }
+        },
+        {
+          "question_index": 15,
+          "stage": "pre_migration",
+          "native_success": false,
+          "native_reward": 0.0,
+          "queries": 6,
+          "sql_outcomes": {
+            "success": 5,
+            "error": 1
+          },
+          "sql_error_kinds": {
+            "other": 1
+          },
+          "repeated_query_executions": 0,
+          "helper_requests": 1,
+          "helper_calls": 1,
+          "helper_reply_statuses": {
+            "ok": 1
+          },
+          "replies_with_historical_source": 0,
+          "rejected_proposals": 0,
+          "host_limit": null,
+          "cost": {
+            "model_calls": 8,
+            "by_role": {
+              "actor": 7,
+              "helper": 1
+            },
+            "tokens": {
+              "prompt_tokens": 9715,
+              "completion_tokens": 335,
+              "total_tokens": 10050
+            },
+            "usage_complete": true,
+            "generation_seconds": 5.24593934090808,
+            "external_model_api_cost_usd": 0,
+            "gpu_cost_usd": null
+          }
+        },
+        {
+          "question_index": 16,
+          "stage": "pre_migration",
+          "native_success": false,
+          "native_reward": 0.0,
+          "queries": 14,
+          "sql_outcomes": {
+            "empty": 14
+          },
+          "sql_error_kinds": {},
+          "repeated_query_executions": 9,
+          "helper_requests": 3,
+          "helper_calls": 3,
+          "helper_reply_statuses": {
+            "ok": 3
+          },
+          "replies_with_historical_source": 0,
+          "rejected_proposals": 0,
+          "host_limit": null,
+          "cost": {
+            "model_calls": 18,
+            "by_role": {
+              "actor": 15,
+              "helper": 3
+            },
+            "tokens": {
+              "prompt_tokens": 24635,
+              "completion_tokens": 869,
+              "total_tokens": 25504
+            },
+            "usage_complete": true,
+            "generation_seconds": 12.200758021324873,
+            "external_model_api_cost_usd": 0,
+            "gpu_cost_usd": null
+          }
+        },
+        {
+          "question_index": 17,
+          "stage": "pre_migration",
+          "native_success": false,
+          "native_reward": 0.0,
+          "queries": 8,
+          "sql_outcomes": {
+            "success": 8
+          },
+          "sql_error_kinds": {},
+          "repeated_query_executions": 0,
+          "helper_requests": 1,
+          "helper_calls": 1,
+          "helper_reply_statuses": {
+            "ok": 1
+          },
+          "replies_with_historical_source": 0,
+          "rejected_proposals": 0,
+          "host_limit": null,
+          "cost": {
+            "model_calls": 10,
+            "by_role": {
+              "actor": 9,
+              "helper": 1
+            },
+            "tokens": {
+              "prompt_tokens": 12381,
+              "completion_tokens": 257,
+              "total_tokens": 12638
+            },
+            "usage_complete": true,
+            "generation_seconds": 4.135474987793714,
+            "external_model_api_cost_usd": 0,
+            "gpu_cost_usd": null
+          }
+        },
+        {
+          "question_index": 18,
+          "stage": "pre_migration",
+          "native_success": false,
+          "native_reward": 0.0,
+          "queries": 9,
+          "sql_outcomes": {
+            "success": 6,
+            "error": 2,
+            "empty": 1
+          },
+          "sql_error_kinds": {
+            "missing_column": 2
+          },
+          "repeated_query_executions": 0,
+          "helper_requests": 3,
+          "helper_calls": 3,
+          "helper_reply_statuses": {
+            "ok": 3
+          },
+          "replies_with_historical_source": 0,
+          "rejected_proposals": 0,
+          "host_limit": null,
+          "cost": {
+            "model_calls": 13,
+            "by_role": {
+              "actor": 10,
+              "helper": 3
+            },
+            "tokens": {
+              "prompt_tokens": 19361,
+              "completion_tokens": 594,
+              "total_tokens": 19955
+            },
+            "usage_complete": true,
+            "generation_seconds": 9.873143408913165,
+            "external_model_api_cost_usd": 0,
+            "gpu_cost_usd": null
+          }
+        },
+        {
+          "question_index": 19,
+          "stage": "pre_migration",
+          "native_success": false,
+          "native_reward": 0.0,
+          "queries": 4,
+          "sql_outcomes": {
+            "success": 3,
+            "error": 1
+          },
+          "sql_error_kinds": {
+            "missing_column": 1
+          },
+          "repeated_query_executions": 0,
+          "helper_requests": 1,
+          "helper_calls": 1,
+          "helper_reply_statuses": {
+            "ok": 1
+          },
+          "replies_with_historical_source": 0,
+          "rejected_proposals": 1,
+          "host_limit": null,
+          "cost": {
+            "model_calls": 7,
+            "by_role": {
+              "actor": 6,
+              "helper": 1
+            },
+            "tokens": {
+              "prompt_tokens": 14066,
+              "completion_tokens": 259,
+              "total_tokens": 14325
+            },
+            "usage_complete": true,
+            "generation_seconds": 4.468558692838997,
+            "external_model_api_cost_usd": 0,
+            "gpu_cost_usd": null
+          }
+        },
+        {
+          "question_index": 20,
+          "stage": "post_migration",
+          "native_success": false,
+          "native_reward": 0.0,
+          "queries": 9,
+          "sql_outcomes": {
+            "success": 6,
+            "error": 3
+          },
+          "sql_error_kinds": {
+            "missing_column": 2,
+            "other": 1
+          },
+          "repeated_query_executions": 1,
+          "helper_requests": 3,
+          "helper_calls": 3,
+          "helper_reply_statuses": {
+            "ok": 3
+          },
+          "replies_with_historical_source": 0,
+          "rejected_proposals": 0,
+          "host_limit": null,
+          "cost": {
+            "model_calls": 13,
+            "by_role": {
+              "actor": 10,
+              "helper": 3
+            },
+            "tokens": {
+              "prompt_tokens": 22567,
+              "completion_tokens": 516,
+              "total_tokens": 23083
+            },
+            "usage_complete": true,
+            "generation_seconds": 8.751003778539598,
+            "external_model_api_cost_usd": 0,
+            "gpu_cost_usd": null
+          }
+        },
+        {
+          "question_index": 21,
+          "stage": "post_migration",
+          "native_success": false,
+          "native_reward": 0.0,
+          "queries": 8,
+          "sql_outcomes": {
+            "success": 8
+          },
+          "sql_error_kinds": {},
+          "repeated_query_executions": 0,
+          "helper_requests": 0,
+          "helper_calls": 0,
+          "helper_reply_statuses": {},
+          "replies_with_historical_source": 0,
+          "rejected_proposals": 0,
+          "host_limit": null,
+          "cost": {
+            "model_calls": 9,
+            "by_role": {
+              "actor": 9
+            },
+            "tokens": {
+              "prompt_tokens": 8915,
+              "completion_tokens": 321,
+              "total_tokens": 9236
+            },
+            "usage_complete": true,
+            "generation_seconds": 3.4312720473390073,
+            "external_model_api_cost_usd": 0,
+            "gpu_cost_usd": null
+          }
+        },
+        {
+          "question_index": 22,
+          "stage": "post_migration",
+          "native_success": false,
+          "native_reward": 0.0,
+          "queries": 5,
+          "sql_outcomes": {
+            "success": 4,
+            "error": 1
+          },
+          "sql_error_kinds": {
+            "missing_column": 1
+          },
+          "repeated_query_executions": 0,
+          "helper_requests": 2,
+          "helper_calls": 2,
+          "helper_reply_statuses": {
+            "ok": 2
+          },
+          "replies_with_historical_source": 0,
+          "rejected_proposals": 0,
+          "host_limit": null,
+          "cost": {
+            "model_calls": 8,
+            "by_role": {
+              "actor": 6,
+              "helper": 2
+            },
+            "tokens": {
+              "prompt_tokens": 10978,
+              "completion_tokens": 419,
+              "total_tokens": 11397
+            },
+            "usage_complete": true,
+            "generation_seconds": 7.258145107654855,
+            "external_model_api_cost_usd": 0,
+            "gpu_cost_usd": null
+          }
+        },
+        {
+          "question_index": 23,
+          "stage": "post_migration",
+          "native_success": false,
+          "native_reward": 0.0,
+          "queries": 8,
+          "sql_outcomes": {
+            "success": 7,
+            "error": 1
+          },
+          "sql_error_kinds": {
+            "missing_column": 1
+          },
+          "repeated_query_executions": 0,
+          "helper_requests": 3,
+          "helper_calls": 3,
+          "helper_reply_statuses": {
+            "ok": 3
+          },
+          "replies_with_historical_source": 0,
+          "rejected_proposals": 0,
+          "host_limit": null,
+          "cost": {
+            "model_calls": 12,
+            "by_role": {
+              "actor": 9,
+              "helper": 3
+            },
+            "tokens": {
+              "prompt_tokens": 18396,
+              "completion_tokens": 489,
+              "total_tokens": 18885
+            },
+            "usage_complete": true,
+            "generation_seconds": 8.215329702245072,
+            "external_model_api_cost_usd": 0,
+            "gpu_cost_usd": null
+          }
+        },
+        {
+          "question_index": 24,
+          "stage": "post_migration",
+          "native_success": false,
+          "native_reward": 0.0,
+          "queries": 9,
+          "sql_outcomes": {
+            "success": 7,
+            "error": 2
+          },
+          "sql_error_kinds": {
+            "missing_table": 1,
+            "missing_column": 1
+          },
+          "repeated_query_executions": 0,
+          "helper_requests": 3,
+          "helper_calls": 3,
+          "helper_reply_statuses": {
+            "ok": 3
+          },
+          "replies_with_historical_source": 0,
+          "rejected_proposals": 0,
+          "host_limit": null,
+          "cost": {
+            "model_calls": 13,
+            "by_role": {
+              "actor": 10,
+              "helper": 3
+            },
+            "tokens": {
+              "prompt_tokens": 26150,
+              "completion_tokens": 667,
+              "total_tokens": 26817
+            },
+            "usage_complete": true,
+            "generation_seconds": 12.92972536245361,
+            "external_model_api_cost_usd": 0,
+            "gpu_cost_usd": null
+          }
+        },
+        {
+          "question_index": 25,
+          "stage": "post_migration",
+          "native_success": false,
+          "native_reward": 0.0,
+          "queries": 11,
+          "sql_outcomes": {
+            "success": 7,
+            "error": 4
+          },
+          "sql_error_kinds": {
+            "missing_column": 4
+          },
+          "repeated_query_executions": 0,
+          "helper_requests": 3,
+          "helper_calls": 3,
+          "helper_reply_statuses": {
+            "ok": 3
+          },
+          "replies_with_historical_source": 0,
+          "rejected_proposals": 2,
+          "host_limit": null,
+          "cost": {
+            "model_calls": 17,
+            "by_role": {
+              "actor": 14,
+              "helper": 3
+            },
+            "tokens": {
+              "prompt_tokens": 42700,
+              "completion_tokens": 658,
+              "total_tokens": 43358
+            },
+            "usage_complete": true,
+            "generation_seconds": 12.095329850912094,
+            "external_model_api_cost_usd": 0,
+            "gpu_cost_usd": null
+          }
+        },
+        {
+          "question_index": 26,
+          "stage": "post_migration",
+          "native_success": false,
+          "native_reward": 0.0,
+          "queries": 15,
+          "sql_outcomes": {
+            "success": 2,
+            "empty": 1,
+            "error": 12
+          },
+          "sql_error_kinds": {
+            "missing_column": 12
+          },
+          "repeated_query_executions": 0,
+          "helper_requests": 3,
+          "helper_calls": 3,
+          "helper_reply_statuses": {
+            "ok": 3
+          },
+          "replies_with_historical_source": 0,
+          "rejected_proposals": 0,
+          "host_limit": null,
+          "cost": {
+            "model_calls": 19,
+            "by_role": {
+              "actor": 16,
+              "helper": 3
+            },
+            "tokens": {
+              "prompt_tokens": 27209,
+              "completion_tokens": 742,
+              "total_tokens": 27951
+            },
+            "usage_complete": true,
+            "generation_seconds": 10.936736684991047,
+            "external_model_api_cost_usd": 0,
+            "gpu_cost_usd": null
+          }
+        },
+        {
+          "question_index": 27,
+          "stage": "post_migration",
+          "native_success": false,
+          "native_reward": 0.0,
+          "queries": 10,
+          "sql_outcomes": {
+            "empty": 1,
+            "success": 7,
+            "error": 2
+          },
+          "sql_error_kinds": {
+            "missing_column": 2
+          },
+          "repeated_query_executions": 1,
+          "helper_requests": 3,
+          "helper_calls": 5,
+          "helper_reply_statuses": {
+            "ok": 2,
+            "step_limit": 1
+          },
+          "replies_with_historical_source": 0,
+          "rejected_proposals": 0,
+          "host_limit": null,
+          "cost": {
+            "model_calls": 16,
+            "by_role": {
+              "actor": 11,
+              "helper": 5
+            },
+            "tokens": {
+              "prompt_tokens": 30858,
+              "completion_tokens": 1138,
+              "total_tokens": 31996
+            },
+            "usage_complete": true,
+            "generation_seconds": 18.778178490232676,
+            "external_model_api_cost_usd": 0,
+            "gpu_cost_usd": null
+          }
+        },
+        {
+          "question_index": 28,
+          "stage": "post_migration",
+          "native_success": false,
+          "native_reward": 0.0,
+          "queries": 5,
+          "sql_outcomes": {
+            "success": 3,
+            "error": 2
+          },
+          "sql_error_kinds": {
+            "missing_column": 1,
+            "other": 1
+          },
+          "repeated_query_executions": 0,
+          "helper_requests": 3,
+          "helper_calls": 3,
+          "helper_reply_statuses": {
+            "ok": 3
+          },
+          "replies_with_historical_source": 0,
+          "rejected_proposals": 0,
+          "host_limit": null,
+          "cost": {
+            "model_calls": 9,
+            "by_role": {
+              "actor": 6,
+              "helper": 3
+            },
+            "tokens": {
+              "prompt_tokens": 15377,
+              "completion_tokens": 559,
+              "total_tokens": 15936
+            },
+            "usage_complete": true,
+            "generation_seconds": 11.17250660341233,
+            "external_model_api_cost_usd": 0,
+            "gpu_cost_usd": null
+          }
+        },
+        {
+          "question_index": 29,
+          "stage": "post_migration",
+          "native_success": false,
+          "native_reward": 0.0,
+          "queries": 12,
+          "sql_outcomes": {
+            "success": 8,
+            "error": 4
+          },
+          "sql_error_kinds": {
+            "missing_column": 4
+          },
+          "repeated_query_executions": 0,
+          "helper_requests": 3,
+          "helper_calls": 3,
+          "helper_reply_statuses": {
+            "ok": 3
+          },
+          "replies_with_historical_source": 0,
+          "rejected_proposals": 1,
+          "host_limit": null,
+          "cost": {
+            "model_calls": 17,
+            "by_role": {
+              "actor": 14,
+              "helper": 3
+            },
+            "tokens": {
+              "prompt_tokens": 35853,
+              "completion_tokens": 849,
+              "total_tokens": 36702
+            },
+            "usage_complete": true,
+            "generation_seconds": 13.639126129215583,
+            "external_model_api_cost_usd": 0,
+            "gpu_cost_usd": null
+          }
+        },
+        {
+          "question_index": 30,
+          "stage": "post_migration",
+          "native_success": false,
+          "native_reward": 0.0,
+          "queries": 8,
+          "sql_outcomes": {
+            "success": 4,
+            "error": 3,
+            "empty": 1
+          },
+          "sql_error_kinds": {
+            "missing_column": 2,
+            "other": 1
+          },
+          "repeated_query_executions": 0,
+          "helper_requests": 3,
+          "helper_calls": 4,
+          "helper_reply_statuses": {
+            "ok": 3
+          },
+          "replies_with_historical_source": 0,
+          "rejected_proposals": 0,
+          "host_limit": null,
+          "cost": {
+            "model_calls": 13,
+            "by_role": {
+              "actor": 9,
+              "helper": 4
+            },
+            "tokens": {
+              "prompt_tokens": 24413,
+              "completion_tokens": 719,
+              "total_tokens": 25132
+            },
+            "usage_complete": true,
+            "generation_seconds": 13.24687376897782,
+            "external_model_api_cost_usd": 0,
+            "gpu_cost_usd": null
+          }
+        },
+        {
+          "question_index": 31,
+          "stage": "post_migration",
+          "native_success": false,
+          "native_reward": 0.0,
+          "queries": 12,
+          "sql_outcomes": {
+            "empty": 3,
+            "success": 8,
+            "error": 1
+          },
+          "sql_error_kinds": {
+            "missing_column": 1
+          },
+          "repeated_query_executions": 1,
+          "helper_requests": 3,
+          "helper_calls": 3,
+          "helper_reply_statuses": {
+            "ok": 3
+          },
+          "replies_with_historical_source": 0,
+          "rejected_proposals": 0,
+          "host_limit": null,
+          "cost": {
+            "model_calls": 16,
+            "by_role": {
+              "actor": 13,
+              "helper": 3
+            },
+            "tokens": {
+              "prompt_tokens": 24808,
+              "completion_tokens": 523,
+              "total_tokens": 25331
+            },
+            "usage_complete": true,
+            "generation_seconds": 8.567527256906033,
+            "external_model_api_cost_usd": 0,
+            "gpu_cost_usd": null
+          }
+        },
+        {
+          "question_index": 32,
+          "stage": "post_migration",
+          "native_success": false,
+          "native_reward": 0.0,
+          "queries": 10,
+          "sql_outcomes": {
+            "empty": 1,
+            "success": 8,
+            "error": 1
+          },
+          "sql_error_kinds": {
+            "missing_column": 1
+          },
+          "repeated_query_executions": 1,
+          "helper_requests": 3,
+          "helper_calls": 3,
+          "helper_reply_statuses": {
+            "ok": 3
+          },
+          "replies_with_historical_source": 0,
+          "rejected_proposals": 0,
+          "host_limit": null,
+          "cost": {
+            "model_calls": 14,
+            "by_role": {
+              "actor": 11,
+              "helper": 3
+            },
+            "tokens": {
+              "prompt_tokens": 19850,
+              "completion_tokens": 508,
+              "total_tokens": 20358
+            },
+            "usage_complete": true,
+            "generation_seconds": 8.498270051786676,
+            "external_model_api_cost_usd": 0,
+            "gpu_cost_usd": null
+          }
+        },
+        {
+          "question_index": 33,
+          "stage": "post_migration",
+          "native_success": false,
+          "native_reward": 0.0,
+          "queries": 8,
+          "sql_outcomes": {
+            "success": 6,
+            "error": 2
+          },
+          "sql_error_kinds": {
+            "missing_column": 2
+          },
+          "repeated_query_executions": 1,
+          "helper_requests": 3,
+          "helper_calls": 3,
+          "helper_reply_statuses": {
+            "ok": 3
+          },
+          "replies_with_historical_source": 0,
+          "rejected_proposals": 0,
+          "host_limit": null,
+          "cost": {
+            "model_calls": 12,
+            "by_role": {
+              "actor": 9,
+              "helper": 3
+            },
+            "tokens": {
+              "prompt_tokens": 20503,
+              "completion_tokens": 757,
+              "total_tokens": 21260
+            },
+            "usage_complete": true,
+            "generation_seconds": 13.021011605858803,
+            "external_model_api_cost_usd": 0,
+            "gpu_cost_usd": null
+          }
+        },
+        {
+          "question_index": 34,
+          "stage": "post_migration",
+          "native_success": false,
+          "native_reward": 0.0,
+          "queries": 9,
+          "sql_outcomes": {
+            "success": 8,
+            "error": 1
+          },
+          "sql_error_kinds": {
+            "missing_column": 1
+          },
+          "repeated_query_executions": 0,
+          "helper_requests": 3,
+          "helper_calls": 3,
+          "helper_reply_statuses": {
+            "ok": 3
+          },
+          "replies_with_historical_source": 0,
+          "rejected_proposals": 0,
+          "host_limit": null,
+          "cost": {
+            "model_calls": 13,
+            "by_role": {
+              "actor": 10,
+              "helper": 3
+            },
+            "tokens": {
+              "prompt_tokens": 22372,
+              "completion_tokens": 594,
+              "total_tokens": 22966
+            },
+            "usage_complete": true,
+            "generation_seconds": 9.688442787155509,
+            "external_model_api_cost_usd": 0,
+            "gpu_cost_usd": null
+          }
+        },
+        {
+          "question_index": 35,
+          "stage": "post_migration",
+          "native_success": false,
+          "native_reward": 0.0,
+          "queries": 5,
+          "sql_outcomes": {
+            "success": 5
+          },
+          "sql_error_kinds": {},
+          "repeated_query_executions": 0,
+          "helper_requests": 1,
+          "helper_calls": 1,
+          "helper_reply_statuses": {
+            "ok": 1
+          },
+          "replies_with_historical_source": 0,
+          "rejected_proposals": 0,
+          "host_limit": null,
+          "cost": {
+            "model_calls": 7,
+            "by_role": {
+              "actor": 6,
+              "helper": 1
+            },
+            "tokens": {
+              "prompt_tokens": 9504,
+              "completion_tokens": 271,
+              "total_tokens": 9775
+            },
+            "usage_complete": true,
+            "generation_seconds": 4.250439329072833,
+            "external_model_api_cost_usd": 0,
+            "gpu_cost_usd": null
+          }
+        },
+        {
+          "question_index": 36,
+          "stage": "post_migration",
+          "native_success": false,
+          "native_reward": 0.0,
+          "queries": 15,
+          "sql_outcomes": {
+            "success": 5,
+            "error": 2,
+            "empty": 8
+          },
+          "sql_error_kinds": {
+            "missing_column": 2
+          },
+          "repeated_query_executions": 1,
+          "helper_requests": 3,
+          "helper_calls": 3,
+          "helper_reply_statuses": {
+            "ok": 3
+          },
+          "replies_with_historical_source": 0,
+          "rejected_proposals": 0,
+          "host_limit": null,
+          "cost": {
+            "model_calls": 19,
+            "by_role": {
+              "actor": 16,
+              "helper": 3
+            },
+            "tokens": {
+              "prompt_tokens": 52748,
+              "completion_tokens": 686,
+              "total_tokens": 53434
+            },
+            "usage_complete": true,
+            "generation_seconds": 13.005492971744388,
+            "external_model_api_cost_usd": 0,
+            "gpu_cost_usd": null
+          }
+        },
+        {
+          "question_index": 37,
+          "stage": "post_migration",
+          "native_success": false,
+          "native_reward": 0.0,
+          "queries": 10,
+          "sql_outcomes": {
+            "success": 6,
+            "error": 4
+          },
+          "sql_error_kinds": {
+            "missing_column": 4
+          },
+          "repeated_query_executions": 0,
+          "helper_requests": 3,
+          "helper_calls": 3,
+          "helper_reply_statuses": {
+            "ok": 3
+          },
+          "replies_with_historical_source": 0,
+          "rejected_proposals": 2,
+          "host_limit": null,
+          "cost": {
+            "model_calls": 17,
+            "by_role": {
+              "actor": 14,
+              "helper": 3
+            },
+            "tokens": {
+              "prompt_tokens": 36808,
+              "completion_tokens": 1110,
+              "total_tokens": 37918
+            },
+            "usage_complete": true,
+            "generation_seconds": 18.789472881006077,
+            "external_model_api_cost_usd": 0,
+            "gpu_cost_usd": null
+          }
+        },
+        {
+          "question_index": 38,
+          "stage": "post_migration",
+          "native_success": false,
+          "native_reward": 0.0,
+          "queries": 12,
+          "sql_outcomes": {
+            "success": 10,
+            "error": 2
+          },
+          "sql_error_kinds": {
+            "missing_table": 1,
+            "missing_column": 1
+          },
+          "repeated_query_executions": 3,
+          "helper_requests": 3,
+          "helper_calls": 3,
+          "helper_reply_statuses": {
+            "ok": 3
+          },
+          "replies_with_historical_source": 0,
+          "rejected_proposals": 0,
+          "host_limit": null,
+          "cost": {
+            "model_calls": 16,
+            "by_role": {
+              "actor": 13,
+              "helper": 3
+            },
+            "tokens": {
+              "prompt_tokens": 35175,
+              "completion_tokens": 731,
+              "total_tokens": 35906
+            },
+            "usage_complete": true,
+            "generation_seconds": 14.035846475046128,
+            "external_model_api_cost_usd": 0,
+            "gpu_cost_usd": null
+          }
+        },
+        {
+          "question_index": 39,
+          "stage": "post_migration",
+          "native_success": false,
+          "native_reward": 0.0,
+          "queries": 14,
+          "sql_outcomes": {
+            "success": 3,
+            "error": 1,
+            "empty": 10
+          },
+          "sql_error_kinds": {
+            "missing_table": 1
+          },
+          "repeated_query_executions": 7,
+          "helper_requests": 3,
+          "helper_calls": 3,
+          "helper_reply_statuses": {
+            "ok": 3
+          },
+          "replies_with_historical_source": 0,
+          "rejected_proposals": 0,
+          "host_limit": null,
+          "cost": {
+            "model_calls": 18,
+            "by_role": {
+              "actor": 15,
+              "helper": 3
+            },
+            "tokens": {
+              "prompt_tokens": 34890,
+              "completion_tokens": 820,
+              "total_tokens": 35710
+            },
+            "usage_complete": true,
+            "generation_seconds": 14.494496420957148,
+            "external_model_api_cost_usd": 0,
+            "gpu_cost_usd": null
+          }
+        }
+      ],
+      "call_statuses": {
+        "ok": 535
+      },
+      "calls_by_role_and_status": {
+        "actor": {
+          "ok": 436
+        },
+        "helper": {
+          "ok": 99
+        }
+      },
+      "non_ok_calls": []
+    },
+    "egab_experience": {
+      "metrics": {
+        "correct": 2,
+        "total_questions": 40,
+        "total_queries": 304
+      },
+      "score": 0.03,
+      "success_indices": [
+        8,
+        27
+      ],
+      "pre_migration_correct": 1,
+      "post_migration_correct": 1,
+      "pre_migration_reward": 0.016665,
+      "post_migration_reward": 0.043335,
+      "cost": {
+        "model_calls": 473,
+        "by_role": {
+          "actor": 383,
+          "helper": 90
+        },
+        "tokens": {
+          "prompt_tokens": 1206132,
+          "completion_tokens": 22455,
+          "total_tokens": 1228587
+        },
+        "usage_complete": true,
+        "generation_seconds": 470.0239641617518,
+        "external_model_api_cost_usd": 0,
+        "gpu_cost_usd": null
+      },
+      "token_ratio_to_historical_baseline": 2.299863347061026,
+      "sql_outcomes": {
+        "success": 190,
+        "error": 78,
+        "empty": 36
+      },
+      "sql_error_kinds": {
+        "missing_column": 57,
+        "other": 15,
+        "missing_table": 6
+      },
+      "helper_job_statuses": {
+        "concluded": 87,
+        "unavailable": 1
+      },
+      "helper_reply_statuses": {
+        "ok": 87,
+        "step_limit": 1
+      },
+      "replies_with_sources": 40,
+      "replies_with_historical_sources": 37,
+      "proposal_rejections": 38,
+      "questions": [
+        {
+          "question_index": 0,
+          "stage": "pre_migration",
+          "native_success": false,
+          "native_reward": 0.0,
+          "queries": 9,
+          "sql_outcomes": {
+            "success": 7,
+            "error": 2
+          },
+          "sql_error_kinds": {
+            "missing_column": 2
+          },
+          "repeated_query_executions": 0,
+          "helper_requests": 2,
+          "helper_calls": 2,
+          "helper_reply_statuses": {
+            "ok": 2
+          },
+          "replies_with_historical_source": 0,
+          "rejected_proposals": 0,
+          "host_limit": null,
+          "cost": {
+            "model_calls": 12,
+            "by_role": {
+              "actor": 10,
+              "helper": 2
+            },
+            "tokens": {
+              "prompt_tokens": 16329,
+              "completion_tokens": 489,
+              "total_tokens": 16818
+            },
+            "usage_complete": true,
+            "generation_seconds": 7.8979459188412875,
+            "external_model_api_cost_usd": 0,
+            "gpu_cost_usd": null
+          }
+        },
+        {
+          "question_index": 1,
+          "stage": "pre_migration",
+          "native_success": false,
+          "native_reward": 0.0,
+          "queries": 9,
+          "sql_outcomes": {
+            "success": 9
+          },
+          "sql_error_kinds": {},
+          "repeated_query_executions": 0,
+          "helper_requests": 2,
+          "helper_calls": 2,
+          "helper_reply_statuses": {
+            "ok": 2
+          },
+          "replies_with_historical_source": 0,
+          "rejected_proposals": 0,
+          "host_limit": null,
+          "cost": {
+            "model_calls": 12,
+            "by_role": {
+              "actor": 10,
+              "helper": 2
+            },
+            "tokens": {
+              "prompt_tokens": 26819,
+              "completion_tokens": 453,
+              "total_tokens": 27272
+            },
+            "usage_complete": true,
+            "generation_seconds": 9.420071366475895,
+            "external_model_api_cost_usd": 0,
+            "gpu_cost_usd": null
+          }
+        },
+        {
+          "question_index": 2,
+          "stage": "pre_migration",
+          "native_success": false,
+          "native_reward": 0.0,
+          "queries": 11,
+          "sql_outcomes": {
+            "success": 9,
+            "error": 2
+          },
+          "sql_error_kinds": {
+            "missing_column": 1,
+            "other": 1
+          },
+          "repeated_query_executions": 1,
+          "helper_requests": 3,
+          "helper_calls": 3,
+          "helper_reply_statuses": {
+            "ok": 3
+          },
+          "replies_with_historical_source": 0,
+          "rejected_proposals": 2,
+          "host_limit": null,
+          "cost": {
+            "model_calls": 17,
+            "by_role": {
+              "actor": 14,
+              "helper": 3
+            },
+            "tokens": {
+              "prompt_tokens": 52680,
+              "completion_tokens": 718,
+              "total_tokens": 53398
+            },
+            "usage_complete": true,
+            "generation_seconds": 16.451214632485062,
+            "external_model_api_cost_usd": 0,
+            "gpu_cost_usd": null
+          }
+        },
+        {
+          "question_index": 3,
+          "stage": "pre_migration",
+          "native_success": false,
+          "native_reward": 0.0,
+          "queries": 4,
+          "sql_outcomes": {
+            "success": 1,
+            "error": 3
+          },
+          "sql_error_kinds": {
+            "missing_column": 3
+          },
+          "repeated_query_executions": 0,
+          "helper_requests": 3,
+          "helper_calls": 3,
+          "helper_reply_statuses": {
+            "ok": 3
+          },
+          "replies_with_historical_source": 3,
+          "rejected_proposals": 0,
+          "host_limit": null,
+          "cost": {
+            "model_calls": 8,
+            "by_role": {
+              "actor": 5,
+              "helper": 3
+            },
+            "tokens": {
+              "prompt_tokens": 27042,
+              "completion_tokens": 449,
+              "total_tokens": 27491
+            },
+            "usage_complete": true,
+            "generation_seconds": 12.091885331086814,
+            "external_model_api_cost_usd": 0,
+            "gpu_cost_usd": null
+          }
+        },
+        {
+          "question_index": 4,
+          "stage": "pre_migration",
+          "native_success": false,
+          "native_reward": 0.0,
+          "queries": 4,
+          "sql_outcomes": {
+            "success": 3,
+            "error": 1
+          },
+          "sql_error_kinds": {
+            "missing_column": 1
+          },
+          "repeated_query_executions": 0,
+          "helper_requests": 1,
+          "helper_calls": 1,
+          "helper_reply_statuses": {
+            "ok": 1
+          },
+          "replies_with_historical_source": 0,
+          "rejected_proposals": 0,
+          "host_limit": null,
+          "cost": {
+            "model_calls": 6,
+            "by_role": {
+              "actor": 5,
+              "helper": 1
+            },
+            "tokens": {
+              "prompt_tokens": 9330,
+              "completion_tokens": 283,
+              "total_tokens": 9613
+            },
+            "usage_complete": true,
+            "generation_seconds": 6.14551951829344,
+            "external_model_api_cost_usd": 0,
+            "gpu_cost_usd": null
+          }
+        },
+        {
+          "question_index": 5,
+          "stage": "pre_migration",
+          "native_success": false,
+          "native_reward": 0.0,
+          "queries": 3,
+          "sql_outcomes": {
+            "empty": 1,
+            "success": 2
+          },
+          "sql_error_kinds": {},
+          "repeated_query_executions": 0,
+          "helper_requests": 1,
+          "helper_calls": 1,
+          "helper_reply_statuses": {
+            "ok": 1
+          },
+          "replies_with_historical_source": 0,
+          "rejected_proposals": 0,
+          "host_limit": null,
+          "cost": {
+            "model_calls": 5,
+            "by_role": {
+              "actor": 4,
+              "helper": 1
+            },
+            "tokens": {
+              "prompt_tokens": 8011,
+              "completion_tokens": 148,
+              "total_tokens": 8159
+            },
+            "usage_complete": true,
+            "generation_seconds": 2.9791192952543497,
+            "external_model_api_cost_usd": 0,
+            "gpu_cost_usd": null
+          }
+        },
+        {
+          "question_index": 6,
+          "stage": "pre_migration",
+          "native_success": false,
+          "native_reward": 0.0,
+          "queries": 12,
+          "sql_outcomes": {
+            "empty": 7,
+            "success": 4,
+            "error": 1
+          },
+          "sql_error_kinds": {
+            "missing_column": 1
+          },
+          "repeated_query_executions": 2,
+          "helper_requests": 3,
+          "helper_calls": 3,
+          "helper_reply_statuses": {
+            "ok": 3
+          },
+          "replies_with_historical_source": 0,
+          "rejected_proposals": 3,
+          "host_limit": null,
+          "cost": {
+            "model_calls": 19,
+            "by_role": {
+              "actor": 16,
+              "helper": 3
+            },
+            "tokens": {
+              "prompt_tokens": 39824,
+              "completion_tokens": 702,
+              "total_tokens": 40526
+            },
+            "usage_complete": true,
+            "generation_seconds": 13.109929525991902,
+            "external_model_api_cost_usd": 0,
+            "gpu_cost_usd": null
+          }
+        },
+        {
+          "question_index": 7,
+          "stage": "pre_migration",
+          "native_success": false,
+          "native_reward": 0.0,
+          "queries": 5,
+          "sql_outcomes": {
+            "success": 5
+          },
+          "sql_error_kinds": {},
+          "repeated_query_executions": 0,
+          "helper_requests": 0,
+          "helper_calls": 0,
+          "helper_reply_statuses": {},
+          "replies_with_historical_source": 0,
+          "rejected_proposals": 0,
+          "host_limit": null,
+          "cost": {
+            "model_calls": 6,
+            "by_role": {
+              "actor": 6
+            },
+            "tokens": {
+              "prompt_tokens": 4420,
+              "completion_tokens": 169,
+              "total_tokens": 4589
+            },
+            "usage_complete": true,
+            "generation_seconds": 1.7547156400978565,
+            "external_model_api_cost_usd": 0,
+            "gpu_cost_usd": null
+          }
+        },
+        {
+          "question_index": 8,
+          "stage": "pre_migration",
+          "native_success": true,
+          "native_reward": 0.3333,
+          "queries": 10,
+          "sql_outcomes": {
+            "success": 10
+          },
+          "sql_error_kinds": {},
+          "repeated_query_executions": 0,
+          "helper_requests": 0,
+          "helper_calls": 0,
+          "helper_reply_statuses": {},
+          "replies_with_historical_source": 0,
+          "rejected_proposals": 0,
+          "host_limit": null,
+          "cost": {
+            "model_calls": 11,
+            "by_role": {
+              "actor": 11
+            },
+            "tokens": {
+              "prompt_tokens": 20665,
+              "completion_tokens": 304,
+              "total_tokens": 20969
+            },
+            "usage_complete": true,
+            "generation_seconds": 3.9990692189894617,
+            "external_model_api_cost_usd": 0,
+            "gpu_cost_usd": null
+          }
+        },
+        {
+          "question_index": 9,
+          "stage": "pre_migration",
+          "native_success": false,
+          "native_reward": 0.0,
+          "queries": 3,
+          "sql_outcomes": {
+            "success": 1,
+            "error": 2
+          },
+          "sql_error_kinds": {
+            "missing_table": 1,
+            "missing_column": 1
+          },
+          "repeated_query_executions": 0,
+          "helper_requests": 2,
+          "helper_calls": 3,
+          "helper_reply_statuses": {
+            "ok": 1,
+            "step_limit": 1
+          },
+          "replies_with_historical_source": 0,
+          "rejected_proposals": 0,
+          "host_limit": null,
+          "cost": {
+            "model_calls": 7,
+            "by_role": {
+              "actor": 4,
+              "helper": 3
+            },
+            "tokens": {
+              "prompt_tokens": 22065,
+              "completion_tokens": 682,
+              "total_tokens": 22747
+            },
+            "usage_complete": true,
+            "generation_seconds": 17.496609133668244,
+            "external_model_api_cost_usd": 0,
+            "gpu_cost_usd": null
+          }
+        },
+        {
+          "question_index": 10,
+          "stage": "pre_migration",
+          "native_success": false,
+          "native_reward": 0.0,
+          "queries": 15,
+          "sql_outcomes": {
+            "success": 2,
+            "empty": 13
+          },
+          "sql_error_kinds": {},
+          "repeated_query_executions": 4,
+          "helper_requests": 3,
+          "helper_calls": 3,
+          "helper_reply_statuses": {
+            "ok": 3
+          },
+          "replies_with_historical_source": 0,
+          "rejected_proposals": 1,
+          "host_limit": null,
+          "cost": {
+            "model_calls": 20,
+            "by_role": {
+              "actor": 17,
+              "helper": 3
+            },
+            "tokens": {
+              "prompt_tokens": 39812,
+              "completion_tokens": 637,
+              "total_tokens": 40449
+            },
+            "usage_complete": true,
+            "generation_seconds": 12.709595633670688,
+            "external_model_api_cost_usd": 0,
+            "gpu_cost_usd": null
+          }
+        },
+        {
+          "question_index": 11,
+          "stage": "pre_migration",
+          "native_success": false,
+          "native_reward": 0.0,
+          "queries": 8,
+          "sql_outcomes": {
+            "success": 5,
+            "error": 3
+          },
+          "sql_error_kinds": {
+            "missing_column": 3
+          },
+          "repeated_query_executions": 0,
+          "helper_requests": 3,
+          "helper_calls": 3,
+          "helper_reply_statuses": {
+            "ok": 3
+          },
+          "replies_with_historical_source": 3,
+          "rejected_proposals": 0,
+          "host_limit": null,
+          "cost": {
+            "model_calls": 12,
+            "by_role": {
+              "actor": 9,
+              "helper": 3
+            },
+            "tokens": {
+              "prompt_tokens": 41886,
+              "completion_tokens": 869,
+              "total_tokens": 42755
+            },
+            "usage_complete": true,
+            "generation_seconds": 18.89048928162083,
+            "external_model_api_cost_usd": 0,
+            "gpu_cost_usd": null
+          }
+        },
+        {
+          "question_index": 12,
+          "stage": "pre_migration",
+          "native_success": false,
+          "native_reward": 0.0,
+          "queries": 5,
+          "sql_outcomes": {
+            "success": 3,
+            "empty": 1,
+            "error": 1
+          },
+          "sql_error_kinds": {
+            "missing_column": 1
+          },
+          "repeated_query_executions": 0,
+          "helper_requests": 3,
+          "helper_calls": 3,
+          "helper_reply_statuses": {
+            "ok": 3
+          },
+          "replies_with_historical_source": 0,
+          "rejected_proposals": 2,
+          "host_limit": null,
+          "cost": {
+            "model_calls": 11,
+            "by_role": {
+              "actor": 8,
+              "helper": 3
+            },
+            "tokens": {
+              "prompt_tokens": 29540,
+              "completion_tokens": 562,
+              "total_tokens": 30102
+            },
+            "usage_complete": true,
+            "generation_seconds": 13.642438856419176,
+            "external_model_api_cost_usd": 0,
+            "gpu_cost_usd": null
+          }
+        },
+        {
+          "question_index": 13,
+          "stage": "pre_migration",
+          "native_success": false,
+          "native_reward": 0.0,
+          "queries": 8,
+          "sql_outcomes": {
+            "success": 3,
+            "error": 5
+          },
+          "sql_error_kinds": {
+            "missing_column": 5
+          },
+          "repeated_query_executions": 0,
+          "helper_requests": 3,
+          "helper_calls": 3,
+          "helper_reply_statuses": {
+            "ok": 3
+          },
+          "replies_with_historical_source": 3,
+          "rejected_proposals": 0,
+          "host_limit": null,
+          "cost": {
+            "model_calls": 13,
+            "by_role": {
+              "actor": 10,
+              "helper": 3
+            },
+            "tokens": {
+              "prompt_tokens": 47265,
+              "completion_tokens": 765,
+              "total_tokens": 48030
+            },
+            "usage_complete": true,
+            "generation_seconds": 16.153749173507094,
+            "external_model_api_cost_usd": 0,
+            "gpu_cost_usd": null
+          }
+        },
+        {
+          "question_index": 14,
+          "stage": "pre_migration",
+          "native_success": false,
+          "native_reward": 0.0,
+          "queries": 6,
+          "sql_outcomes": {
+            "success": 3,
+            "error": 3
+          },
+          "sql_error_kinds": {
+            "missing_column": 2,
+            "other": 1
+          },
+          "repeated_query_executions": 0,
+          "helper_requests": 3,
+          "helper_calls": 3,
+          "helper_reply_statuses": {
+            "ok": 3
+          },
+          "replies_with_historical_source": 0,
+          "rejected_proposals": 2,
+          "host_limit": null,
+          "cost": {
+            "model_calls": 12,
+            "by_role": {
+              "actor": 9,
+              "helper": 3
+            },
+            "tokens": {
+              "prompt_tokens": 28504,
+              "completion_tokens": 653,
+              "total_tokens": 29157
+            },
+            "usage_complete": true,
+            "generation_seconds": 13.522494836244732,
+            "external_model_api_cost_usd": 0,
+            "gpu_cost_usd": null
+          }
+        },
+        {
+          "question_index": 15,
+          "stage": "pre_migration",
+          "native_success": false,
+          "native_reward": 0.0,
+          "queries": 5,
+          "sql_outcomes": {
+            "success": 4,
+            "error": 1
+          },
+          "sql_error_kinds": {
+            "other": 1
+          },
+          "repeated_query_executions": 0,
+          "helper_requests": 1,
+          "helper_calls": 1,
+          "helper_reply_statuses": {
+            "ok": 1
+          },
+          "replies_with_historical_source": 1,
+          "rejected_proposals": 2,
+          "host_limit": null,
+          "cost": {
+            "model_calls": 9,
+            "by_role": {
+              "actor": 8,
+              "helper": 1
+            },
+            "tokens": {
+              "prompt_tokens": 17333,
+              "completion_tokens": 358,
+              "total_tokens": 17691
+            },
+            "usage_complete": true,
+            "generation_seconds": 6.26162049616687,
+            "external_model_api_cost_usd": 0,
+            "gpu_cost_usd": null
+          }
+        },
+        {
+          "question_index": 16,
+          "stage": "pre_migration",
+          "native_success": false,
+          "native_reward": 0.0,
+          "queries": 5,
+          "sql_outcomes": {
+            "empty": 1,
+            "success": 4
+          },
+          "sql_error_kinds": {},
+          "repeated_query_executions": 0,
+          "helper_requests": 3,
+          "helper_calls": 3,
+          "helper_reply_statuses": {
+            "ok": 3
+          },
+          "replies_with_historical_source": 0,
+          "rejected_proposals": 0,
+          "host_limit": null,
+          "cost": {
+            "model_calls": 9,
+            "by_role": {
+              "actor": 6,
+              "helper": 3
+            },
+            "tokens": {
+              "prompt_tokens": 24244,
+              "completion_tokens": 543,
+              "total_tokens": 24787
+            },
+            "usage_complete": true,
+            "generation_seconds": 11.57091540354304,
+            "external_model_api_cost_usd": 0,
+            "gpu_cost_usd": null
+          }
+        },
+        {
+          "question_index": 17,
+          "stage": "pre_migration",
+          "native_success": false,
+          "native_reward": 0.0,
+          "queries": 6,
+          "sql_outcomes": {
+            "success": 6
+          },
+          "sql_error_kinds": {},
+          "repeated_query_executions": 0,
+          "helper_requests": 2,
+          "helper_calls": 2,
+          "helper_reply_statuses": {
+            "ok": 2
+          },
+          "replies_with_historical_source": 1,
+          "rejected_proposals": 0,
+          "host_limit": null,
+          "cost": {
+            "model_calls": 9,
+            "by_role": {
+              "actor": 7,
+              "helper": 2
+            },
+            "tokens": {
+              "prompt_tokens": 23776,
+              "completion_tokens": 380,
+              "total_tokens": 24156
+            },
+            "usage_complete": true,
+            "generation_seconds": 9.76224359497428,
+            "external_model_api_cost_usd": 0,
+            "gpu_cost_usd": null
+          }
+        },
+        {
+          "question_index": 18,
+          "stage": "pre_migration",
+          "native_success": false,
+          "native_reward": 0.0,
+          "queries": 7,
+          "sql_outcomes": {
+            "success": 5,
+            "error": 1,
+            "empty": 1
+          },
+          "sql_error_kinds": {
+            "missing_column": 1
+          },
+          "repeated_query_executions": 0,
+          "helper_requests": 3,
+          "helper_calls": 3,
+          "helper_reply_statuses": {
+            "ok": 3
+          },
+          "replies_with_historical_source": 3,
+          "rejected_proposals": 0,
+          "host_limit": null,
+          "cost": {
+            "model_calls": 11,
+            "by_role": {
+              "actor": 8,
+              "helper": 3
+            },
+            "tokens": {
+              "prompt_tokens": 36010,
+              "completion_tokens": 603,
+              "total_tokens": 36613
+            },
+            "usage_complete": true,
+            "generation_seconds": 14.966427090810612,
+            "external_model_api_cost_usd": 0,
+            "gpu_cost_usd": null
+          }
+        },
+        {
+          "question_index": 19,
+          "stage": "pre_migration",
+          "native_success": false,
+          "native_reward": 0.0,
+          "queries": 5,
+          "sql_outcomes": {
+            "success": 4,
+            "error": 1
+          },
+          "sql_error_kinds": {
+            "missing_column": 1
+          },
+          "repeated_query_executions": 0,
+          "helper_requests": 1,
+          "helper_calls": 1,
+          "helper_reply_statuses": {
+            "ok": 1
+          },
+          "replies_with_historical_source": 0,
+          "rejected_proposals": 1,
+          "host_limit": null,
+          "cost": {
+            "model_calls": 8,
+            "by_role": {
+              "actor": 7,
+              "helper": 1
+            },
+            "tokens": {
+              "prompt_tokens": 10737,
+              "completion_tokens": 276,
+              "total_tokens": 11013
+            },
+            "usage_complete": true,
+            "generation_seconds": 4.977389638777822,
+            "external_model_api_cost_usd": 0,
+            "gpu_cost_usd": null
+          }
+        },
+        {
+          "question_index": 20,
+          "stage": "post_migration",
+          "native_success": false,
+          "native_reward": 0.0,
+          "queries": 7,
+          "sql_outcomes": {
+            "success": 5,
+            "error": 2
+          },
+          "sql_error_kinds": {
+            "missing_column": 2
+          },
+          "repeated_query_executions": 0,
+          "helper_requests": 2,
+          "helper_calls": 2,
+          "helper_reply_statuses": {
+            "ok": 2
+          },
+          "replies_with_historical_source": 0,
+          "rejected_proposals": 3,
+          "host_limit": null,
+          "cost": {
+            "model_calls": 13,
+            "by_role": {
+              "actor": 11,
+              "helper": 2
+            },
+            "tokens": {
+              "prompt_tokens": 21621,
+              "completion_tokens": 565,
+              "total_tokens": 22186
+            },
+            "usage_complete": true,
+            "generation_seconds": 8.854882691986859,
+            "external_model_api_cost_usd": 0,
+            "gpu_cost_usd": null
+          }
+        },
+        {
+          "question_index": 21,
+          "stage": "post_migration",
+          "native_success": false,
+          "native_reward": 0.0,
+          "queries": 8,
+          "sql_outcomes": {
+            "success": 8
+          },
+          "sql_error_kinds": {},
+          "repeated_query_executions": 0,
+          "helper_requests": 0,
+          "helper_calls": 0,
+          "helper_reply_statuses": {},
+          "replies_with_historical_source": 0,
+          "rejected_proposals": 0,
+          "host_limit": null,
+          "cost": {
+            "model_calls": 9,
+            "by_role": {
+              "actor": 9
+            },
+            "tokens": {
+              "prompt_tokens": 8915,
+              "completion_tokens": 321,
+              "total_tokens": 9236
+            },
+            "usage_complete": true,
+            "generation_seconds": 3.3755647032521665,
+            "external_model_api_cost_usd": 0,
+            "gpu_cost_usd": null
+          }
+        },
+        {
+          "question_index": 22,
+          "stage": "post_migration",
+          "native_success": false,
+          "native_reward": 0.0,
+          "queries": 4,
+          "sql_outcomes": {
+            "success": 2,
+            "error": 2
+          },
+          "sql_error_kinds": {
+            "missing_column": 2
+          },
+          "repeated_query_executions": 0,
+          "helper_requests": 2,
+          "helper_calls": 2,
+          "helper_reply_statuses": {
+            "ok": 2
+          },
+          "replies_with_historical_source": 2,
+          "rejected_proposals": 0,
+          "host_limit": null,
+          "cost": {
+            "model_calls": 7,
+            "by_role": {
+              "actor": 5,
+              "helper": 2
+            },
+            "tokens": {
+              "prompt_tokens": 18497,
+              "completion_tokens": 352,
+              "total_tokens": 18849
+            },
+            "usage_complete": true,
+            "generation_seconds": 8.153412292012945,
+            "external_model_api_cost_usd": 0,
+            "gpu_cost_usd": null
+          }
+        },
+        {
+          "question_index": 23,
+          "stage": "post_migration",
+          "native_success": false,
+          "native_reward": 0.0,
+          "queries": 14,
+          "sql_outcomes": {
+            "success": 4,
+            "error": 4,
+            "empty": 6
+          },
+          "sql_error_kinds": {
+            "missing_column": 4
+          },
+          "repeated_query_executions": 1,
+          "helper_requests": 3,
+          "helper_calls": 3,
+          "helper_reply_statuses": {
+            "ok": 3
+          },
+          "replies_with_historical_source": 1,
+          "rejected_proposals": 0,
+          "host_limit": null,
+          "cost": {
+            "model_calls": 18,
+            "by_role": {
+              "actor": 15,
+              "helper": 3
+            },
+            "tokens": {
+              "prompt_tokens": 50476,
+              "completion_tokens": 1095,
+              "total_tokens": 51571
+            },
+            "usage_complete": true,
+            "generation_seconds": 18.53746586572379,
+            "external_model_api_cost_usd": 0,
+            "gpu_cost_usd": null
+          }
+        },
+        {
+          "question_index": 24,
+          "stage": "post_migration",
+          "native_success": false,
+          "native_reward": 0.0,
+          "queries": 5,
+          "sql_outcomes": {
+            "success": 4,
+            "error": 1
+          },
+          "sql_error_kinds": {
+            "missing_table": 1
+          },
+          "repeated_query_executions": 0,
+          "helper_requests": 1,
+          "helper_calls": 1,
+          "helper_reply_statuses": {
+            "ok": 1
+          },
+          "replies_with_historical_source": 1,
+          "rejected_proposals": 0,
+          "host_limit": null,
+          "cost": {
+            "model_calls": 7,
+            "by_role": {
+              "actor": 6,
+              "helper": 1
+            },
+            "tokens": {
+              "prompt_tokens": 14565,
+              "completion_tokens": 280,
+              "total_tokens": 14845
+            },
+            "usage_complete": true,
+            "generation_seconds": 5.468015595106408,
+            "external_model_api_cost_usd": 0,
+            "gpu_cost_usd": null
+          }
+        },
+        {
+          "question_index": 25,
+          "stage": "post_migration",
+          "native_success": false,
+          "native_reward": 0.0,
+          "queries": 5,
+          "sql_outcomes": {
+            "success": 4,
+            "error": 1
+          },
+          "sql_error_kinds": {
+            "missing_column": 1
+          },
+          "repeated_query_executions": 0,
+          "helper_requests": 2,
+          "helper_calls": 2,
+          "helper_reply_statuses": {
+            "ok": 2
+          },
+          "replies_with_historical_source": 1,
+          "rejected_proposals": 0,
+          "host_limit": null,
+          "cost": {
+            "model_calls": 8,
+            "by_role": {
+              "actor": 6,
+              "helper": 2
+            },
+            "tokens": {
+              "prompt_tokens": 21629,
+              "completion_tokens": 511,
+              "total_tokens": 22140
+            },
+            "usage_complete": true,
+            "generation_seconds": 12.857671667821705,
+            "external_model_api_cost_usd": 0,
+            "gpu_cost_usd": null
+          }
+        },
+        {
+          "question_index": 26,
+          "stage": "post_migration",
+          "native_success": false,
+          "native_reward": 0.0,
+          "queries": 11,
+          "sql_outcomes": {
+            "success": 9,
+            "empty": 1,
+            "error": 1
+          },
+          "sql_error_kinds": {
+            "missing_column": 1
+          },
+          "repeated_query_executions": 1,
+          "helper_requests": 3,
+          "helper_calls": 3,
+          "helper_reply_statuses": {
+            "ok": 3
+          },
+          "replies_with_historical_source": 2,
+          "rejected_proposals": 0,
+          "host_limit": null,
+          "cost": {
+            "model_calls": 15,
+            "by_role": {
+              "actor": 12,
+              "helper": 3
+            },
+            "tokens": {
+              "prompt_tokens": 37068,
+              "completion_tokens": 582,
+              "total_tokens": 37650
+            },
+            "usage_complete": true,
+            "generation_seconds": 12.489369197981432,
+            "external_model_api_cost_usd": 0,
+            "gpu_cost_usd": null
+          }
+        },
+        {
+          "question_index": 27,
+          "stage": "post_migration",
+          "native_success": true,
+          "native_reward": 0.8667,
+          "queries": 2,
+          "sql_outcomes": {
+            "empty": 1,
+            "success": 1
+          },
+          "sql_error_kinds": {},
+          "repeated_query_executions": 0,
+          "helper_requests": 1,
+          "helper_calls": 1,
+          "helper_reply_statuses": {
+            "ok": 1
+          },
+          "replies_with_historical_source": 1,
+          "rejected_proposals": 0,
+          "host_limit": null,
+          "cost": {
+            "model_calls": 4,
+            "by_role": {
+              "actor": 3,
+              "helper": 1
+            },
+            "tokens": {
+              "prompt_tokens": 8525,
+              "completion_tokens": 172,
+              "total_tokens": 8697
+            },
+            "usage_complete": true,
+            "generation_seconds": 4.150350593030453,
+            "external_model_api_cost_usd": 0,
+            "gpu_cost_usd": null
+          }
+        },
+        {
+          "question_index": 28,
+          "stage": "post_migration",
+          "native_success": false,
+          "native_reward": 0.0,
+          "queries": 10,
+          "sql_outcomes": {
+            "success": 4,
+            "error": 6
+          },
+          "sql_error_kinds": {
+            "missing_column": 2,
+            "other": 4
+          },
+          "repeated_query_executions": 1,
+          "helper_requests": 3,
+          "helper_calls": 3,
+          "helper_reply_statuses": {
+            "ok": 3
+          },
+          "replies_with_historical_source": 2,
+          "rejected_proposals": 2,
+          "host_limit": null,
+          "cost": {
+            "model_calls": 16,
+            "by_role": {
+              "actor": 13,
+              "helper": 3
+            },
+            "tokens": {
+              "prompt_tokens": 43443,
+              "completion_tokens": 851,
+              "total_tokens": 44294
+            },
+            "usage_complete": true,
+            "generation_seconds": 17.72770021040924,
+            "external_model_api_cost_usd": 0,
+            "gpu_cost_usd": null
+          }
+        },
+        {
+          "question_index": 29,
+          "stage": "post_migration",
+          "native_success": false,
+          "native_reward": 0.0,
+          "queries": 4,
+          "sql_outcomes": {
+            "success": 2,
+            "error": 2
+          },
+          "sql_error_kinds": {
+            "missing_column": 2
+          },
+          "repeated_query_executions": 0,
+          "helper_requests": 2,
+          "helper_calls": 2,
+          "helper_reply_statuses": {
+            "ok": 2
+          },
+          "replies_with_historical_source": 2,
+          "rejected_proposals": 0,
+          "host_limit": null,
+          "cost": {
+            "model_calls": 7,
+            "by_role": {
+              "actor": 5,
+              "helper": 2
+            },
+            "tokens": {
+              "prompt_tokens": 20672,
+              "completion_tokens": 481,
+              "total_tokens": 21153
+            },
+            "usage_complete": true,
+            "generation_seconds": 10.996007000794634,
+            "external_model_api_cost_usd": 0,
+            "gpu_cost_usd": null
+          }
+        },
+        {
+          "question_index": 30,
+          "stage": "post_migration",
+          "native_success": false,
+          "native_reward": 0.0,
+          "queries": 11,
+          "sql_outcomes": {
+            "success": 4,
+            "error": 7
+          },
+          "sql_error_kinds": {
+            "missing_column": 2,
+            "other": 5
+          },
+          "repeated_query_executions": 0,
+          "helper_requests": 3,
+          "helper_calls": 3,
+          "helper_reply_statuses": {
+            "ok": 3
+          },
+          "replies_with_historical_source": 2,
+          "rejected_proposals": 2,
+          "host_limit": null,
+          "cost": {
+            "model_calls": 17,
+            "by_role": {
+              "actor": 14,
+              "helper": 3
+            },
+            "tokens": {
+              "prompt_tokens": 51257,
+              "completion_tokens": 918,
+              "total_tokens": 52175
+            },
+            "usage_complete": true,
+            "generation_seconds": 19.213107192423195,
+            "external_model_api_cost_usd": 0,
+            "gpu_cost_usd": null
+          }
+        },
+        {
+          "question_index": 31,
+          "stage": "post_migration",
+          "native_success": false,
+          "native_reward": 0.0,
+          "queries": 7,
+          "sql_outcomes": {
+            "empty": 2,
+            "success": 5
+          },
+          "sql_error_kinds": {},
+          "repeated_query_executions": 1,
+          "helper_requests": 2,
+          "helper_calls": 2,
+          "helper_reply_statuses": {
+            "ok": 2
+          },
+          "replies_with_historical_source": 1,
+          "rejected_proposals": 0,
+          "host_limit": null,
+          "cost": {
+            "model_calls": 10,
+            "by_role": {
+              "actor": 8,
+              "helper": 2
+            },
+            "tokens": {
+              "prompt_tokens": 23344,
+              "completion_tokens": 400,
+              "total_tokens": 23744
+            },
+            "usage_complete": true,
+            "generation_seconds": 8.230854824651033,
+            "external_model_api_cost_usd": 0,
+            "gpu_cost_usd": null
+          }
+        },
+        {
+          "question_index": 32,
+          "stage": "post_migration",
+          "native_success": false,
+          "native_reward": 0.0,
+          "queries": 10,
+          "sql_outcomes": {
+            "empty": 2,
+            "success": 3,
+            "error": 5
+          },
+          "sql_error_kinds": {
+            "missing_table": 2,
+            "missing_column": 3
+          },
+          "repeated_query_executions": 0,
+          "helper_requests": 3,
+          "helper_calls": 3,
+          "helper_reply_statuses": {
+            "ok": 3
+          },
+          "replies_with_historical_source": 0,
+          "rejected_proposals": 0,
+          "host_limit": null,
+          "cost": {
+            "model_calls": 14,
+            "by_role": {
+              "actor": 11,
+              "helper": 3
+            },
+            "tokens": {
+              "prompt_tokens": 45152,
+              "completion_tokens": 702,
+              "total_tokens": 45854
+            },
+            "usage_complete": true,
+            "generation_seconds": 14.785873043583706,
+            "external_model_api_cost_usd": 0,
+            "gpu_cost_usd": null
+          }
+        },
+        {
+          "question_index": 33,
+          "stage": "post_migration",
+          "native_success": false,
+          "native_reward": 0.0,
+          "queries": 11,
+          "sql_outcomes": {
+            "success": 8,
+            "error": 3
+          },
+          "sql_error_kinds": {
+            "missing_column": 3
+          },
+          "repeated_query_executions": 2,
+          "helper_requests": 3,
+          "helper_calls": 3,
+          "helper_reply_statuses": {
+            "ok": 3
+          },
+          "replies_with_historical_source": 1,
+          "rejected_proposals": 0,
+          "host_limit": null,
+          "cost": {
+            "model_calls": 15,
+            "by_role": {
+              "actor": 12,
+              "helper": 3
+            },
+            "tokens": {
+              "prompt_tokens": 51240,
+              "completion_tokens": 934,
+              "total_tokens": 52174
+            },
+            "usage_complete": true,
+            "generation_seconds": 20.80562665569596,
+            "external_model_api_cost_usd": 0,
+            "gpu_cost_usd": null
+          }
+        },
+        {
+          "question_index": 34,
+          "stage": "post_migration",
+          "native_success": false,
+          "native_reward": 0.0,
+          "queries": 9,
+          "sql_outcomes": {
+            "success": 3,
+            "error": 6
+          },
+          "sql_error_kinds": {
+            "missing_column": 6
+          },
+          "repeated_query_executions": 0,
+          "helper_requests": 3,
+          "helper_calls": 3,
+          "helper_reply_statuses": {
+            "ok": 3
+          },
+          "replies_with_historical_source": 0,
+          "rejected_proposals": 15,
+          "host_limit": "actor_call_or_question_time_limit",
+          "cost": {
+            "model_calls": 27,
+            "by_role": {
+              "actor": 24,
+              "helper": 3
+            },
+            "tokens": {
+              "prompt_tokens": 60920,
+              "completion_tokens": 962,
+              "total_tokens": 61882
+            },
+            "usage_complete": true,
+            "generation_seconds": 17.60455291555263,
+            "external_model_api_cost_usd": 0,
+            "gpu_cost_usd": null
+          }
+        },
+        {
+          "question_index": 35,
+          "stage": "post_migration",
+          "native_success": false,
+          "native_reward": 0.0,
+          "queries": 4,
+          "sql_outcomes": {
+            "success": 4
+          },
+          "sql_error_kinds": {},
+          "repeated_query_executions": 0,
+          "helper_requests": 1,
+          "helper_calls": 2,
+          "helper_reply_statuses": {
+            "ok": 1
+          },
+          "replies_with_historical_source": 0,
+          "rejected_proposals": 0,
+          "host_limit": null,
+          "cost": {
+            "model_calls": 7,
+            "by_role": {
+              "actor": 5,
+              "helper": 2
+            },
+            "tokens": {
+              "prompt_tokens": 20008,
+              "completion_tokens": 284,
+              "total_tokens": 20292
+            },
+            "usage_complete": true,
+            "generation_seconds": 8.043833765899763,
+            "external_model_api_cost_usd": 0,
+            "gpu_cost_usd": null
+          }
+        },
+        {
+          "question_index": 36,
+          "stage": "post_migration",
+          "native_success": false,
+          "native_reward": 0.0,
+          "queries": 12,
+          "sql_outcomes": {
+            "success": 9,
+            "error": 3
+          },
+          "sql_error_kinds": {
+            "missing_column": 1,
+            "other": 2
+          },
+          "repeated_query_executions": 4,
+          "helper_requests": 3,
+          "helper_calls": 3,
+          "helper_reply_statuses": {
+            "ok": 3
+          },
+          "replies_with_historical_source": 0,
+          "rejected_proposals": 2,
+          "host_limit": null,
+          "cost": {
+            "model_calls": 18,
+            "by_role": {
+              "actor": 15,
+              "helper": 3
+            },
+            "tokens": {
+              "prompt_tokens": 37004,
+              "completion_tokens": 863,
+              "total_tokens": 37867
+            },
+            "usage_complete": true,
+            "generation_seconds": 15.597818684997037,
+            "external_model_api_cost_usd": 0,
+            "gpu_cost_usd": null
+          }
+        },
+        {
+          "question_index": 37,
+          "stage": "post_migration",
+          "native_success": false,
+          "native_reward": 0.0,
+          "queries": 8,
+          "sql_outcomes": {
+            "success": 5,
+            "error": 3
+          },
+          "sql_error_kinds": {
+            "missing_column": 2,
+            "other": 1
+          },
+          "repeated_query_executions": 0,
+          "helper_requests": 3,
+          "helper_calls": 3,
+          "helper_reply_statuses": {
+            "ok": 3
+          },
+          "replies_with_historical_source": 3,
+          "rejected_proposals": 0,
+          "host_limit": null,
+          "cost": {
+            "model_calls": 13,
+            "by_role": {
+              "actor": 10,
+              "helper": 3
+            },
+            "tokens": {
+              "prompt_tokens": 42765,
+              "completion_tokens": 783,
+              "total_tokens": 43548
+            },
+            "usage_complete": true,
+            "generation_seconds": 17.708647551946342,
+            "external_model_api_cost_usd": 0,
+            "gpu_cost_usd": null
+          }
+        },
+        {
+          "question_index": 38,
+          "stage": "post_migration",
+          "native_success": false,
+          "native_reward": 0.0,
+          "queries": 8,
+          "sql_outcomes": {
+            "success": 5,
+            "error": 3
+          },
+          "sql_error_kinds": {
+            "missing_table": 1,
+            "missing_column": 2
+          },
+          "repeated_query_executions": 0,
+          "helper_requests": 3,
+          "helper_calls": 3,
+          "helper_reply_statuses": {
+            "ok": 3
+          },
+          "replies_with_historical_source": 1,
+          "rejected_proposals": 0,
+          "host_limit": null,
+          "cost": {
+            "model_calls": 12,
+            "by_role": {
+              "actor": 9,
+              "helper": 3
+            },
+            "tokens": {
+              "prompt_tokens": 29314,
+              "completion_tokens": 634,
+              "total_tokens": 29948
+            },
+            "usage_complete": true,
+            "generation_seconds": 14.280071299057454,
+            "external_model_api_cost_usd": 0,
+            "gpu_cost_usd": null
+          }
+        },
+        {
+          "question_index": 39,
+          "stage": "post_migration",
+          "native_success": false,
+          "native_reward": 0.0,
+          "queries": 14,
+          "sql_outcomes": {
+            "success": 11,
+            "error": 3
+          },
+          "sql_error_kinds": {
+            "missing_table": 1,
+            "missing_column": 2
+          },
+          "repeated_query_executions": 3,
+          "helper_requests": 3,
+          "helper_calls": 3,
+          "helper_reply_statuses": {
+            "ok": 3
+          },
+          "replies_with_historical_source": 3,
+          "rejected_proposals": 1,
+          "host_limit": null,
+          "cost": {
+            "model_calls": 19,
+            "by_role": {
+              "actor": 16,
+              "helper": 3
+            },
+            "tokens": {
+              "prompt_tokens": 73425,
+              "completion_tokens": 722,
+              "total_tokens": 74147
+            },
+            "usage_complete": true,
+            "generation_seconds": 17.339694822905585,
+            "external_model_api_cost_usd": 0,
+            "gpu_cost_usd": null
+          }
+        }
+      ],
+      "call_statuses": {
+        "ok": 473
+      },
+      "calls_by_role_and_status": {
+        "actor": {
+          "ok": 383
+        },
+        "helper": {
+          "ok": 90
+        }
+      },
+      "non_ok_calls": []
+    }
+  },
+  "comparison_with_previous_complete_run": {
+    "baseline": {
+      "previous_correct": 4,
+      "current_correct": 4,
+      "recovered_indices": [],
+      "lost_indices": [],
+      "previous_tokens": 534200,
+      "current_tokens": 534200
+    },
+    "egab_no_experience": {
+      "previous_correct": 2,
+      "current_correct": 1,
+      "recovered_indices": [],
+      "lost_indices": [
+        5
+      ],
+      "previous_tokens": 938006,
+      "current_tokens": 974188
+    },
+    "egab_experience": {
+      "previous_correct": 1,
+      "current_correct": 2,
+      "recovered_indices": [
+        8,
+        27
+      ],
+      "lost_indices": [
+        5
+      ],
+      "previous_tokens": 1182271,
+      "current_tokens": 1228587
+    }
+  }
+}

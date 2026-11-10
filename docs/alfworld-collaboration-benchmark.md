@@ -1,6 +1,14 @@
 # ALFWorld 协作 Agent 开发测试
 
-## 当前接入：显式聊天 interface revision 4/5
+## 最新记录：revision 6，2026-10-27
+
+revision 6已完成三个任务的smoke和30任务开发池，冻结配置与原生回执见[实验总览](../experiments/README.md)。30任务池两组各运行一次，baseline成功22/30、EGAB成功0/30，成对0胜22负8平，exact McNemar p=4.76837158203125e-7。EGAB每集平均35.7次模型调用、92,084.5输入token、929.23生成token、1.83环境步；baseline分别18.47次、35,349.73、235.67、14.47。三个任务smoke两组均0/3，仅为开发诊断。
+
+这一版本加入公开执行记录的有界摘要、helper建议的可执行命令门控、一次有界重问，以及循环每次再现时的再次咨询；主Agent的交互命令若会被宿主改写，则在剩余额度允许时拒绝替换并反馈。说明仍位于首次调用的续写点之前。30任务池按预先记录的无结果筛选规则扩展旧12任务；任务均为已暴露开发任务，多项机制同时改变，不能作为独立确认或单项组件收益。
+
+本次GitHub同步修复两项离线发现的实现问题：合法的`inventory`/`look`观察建议可通过命令提取；分析器正确关联被重问取代的请求和最终动作回执。定向57项测试通过。这些修复没有新模型实验，不改变上述冻结结果。默认冻结接口仍为revision 4；revision 6由调用者显式选择。
+
+## 既有接入：显式聊天 interface revision 4/5
 
 2026-10-26 新冻结设置 collaboration_interface_revision=4，仍使用共同 `session.as_tool()`，helper 只回复 message/sources，观察问题直接写在正文中。宿主对话保留 sources 和有界 delivered_evidence。主 Agent 的普通 thought/action 直接回原宿主，不增加帮助后强制动作、归一化重试或宿主校验反馈。宿主继续只回传实际公开动作和观察，EGAB 没有环境执行权；原生终止与评分不变。会话配置累计求助 / 模型预算及共享 episode deadline，每轮仅交付有界的必要证据。
 
@@ -126,7 +134,7 @@ v7 的 24 份回执全部通过原生评分、任务配对、调用、token 和�
 | baseline | 9/12 | 18.75 | 36,476 | 222.67 | 15.17 |
 | EGAB，按事件介入 | 9/12 | 19.83 | 42,125.92 | 270.83 | 14.42 |
 
-v7 资产位于同级 `alfworld-collaboration-20261022-v7/`：[合同](../../egab-core-research-20261016/alfworld-collaboration-20261022-v7/plan.json)、[原生回执复算](../../egab-core-research-20261016/alfworld-collaboration-20261022-v7/run/analysis.json)、[逐任务及介入前一致性审计](../../egab-core-research-20261016/alfworld-collaboration-20261022-v7/optimization-audit.json) 和可重跑的 `audit_optimization.py`。合同 SHA256 为 `913e0ec6693b9fe794b98b2b27810a6ba4f51b0484b75a1c6bbe52a8f293f99f`，冻结 benchmark 源码 SHA256 为 `ea9a4dc5e879cc8a6e5964edeaa7dbdad4f0fec791e182759ec1cc2d78646c95`；这是该轮实现的快照，后续改动另行冻结。
+v7 资产位于同级 `alfworld-collaboration-20261022-v7/`：[合同](../artifacts/research-records/alfworld-collaboration-20261022-v7/plan.json)、[原生回执复算](../artifacts/research-records/alfworld-collaboration-20261022-v7/run/analysis.json)、[逐任务及介入前一致性审计](../../egab-core-research-20261016/alfworld-collaboration-20261022-v7/optimization-audit.json) 和可重跑的 `audit_optimization.py`。合同 SHA256 为 `913e0ec6693b9fe794b98b2b27810a6ba4f51b0484b75a1c6bbe52a8f293f99f`，冻结 benchmark 源码 SHA256 为 `ea9a4dc5e879cc8a6e5964edeaa7dbdad4f0fec791e182759ec1cc2d78646c95`；这是该轮实现的快照，后续改动另行冻结。
 
 v7 恢复了两个物体任务的成功，并使未介入阶段与 baseline 一致；当时仍没有高于 baseline 的整体收益。冷却和灯光任务仍失败，实际建议也存在重复已完成子目标、忽略已持有物体的问题。
 
@@ -146,10 +154,10 @@ v7 恢复了两个物体任务的成功，并使未介入阶段与 baseline 一�
 
 | smoke | EGAB | baseline | EGAB 每集模型调用 | EGAB 每集输入 token | EGAB 每集生成 token |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| [v8](../../egab-core-research-20261016/alfworld-collaboration-20261022-v8-smoke/run/analysis.json) | 0/3 | 1/3 | 32.67 | 89,413 | 788 |
-| [v9](../../egab-core-research-20261016/alfworld-collaboration-20261022-v9-smoke/run/analysis.json) | 1/3 | 1/3 | 30.33 | 82,381.67 | 667.67 |
-| [v10](../../egab-core-research-20261016/alfworld-collaboration-20261022-v10-smoke/run/analysis.json) | 0/3 | 1/3 | 30.67 | 70,269.33 | 459.67 |
-| [v11](../../egab-core-research-20261016/alfworld-collaboration-20261022-v11-smoke/run/analysis.json) | 1/3 | 1/3 | 29 | 65,797.33 | 448 |
+| [v8](../artifacts/research-records/alfworld-collaboration-20261022-v8-smoke/run/analysis.json) | 0/3 | 1/3 | 32.67 | 89,413 | 788 |
+| [v9](../artifacts/research-records/alfworld-collaboration-20261022-v9-smoke/run/analysis.json) | 1/3 | 1/3 | 30.33 | 82,381.67 | 667.67 |
+| [v10](../artifacts/research-records/alfworld-collaboration-20261022-v10-smoke/run/analysis.json) | 0/3 | 1/3 | 30.67 | 70,269.33 | 459.67 |
+| [v11](../artifacts/research-records/alfworld-collaboration-20261022-v11-smoke/run/analysis.json) | 1/3 | 1/3 | 29 | 65,797.33 | 448 |
 
 v8 暴露了“放书到 desk”被上游归一化成“放回 bed”；v9 加入身份守卫后恢复成功。v10 缩短回传前缀、调整目标位置后，主 Agent 连续四次提出远程放置而被拒绝，书本再次失败。v11 在拒绝反馈中明确提示先导航，恢复成功。多项改动同时存在，这些 smoke 不支持单个组件的因果收益或未见任务结论。
 
@@ -196,7 +204,7 @@ uv run --no-project --with pytest --python .venv/bin/python python -m pytest -q 
   tests/test_agent.py tests/test_agent_model.py tests/test_agent_tools.py tests/test_run_agent.py
 ```
 
-v11 资产：[冻结合同](../../egab-core-research-20261016/alfworld-collaboration-20261022-v11/plan.json)、[24 集复算](../../egab-core-research-20261016/alfworld-collaboration-20261022-v11/run/analysis.json)、[独立审计](../../egab-core-research-20261016/alfworld-collaboration-20261022-v11/evidence-audit.json)、[可复跑审计脚本](../../egab-core-research-20261016/alfworld-collaboration-20261022-v11/audit_evidence.py)、[逐任务与 smoke 一致性](../../egab-core-research-20261016/alfworld-collaboration-20261022-v11/development-comparison.json)、[验证记录](../../egab-core-research-20261016/alfworld-collaboration-20261022-v11/verification.json)和[交付记录](../../egab-core-research-20261016/alfworld-collaboration-20261022-v11/completion.json)。合同 SHA256 为 `3fad686a176d7ee8cbf9b4566c534775f375210f51a8ddb5cb7b9c27e3427c2d`；benchmark 源码为 `69a24efdc59e814537369356343ca71ce2775c4b46d6c0fb7afd6bcd7492428b`。
+v11 资产：[冻结合同](../artifacts/research-records/alfworld-collaboration-20261022-v11/plan.json)、[24 集复算](../artifacts/research-records/alfworld-collaboration-20261022-v11/run/analysis.json)、[独立审计](../../egab-core-research-20261016/alfworld-collaboration-20261022-v11/evidence-audit.json)、[可复跑审计脚本](../../egab-core-research-20261016/alfworld-collaboration-20261022-v11/audit_evidence.py)、[逐任务与 smoke 一致性](../../egab-core-research-20261016/alfworld-collaboration-20261022-v11/development-comparison.json)、[验证记录](../../egab-core-research-20261016/alfworld-collaboration-20261022-v11/verification.json)和[交付记录](../../egab-core-research-20261016/alfworld-collaboration-20261022-v11/completion.json)。合同 SHA256 为 `3fad686a176d7ee8cbf9b4566c534775f375210f51a8ddb5cb7b9c27e3427c2d`；benchmark 源码为 `69a24efdc59e814537369356343ca71ce2775c4b46d6c0fb7afd6bcd7492428b`。
 
 ## 公开证据与命令身份：revision 3 首次真实模型复测
 
@@ -281,7 +289,7 @@ v11 资产：[冻结合同](../../egab-core-research-20261016/alfworld-collabora
 
 受影响代码 `tests/test_benchmark_alfworld.py` 40 项通过；`pytest tests -k "alfworld or collaboration or chat"` 通过 468 项、跳过 2 项。
 
-资产：[冻结合同](../../egab-core-research-20261016/alfworld-collaboration-rev3-20261026/plan.json)、[24 集复算](../../egab-core-research-20261016/alfworld-collaboration-rev3-20261026/run/analysis.json)、[独立审计输出](../../egab-core-research-20261016/alfworld-collaboration-rev3-20261026/evidence-audit.txt)、[可复跑审计脚本](../../egab-core-research-20261016/alfworld-collaboration-rev3-20261026/audit_evidence.py) 和 [启动记录](../../egab-core-research-20261016/alfworld-collaboration-rev3-20261026/launch.json)。
+资产：[冻结合同](../artifacts/research-records/alfworld-collaboration-rev3-20261026/plan.json)、[24 集复算](../artifacts/research-records/alfworld-collaboration-rev3-20261026/run/analysis.json)、[独立审计输出](../../egab-core-research-20261016/alfworld-collaboration-rev3-20261026/evidence-audit.txt)、[可复跑审计脚本](../../egab-core-research-20261016/alfworld-collaboration-rev3-20261026/audit_evidence.py) 和 [启动记录](../../egab-core-research-20261016/alfworld-collaboration-rev3-20261026/launch.json)。
 
 结论：revision 3 的接入没有破坏原生循环，预算、终态和隔离全部成立；但在这个 7B 主 Agent 上，纯可选的求助入口实际上不会被使用。只要没有自动触发，协作机制就是空转，提示前缀本身还带来 11% 的输入 token 开销和可观察到的主 Agent 行为漂移。后续要么让求助入口在真实轨迹上被实际使用（例如恢复有界自动 check-in，并单独冻结重测），要么换成会主动提问的更强主 Agent；在此之前，本接口不存在可测量的协作收益。当前没有历史经验库、训练或独立泛化收益证据。
 

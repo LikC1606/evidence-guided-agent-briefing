@@ -1,0 +1,44 @@
+{
+  "status": "complete",
+  "groups": [
+    {
+      "name": "q10_candidate_full",
+      "status": "ok"
+    },
+    {
+      "name": "q10_candidate_short",
+      "status": "ok"
+    },
+    {
+      "name": "q29_after14_full",
+      "status": "ok"
+    },
+    {
+      "name": "q29_after14_short",
+      "status": "ok"
+    }
+  ],
+  "cost": {
+    "model_calls": 4,
+    "by_role": {
+      "helper": 4
+    },
+    "tokens": {
+      "prompt_tokens": 16928,
+      "completion_tokens": 483,
+      "total_tokens": 17411
+    },
+    "usage_complete": true,
+    "generation_seconds": 13.551725682802498,
+    "external_model_api_cost_usd": 0,
+    "gpu_cost_usd": null
+  },
+  "scope": "Helper-only advice inspection; no actor, SQL, scoring or baseline.",
+  "output_sha256": {
+    "calls.jsonl": "25f52f11a58bb932b0d424feef6dec5f98f6e6cf0eff3c01744bf54c8e8e0f23",
+    "q10_candidate_full.json": "ec03abc8fd7369ba6d9997aa0f94b1c8b39a105455bc25b30468995dc19b0f78",
+    "q10_candidate_short.json": "7b9dab209e57b4ed413c23ac70b260caff836add0541d39d7807c92b98058208",
+    "q29_after14_full.json": "223c87b640e4a2d14ed829bc1de3cf6c38ed9b6a54b7aed827fe9bc5fedff4d7",
+    "q29_after14_short.json": "102651704ff3e0e5549e6b24259c275657cc5828109a5632153d661cfaf444b6"
+  }
+}

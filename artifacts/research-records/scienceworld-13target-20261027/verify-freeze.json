@@ -1,0 +1,303 @@
+{
+  "model_calls": 0,
+  "checks": {
+    "code_pins_match": true,
+    "input_pins_match": true,
+    "repo_head_matches_pin": true,
+    "java_runtime_present": true,
+    "arms_within_host_whitelist": true,
+    "max_steps_valid": true,
+    "max_model_calls_valid": true,
+    "target_arms_unique": true,
+    "no_run_dir_yet": true,
+    "task_names_cover_targets": true,
+    "task_names_cover_all_bank_items": true,
+    "every_target_is_test_split": true,
+    "no_target_is_a_training_source": true,
+    "examples_cover_targets": true,
+    "memory_formats_cover_arms": true,
+    "levels_have_no_demonstration": true,
+    "baseline_bank_empty": true,
+    "bank_sha256_self_consistent": true,
+    "frozen_items_unchanged": true,
+    "baseline_selects_nothing_everywhere": true,
+    "every_briefed_arm_selects_own_item": true
+  },
+  "failed": [],
+  "episodes_expected": 117,
+  "rows": [
+    {
+      "target": "h050",
+      "arm": "baseline",
+      "selected": null,
+      "expected": null,
+      "brief_chars": 0
+    },
+    {
+      "target": "h050",
+      "arm": "egab",
+      "selected": "scienceworld-mendelian-genetics-unknown-plant",
+      "expected": "scienceworld-mendelian-genetics-unknown-plant",
+      "brief_chars": 2329
+    },
+    {
+      "target": "h050",
+      "arm": "reviewg",
+      "selected": "scienceworld-mendelian-genetics-unknown-plant",
+      "expected": "scienceworld-mendelian-genetics-unknown-plant",
+      "brief_chars": 2329
+    },
+    {
+      "target": "h051",
+      "arm": "baseline",
+      "selected": null,
+      "expected": null,
+      "brief_chars": 0
+    },
+    {
+      "target": "h051",
+      "arm": "egab",
+      "selected": "scienceworld-mendelian-genetics-unknown-plant",
+      "expected": "scienceworld-mendelian-genetics-unknown-plant",
+      "brief_chars": 2329
+    },
+    {
+      "target": "h051",
+      "arm": "reviewg",
+      "selected": "scienceworld-mendelian-genetics-unknown-plant",
+      "expected": "scienceworld-mendelian-genetics-unknown-plant",
+      "brief_chars": 2329
+    },
+    {
+      "target": "s008",
+      "arm": "baseline",
+      "selected": null,
+      "expected": null,
+      "brief_chars": 0
+    },
+    {
+      "target": "s008",
+      "arm": "egab",
+      "selected": "scienceworld-mendelian-genetics-unknown-plant",
+      "expected": "scienceworld-mendelian-genetics-unknown-plant",
+      "brief_chars": 2329
+    },
+    {
+      "target": "s008",
+      "arm": "reviewg",
+      "selected": "scienceworld-mendelian-genetics-unknown-plant",
+      "expected": "scienceworld-mendelian-genetics-unknown-plant",
+      "brief_chars": 2329
+    },
+    {
+      "target": "s009",
+      "arm": "baseline",
+      "selected": null,
+      "expected": null,
+      "brief_chars": 0
+    },
+    {
+      "target": "s009",
+      "arm": "egab",
+      "selected": "scienceworld-mendelian-genetics-unknown-plant",
+      "expected": "scienceworld-mendelian-genetics-unknown-plant",
+      "brief_chars": 2329
+    },
+    {
+      "target": "s009",
+      "arm": "reviewg",
+      "selected": "scienceworld-mendelian-genetics-unknown-plant",
+      "expected": "scienceworld-mendelian-genetics-unknown-plant",
+      "brief_chars": 2329
+    },
+    {
+      "target": "s007",
+      "arm": "baseline",
+      "selected": null,
+      "expected": null,
+      "brief_chars": 0
+    },
+    {
+      "target": "s007",
+      "arm": "egab",
+      "selected": "scienceworld-mendelian-genetics-unknown-plant",
+      "expected": "scienceworld-mendelian-genetics-unknown-plant",
+      "brief_chars": 2329
+    },
+    {
+      "target": "s007",
+      "arm": "reviewg",
+      "selected": "scienceworld-mendelian-genetics-unknown-plant",
+      "expected": "scienceworld-mendelian-genetics-unknown-plant",
+      "brief_chars": 2329
+    },
+    {
+      "target": "n70",
+      "arm": "baseline",
+      "selected": null,
+      "expected": null,
+      "brief_chars": 0
+    },
+    {
+      "target": "n70",
+      "arm": "egab",
+      "selected": "scienceworld-grow-plant",
+      "expected": "scienceworld-grow-plant",
+      "brief_chars": 1743
+    },
+    {
+      "target": "n70",
+      "arm": "reviewg",
+      "selected": "scienceworld-grow-plant",
+      "expected": "scienceworld-grow-plant",
+      "brief_chars": 1743
+    },
+    {
+      "target": "n71",
+      "arm": "baseline",
+      "selected": null,
+      "expected": null,
+      "brief_chars": 0
+    },
+    {
+      "target": "n71",
+      "arm": "egab",
+      "selected": "scienceworld-grow-plant",
+      "expected": "scienceworld-grow-plant",
+      "brief_chars": 1743
+    },
+    {
+      "target": "n71",
+      "arm": "reviewg",
+      "selected": "scienceworld-grow-plant",
+      "expected": "scienceworld-grow-plant",
+      "brief_chars": 1743
+    },
+    {
+      "target": "n80",
+      "arm": "baseline",
+      "selected": null,
+      "expected": null,
+      "brief_chars": 0
+    },
+    {
+      "target": "n80",
+      "arm": "egab",
+      "selected": "scienceworld-chemistry-mix",
+      "expected": "scienceworld-chemistry-mix",
+      "brief_chars": 1669
+    },
+    {
+      "target": "n80",
+      "arm": "reviewg",
+      "selected": "scienceworld-chemistry-mix",
+      "expected": "scienceworld-chemistry-mix",
+      "brief_chars": 1669
+    },
+    {
+      "target": "n81",
+      "arm": "baseline",
+      "selected": null,
+      "expected": null,
+      "brief_chars": 0
+    },
+    {
+      "target": "n81",
+      "arm": "egab",
+      "selected": "scienceworld-chemistry-mix",
+      "expected": "scienceworld-chemistry-mix",
+      "brief_chars": 1669
+    },
+    {
+      "target": "n81",
+      "arm": "reviewg",
+      "selected": "scienceworld-chemistry-mix",
+      "expected": "scienceworld-chemistry-mix",
+      "brief_chars": 1669
+    },
+    {
+      "target": "n90",
+      "arm": "baseline",
+      "selected": null,
+      "expected": null,
+      "brief_chars": 0
+    },
+    {
+      "target": "n90",
+      "arm": "egab",
+      "selected": "scienceworld-inclined-plane-friction-named-surfaces",
+      "expected": "scienceworld-inclined-plane-friction-named-surfaces",
+      "brief_chars": 1801
+    },
+    {
+      "target": "n90",
+      "arm": "reviewg",
+      "selected": "scienceworld-inclined-plane-friction-named-surfaces",
+      "expected": "scienceworld-inclined-plane-friction-named-surfaces",
+      "brief_chars": 1801
+    },
+    {
+      "target": "n91",
+      "arm": "baseline",
+      "selected": null,
+      "expected": null,
+      "brief_chars": 0
+    },
+    {
+      "target": "n91",
+      "arm": "egab",
+      "selected": "scienceworld-inclined-plane-friction-named-surfaces",
+      "expected": "scienceworld-inclined-plane-friction-named-surfaces",
+      "brief_chars": 1801
+    },
+    {
+      "target": "n91",
+      "arm": "reviewg",
+      "selected": "scienceworld-inclined-plane-friction-named-surfaces",
+      "expected": "scienceworld-inclined-plane-friction-named-surfaces",
+      "brief_chars": 1801
+    },
+    {
+      "target": "n100",
+      "arm": "baseline",
+      "selected": null,
+      "expected": null,
+      "brief_chars": 0
+    },
+    {
+      "target": "n100",
+      "arm": "egab",
+      "selected": "scienceworld-melt",
+      "expected": "scienceworld-melt",
+      "brief_chars": 1707
+    },
+    {
+      "target": "n100",
+      "arm": "reviewg",
+      "selected": "scienceworld-melt",
+      "expected": "scienceworld-melt",
+      "brief_chars": 1707
+    },
+    {
+      "target": "n101",
+      "arm": "baseline",
+      "selected": null,
+      "expected": null,
+      "brief_chars": 0
+    },
+    {
+      "target": "n101",
+      "arm": "egab",
+      "selected": "scienceworld-melt",
+      "expected": "scienceworld-melt",
+      "brief_chars": 1707
+    },
+    {
+      "target": "n101",
+      "arm": "reviewg",
+      "selected": "scienceworld-melt",
+      "expected": "scienceworld-melt",
+      "brief_chars": 1707
+    }
+  ]
+}

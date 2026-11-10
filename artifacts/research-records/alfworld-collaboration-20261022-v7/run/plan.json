@@ -1,0 +1,236 @@
+{
+  "schema": "egab.alfworld.collaboration.v1",
+  "arms": [
+    "react_baseline",
+    "react_egab"
+  ],
+  "campaign": "alfworld-collaboration-20261022-v7",
+  "paper": "https://arxiv.org/abs/2610.07335v1",
+  "upstream_commit": "aec69c9c57704695ffd0465c3abf9ec60185dc5e",
+  "model": "Qwen/Qwen2.5-7B-Instruct",
+  "model_revision": "a09a35458c702b33eeacc393d103063234e8bc28",
+  "pilot_root": "/home/lzh/egab-core-research-20261016/benchmark-selection-20261022",
+  "input_hashes": {
+    "pilot-plan.json": "43718b5e155e5b461e9f6e9b87094f1e64048ca3943e9ea93d2a3a6f9ec2ba47",
+    "run_pilot.py": "f612b7b7b369935e9fa7d25aebdd1c67525418ed74b3fcebb461848e33e6232a",
+    "upstream-base-config.yaml": "2fb5f24f344eaaf14d517605a27c248b9bb1bce445ca22f5fc4eb8a6d3156863",
+    "sag-upstream/SAG_alfworld.py": "a1b497d9fae721778cbff68dbaa5f869ac607f7530eaba9a7a77b25338c191f4",
+    "sag-upstream/prompots/alfworld_3prompts_1.json": "0d0a9083d7e24b50807d45b76509875cf9ab706e9924efd0e12a6196796484f2",
+    "hf-pinned-tree.json": "6dfbca430295bb95ffafe2c04a2ffbadc1851045f8ff96f78b8909036035dcff",
+    "model-path.txt": "b2127819e53aa07164f10067289460172a127948ea9368837dae860f2935392e"
+  },
+  "source_hashes": {
+    "scripts/__init__.py": "aad5bce0b0dfce649bd36ed600a49619d4394fe6035f0de6753b3a2abfd06489",
+    "scripts/benchmark_alfworld.py": "ea9a4dc5e879cc8a6e5964edeaa7dbdad4f0fec791e182759ec1cc2d78646c95",
+    "scripts/agent.py": "549a4d6a43be57b78ce82867969d5443600bc55b14df6d09e8dd482c4cf5ba7e",
+    "scripts/agent_model.py": "71970a24e990eec71f93c586179ab09990332ddcb5e53f42bf4c6cd714173ee6",
+    "scripts/agent_tools.py": "db82be5168b29597c475a565d87d029812299efd9442e6d4398ba7d2f0c803fb",
+    "scripts/collaboration_agent.py": "afcb4c8cfe30fe27bef025a6e44143ce56ccee2dca31ed65d266e3b7438b3174",
+    "scripts/operation_memory.py": "05a70429350241ad0cce3286bfaf52ef228f9a911ee9ec7a502d1caf480208bb",
+    "scripts/fire_memory_conditions.py": "46aefbd022dcfe14973b2b45ff7ded9c0b2b804eb18c58b70b943cfe6352696d"
+  },
+  "split": "valid_seen",
+  "train_eval": "eval_in_distribution",
+  "tasks": [
+    {
+      "id": "pick_and_place-00",
+      "family": "pick_and_place",
+      "gamefile": "json_2.1.1/valid_seen/pick_and_place_simple-SoapBottle-None-Cabinet-414/trial_T20190908_110131_524518/game.tw-pddl",
+      "sha256": "3ddb867b3b82305a55556f0bb183e93bb731786121413c1c625b9b814e3b130e"
+    },
+    {
+      "id": "pick_and_place-01",
+      "family": "pick_and_place",
+      "gamefile": "json_2.1.1/valid_seen/pick_and_place_simple-TissueBox-None-Toilet-426/trial_T20190910_155319_795672/game.tw-pddl",
+      "sha256": "83bb5b810904e7185ff34285e0a906d54a8d28d41e91d7cafbd59e36c99a5bc0"
+    },
+    {
+      "id": "look_at_obj-02",
+      "family": "look_at_obj",
+      "gamefile": "json_2.1.1/valid_seen/look_at_obj_in_light-Vase-None-DeskLamp-303/trial_T20190907_150418_457594/game.tw-pddl",
+      "sha256": "d910277e83b829f8e53b7520adfc642ed8f3bcc22ffd007d9a994e0a375fad22"
+    },
+    {
+      "id": "look_at_obj-03",
+      "family": "look_at_obj",
+      "gamefile": "json_2.1.1/valid_seen/look_at_obj_in_light-Pillow-None-DeskLamp-323/trial_T20190908_053153_077977/game.tw-pddl",
+      "sha256": "4a2d09b3a7eba449f42984bd4c9550e2ec10e63e711941bb932eb5e49f7e0bb4"
+    },
+    {
+      "id": "pick_clean_then_place-04",
+      "family": "pick_clean_then_place",
+      "gamefile": "json_2.1.1/valid_seen/pick_clean_then_place_in_recep-Lettuce-None-CounterTop-16/trial_T20190909_051630_092360/game.tw-pddl",
+      "sha256": "de4e7b405ac728899919093a8b7340f5ed185085f2e719a61fb53bc50a05a005"
+    },
+    {
+      "id": "pick_clean_then_place-05",
+      "family": "pick_clean_then_place",
+      "gamefile": "json_2.1.1/valid_seen/pick_clean_then_place_in_recep-Plate-None-Fridge-5/trial_T20190909_112854_740612/game.tw-pddl",
+      "sha256": "4fdd121c3f0b132bdb191d7c6c2238d87eedb56a5cf970e0aec8c4c3d9056113"
+    },
+    {
+      "id": "pick_heat_then_place-06",
+      "family": "pick_heat_then_place",
+      "gamefile": "json_2.1.1/valid_seen/pick_heat_then_place_in_recep-Mug-None-Cabinet-26/trial_T20190909_062333_424779/game.tw-pddl",
+      "sha256": "e3c51ab4071c631468b5aee7ca3e4c87a9c4cdd7942c5b1e9bba84d594e59b8d"
+    },
+    {
+      "id": "pick_heat_then_place-07",
+      "family": "pick_heat_then_place",
+      "gamefile": "json_2.1.1/valid_seen/pick_heat_then_place_in_recep-Tomato-None-DiningTable-16/trial_T20190907_201243_698086/game.tw-pddl",
+      "sha256": "12f767847da4c5153ef23e4f231017ebad886ad6d7fc584605fd3d50a831b17f"
+    },
+    {
+      "id": "pick_cool_then_place-08",
+      "family": "pick_cool_then_place",
+      "gamefile": "json_2.1.1/valid_seen/pick_cool_then_place_in_recep-Plate-None-Cabinet-27/trial_T20190906_173120_350651/game.tw-pddl",
+      "sha256": "a95f7eadf81e51d3acf35913312acddaf0df3b8e2b3f43f6618b3fb9f4914009"
+    },
+    {
+      "id": "pick_cool_then_place-09",
+      "family": "pick_cool_then_place",
+      "gamefile": "json_2.1.1/valid_seen/pick_cool_then_place_in_recep-Egg-None-Microwave-24/trial_T20190908_234112_645480/game.tw-pddl",
+      "sha256": "651fa7ad4578b010ad51325de3841689858ccd2c686cdef2ad45a994e7de5e53"
+    },
+    {
+      "id": "pick_two_obj-10",
+      "family": "pick_two_obj",
+      "gamefile": "json_2.1.1/valid_seen/pick_two_obj_and_place-RemoteControl-None-Ottoman-203/trial_T20190906_182952_858723/game.tw-pddl",
+      "sha256": "dc82b56974574c518d0846090caa450094f86123b9c20a786041401c8e982d95"
+    },
+    {
+      "id": "pick_two_obj-11",
+      "family": "pick_two_obj",
+      "gamefile": "json_2.1.1/valid_seen/pick_two_obj_and_place-Book-None-Desk-302/trial_T20190906_181233_363875/game.tw-pddl",
+      "sha256": "a032de7156b99bd2297a6df1d9382fa24c2c4986fd18ea25a8ef10cb15e77817"
+    }
+  ],
+  "seed": 20261022,
+  "repeats": 1,
+  "native_step_limit": 50,
+  "max_actor_calls": 29,
+  "max_generation_calls_per_episode": 45,
+  "max_generated_tokens": 4500,
+  "actor_max_new_tokens": 100,
+  "egab_max_new_tokens": 256,
+  "egab_max_model_calls": 8,
+  "egab_max_steps_per_ask": 2,
+  "egab_max_requests": 4,
+  "wall_seconds_per_episode": 900,
+  "egab_timeout_per_ask": 60,
+  "scope": "Paired development comparison on previously exposed tasks; one greedy pass, frozen before this run; no unseen-test claim",
+  "information": "Original two public demonstrations and task observations. With each EGAB request, EGAB gets the four most recent main-agent outputs (model-generated and unverified) plus executed actions/observations; no reward, won, game files, oracle, other episodes, memory bank, or environment tools.",
+  "budget": "All actor calls including asking/reconsideration, EGAB generations, generated tokens and elapsed time share the episode limits. Equal ceilings do not imply equal actual spending.",
+  "intervention": "Only react_egab receives the optional ask_egab interface, its own persistent episode conversation, and bounded post-reply normalization/repetition feedback; original host actions, fallbacks, terminal scoring and actor weights are shared.",
+  "interface_format": "event-driven-v7: the original native prompt passes through unchanged until the first collaboration request; after that, brief instructions and prior exchanges precede the native transcript; the latest EGAB reply and concrete-command requirement are repeated immediately before the generation boundary; EGAB is consulted after four thought-only turns, repeated identical public action outcomes, or at the final eight actor calls; automatic check-ins include up to four recent main-agent outputs; after a reply, commands that would normalize to the just-repeated action or cannot be resolved are rejected for up to four total actor calls; normalization preview preserves the host's raw-then-stripped order",
+  "egab_auto_triggers": {
+    "consecutive_thinks": 4,
+    "identical_action_observations": 2,
+    "remaining_actor_calls": 8,
+    "max_stagnation_checkins": 1,
+    "max_budget_checkins": 1
+  },
+  "egab_post_reply_action_required": true,
+  "egab_post_reply_max_actor_calls": 4,
+  "egab_post_reply_immediate_retries": 3,
+  "online_sft": false,
+  "online_demo_updates": false,
+  "schedule": [
+    {
+      "task": "pick_two_obj-11",
+      "arm": "react_egab"
+    },
+    {
+      "task": "pick_heat_then_place-06",
+      "arm": "react_baseline"
+    },
+    {
+      "task": "pick_heat_then_place-06",
+      "arm": "react_egab"
+    },
+    {
+      "task": "pick_clean_then_place-05",
+      "arm": "react_baseline"
+    },
+    {
+      "task": "pick_heat_then_place-07",
+      "arm": "react_egab"
+    },
+    {
+      "task": "look_at_obj-03",
+      "arm": "react_baseline"
+    },
+    {
+      "task": "pick_cool_then_place-09",
+      "arm": "react_egab"
+    },
+    {
+      "task": "look_at_obj-02",
+      "arm": "react_baseline"
+    },
+    {
+      "task": "pick_two_obj-10",
+      "arm": "react_baseline"
+    },
+    {
+      "task": "pick_and_place-01",
+      "arm": "react_egab"
+    },
+    {
+      "task": "pick_heat_then_place-07",
+      "arm": "react_baseline"
+    },
+    {
+      "task": "pick_and_place-01",
+      "arm": "react_baseline"
+    },
+    {
+      "task": "pick_clean_then_place-04",
+      "arm": "react_baseline"
+    },
+    {
+      "task": "pick_two_obj-11",
+      "arm": "react_baseline"
+    },
+    {
+      "task": "pick_and_place-00",
+      "arm": "react_baseline"
+    },
+    {
+      "task": "pick_cool_then_place-08",
+      "arm": "react_baseline"
+    },
+    {
+      "task": "pick_cool_then_place-08",
+      "arm": "react_egab"
+    },
+    {
+      "task": "look_at_obj-03",
+      "arm": "react_egab"
+    },
+    {
+      "task": "pick_and_place-00",
+      "arm": "react_egab"
+    },
+    {
+      "task": "look_at_obj-02",
+      "arm": "react_egab"
+    },
+    {
+      "task": "pick_clean_then_place-04",
+      "arm": "react_egab"
+    },
+    {
+      "task": "pick_cool_then_place-09",
+      "arm": "react_baseline"
+    },
+    {
+      "task": "pick_clean_then_place-05",
+      "arm": "react_egab"
+    },
+    {
+      "task": "pick_two_obj-10",
+      "arm": "react_egab"
+    }
+  ]
+}

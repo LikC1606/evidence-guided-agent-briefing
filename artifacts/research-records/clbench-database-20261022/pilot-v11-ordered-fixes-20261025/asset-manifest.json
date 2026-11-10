@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "verified_at_utc": "2026-10-22T12:43:45.796858+00:00",
+  "dataset_repository": "continual-learning-bench/database-exploration",
+  "dataset_revision": "a0cc57eeb9a54f01c0490a1b46cb705b4e05aa19",
+  "dataset_public": true,
+  "dataset_gated": false,
+  "metadata_url": "https://huggingface.co/api/datasets/continual-learning-bench/database-exploration",
+  "pinned_tree_url": "https://huggingface.co/api/datasets/continual-learning-bench/database-exploration/tree/a0cc57eeb9a54f01c0490a1b46cb705b4e05aa19?recursive=false&expand=true",
+  "total_size_bytes": 830058496,
+  "license_status": "No dataset card or explicit data license verified; repository code license does not establish data license.",
+  "files": [
+    {
+      "name": "products.db",
+      "path": "/home/lzh/egab-core-research-20261016/clbench-database-20261022/assets/products.db",
+      "source_url": "https://huggingface.co/datasets/continual-learning-bench/database-exploration/resolve/a0cc57eeb9a54f01c0490a1b46cb705b4e05aa19/products.db",
+      "size_bytes": 397910016,
+      "sha256": "edf8ee80ff125de0bfd6c37a1d185efa9e3037ce28eb1bd1d32ae0829bd264a6",
+      "expected_lfs_sha256": "edf8ee80ff125de0bfd6c37a1d185efa9e3037ce28eb1bd1d32ae0829bd264a6",
+      "status": "downloaded_and_verified",
+      "mode": "0444"
+    },
+    {
+      "name": "products_drifted.db",
+      "path": "/home/lzh/egab-core-research-20261016/clbench-database-20261022/assets/products_drifted.db",
+      "source_url": "https://huggingface.co/datasets/continual-learning-bench/database-exploration/resolve/a0cc57eeb9a54f01c0490a1b46cb705b4e05aa19/products_drifted.db",
+      "size_bytes": 432148480,
+      "sha256": "a53d523f70604be0e4328f3722417895250ac35e1127cc504b609576aee70fad",
+      "expected_lfs_sha256": "a53d523f70604be0e4328f3722417895250ac35e1127cc504b609576aee70fad",
+      "status": "downloaded_and_verified",
+      "mode": "0444"
+    }
+  ]
+}

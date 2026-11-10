@@ -1,0 +1,37 @@
+{
+  "status": "ok",
+  "scope": "Paired development comparison on previously exposed tasks; one greedy pass, no tuning or unseen-test claim",
+  "arms": {
+    "react_baseline": {
+      "successes": 9,
+      "episodes": 12,
+      "mean_model_calls": 18.75,
+      "mean_actor_calls": 18.75,
+      "mean_egab_calls": 0,
+      "mean_egab_requests": 0,
+      "mean_prompt_tokens": 36476,
+      "mean_generated_tokens": 222.66666666666666,
+      "mean_steps": 15.166666666666666,
+      "mean_seconds": 5.768962092348374
+    },
+    "react_egab": {
+      "successes": 1,
+      "episodes": 12,
+      "mean_model_calls": 27.75,
+      "mean_actor_calls": 27.416666666666668,
+      "mean_egab_calls": 0.3333333333333333,
+      "mean_egab_requests": 0.3333333333333333,
+      "mean_prompt_tokens": 61371.583333333336,
+      "mean_generated_tokens": 572.4166666666666,
+      "mean_steps": 11,
+      "mean_seconds": 10.41993057463939
+    }
+  },
+  "paired": {
+    "egab_wins": 1,
+    "egab_losses": 9,
+    "ties": 2,
+    "exact_mcnemar_p": 0.021484375
+  },
+  "receipts_verified": 24
+}

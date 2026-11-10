@@ -1,0 +1,19 @@
+{
+  "status": "ok",
+  "episodes_reset": 3,
+  "model_calls": 0,
+  "records": [
+    {
+      "task": "look_at_obj-03",
+      "initial_observation_sha256": "7deab99f5a9d8bf5e47b11ae2299d19a26bb3899f4dd5df32bd048e8cc12c7bc"
+    },
+    {
+      "task": "pick_cool_then_place-08",
+      "initial_observation_sha256": "2d828090db81f786291f3b4f8a7a8b9cf0f7783ba0e617aafb5e284026cfd7cb"
+    },
+    {
+      "task": "pick_cool_then_place-09",
+      "initial_observation_sha256": "1a7ac68a3a7f3a69f235b15dcec2b8e72ed22cc6c7ffd5989154751994eb70a6"
+    }
+  ]
+}

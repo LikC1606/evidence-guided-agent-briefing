@@ -1,0 +1,275 @@
+{
+  "seed": 20261027,
+  "families": {
+    "grow-plant": {
+      "train": [
+        9,
+        3
+      ],
+      "test": [
+        99,
+        107
+      ]
+    },
+    "chemistry-mix": {
+      "train": [
+        0,
+        15
+      ],
+      "test": [
+        25,
+        30
+      ]
+    },
+    "inclined-plane-friction-named-surfaces": {
+      "train": [
+        506,
+        212
+      ],
+      "test": [
+        1104,
+        1246
+      ]
+    },
+    "melt": {
+      "train": [
+        4,
+        5
+      ],
+      "test": [
+        24,
+        25
+      ]
+    }
+  },
+  "targets": [
+    {
+      "id": "h050",
+      "task_name": "mendelian-genetics-unknown-plant",
+      "variation": 462,
+      "task_group_id": "scienceworld/mendelian-genetics-unknown-plant/test/462"
+    },
+    {
+      "id": "h051",
+      "task_name": "mendelian-genetics-unknown-plant",
+      "variation": 395,
+      "task_group_id": "scienceworld/mendelian-genetics-unknown-plant/test/395"
+    },
+    {
+      "id": "s008",
+      "task_name": "mendelian-genetics-unknown-plant",
+      "variation": 440,
+      "task_group_id": "scienceworld/mendelian-genetics-unknown-plant/test/440"
+    },
+    {
+      "id": "s009",
+      "task_name": "mendelian-genetics-unknown-plant",
+      "variation": 455,
+      "task_group_id": "scienceworld/mendelian-genetics-unknown-plant/test/455"
+    },
+    {
+      "id": "s007",
+      "task_name": "mendelian-genetics-unknown-plant",
+      "variation": 400,
+      "task_group_id": "scienceworld/mendelian-genetics-unknown-plant/test/400"
+    },
+    {
+      "id": "n70",
+      "task_name": "grow-plant",
+      "variation": 99,
+      "task_group_id": "scienceworld/grow-plant/test/99"
+    },
+    {
+      "id": "n71",
+      "task_name": "grow-plant",
+      "variation": 107,
+      "task_group_id": "scienceworld/grow-plant/test/107"
+    },
+    {
+      "id": "n80",
+      "task_name": "chemistry-mix",
+      "variation": 25,
+      "task_group_id": "scienceworld/chemistry-mix/test/25"
+    },
+    {
+      "id": "n81",
+      "task_name": "chemistry-mix",
+      "variation": 30,
+      "task_group_id": "scienceworld/chemistry-mix/test/30"
+    },
+    {
+      "id": "n90",
+      "task_name": "inclined-plane-friction-named-surfaces",
+      "variation": 1104,
+      "task_group_id": "scienceworld/inclined-plane-friction-named-surfaces/test/1104"
+    },
+    {
+      "id": "n91",
+      "task_name": "inclined-plane-friction-named-surfaces",
+      "variation": 1246,
+      "task_group_id": "scienceworld/inclined-plane-friction-named-surfaces/test/1246"
+    },
+    {
+      "id": "n100",
+      "task_name": "melt",
+      "variation": 24,
+      "task_group_id": "scienceworld/melt/test/24"
+    },
+    {
+      "id": "n101",
+      "task_name": "melt",
+      "variation": 25,
+      "task_group_id": "scienceworld/melt/test/25"
+    }
+  ],
+  "sources": [
+    {
+      "id": "s07-common_demo",
+      "role": "common_demo",
+      "task_name": "grow-plant",
+      "variation": 9,
+      "task_id": "scienceworld/grow-plant/train/9",
+      "task_group_id": "scienceworld/grow-plant/train/9",
+      "trace_path": "s07-common_demo.json",
+      "detail_path": "s07-common_demo.public.json"
+    },
+    {
+      "id": "s07-egab_source",
+      "role": "egab_source",
+      "task_name": "grow-plant",
+      "variation": 3,
+      "task_id": "scienceworld/grow-plant/train/3",
+      "task_group_id": "scienceworld/grow-plant/train/3",
+      "trace_path": "s07-egab_source.json",
+      "detail_path": "s07-egab_source.public.json"
+    },
+    {
+      "id": "s08-common_demo",
+      "role": "common_demo",
+      "task_name": "chemistry-mix",
+      "variation": 0,
+      "task_id": "scienceworld/chemistry-mix/train/0",
+      "task_group_id": "scienceworld/chemistry-mix/train/0",
+      "trace_path": "s08-common_demo.json",
+      "detail_path": "s08-common_demo.public.json"
+    },
+    {
+      "id": "s08-egab_source",
+      "role": "egab_source",
+      "task_name": "chemistry-mix",
+      "variation": 15,
+      "task_id": "scienceworld/chemistry-mix/train/15",
+      "task_group_id": "scienceworld/chemistry-mix/train/15",
+      "trace_path": "s08-egab_source.json",
+      "detail_path": "s08-egab_source.public.json"
+    },
+    {
+      "id": "s09-common_demo",
+      "role": "common_demo",
+      "task_name": "inclined-plane-friction-named-surfaces",
+      "variation": 506,
+      "task_id": "scienceworld/inclined-plane-friction-named-surfaces/train/506",
+      "task_group_id": "scienceworld/inclined-plane-friction-named-surfaces/train/506",
+      "trace_path": "s09-common_demo.json",
+      "detail_path": "s09-common_demo.public.json"
+    },
+    {
+      "id": "s09-egab_source",
+      "role": "egab_source",
+      "task_name": "inclined-plane-friction-named-surfaces",
+      "variation": 212,
+      "task_id": "scienceworld/inclined-plane-friction-named-surfaces/train/212",
+      "task_group_id": "scienceworld/inclined-plane-friction-named-surfaces/train/212",
+      "trace_path": "s09-egab_source.json",
+      "detail_path": "s09-egab_source.public.json"
+    },
+    {
+      "id": "s10-common_demo",
+      "role": "common_demo",
+      "task_name": "melt",
+      "variation": 4,
+      "task_id": "scienceworld/melt/train/4",
+      "task_group_id": "scienceworld/melt/train/4",
+      "trace_path": "s10-common_demo.json",
+      "detail_path": "s10-common_demo.public.json"
+    },
+    {
+      "id": "s10-egab_source",
+      "role": "egab_source",
+      "task_name": "melt",
+      "variation": 5,
+      "task_id": "scienceworld/melt/train/5",
+      "task_group_id": "scienceworld/melt/train/5",
+      "trace_path": "s10-egab_source.json",
+      "detail_path": "s10-egab_source.public.json"
+    }
+  ],
+  "reused_targets": {
+    "source": "/home/lzh/egab-core-research-20261016/scienceworld-feedback-verified-20261021/targets.json",
+    "ids": [
+      "h050",
+      "h051",
+      "s008",
+      "s009",
+      "s007"
+    ]
+  },
+  "new_families": [
+    "grow-plant",
+    "chemistry-mix",
+    "inclined-plane-friction-named-surfaces",
+    "melt"
+  ],
+  "feasibility_screen": {
+    "max_training_gold_steps": 150,
+    "candidates_drawn": 8,
+    "rule": "Both sampled training variations of a new family must have a gold path of at most 150 environment steps. Consecutive candidate pairs are tried in the order drawn by the seeded RNG; the logged screening decisions below are the complete record.",
+    "log": [
+      {
+        "task_name": "grow-plant",
+        "candidate_pair": [
+          9,
+          3
+        ],
+        "gold_steps": {
+          "9": 61,
+          "3": 67
+        }
+      },
+      {
+        "task_name": "chemistry-mix",
+        "candidate_pair": [
+          0,
+          15
+        ],
+        "gold_steps": {
+          "0": 25,
+          "15": 24
+        }
+      },
+      {
+        "task_name": "inclined-plane-friction-named-surfaces",
+        "candidate_pair": [
+          506,
+          212
+        ],
+        "gold_steps": {
+          "506": 62,
+          "212": 78
+        }
+      },
+      {
+        "task_name": "melt",
+        "candidate_pair": [
+          4,
+          5
+        ],
+        "gold_steps": {
+          "4": 18,
+          "5": 30
+        }
+      }
+    ]
+  },
+  "target_policy": "The five mendelian-genetics targets are reused verbatim from the 20261021 replication (h050 h051 s007 s008 s009). Each new family contributes two distinct test variations drawn at random by the seeded RNG, one target each; no target gold path is generated and no target variation is inspected before the batch."
+}

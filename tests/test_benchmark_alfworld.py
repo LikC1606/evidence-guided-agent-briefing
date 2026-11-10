@@ -10,9 +10,11 @@ import pytest
 from scripts.agent_model import ModelReply
 from scripts.benchmark_alfworld import (ACTOR_CONVERSATION_MAX_CHARS,
                                         AUTO_HELP_RECENT_OUTPUTS, AUTO_HELP_THINK_STREAK,
-                                        CHAT_TAIL, CHAT_TAIL_PLAIN, FEEDBACK_PROPOSAL_MAX_CHARS,
+                                        CHAT_TAIL, CHAT_TAIL_GROUNDED, CHAT_TAIL_PLAIN,
+                                        FEEDBACK_PROPOSAL_MAX_CHARS,
                                         PUBLIC_DEMO_FAMILY_KEYS, BenchmarkLimit, ChatActor,
-                                        CooperatingActor, SharedGeneration, SupportModel,
+                                        CooperatingActor, GroundedActor, SharedGeneration,
+                                        SupportModel,
                                         analyze, command_feedback, demonstration_manifest, freeze,
                                         observed_environment, public_demonstrations, resolve_host_action,
                                         same_requested_action)
@@ -198,8 +200,46 @@ def test_freeze_revision_5_switches_only_the_notice_text(tmp_path):
     # Everything except the identity fields is shared with revision 4.
     differing = {key for key in four if four[key] != five[key]}
     assert differing == {"campaign", "collaboration_interface_revision", "egab_notice_text"}
+
+
+def test_freeze_revision_6_records_every_new_switch(tmp_path):
+    pilot = tmp_path / "pilot"
+    pilot.mkdir()
+    tasks = [{"id": "pick_and_place", "family": "pick_and_place"}]
+    previous = {"split": "valid_seen", "max_decisions": 29, "tasks": tasks,
+                "paper": "test paper", "upstream_commit": "pinned", "model": "test model",
+                "model_revision": "pinned", "train_eval": "eval_in_distribution"}
+    (pilot / "pilot-plan.json").write_text(json.dumps(previous))
+    prompts = public_prompt_fixture()
+    for name in ("run_pilot.py", "upstream-base-config.yaml", "sag-upstream/SAG_alfworld.py",
+                 "hf-pinned-tree.json", "model-path.txt"):
+        path = pilot / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("frozen fixture")
+    prompt_path = pilot / "sag-upstream/prompots/alfworld_3prompts_1.json"
+    prompt_path.parent.mkdir(parents=True)
+    prompt_path.write_text(json.dumps(prompts))
+    six = freeze(pilot, tmp_path / "campaign6", revision=6)
+    assert six["collaboration_interface_revision"] == 6
+    assert six["egab_notice_text"] == CHAT_TAIL_GROUNDED.replace("{requests}", "<requests>")
+    # The trigger is no longer "once per episode": every repeated public step
+    # counts, so the frozen text has to say so.
+    assert "every time 2 identical" in six["egab_auto_triggers"]["stagnation"]
+    assert "at most once per episode" in six["egab_auto_triggers"]["low_actor_budget"]
+    assert "every K=2" in six["egab_loop_trigger"]
+    assert six["egab_evidence_pack"] is True
+    assert six["egab_reply_command_gate"] is True
+    assert six["egab_reply_command_gate_max_attempts"] == 2
+    assert set(six["egab_reply_command_gate_ungated_kinds"]) == {"question", "abstain"}
+    assert six["egab_command_identity_guard"] is True
+    assert six["egab_command_identity_guard_min_actor_calls_left"] == 4
+    assert six["egab_command_identity_guard_max_refusals"] == 3
+    assert set(six["egab_command_identity_guard_exempt_prefixes"]) == {
+        "go to ", "look around", "inventory", "help", "put ", "move ", "drop "}
+    assert six["egab_post_reply_action_required"] is True
+    assert six["egab_host_validation_feedback"] is False
     with pytest.raises(ValueError, match="Unknown collaboration interface revision"):
-        freeze(pilot, tmp_path / "campaign6", revision=6)
+        freeze(pilot, tmp_path / "campaign7", revision=7)
 
 
 def test_freeze_records_the_hard_request_ceiling_as_its_own_switch(tmp_path):
@@ -228,6 +268,64 @@ def test_freeze_records_the_hard_request_ceiling_as_its_own_switch(tmp_path):
     assert bounded["egab_notice_text"] == plain["egab_notice_text"]
     differing = {key for key in plain if plain[key] != bounded[key]}
     assert differing == {"campaign", "egab_hard_request_ceiling"}
+
+
+def _pilot_fixture(root, tasks):
+    root.mkdir()
+    previous = {"split": "valid_seen", "max_decisions": 29, "tasks": tasks,
+                "paper": "test paper", "upstream_commit": "pinned", "model": "test model",
+                "model_revision": "pinned", "train_eval": "eval_in_distribution"}
+    (root / "pilot-plan.json").write_text(json.dumps(previous))
+    for name in ("run_pilot.py", "upstream-base-config.yaml", "sag-upstream/SAG_alfworld.py",
+                 "hf-pinned-tree.json", "model-path.txt"):
+        path = root / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("frozen fixture")
+    prompt_path = root / "sag-upstream/prompots/alfworld_3prompts_1.json"
+    prompt_path.parent.mkdir(parents=True)
+    prompt_path.write_text(json.dumps(public_prompt_fixture()))
+
+
+def test_freeze_extends_the_pilot_only_additively_from_a_wider_pool(tmp_path):
+    first = {"id": "pick_and_place-00", "family": "pick_and_place",
+             "gamefile": "json_2.1.1/valid_seen/a/game.tw-pddl", "sha256": "a" * 64}
+    second = {"id": "pick_and_place-01", "family": "pick_and_place",
+              "gamefile": "json_2.1.1/valid_seen/b/game.tw-pddl", "sha256": "b" * 64}
+    third = {"id": "pick_and_place-02", "family": "pick_and_place",
+             "gamefile": "json_2.1.1/valid_seen/c/game.tw-pddl", "sha256": "c" * 64}
+    pilot = tmp_path / "pilot"
+    _pilot_fixture(pilot, [first, second])
+    pool = tmp_path / "pool30-plan.json"
+    pool.write_text(json.dumps({"split": "valid_seen", "train_eval": "eval_in_distribution",
+                                "selection": "First five per family; no outcome filtering",
+                                # A pool may annotate a carried-over task, but it
+                                # may not restate any field the pilot froze.
+                                "tasks": [dict(first, in_pilot12=True),
+                                          dict(second, in_pilot12=True), third]}))
+    plan = freeze(pilot, tmp_path / "campaign", revision=6, pool=pool)
+    assert [task["id"] for task in plan["tasks"]] == ["pick_and_place-00", "pick_and_place-01",
+                                                     "pick_and_place-02"]
+    assert plan["tasks"][2] == third
+    assert plan["tasks"][0]["in_pilot12"] is True
+    assert plan["pool"] == {"path": str(pool), "sha256": hashlib.sha256(
+        pool.read_bytes()).hexdigest(), "tasks": 3}
+    assert "3 previously exposed tasks from the wider frozen pool" in plan["scope"]
+    assert len(plan["schedule"]) == 6
+
+    # A pool that quietly renames or re-hashes a pilot task is refused.
+    renamed = dict(second, id="pick_and_place-09")
+    pool.write_text(json.dumps({"split": "valid_seen", "train_eval": "eval_in_distribution",
+                                "selection": "First five per family; no outcome filtering",
+                                "tasks": [first, renamed, third]}))
+    with pytest.raises(ValueError, match="Pool changed a pilot task"):
+        freeze(pilot, tmp_path / "campaign-renamed", revision=6, pool=pool)
+
+    # So is a pool that does not say its selection was outcome-blind.
+    pool.write_text(json.dumps({"split": "valid_seen", "train_eval": "eval_in_distribution",
+                                "selection": "First five per family",
+                                "tasks": [first, second, third]}))
+    with pytest.raises(ValueError, match="not recorded as outcome-blind"):
+        freeze(pilot, tmp_path / "campaign-blind", revision=6, pool=pool)
 
 
 def test_host_normalization_checks_raw_proposal_before_stripping_action_prefix():
@@ -615,6 +713,22 @@ def test_revision_5_notice_differs_from_revision_4_only_by_the_think_menu():
         "one of: `think: <reasoning>`, one household command", "one household command")
 
 
+@pytest.mark.parametrize("message,command", [
+    ("inventory", "inventory"), ("look.", "look"),
+    ("Action: inventory", "inventory"), ("look around", "look around"),
+])
+def test_revision_6_delivers_legal_observation_commands_without_a_reask(message, command):
+    helper = Helper({"message": message, "sources": []})
+    session = EGAB(helper, config=CollaborationConfig(max_requests=4)).start("Find the plate")
+    generation = Generation("ask_egab: What should I inspect?", command)
+    actor = GroundedActor(generation, session, max_requests=4,
+                          resolve_action=lambda proposal: proposal if proposal == command else None)
+    assert actor.complete("TASK TRACE\n>") == command
+    assert len(helper.requests) == len(actor.exchanges) == 1
+    assert actor.exchanges[0]["advice_gate"]["outcome"] == "delivered"
+    assert actor.exchanges[0]["reply"]["message"] == command
+
+
 def test_hard_request_ceiling_stops_the_episode_instead_of_refusing_forever():
     replies = [{"message": "Advice %d." % i, "sources": []} for i in range(4)]
     session = EGAB(Helper(*replies), config=CollaborationConfig(max_requests=4)).start(
@@ -849,6 +963,60 @@ def test_analysis_uses_paired_native_success_and_rejects_forged_summary(tmp_path
     path = tmp_path / "task--react_baseline.json"
     receipt = json.loads(path.read_text())
     receipt["row"]["success"] = True
+    path.write_text(json.dumps(receipt))
+    with pytest.raises(AssertionError):
+        analyze(tmp_path)
+
+
+def test_revision_6_reask_executes_and_its_complete_receipt_can_be_analyzed(tmp_path):
+    paired_receipts(tmp_path)
+    plan_path = tmp_path / "plan.json"
+    plan = json.loads(plan_path.read_text())
+    plan.update(collaboration_interface_revision=6,
+                egab_notice_text=CHAT_TAIL_GROUNDED.replace("{requests}", "<requests>"),
+                egab_max_delivery_chars=12000, egab_command_identity_guard_max_refusals=3)
+    plan_path.write_text(json.dumps(plan))
+    command = "go to cabinet 1"
+    replies = [{"message": "Consider the public observations carefully.", "sources": []},
+               {"message": command, "sources": []}]
+    generation = ChatGeneration("ask_egab: Where should I go?", *[
+        json.dumps({"tool": "respond_to_main_agent", "arguments": reply}) for reply in replies
+    ], command)
+    examples = public_demonstrations(public_prompt_fixture(), "pick_and_place")
+    session = EGAB(SupportModel(generation, examples), config=CollaborationConfig(max_requests=4)).start(
+        "same visible task")
+    actor = GroundedActor(generation, session, max_requests=4,
+                          resolve_action=lambda proposal: proposal if proposal == command else None)
+    assert actor.complete("TASK TRACE\n>") == command
+    assert [item["trigger"] for item in actor.exchanges] == ["voluntary", "reply_gate_reask"]
+    assert actor.exchanges[0]["superseded_by_reask"] is True
+    assert "followup" not in actor.exchanges[0]
+    assert actor.exchanges[1]["followup"]["selected_action"] == command
+    session.observe(action=command, observation="public")
+
+    path = tmp_path / "task--react_egab.json"
+    receipt = json.loads(path.read_text())
+    receipt.update(model_calls=generation.calls, egab_exchanges=actor.exchanges,
+                   egab_events=session.events, egab_report=session.close())
+    receipt["trace"][0]["action"] = command
+    receipt["row"].update(model_calls=4, actor_calls=2, egab_calls=2,
+                          generated_tokens=sum(call["generated_tokens"] for call in generation.calls),
+                          prompt_tokens=sum(call["prompt_tokens"] for call in generation.calls),
+                          egab_requests=2, egab_auto_requests=1, egab_voluntary_requests=1,
+                          limit_reason=None)
+    path.write_text(json.dumps(receipt))
+    baseline_path = tmp_path / "task--react_baseline.json"
+    baseline = json.loads(baseline_path.read_text())
+    baseline["model_calls"][0]["prompt"] = "TASK TRACE\n>"
+    baseline_path.write_text(json.dumps(baseline))
+    rows = json.loads((tmp_path / "rows.json").read_text())
+    rows[-1] = receipt["row"]
+    (tmp_path / "rows.json").write_text(json.dumps(rows))
+    assert analyze(tmp_path)["receipts_verified"] == 2
+
+    # A missing follow-up is allowed only when the recorded next request is
+    # actually the bounded re-ask; the flag alone cannot hide a lost receipt.
+    receipt["egab_exchanges"][1]["question"] = "An unrelated question"
     path.write_text(json.dumps(receipt))
     with pytest.raises(AssertionError):
         analyze(tmp_path)

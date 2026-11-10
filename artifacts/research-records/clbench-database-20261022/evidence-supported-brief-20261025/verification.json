@@ -1,0 +1,95 @@
+{
+  "verified": true,
+  "attempts": [
+    {
+      "name": "q05-initial",
+      "graded": true,
+      "no_baseline": true,
+      "terminal_withheld": true,
+      "ledger_matches_summary": true,
+      "public_input_hash_matches": true,
+      "runner_hash_matches": true,
+      "prepared_source_hashes_match": true,
+      "executed_source_hashes_match": true,
+      "native_source_hashes_match": true,
+      "original_evaluator_bytes_unchanged": true
+    },
+    {
+      "name": "q22-final",
+      "graded": true,
+      "no_baseline": true,
+      "terminal_withheld": true,
+      "ledger_matches_summary": true,
+      "public_input_hash_matches": true,
+      "runner_hash_matches": true,
+      "prepared_source_hashes_match": true,
+      "executed_source_hashes_match": true,
+      "native_source_hashes_match": true,
+      "original_evaluator_bytes_unchanged": true,
+      "current_source_matches_final": true
+    },
+    {
+      "name": "q27-final",
+      "graded": true,
+      "no_baseline": true,
+      "terminal_withheld": true,
+      "ledger_matches_summary": true,
+      "public_input_hash_matches": true,
+      "runner_hash_matches": true,
+      "prepared_source_hashes_match": true,
+      "executed_source_hashes_match": true,
+      "native_source_hashes_match": true,
+      "original_evaluator_bytes_unchanged": true,
+      "current_source_matches_final": true
+    },
+    {
+      "name": "q22-followup-14b",
+      "graded": true,
+      "no_baseline": true,
+      "terminal_withheld": true,
+      "ledger_matches_summary": true,
+      "public_input_hash_matches": true,
+      "runner_hash_matches": true,
+      "prepared_source_hashes_match": true,
+      "executed_source_hashes_match": true,
+      "native_source_hashes_match": true,
+      "original_evaluator_bytes_unchanged": true
+    },
+    {
+      "name": "q22-followup-32b",
+      "graded": true,
+      "no_baseline": true,
+      "terminal_withheld": true,
+      "ledger_matches_summary": true,
+      "public_input_hash_matches": true,
+      "runner_hash_matches": true,
+      "prepared_source_hashes_match": true,
+      "executed_source_hashes_match": true,
+      "native_source_hashes_match": true,
+      "original_evaluator_bytes_unchanged": true
+    },
+    {
+      "name": "q05-final",
+      "graded": true,
+      "no_baseline": true,
+      "terminal_withheld": true,
+      "ledger_matches_summary": true,
+      "public_input_hash_matches": true,
+      "runner_hash_matches": true,
+      "prepared_source_hashes_match": true,
+      "executed_source_hashes_match": true,
+      "native_source_hashes_match": true,
+      "original_evaluator_bytes_unchanged": true,
+      "current_source_matches_final": true
+    }
+  ],
+  "stronger_helper_control": {
+    "same_public_cases": true,
+    "same_source": true,
+    "same_native_source": true,
+    "same_actor_and_budgets": true,
+    "same_first_helper_messages": true
+  },
+  "baseline_new_calls": 0,
+  "native_runs": 6
+}

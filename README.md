@@ -2,6 +2,8 @@
 
 EGAB 配合已有的 baseline 主 Agent，按需查资料、提供建议或追问缺失信息。它自己运行模型与资料工具循环；主 Agent 保留规划、环境工具执行和最终提交权。
 
+论文、实验与系统入口：[论文当前稿](paper/manuscript.md)、[论文工作区](paper/README.md)、[实验记录总览](experiments/README.md)、[研究状态](docs/RESEARCH_STATUS.md)、[系统说明](docs/system.md)。实验记录包含已完成的负面结果、冻结配置、费用与原生回执；各轮结果对应各自实现。
+
 ```python
 from egab import EGAB, OpenAICompatibleModel
 
@@ -21,9 +23,11 @@ print(reply.message, reply.sources)
 
 也可在主 Agent 正常生成动作前调用 `session.brief(context={"queries_remaining": remaining})`。数据库自动咨询需要新的相关正向证据，错误或空结果本身不足以触发；本次历史展示与回读范围随目标收窄。返回 `None` 时直接继续主循环，不注入消息。它与 `chat` 共用预算与证据路径，同一观察与候选动作只处理一次；`observe`、`start`、`close` 仍不调用模型。
 
-其他进程可通过 `egab collaborate --knowledge ./knowledge` 的 JSONL 接口交流。已有的 `egab run` 保留为内部工具循环调试入口。2026-10-25 最新完整 [CL-BENCH 数据库对照](docs/database-experience-benchmark.md)采用原7B主Agent、14B helper、brief和公开证据query guard：baseline复用历史结果；baseline、EGAB无经验、EGAB保留经验分别为4/40、1/40、2/40，原生平均reward为0.046665 / 0.0083325 / 0.03。经验组恢复q8/q27，但q22/q35/q39仍失败，token为baseline的2.30倍，尚无任务净收益。80份新记录、成本及输入完整性已独立核对，新增baseline调用为0。此前 [ALFWorld 开发测试](docs/alfworld-collaboration-benchmark.md)两组均为9/12。具体证据与开发序列限制见[研究状态](docs/RESEARCH_STATUS.md)。
+其他进程可通过 `egab collaborate --knowledge ./knowledge` 的 JSONL 接口交流。已有的 `egab run` 保留为内部工具循环调试入口。
 
-后续[证据范围修正的三题复验](../egab-core-research-20261016/clbench-database-20261022/evidence-supported-brief-20261025/review.md)恢复q5、保留q27，q22仍失败；所选题为2/3，历史baseline为3/3，总成本上升。价格自动续问和同输入32B helper均未救回q22，额外触发已撤回；不能据局部结果更新完整40题成绩。
+已记录的完整数据库 scope-repair 冻结使用原7B actor、32B helper，EGAB 为 **9/40**，复用 baseline 为 **4/40**；它早于后续逐题修改，不能代表当前源码的验收。较早14B helper三臂结果仍为4/40、1/40、2/40，保留经验组的token为baseline的2.30倍。[数据库实验](docs/database-experience-benchmark.md)及[实验索引](experiments/README.md)保留各轮配置、失败和成本。
+
+ALFWorld v11曾两组均为9/12；之后将协作说明放在首次续写点前的revision 4/5降至2/12、0/12。最新revision 6的30任务开发池为 **baseline 22/30、EGAB 0/30**。ScienceWorld后续13目标批次也未复现收益（主要检验p=0.461）。这些开发结果各自冻结，详见[实验记录总览](experiments/README.md)；旧ScienceWorld论文中的compact实验臂与当前独立协作helper分别报告。
 
 当前尚未验证可推广的任务表现提升。开发迭代通过 `benchmark-database freeze --baseline-from <已有 campaign>` 复用配置一致的 baseline，报告区分历史成本与本轮新增消耗，无需每轮重跑 baseline。
 

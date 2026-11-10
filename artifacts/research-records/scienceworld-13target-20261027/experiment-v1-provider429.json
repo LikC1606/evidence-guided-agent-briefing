@@ -1,0 +1,306 @@
+{
+  "schema": "egab.scienceworld_multifamily.v1",
+  "research_question": "Does the compact experience presentation beat an empty bank on a target set that is not saturated, once each new family receives one bank item authored from its own training traces?",
+  "motivation": "The 20261021 weak-headroom replication reached only the exact-sign-flip floor (k=3, p=0.25) because nine of its twelve targets had no baseline headroom. Adding repeats cannot raise k; adding targets can. This batch keeps the five mendelian genetics targets and adds eight targets from four families never used in the previous ScienceWorld batches.",
+  "extends": {
+    "experiment": "/home/lzh/egab-core-research-20261016/scienceworld-feedback-verified-20261021/experiment.json",
+    "experiment_sha256": "e4d09569638f8b0960425ad145cb7f35bfdf00e8fb92f42d2a5e21f3f49757d6",
+    "reused_targets": [
+      "h050",
+      "h051",
+      "s007",
+      "s008",
+      "s009"
+    ],
+    "reused_bank_items": [
+      "scienceworld-boil",
+      "scienceworld-grow-fruit",
+      "scienceworld-inclined-plane-determine-angle",
+      "scienceworld-inclined-plane-friction-unnamed-surfaces",
+      "scienceworld-measure-melting-point-unknown-substance",
+      "scienceworld-mendelian-genetics-unknown-plant"
+    ]
+  },
+  "repo": "/home/lzh/egab",
+  "repo_commit": "35b6edc",
+  "environment_id": "scienceworld-1.3.0-e8216d6-no-simplifications",
+  "java_home": "/home/lzh/egab-core-research-20261016/scienceworld-egab-baseline-20261019/runtime/jdk-17.0.20.1+1-jre",
+  "model": {
+    "mode": "live",
+    "name": "deepseek-flash",
+    "accepted_response_models": [
+      "deepseek-flash"
+    ],
+    "temperature": 0,
+    "max_output_tokens": 32768,
+    "timeout_seconds": 600,
+    "base_url": "http://127.0.0.1:18181/v1",
+    "api_key_env": "WESTLAKEHPC_API_KEY",
+    "proxy_env": null,
+    "wire_api": "chat_completions",
+    "reasoning_effort": "low",
+    "thinking": {
+      "type": "enabled"
+    }
+  },
+  "limits": {
+    "max_model_calls": 250,
+    "max_total_tokens": 2000000,
+    "wall_seconds": 5400
+  },
+  "request_deadline_seconds": 600,
+  "max_steps": 250,
+  "task_names": [
+    "boil",
+    "chemistry-mix",
+    "grow-fruit",
+    "grow-plant",
+    "inclined-plane-determine-angle",
+    "inclined-plane-friction-named-surfaces",
+    "inclined-plane-friction-unnamed-surfaces",
+    "measure-melting-point-unknown-substance",
+    "melt",
+    "mendelian-genetics-unknown-plant"
+  ],
+  "levels": {
+    "weak": {
+      "history": "receipts",
+      "demonstration": false
+    }
+  },
+  "level_definitions": {
+    "weak": "Receipts-only interaction history (thought/action/observation/score), no training demonstration."
+  },
+  "arm_definitions": {
+    "baseline": "Empty operation bank, compact format.",
+    "egab": "Same source bank delivered in compact format.",
+    "reviewg": "Compact bank plus event-triggered short review: before a commit action (re-ask once) and after eight steps without score gain."
+  },
+  "targets": [
+    {
+      "id": "h050",
+      "task_name": "mendelian-genetics-unknown-plant",
+      "variation": 462,
+      "task_group_id": "scienceworld/mendelian-genetics-unknown-plant/test/462",
+      "arms": [
+        "baseline",
+        "egab",
+        "reviewg"
+      ]
+    },
+    {
+      "id": "h051",
+      "task_name": "mendelian-genetics-unknown-plant",
+      "variation": 395,
+      "task_group_id": "scienceworld/mendelian-genetics-unknown-plant/test/395",
+      "arms": [
+        "baseline",
+        "egab",
+        "reviewg"
+      ]
+    },
+    {
+      "id": "s008",
+      "task_name": "mendelian-genetics-unknown-plant",
+      "variation": 440,
+      "task_group_id": "scienceworld/mendelian-genetics-unknown-plant/test/440",
+      "arms": [
+        "baseline",
+        "egab",
+        "reviewg"
+      ]
+    },
+    {
+      "id": "s009",
+      "task_name": "mendelian-genetics-unknown-plant",
+      "variation": 455,
+      "task_group_id": "scienceworld/mendelian-genetics-unknown-plant/test/455",
+      "arms": [
+        "baseline",
+        "egab",
+        "reviewg"
+      ]
+    },
+    {
+      "id": "s007",
+      "task_name": "mendelian-genetics-unknown-plant",
+      "variation": 400,
+      "task_group_id": "scienceworld/mendelian-genetics-unknown-plant/test/400",
+      "arms": [
+        "baseline",
+        "egab",
+        "reviewg"
+      ]
+    },
+    {
+      "id": "n70",
+      "task_name": "grow-plant",
+      "variation": 99,
+      "task_group_id": "scienceworld/grow-plant/test/99",
+      "arms": [
+        "baseline",
+        "egab",
+        "reviewg"
+      ]
+    },
+    {
+      "id": "n71",
+      "task_name": "grow-plant",
+      "variation": 107,
+      "task_group_id": "scienceworld/grow-plant/test/107",
+      "arms": [
+        "baseline",
+        "egab",
+        "reviewg"
+      ]
+    },
+    {
+      "id": "n80",
+      "task_name": "chemistry-mix",
+      "variation": 25,
+      "task_group_id": "scienceworld/chemistry-mix/test/25",
+      "arms": [
+        "baseline",
+        "egab",
+        "reviewg"
+      ]
+    },
+    {
+      "id": "n81",
+      "task_name": "chemistry-mix",
+      "variation": 30,
+      "task_group_id": "scienceworld/chemistry-mix/test/30",
+      "arms": [
+        "baseline",
+        "egab",
+        "reviewg"
+      ]
+    },
+    {
+      "id": "n90",
+      "task_name": "inclined-plane-friction-named-surfaces",
+      "variation": 1104,
+      "task_group_id": "scienceworld/inclined-plane-friction-named-surfaces/test/1104",
+      "arms": [
+        "baseline",
+        "egab",
+        "reviewg"
+      ]
+    },
+    {
+      "id": "n91",
+      "task_name": "inclined-plane-friction-named-surfaces",
+      "variation": 1246,
+      "task_group_id": "scienceworld/inclined-plane-friction-named-surfaces/test/1246",
+      "arms": [
+        "baseline",
+        "egab",
+        "reviewg"
+      ]
+    },
+    {
+      "id": "n100",
+      "task_name": "melt",
+      "variation": 24,
+      "task_group_id": "scienceworld/melt/test/24",
+      "arms": [
+        "baseline",
+        "egab",
+        "reviewg"
+      ]
+    },
+    {
+      "id": "n101",
+      "task_name": "melt",
+      "variation": 25,
+      "task_group_id": "scienceworld/melt/test/25",
+      "arms": [
+        "baseline",
+        "egab",
+        "reviewg"
+      ]
+    }
+  ],
+  "repeats": 3,
+  "repeat_definition": "Independent episodes per (target, arm) cell: fresh JVM, same frozen inputs, no restarts, no shared state. Repeats measure provider nondeterminism; they do not add new targets.",
+  "batch_seed": 20261027,
+  "source_split": "train",
+  "target_split": "test",
+  "simplifications": "",
+  "bank_path": "bank.json",
+  "baseline_bank_path": "empty_bank.json",
+  "max_memory_chars": 8192,
+  "max_feedback_chars": 4096,
+  "memory_formats": {
+    "baseline": "compact",
+    "egab": "compact",
+    "reviewg": "compact"
+  },
+  "runtime_split": "evaluation",
+  "analysis_split": "evaluation",
+  "selection": "Five mendelian genetics targets reused verbatim from /home/lzh/egab-core-research-20261016/scienceworld-feedback-verified-20261021/targets.json. Eight new targets: four families drawn by seeded RNG (seed 20261027) from the families absent from every earlier ScienceWorld batch, two distinct test variations per family. Each new family contributes two training variations, one common demonstration and one bank source; every training trace was recorded by gold-path replay without a model call, and every candidate pair passed a gold-path length screen (<= 150 steps) before adoption. The full record is selection.json.",
+  "maximum_parallel_task_processes": 32,
+  "anytime_checkpoints_calls": [
+    20,
+    40,
+    80,
+    150,
+    250
+  ],
+  "retry_scope": "Only explicit HTTP 429 rejections, at most two 30-second retries per decision; no episode restarts.",
+  "target_gold_allowed": false,
+  "concrete_valid_action_list_in_prompt": false,
+  "preregistered_analysis": {
+    "unit": "Target-level: the sum of the three repeats best native scores per (target, arm); family-level totals are descriptive.",
+    "primary": "weak, egab minus baseline: exact two-sided sign-flip test on the 13 target-level sum differences (zeros contribute no sign).",
+    "secondary": [
+      "reviewg minus baseline and reviewg minus egab, same sign-flip test.",
+      "Target success (majority of the three repeats) McNemar, every arm pair.",
+      "Episode-level success rate and W/T/L counts over 39 episodes per arm (descriptive)."
+    ],
+    "sensitivity": "Drop every target where any episode of either arm in the pair ended on a per-request length stop; rerun the primary and secondary tests.",
+    "length_stop_handling": "Counted as an ordinary failure in the primary analysis, as in the replicated protocol; also reported separately by form after the run, as a descriptive split.",
+    "exclusions": "Only infrastructure errors are excluded, and a target needs three complete repeats in both arms to enter the primary test; nothing is rerun.",
+    "decision": {
+      "replicated": "primary p <= 0.05, mean gain > 0, and no target on which egab's three-repeat best-score sum is below baseline's.",
+      "consistent_but_underpowered": "0.05 < p <= 0.10, mean gain > 0, and at most one such target.",
+      "not_replicated": "anything else.",
+      "post_hoc_rule": "No analysis that is not listed here is used to change the verdict; any additional test is reported as exploratory."
+    },
+    "power_note": "With 13 targets the exact sign-flip test has a floor: k nonzero target differences, all in one direction, give p = 2 / 2**k. Reaching p <= 0.05 therefore needs k >= 6. The five reused genetics targets already produced three nonzero same-direction differences at three repeats, so this batch needs three more from the eight new targets. Repeats still measure stability, not target-level power.",
+    "headroom_gate": "A target counts as informative only if either arm leaves score on the table; the eight new targets were chosen because their four families were never used before, not because their test variations were screened on model episodes. Their headroom is therefore unknown at freeze time and is reported, not selected on."
+  },
+  "code_pins": [
+    {
+      "path": "/home/lzh/egab-core-research-20261016/scienceworld-13target-20261027/prepare.py",
+      "sha256": "cb4ce07f5c199fe77f29094ece560d0d0d689af8cc6494484e62c3e3c70dd712"
+    },
+    {
+      "path": "/home/lzh/egab-core-research-20261016/scienceworld-13target-20261027/host.py",
+      "sha256": "21029d448132c1c6acb83299a31b729c4c8411b0495745a81b2042fab0b8f44d"
+    },
+    {
+      "path": "/home/lzh/egab-core-research-20261016/scienceworld-13target-20261027/chat_transport.py",
+      "sha256": "7356a24fcc65fd5a655b08bdb6fba8681d9046a013e0aa72966306c8278a1631"
+    },
+    {
+      "path": "/home/lzh/egab-core-research-20261016/scienceworld-13target-20261027/run_all.py",
+      "sha256": "3101c9fdb935cd22542700966e5a4c5d83b35a23990c698d11692e8eca8c9905"
+    },
+    {
+      "path": "/home/lzh/egab-core-research-20261016/scienceworld-13target-20261027/reliable_responses.py",
+      "sha256": "92a57dc69bf1f1211ccb42102ff0be374325c10216518ab629f024b6b536f29c"
+    },
+    {
+      "path": "/home/lzh/egab-core-research-20261016/scienceworld-13target-20261027/summarize.py",
+      "sha256": "69b7093a270a08360f16e7f54ae0cfe25c7d92cf90cfbc844b55fe382e3c32ec"
+    }
+  ],
+  "input_pins": {
+    "bank.json": "ddb733029297f0ea42b5fa8ad29454b089c866a919cab68d42b861ebe78c45ee",
+    "empty_bank.json": "c94bb2b7abcb542c122d978da6e9004a21d686f633182ea62c7a2def90e48a0c",
+    "examples.json": "abd18d942cb30f08993fbb48ed618dc09d38e2d6389306acc8dfc50c3ea70c54",
+    "selection.json": "00eb11b24d8ae428e2d0abb0c8c3dd05d1842889fb41c1a3955e4ed113caaf34"
+  },
+  "name": "scienceworld-13target-20261027"
+}

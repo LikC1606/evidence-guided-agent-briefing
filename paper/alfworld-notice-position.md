@@ -230,6 +230,10 @@ the nine campaigns' receipts, standard library only. It verifies each frozen
 plan, source snapshot and `analysis.json` digest first, refuses to write into an
 existing output directory, and exits non-zero when a published row drifts:
 
+The nine campaign records are now bundled under
+[`artifacts/research-records`](../experiments/README.md); use that directory as
+`<campaign-root>`. The selected frozen files retain their original bytes.
+
 ```
 /usr/bin/python3 -I paper/analysis/alfworld_notice_position.py \
     --root <campaign-root> --out paper/results --check

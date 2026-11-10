@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Repository synchronization (2026-11-10): link the current manuscript, system documentation and experiment index; bundle 473 frozen reports, configurations and public receipts with hashes, including the later ScienceWorld/ALFWorld negative results and the database scope-repair ledger. The ALFWorld notice-position study's 216 episodes can now be recomputed from repository files.
+- ALFWorld development interface revision 6 adds bounded public evidence, command delivery checks, a bounded re-ask and a wider frozen task pool. Fix legal argument-free observation commands and the analyzer's association of a superseded request with its re-ask followup. Frozen experimental outcomes remain unchanged.
+
 - ScienceAgentBench sealing: `EGAB_SAB_IMAGE_SUFFIX` gives a harness run its own per-task image names, and `seal_eval.py --parallel-groups N` scores N arm groups at once (each with its own suffix, `--cache_level instance` so the harness cleanup cannot force-remove another group's images, then removes its own images). Without a suffix, harness runs still take the checkout lock.
 - ScienceAgentBench adapter: `llm_lock` (run-spec path) serializes model calls across parallel runners, for providers with a per-account concurrency limit. Matched runner: `proposal_retry_max_delay_seconds` turns the retry delay into exponential backoff (doubling up to the cap, reset on success). `seal_eval.py` takes several experiment directories and `--output`, rejects duplicate arm/seed/task entries, and uses a unique harness run id per sealing (the old id collided across directories, so the harness could reuse stale reports). glm-flash pilot results: `plan/sab-pilot-glm-20260929/results.md`.
 

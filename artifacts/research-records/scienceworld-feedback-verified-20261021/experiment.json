@@ -1,0 +1,538 @@
+{
+  "schema": "egab.scienceworld_headroom_replication.v1",
+  "research_question": "Does verifying a delivered experience against the first observations and revoking it on mismatch reduce breaks relative to always-on delivery, while keeping rescues?",
+  "replication_of": "scienceworld-headroom-repl-20261020 (same targets/bank; new arm)",
+  "repo": "/home/lzh/egab",
+  "repo_commit": "4cc425e",
+  "environment_id": "scienceworld-1.3.0-e8216d6-no-simplifications",
+  "java_home": "/home/lzh/egab-core-research-20261016/scienceworld-egab-baseline-20261019/runtime/jdk-17.0.20.1+1-jre",
+  "model": {
+    "mode": "live",
+    "name": "deepseek-flash",
+    "accepted_response_models": [
+      "deepseek-flash"
+    ],
+    "temperature": 0,
+    "max_output_tokens": 32768,
+    "timeout_seconds": 600,
+    "base_url": "http://127.0.0.1:18181/v1",
+    "api_key_env": "WESTLAKEHPC_API_KEY",
+    "proxy_env": null,
+    "wire_api": "chat_completions",
+    "reasoning_effort": "low",
+    "thinking": {
+      "type": "enabled"
+    }
+  },
+  "limits": {
+    "max_model_calls": 250,
+    "max_total_tokens": 2000000,
+    "wall_seconds": 5400
+  },
+  "request_deadline_seconds": 600,
+  "max_steps": 250,
+  "task_names": [
+    "boil",
+    "grow-fruit",
+    "inclined-plane-determine-angle",
+    "inclined-plane-friction-unnamed-surfaces",
+    "measure-melting-point-unknown-substance",
+    "mendelian-genetics-unknown-plant"
+  ],
+  "levels": {
+    "weak": {
+      "history": "receipts",
+      "demonstration": false
+    }
+  },
+  "level_definitions": {
+    "weak": "Receipts-only interaction history (thought/action/observation/score), no training demonstration."
+  },
+  "arm_definitions": {
+    "baseline": "Empty operation bank, compact format.",
+    "raw": "Same source bank delivered in raw format (same-source, unprocessed control).",
+    "egab": "Same source bank delivered in compact format.",
+    "verified": "Same compact bank as egab; a judge checks the first steps against the experience and revokes the brief on mismatch.",
+    "audit": "Compact bank plus a deterministic evidence audit that blocks committing before the goal trait is observed.",
+    "cgv": "Compact bank plus commitment-gated verification: a semantic judge checks focus actions against observations and blocks unsupported commits (bounded).",
+    "gate": "Compact bank plus the deterministic evidence audit with a hard focus gate (focus is replaced by look while evidence is missing).",
+    "review": "Compact bank plus a mid-trajectory review agent that reports established evidence, missing evidence and one next action every five steps.",
+    "reviewx": "Compact bank distilled by a collector into a high-value initial briefing, plus the mid-trajectory reviewer.",
+    "collector": "Compact bank distilled by the collector into a high-value initial briefing, with no mid-trajectory reviewer.",
+    "reviewt": "Compact bank plus a transient, shorter reviewer note (shown once, every eight steps).",
+    "reviewg": "Compact bank plus event-triggered short review: before a commit action (re-ask once) and after eight steps without score gain.",
+    "reviewr": "Compact bank plus pre-commit review only (re-ask once before focus, no stagnation trigger).",
+    "reviews": "Compact bank plus stagnation review only (one short note after eight steps without score gain)."
+  },
+  "targets": [
+    {
+      "id": "h000",
+      "task_name": "boil",
+      "variation": 21,
+      "task_group_id": "scienceworld/boil/test/21",
+      "arms": [
+        "baseline",
+        "raw",
+        "egab",
+        "verified",
+        "audit",
+        "cgv",
+        "gate",
+        "review",
+        "reviewx",
+        "collector",
+        "reviewt",
+        "reviewg",
+        "reviewr",
+        "reviews"
+      ]
+    },
+    {
+      "id": "h001",
+      "task_name": "boil",
+      "variation": 28,
+      "task_group_id": "scienceworld/boil/test/28",
+      "arms": [
+        "baseline",
+        "raw",
+        "egab",
+        "verified",
+        "audit",
+        "cgv",
+        "gate",
+        "review",
+        "reviewx",
+        "collector",
+        "reviewt",
+        "reviewg",
+        "reviewr",
+        "reviews"
+      ]
+    },
+    {
+      "id": "h010",
+      "task_name": "measure-melting-point-unknown-substance",
+      "variation": 238,
+      "task_group_id": "scienceworld/measure-melting-point-unknown-substance/test/238",
+      "arms": [
+        "baseline",
+        "raw",
+        "egab",
+        "verified",
+        "audit",
+        "cgv",
+        "gate",
+        "review",
+        "reviewx",
+        "collector",
+        "reviewt",
+        "reviewg",
+        "reviewr",
+        "reviews"
+      ]
+    },
+    {
+      "id": "h011",
+      "task_name": "measure-melting-point-unknown-substance",
+      "variation": 298,
+      "task_group_id": "scienceworld/measure-melting-point-unknown-substance/test/298",
+      "arms": [
+        "baseline",
+        "raw",
+        "egab",
+        "verified",
+        "audit",
+        "cgv",
+        "gate",
+        "review",
+        "reviewx",
+        "collector",
+        "reviewt",
+        "reviewg",
+        "reviewr",
+        "reviews"
+      ]
+    },
+    {
+      "id": "h020",
+      "task_name": "grow-fruit",
+      "variation": 120,
+      "task_group_id": "scienceworld/grow-fruit/test/120",
+      "arms": [
+        "baseline",
+        "raw",
+        "egab",
+        "verified",
+        "audit",
+        "cgv",
+        "gate",
+        "review",
+        "reviewx",
+        "collector",
+        "reviewt",
+        "reviewg",
+        "reviewr",
+        "reviews"
+      ]
+    },
+    {
+      "id": "h021",
+      "task_name": "grow-fruit",
+      "variation": 121,
+      "task_group_id": "scienceworld/grow-fruit/test/121",
+      "arms": [
+        "baseline",
+        "raw",
+        "egab",
+        "verified",
+        "audit",
+        "cgv",
+        "gate",
+        "review",
+        "reviewx",
+        "collector",
+        "reviewt",
+        "reviewg",
+        "reviewr",
+        "reviews"
+      ]
+    },
+    {
+      "id": "h030",
+      "task_name": "inclined-plane-determine-angle",
+      "variation": 150,
+      "task_group_id": "scienceworld/inclined-plane-determine-angle/test/150",
+      "arms": [
+        "baseline",
+        "raw",
+        "egab",
+        "verified",
+        "audit",
+        "cgv",
+        "gate",
+        "review",
+        "reviewx",
+        "collector",
+        "reviewt",
+        "reviewg",
+        "reviewr",
+        "reviews"
+      ]
+    },
+    {
+      "id": "h031",
+      "task_name": "inclined-plane-determine-angle",
+      "variation": 155,
+      "task_group_id": "scienceworld/inclined-plane-determine-angle/test/155",
+      "arms": [
+        "baseline",
+        "raw",
+        "egab",
+        "verified",
+        "audit",
+        "cgv",
+        "gate",
+        "review",
+        "reviewx",
+        "collector",
+        "reviewt",
+        "reviewg",
+        "reviewr",
+        "reviews"
+      ]
+    },
+    {
+      "id": "h040",
+      "task_name": "inclined-plane-friction-unnamed-surfaces",
+      "variation": 126,
+      "task_group_id": "scienceworld/inclined-plane-friction-unnamed-surfaces/test/126",
+      "arms": [
+        "baseline",
+        "raw",
+        "egab",
+        "verified",
+        "audit",
+        "cgv",
+        "gate",
+        "review",
+        "reviewx",
+        "collector",
+        "reviewt",
+        "reviewg",
+        "reviewr",
+        "reviews"
+      ]
+    },
+    {
+      "id": "h041",
+      "task_name": "inclined-plane-friction-unnamed-surfaces",
+      "variation": 149,
+      "task_group_id": "scienceworld/inclined-plane-friction-unnamed-surfaces/test/149",
+      "arms": [
+        "baseline",
+        "raw",
+        "egab",
+        "verified",
+        "audit",
+        "cgv",
+        "gate",
+        "review",
+        "reviewx",
+        "collector",
+        "reviewt",
+        "reviewg",
+        "reviewr",
+        "reviews"
+      ]
+    },
+    {
+      "id": "h050",
+      "task_name": "mendelian-genetics-unknown-plant",
+      "variation": 462,
+      "task_group_id": "scienceworld/mendelian-genetics-unknown-plant/test/462",
+      "arms": [
+        "baseline",
+        "raw",
+        "egab",
+        "verified",
+        "audit",
+        "cgv",
+        "gate",
+        "review",
+        "reviewx",
+        "collector",
+        "reviewt",
+        "reviewg",
+        "reviewr",
+        "reviews"
+      ]
+    },
+    {
+      "id": "h051",
+      "task_name": "mendelian-genetics-unknown-plant",
+      "variation": 395,
+      "task_group_id": "scienceworld/mendelian-genetics-unknown-plant/test/395",
+      "arms": [
+        "baseline",
+        "raw",
+        "egab",
+        "verified",
+        "audit",
+        "cgv",
+        "gate",
+        "review",
+        "reviewx",
+        "collector",
+        "reviewt",
+        "reviewg",
+        "reviewr",
+        "reviews"
+      ]
+    },
+    {
+      "id": "s003",
+      "task_name": "inclined-plane-determine-angle",
+      "variation": 130,
+      "task_group_id": "scienceworld/inclined-plane-determine-angle/test/130",
+      "arms": [
+        "baseline",
+        "raw",
+        "egab",
+        "verified",
+        "audit",
+        "cgv",
+        "gate",
+        "review",
+        "reviewx",
+        "collector",
+        "reviewt",
+        "reviewg",
+        "reviewr",
+        "reviews"
+      ]
+    },
+    {
+      "id": "s004",
+      "task_name": "inclined-plane-determine-angle",
+      "variation": 140,
+      "task_group_id": "scienceworld/inclined-plane-determine-angle/test/140",
+      "arms": [
+        "baseline",
+        "raw",
+        "egab",
+        "verified",
+        "audit",
+        "cgv",
+        "gate",
+        "review",
+        "reviewx",
+        "collector",
+        "reviewt",
+        "reviewg",
+        "reviewr",
+        "reviews"
+      ]
+    },
+    {
+      "id": "s008",
+      "task_name": "mendelian-genetics-unknown-plant",
+      "variation": 440,
+      "task_group_id": "scienceworld/mendelian-genetics-unknown-plant/test/440",
+      "arms": [
+        "baseline",
+        "raw",
+        "egab",
+        "verified",
+        "audit",
+        "cgv",
+        "gate",
+        "review",
+        "reviewx",
+        "collector",
+        "reviewt",
+        "reviewg",
+        "reviewr",
+        "reviews"
+      ]
+    },
+    {
+      "id": "s009",
+      "task_name": "mendelian-genetics-unknown-plant",
+      "variation": 455,
+      "task_group_id": "scienceworld/mendelian-genetics-unknown-plant/test/455",
+      "arms": [
+        "baseline",
+        "raw",
+        "egab",
+        "verified",
+        "audit",
+        "cgv",
+        "gate",
+        "review",
+        "reviewx",
+        "collector",
+        "reviewt",
+        "reviewg",
+        "reviewr",
+        "reviews"
+      ]
+    },
+    {
+      "id": "s007",
+      "task_name": "mendelian-genetics-unknown-plant",
+      "variation": 400,
+      "task_group_id": "scienceworld/mendelian-genetics-unknown-plant/test/400",
+      "arms": [
+        "baseline",
+        "raw",
+        "egab",
+        "verified",
+        "audit",
+        "cgv",
+        "gate",
+        "review",
+        "reviewx",
+        "collector",
+        "reviewt",
+        "reviewg",
+        "reviewr",
+        "reviews"
+      ]
+    }
+  ],
+  "repeats": 7,
+  "repeat_definition": "Independent episodes per (target, arm) cell: fresh JVM, same frozen inputs, no restarts, no shared state. Repeats measure provider nondeterminism; they do not add new targets.",
+  "batch_seed": 20261021,
+  "source_split": "train",
+  "target_split": "test",
+  "simplifications": "",
+  "bank_path": "bank.json",
+  "baseline_bank_path": "empty_bank.json",
+  "max_memory_chars": 8192,
+  "max_feedback_chars": 4096,
+  "memory_formats": {
+    "baseline": "compact",
+    "raw": "raw",
+    "egab": "compact",
+    "verified": "compact",
+    "audit": "compact",
+    "cgv": "compact",
+    "gate": "compact",
+    "review": "compact",
+    "reviewx": "compact",
+    "collector": "compact",
+    "reviewt": "compact",
+    "reviewg": "compact",
+    "reviewr": "compact",
+    "reviews": "compact"
+  },
+  "runtime_split": "evaluation",
+  "analysis_split": "evaluation",
+  "selection": "Same 12 repl targets and bank as 20261020; the only change is the verified arm. Not a confirmatory batch: smoke/pilot only.",
+  "maximum_parallel_task_processes": 64,
+  "anytime_checkpoints_calls": [
+    20,
+    40,
+    80,
+    150,
+    250
+  ],
+  "retry_scope": "Only explicit HTTP 429 rejections, at most two 30-second retries per decision; no episode restarts.",
+  "target_gold_allowed": false,
+  "concrete_valid_action_list_in_prompt": false,
+  "preregistered_analysis": {
+    "unit": "Target-level: the sum of the three repeats' best native scores per (target, arm).",
+    "primary": "weak, egab minus baseline: exact two-sided sign-flip test on the 12 target-level sum differences (zeros contribute no sign).",
+    "secondary": [
+      "egab minus raw, same sign-flip test.",
+      "Target success (majority of the three repeats) McNemar, egab vs baseline and egab vs raw.",
+      "Episode-level success rate and W/T/L counts over 36 episodes per arm (descriptive)."
+    ],
+    "sensitivity": "Drop every target where any episode of either arm in the pair ended on a per-request length stop; rerun the primary and secondary tests.",
+    "length_stop_handling": "Counted as an ordinary failure in the primary analysis, as in the replicated protocol; also reported separately by form after the run, as a descriptive split.",
+    "exclusions": "Only infrastructure errors are excluded, and a target needs three complete repeats in both arms to enter the primary test; nothing is rerun.",
+    "decision": {
+      "replicated": "primary p <= 0.05, mean gain > 0, and no target on which egab's three-repeat best-score sum is below baseline's.",
+      "consistent_but_underpowered": "0.05 < p <= 0.10, mean gain > 0, and at most one such target.",
+      "not_replicated": "anything else.",
+      "post_hoc_rule": "No analysis that is not listed here is used to change the verdict; any additional test is reported as exploratory."
+    },
+    "power_note": "With 12 targets the exact sign-flip test has a floor: k nonzero target differences, all in one direction, give p = 2 / 2**k. Reaching p <= 0.05 therefore needs k >= 6; a replication that separates only four targets cannot cross 0.05 however many repeats are added. The three repeats measure stability, not target-level power."
+  },
+  "code_pins": [
+    {
+      "path": "/home/lzh/egab-core-research-20261016/scienceworld-feedback-verified-20261021/prepare.py",
+      "sha256": "871fc0c6b5a76c6edb2666d9935fe0b8b54fbd6d4f4e6ee102ff6255d041d63b"
+    },
+    {
+      "path": "/home/lzh/egab-core-research-20261016/scienceworld-feedback-verified-20261021/host.py",
+      "sha256": "21029d448132c1c6acb83299a31b729c4c8411b0495745a81b2042fab0b8f44d"
+    },
+    {
+      "path": "/home/lzh/egab-core-research-20261016/scienceworld-feedback-verified-20261021/chat_transport.py",
+      "sha256": "7356a24fcc65fd5a655b08bdb6fba8681d9046a013e0aa72966306c8278a1631"
+    },
+    {
+      "path": "/home/lzh/egab-core-research-20261016/scienceworld-feedback-verified-20261021/run_all.py",
+      "sha256": "f007bcea25f8687e3997202ec37448454346bafd6254403ca60112c127a44ba7"
+    },
+    {
+      "path": "/home/lzh/egab-core-research-20261016/scienceworld-feedback-verified-20261021/reliable_responses.py",
+      "sha256": "92a57dc69bf1f1211ccb42102ff0be374325c10216518ab629f024b6b536f29c"
+    },
+    {
+      "path": "/home/lzh/egab-core-research-20261016/scienceworld-feedback-verified-20261021/summarize.py",
+      "sha256": "0120348739296699d040ec1a3ffd90f845a7692ea60b7c58d96c6c4c91ac08fe"
+    }
+  ],
+  "input_pins": {
+    "bank.json": "799feb33b1e078850983ad82977f9015d17779b40968bf687c623d212ef36709",
+    "empty_bank.json": "c94bb2b7abcb542c122d978da6e9004a21d686f633182ea62c7a2def90e48a0c",
+    "examples.json": "b7b5d9965b8bea9230f3e9d0939ca238e2c8f5821b0484928e85ceebdb922f3d",
+    "targets.json": "a6541990aec6d1cbf4e7a80bc44bec56fa88e93bc97fb168a9b299a221b2b4e2"
+  },
+  "name": "scienceworld-feedback-verified-20261021",
+  "verification": {
+    "at_step": 2
+  }
+}

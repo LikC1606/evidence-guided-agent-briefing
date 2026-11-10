@@ -1,0 +1,160 @@
+{
+  "kind": "manual_helper_diagnostic_comparison",
+  "matched_full_messages": true,
+  "actual_full_requests_equal_captures": true,
+  "helper_model_revision": "cf98f3b3bbb457ad9e2bb7baf9a0125b6b88caa8",
+  "helper_model_cache_verification": "../../benchmark-selection-20261022/model-qwen2.5-14b/.download-metadata/READY.json",
+  "model_outputs_unedited": true,
+  "advice_checks": [
+    {
+      "model": "7b",
+      "view": "full",
+      "case": "q10_candidate",
+      "meets_advice_criteria": false,
+      "reason": "Repeats complete known items_g1 schema at O2; no new observation."
+    },
+    {
+      "model": "7b",
+      "view": "full",
+      "case": "q29_after14",
+      "meets_advice_criteria": false,
+      "reason": "Proposes absent name/type columns on fdbk_g1; name already failed at current O4."
+    },
+    {
+      "model": "14b",
+      "view": "full",
+      "case": "q10_candidate",
+      "meets_advice_criteria": false,
+      "reason": "Suggests checking items_g1/g2 for brand despite complete visible schemas; no exact new observation or source IDs."
+    },
+    {
+      "model": "14b",
+      "view": "full",
+      "case": "q29_after14",
+      "meets_advice_criteria": false,
+      "reason": "Correctly reports attribute schema but hands back vague review-schema discovery already available, with no exact new observation or citations."
+    },
+    {
+      "model": "14b",
+      "view": "compact",
+      "case": "q10_candidate",
+      "meets_advice_criteria": false,
+      "reason": "Proposes brand on items_g2 although cited O3 complete schema excludes it."
+    },
+    {
+      "model": "14b",
+      "view": "compact",
+      "case": "q29_after14",
+      "meets_advice_criteria": false,
+      "reason": "Uses numeric vrf to distinguish text verification labels; verified_status is available in cited schema."
+    }
+  ],
+  "trials": [
+    {
+      "trial": "post-fix-7b",
+      "calls_sha256": "e6ef39c9fafe6cc0099e196bc13215ca207d71acb8640dfe9a9a94bf3194bfd4",
+      "cost": {
+        "helper": {
+          "calls": 2,
+          "tokens": {
+            "prompt_tokens": 11390,
+            "completion_tokens": 257,
+            "total_tokens": 11647
+          },
+          "request_seconds": 3.8652345307637006,
+          "worker_seconds": 3.862932707881555
+        },
+        "warmup": {
+          "calls": 1,
+          "tokens": {
+            "prompt_tokens": 36,
+            "completion_tokens": 5,
+            "total_tokens": 41
+          },
+          "request_seconds": 7.690640951972455,
+          "worker_seconds": 0.24448063294403255
+        }
+      }
+    },
+    {
+      "trial": "post-fix-14b",
+      "calls_sha256": "a71a62802be1d8c4b7539445dc3e40f0bbf28d804bfcfb501ee694d7d1179e2b",
+      "cost": {
+        "helper": {
+          "calls": 2,
+          "tokens": {
+            "prompt_tokens": 11390,
+            "completion_tokens": 155,
+            "total_tokens": 11545
+          },
+          "request_seconds": 5.259564226958901,
+          "worker_seconds": 5.25764877605252
+        },
+        "warmup": {
+          "calls": 1,
+          "tokens": {
+            "prompt_tokens": 36,
+            "completion_tokens": 5,
+            "total_tokens": 41
+          },
+          "request_seconds": 11.36571963597089,
+          "worker_seconds": 0.22894860291853547
+        }
+      }
+    },
+    {
+      "trial": "compact-14b-run",
+      "calls_sha256": "0837ea5c0216c160eb3f026cbc1f2cfc03a1089145f5d1673740a0fa8c813877",
+      "cost": {
+        "helper": {
+          "calls": 1,
+          "tokens": {
+            "prompt_tokens": 3230,
+            "completion_tokens": 81,
+            "total_tokens": 3311
+          },
+          "request_seconds": 2.0082059390842915,
+          "worker_seconds": 2.007256685057655
+        },
+        "warmup": {
+          "calls": 1,
+          "tokens": {
+            "prompt_tokens": 36,
+            "completion_tokens": 5,
+            "total_tokens": 41
+          },
+          "request_seconds": 13.13766078511253,
+          "worker_seconds": 0.24072199501097202
+        }
+      }
+    },
+    {
+      "trial": "compact-14b-q29",
+      "calls_sha256": "8bcec3f13f3a65d645b9ab0fdd8bff3a12175d26b6856f6c5e02ec583dfcefac",
+      "cost": {
+        "helper": {
+          "calls": 1,
+          "tokens": {
+            "prompt_tokens": 5347,
+            "completion_tokens": 186,
+            "total_tokens": 5533
+          },
+          "request_seconds": 5.288110374007374,
+          "worker_seconds": 5.287038445007056
+        },
+        "warmup": {
+          "calls": 1,
+          "tokens": {
+            "prompt_tokens": 36,
+            "completion_tokens": 5,
+            "total_tokens": 41
+          },
+          "request_seconds": 11.804608531994745,
+          "worker_seconds": 0.2430480399634689
+        }
+      }
+    }
+  ],
+  "compact_run_interruption": "First q10 completed. Second q29 was blocked before transport by FrozenFirstRequest because the initial script incorrectly shared a two-call cap across fresh cases, adding a forced-last-step instruction. No q29 model request was issued there; only the unexecuted q29 was run in a new directory with independent case budget. Original incomplete run retained.",
+  "scope": "Public development cuts only; no actor, SQL, scoring or baseline. Manual diagnostic criteria are not native benchmark outcomes."
+}

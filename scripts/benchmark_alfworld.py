@@ -59,7 +59,21 @@ A chat request spends one actor turn. EGAB sees this task, your chat messages an
 and observations you actually executed; it never executes actions and its advice is unverified.
 Ask whenever the public history leaves progress unclear; you do not need to be stuck first.
 Requests left in this episode: {requests}."""
-CHAT_TAILS = {4: CHAT_TAIL, 5: CHAT_TAIL_PLAIN}
+
+# Revision 6 keeps revision 5's notice shape and states the two rules the run
+# now enforces, so the actor is told the contract the host actually executes:
+# advice arrives as one checked command, and a command the host would silently
+# replace is refused instead of substituted.
+CHAT_TAIL_GROUNDED = """OPTIONAL COLLABORATION TOOL: EGAB can discuss this task and your public observations.
+You remain responsible for choosing and executing household actions. Continue with exactly
+one household command, or one line `ask_egab: <specific question>`.
+A chat request spends one actor turn. EGAB sees this task, your chat messages and the actions
+and observations you actually executed; it never executes actions and its advice is unverified.
+EGAB returns one exact household command, checked against the environment before you see it.
+If the environment would silently replace one of your commands, it will not execute it and will
+tell you instead, so you can choose again.
+Requests left in this episode: {requests}."""
+CHAT_TAILS = {4: CHAT_TAIL, 5: CHAT_TAIL_PLAIN, 6: CHAT_TAIL_GROUNDED}
 
 HELP = """An optional assistant, EGAB, can help interpret observations or plan next steps.
 When stuck or unsure, you may output: ask_egab: <specific question>.
@@ -97,6 +111,21 @@ PUBLIC_DEMO_FAMILY_KEYS = {
 }
 FEEDBACK_PROPOSAL_MAX_CHARS = 160
 ACTOR_CONVERSATION_MAX_CHARS = 6000
+# Revision 6 host-side command guard. Navigation proposals are exempt because
+# fuzzy ``go to`` matching only picks a nearby receptacle and won episodes are
+# full of them; placement proposals are exempt because the host's
+# ``put_with_fallback`` legitimately emits navigation sub-steps under the same
+# actor text. Everything else the host would replace is an interaction rewrite.
+GUARD_EXEMPT_PREFIXES = ("go to ", "look around", "inventory", "help",
+                         "put ", "move ", "drop ")
+GUARD_MIN_ACTOR_CALLS_LEFT = 4
+GUARD_MAX_REFUSALS = 3
+GUARD_MAX_REPLY_ATTEMPTS = 2
+REPLY_UNGATED_KINDS = ("question", "abstain")
+GUARD_FEEDBACK_MAX_CHARS = 200
+GUARD_NOTICE_PREFIX = "HOST COMMAND CHECK:"
+COMMAND_VERBS = ("go to", "look", "inventory", "take", "move", "open", "close", "use",
+                 "examine", "put", "clean", "heat", "cool", "toggle", "drop", "turn")
 
 
 def actor_conversation(exchanges, reply_keys=("reply_id", "kind", "message")):
@@ -201,13 +230,65 @@ def write_new(path, value):
         stream.write("\n")
 
 
-def freeze(pilot_root, out, task_ids=None, revision=4, hard_request_ceiling=False):
+def stagnation_trigger_text(revision):
+    """Revision 6 fires on the K=2 loop every time it recurs, not once."""
+    if revision >= 6:
+        return (f"every time {AUTO_HELP_REPEAT_ACTIONS} identical (action, observation) public steps "
+                f"occur, or once per episode after {AUTO_HELP_THINK_STREAK} consecutive thought-only "
+                "actor turns; bounded only by the request ceiling")
+    return (f"at most once per episode: {AUTO_HELP_THINK_STREAK} consecutive thought-only actor turns, "
+            f"or {AUTO_HELP_REPEAT_ACTIONS} identical (action, observation) public steps")
+
+
+def intervention_text(revision):
+    """The frozen plan's own description of what revision N actually changes."""
+    common = ("Only react_egab receives the optional ask_egab chat interface. Original host actions, "
+              "normalization, fallbacks, terminal scoring and actor weights are shared. ")
+    if revision >= 6:
+        return (common
+                + "A reply reaches the actor only if it carries a command the host would execute "
+                  "exactly as written; prose, or a command the host would rewrite, is not delivered, "
+                  "and one bounded re-ask follows a failed delivery. A command the host would replace "
+                  "with a different interaction is refused back to the actor instead of substituted "
+                  "while at least " + str(GUARD_MIN_ACTOR_CALLS_LEFT) + " actor calls remain. The "
+                  "stagnation check-in fires on every recurrence of the K=2 loop; the "
+                  "low-actor-budget check-in fires at most once per episode. Voluntary chat is "
+                  "unbounded up to the shared actor-call and request ceilings. There is no forced "
+                  "action after a reply.")
+    return (common
+            + "At most one stagnation check-in and one low-actor-budget check-in per episode; "
+              "voluntary chat is unbounded up to the shared actor-call and request ceilings. "
+              "There is no forced or retried action after a reply.")
+
+
+def freeze(pilot_root, out, task_ids=None, revision=4, hard_request_ceiling=False, pool=None):
     if revision not in CHAT_TAILS:
         raise ValueError(f"Unknown collaboration interface revision: {revision}")
     pilot_root = pilot_root.resolve(strict=True)
     previous = json.loads((pilot_root / "pilot-plan.json").read_text())
     if previous["split"] != "valid_seen" or previous["max_decisions"] != 29:
         raise ValueError("Expected the existing 12-task development pilot")
+    tasks = previous["tasks"]
+    if pool is not None:
+        # A wider frozen pool is only allowed to extend the pilot: every pilot
+        # task keeps its ID and its file hash, and the pool is a superset.
+        pool = Path(pool).resolve(strict=True)
+        wider = json.loads(pool.read_text())
+        if wider["split"] != previous["split"] or wider["train_eval"] != previous["train_eval"]:
+            raise ValueError("Pool split differs from the pilot")
+        if wider["selection"].find("no outcome filtering") < 0:
+            raise ValueError("Pool selection rule is not recorded as outcome-blind")
+        by_file = {task["gamefile"]: task for task in wider["tasks"]}
+        for task in previous["tasks"]:
+            # Every field the pilot froze must survive verbatim. A pool may add
+            # its own annotations (the builder records which tasks came from the
+            # pilot), but it may not restate one of those fields differently.
+            carried = by_file.get(task["gamefile"])
+            if carried is None or any(carried.get(key) != value for key, value in task.items()):
+                raise ValueError(f"Pool changed a pilot task: {task['id']}")
+        if len(by_file) != len(wider["tasks"]):
+            raise ValueError("Pool has duplicate game files")
+        tasks = wider["tasks"]
     out.mkdir(parents=True, exist_ok=False)
     source_hashes = {}
     for name in SOURCE_FILES:
@@ -218,7 +299,6 @@ def freeze(pilot_root, out, task_ids=None, revision=4, hard_request_ceiling=Fals
     inputs = ("pilot-plan.json", "run_pilot.py", "upstream-base-config.yaml",
               "sag-upstream/SAG_alfworld.py", "sag-upstream/prompots/alfworld_3prompts_1.json",
               "hf-pinned-tree.json", "model-path.txt")
-    tasks = previous["tasks"]
     if task_ids:
         selected = set(task_ids)
         known = {task["id"] for task in tasks}
@@ -247,26 +327,39 @@ def freeze(pilot_root, out, task_ids=None, revision=4, hard_request_ceiling=Fals
         "egab_max_delivery_chars": 12000,
         "egab_max_steps_per_ask": 2, "egab_max_requests": 4,
         "wall_seconds_per_episode": 900, "egab_timeout_per_ask": 60,
-        "scope": ("Paired development comparison on previously exposed tasks; one greedy pass, frozen before this run; no unseen-test claim"
-                  if len(tasks) == len(previous["tasks"]) else
-                  "Diagnostic smoke comparison on a selected subset of previously exposed tasks; not an efficacy estimate"),
+        "scope": ("Diagnostic smoke comparison on a selected subset of previously exposed tasks; not an efficacy estimate"
+                  if task_ids else
+                  "Paired development comparison on " + str(len(tasks)) + " previously exposed tasks from the wider frozen pool; one greedy pass, frozen before this run; no unseen-test claim"
+                  if pool is not None else
+                  "Paired development comparison on previously exposed tasks; one greedy pass, frozen before this run; no unseen-test claim"),
+        "pool": None if pool is None else {"path": str(pool), "sha256": digest(pool),
+                                           "tasks": len(wider["tasks"])},
         "information": "Both models receive the same two original public ReAct demonstrations for the task family, in _1 then _0 order. They are examples from other episodes, not evidence about this episode. EGAB receives the task, explicit chat messages, public executed actions/observations and actor-call counts. Observations are passive information, not proof that an information request was satisfied. No reward, won, game files, oracle, other episodes beyond the two public demos, memory bank, or environment tools.",
         "public_demonstrations": {
             task["id"]: demonstration_manifest(public_demonstrations(prompts, task["family"]))
             for task in tasks
         },
         "budget": "All actor calls including asking/reconsideration, EGAB generations, generated tokens and elapsed time share the episode limits. Equal ceilings do not imply equal actual spending.",
-        "intervention": "Only react_egab receives the optional ask_egab chat interface. Original host actions, normalization, fallbacks, terminal scoring and actor weights are shared. At most one stagnation check-in and one low-actor-budget check-in per episode; voluntary chat is unbounded up to the shared actor-call and request ceilings. There is no forced or retried action after a reply.",
+        "intervention": intervention_text(revision),
         "interface_format": "explicit-chat-v3: the common session chat tool handles every request. The native transcript is unchanged up to its continuation marker; a short optional-tool notice, plus the bounded projection of earlier chat turns once any exist, is appended immediately before that marker, so the two think:/action demonstrations no longer precede it. Replies retain only message, sources, delivered_evidence and optional progress; ordinary actions and thoughts follow the unchanged host execution path. Public observations are recorded passively and continuing a discussion needs another explicit chat with no response IDs.",
         "egab_auto_triggers": {
-            "stagnation": f"at most once per episode: {AUTO_HELP_THINK_STREAK} consecutive thought-only actor turns, or {AUTO_HELP_REPEAT_ACTIONS} identical (action, observation) public steps",
+            "stagnation": stagnation_trigger_text(revision),
             "low_actor_budget": f"at most once per episode: on the final {AUTO_HELP_REMAINING_CALLS} actor calls",
         },
         "egab_instruction_placement": "appended immediately before the trailing continuation marker of the native transcript, never prepended",
         "egab_notice_text": CHAT_TAILS[revision].replace("{requests}", "<requests>"),
         "egab_hard_request_ceiling": hard_request_ceiling,
-        "egab_post_reply_action_required": False,
+        "egab_post_reply_action_required": revision >= 6,
         "egab_host_validation_feedback": False,
+        "egab_reply_command_gate": revision >= 6,
+        "egab_reply_command_gate_max_attempts": GUARD_MAX_REPLY_ATTEMPTS,
+        "egab_reply_command_gate_ungated_kinds": list(REPLY_UNGATED_KINDS),
+        "egab_command_identity_guard": revision >= 6,
+        "egab_command_identity_guard_min_actor_calls_left": GUARD_MIN_ACTOR_CALLS_LEFT,
+        "egab_command_identity_guard_max_refusals": GUARD_MAX_REFUSALS,
+        "egab_command_identity_guard_exempt_prefixes": list(GUARD_EXEMPT_PREFIXES),
+        "egab_evidence_pack": revision >= 6,
+        "egab_loop_trigger": f"every K={AUTO_HELP_REPEAT_ACTIONS} identical (action, observation) public step, bounded by the request ceiling (revision 6)" if revision >= 6 else "at most once per episode",
         "online_sft": False, "online_demo_updates": False,
     }
     schedule = [{"task": task["id"], "arm": arm} for task in plan["tasks"] for arm in ARMS]
@@ -287,6 +380,8 @@ def verify_inputs(plan):
     for task in plan["tasks"]:
         if digest(pilot / "data" / task["gamefile"]) != task["sha256"]:
             raise ValueError(f"Game changed: {task['id']}")
+    if plan.get("pool") and digest(plan["pool"]["path"]) != plan["pool"]["sha256"]:
+        raise ValueError("Frozen task pool changed after the freeze")
     spec = importlib.util.spec_from_file_location("egab_frozen_alfworld_host", pilot / "run_pilot.py")
     host = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(host)
@@ -420,6 +515,107 @@ def repeated_public_action(history):
     return None
 
 
+def command_text(value):
+    """The actor text with only the ``action:`` presentation prefix removed."""
+    return " ".join(re.sub(r"^[Aa]ction:\s*", "", str(value or "")).split())
+
+
+def guard_exempt(proposal):
+    """Navigation and placement proposals keep the host's own normalization."""
+    return command_text(proposal).lower().startswith(GUARD_EXEMPT_PREFIXES)
+
+
+GOAL_STOPWORDS = frozenset((
+    "your", "task", "is", "to", "a", "an", "the", "put", "in", "on", "at", "into", "onto", "of",
+    "some", "and", "then", "take", "from", "with", "look", "under", "use", "examine", "get",
+    "cool", "hot", "clean", "two", "both", "it", "them", "that", "till", "while", "light",
+    "turn", "off", "on", "place", "inside", "there", "here", "find", "pick",
+))
+OBJECT_MENTION = re.compile(r"\b([a-z]+(?: [a-z]+)?) (\d+)\b")
+ARRIVAL = re.compile(r"you arrive at ([a-z]+ \d+)", re.I)
+
+
+def goal_object(stated_task, observations):
+    """The task's target noun, resolved only against words the actor has seen.
+
+    Nothing here reads game files or hidden state: the candidate set is the task
+    sentence's own words, and a candidate is kept only if it already appears in
+    a public observation.
+    """
+    seen = " ".join(observations).lower()
+    for word in re.findall(r"[a-z]+", str(stated_task or "").lower()):
+        if word in GOAL_STOPWORDS or len(word) < 3:
+            continue
+        if re.search(rf"\b{re.escape(word)} \d+\b", seen):
+            return word
+    return None
+
+
+def public_evidence_pack(stated_task, history, repeated):
+    """A compact location index built only from the public action/observation log.
+
+    This is what the frozen campaigns never gave the helper: the task sentence,
+    what the actor is carrying now, where the goal object was last seen and at
+    which public step, where the actor is now, the last few steps, and the exact
+    command that just repeated. Every field is a projection of text the actor
+    already saw; none of it is hidden state or success information.
+    """
+    observations = [str(item.get("observation") or "") for item in history
+                    if item.get("kind") == "main_observation"]
+    steps = [item for item in history if item.get("kind") == "main_observation"]
+    goal = goal_object(stated_task, observations)
+    carrying = None
+    for text in reversed(observations):
+        if re.search(r"you (?:are carrying|pick up|put .* (?:in|on) )", text, re.I):
+            carrying = text
+            break
+    location = None
+    for text in reversed(observations):
+        match = ARRIVAL.search(text)
+        if match:
+            location = match.group(1).lower()
+            break
+    last_seen = None
+    if goal is not None:
+        for index, item in enumerate(steps, 1):
+            text = str(item.get("observation") or "")
+            match = re.search(rf"\b{re.escape(goal)} (\d+)\b", text)
+            if match:
+                last_seen = {"object": f"{goal} {match.group(1)}", "public_step": index,
+                             "action_that_revealed_it": item.get("action")}
+    pack = {
+        "task": " ".join(str(stated_task or "").split())[-400:],
+        "goal_object": goal,
+        "last_seen_goal_object": last_seen,
+        "current_location": location,
+        "latest_inventory_related_observation": carrying,
+        "repeated_action": repeated,
+        "recent_public_steps": [{"step": len(steps) - len(steps[-3:]) + offset + 1,
+                                 "action": item.get("action"),
+                                 "observation": " ".join(str(item.get("observation") or "").split())[:240]}
+                                for offset, item in enumerate(steps[-3:])],
+        "public_step_count": len(steps),
+    }
+    return pack
+
+
+REPLY_COMMAND = re.compile(
+    r"(?:^|[\n.;]|\bthen\b|\bnext\b|\bnow\b|\band\b)\s*(?:action:\s*)?"
+    r"(?P<command>(?:inventory|look)(?=[ \t]*(?:$|[\n.;]))|(?:"
+    + "|".join(re.escape(verb) for verb in COMMAND_VERBS)
+    + r")\s+[^\n.;]{2,80})", re.I)
+
+
+def reply_commands(message):
+    """Candidate command phrases inside an advice message, in order."""
+    found = []
+    for match in REPLY_COMMAND.finditer(str(message or "")):
+        text = command_text(match.group("command"))
+        if text and text.lower() not in {item.lower() for item in found}:
+            found.append(text)
+    return found
+
+
 class ChatActor:
     """Explicit household chat with its optional-tool notice at the continuation point.
 
@@ -536,6 +732,320 @@ class ChatActor:
                 # the unbounded variant is what revision 5 measured.
                 raise BenchmarkLimit("request_ceiling_reached")
             self._consult(match.group(1).strip(), "voluntary")
+
+
+REPLY_GATE_REASK = ("The previous answer contained no household command the environment can execute "
+                    "as written. Reply with exactly one household command line and nothing else. "
+                    "Name a location or object that appears in the public observations.")
+GATE_REASONS = {
+    "no_command": "its answer named no executable household command.",
+    "no_resolvable_command": "none of its commands can be executed here as written.",
+    "reply_not_delivered": "the request was refused by the session budget.",
+}
+
+
+class GroundedActor:
+    """Revision 6: advice reaches the actor as a command the host will really run.
+
+    The frozen revisions let two mismatches through. EGAB answered in prose the
+    actor could not execute (0 of 17 ``suggestion`` replies in the nine frozen
+    campaigns contained an extractable command), and the host's canonicalizer
+    silently turned a refused interaction into a different interaction (99 such
+    steps across the baseline's own 18 losses, and none in any won episode).
+    Revision 6 closes both: a reply is delivered only with a resolvable command,
+    and a command the host would rewrite is handed back to the actor instead of
+    substituted. Loop check-ins fire on every K=2 recurrence rather than once,
+    and every request carries an evidence pack projected from the public log.
+    """
+
+    def __init__(self, generation, session, max_actor_calls=29, max_requests=None,
+                 resolve_action=None, hard_request_ceiling=False):
+        self.generation, self.session = generation, session
+        self.max_actor_calls = max_actor_calls
+        self.max_requests = max_requests
+        self.resolve_action = resolve_action
+        self.hard_request_ceiling = hard_request_ceiling
+        self.notice = CHAT_TAIL_GROUNDED
+        self.exchanges = []
+        self.consecutive_thinks = 0
+        self.auto_think_used = False
+        self.auto_budget_used = False
+        self.last_loop_step = None
+        self.refusals = 0
+        self.action_due = False
+        self.blocked_action = None
+        self.pending_followup = None
+
+    def _actor_calls(self):
+        return sum(call["role"] == "actor" for call in self.generation.calls)
+
+    def _requests_left(self):
+        if self.max_requests is None:
+            return None
+        return max(0, self.max_requests - len(self.exchanges))
+
+    def _public_steps(self):
+        return [item for item in self.session.history if item.get("kind") == "main_observation"]
+
+    def _repeated_action(self):
+        return repeated_public_action(self.session.history)
+
+    def _pack(self):
+        return public_evidence_pack(self.session.task, self.session.history, self._repeated_action())
+
+    def _gate(self, reply):
+        """The message the actor may see, and a receipt of what the gate did.
+
+        ``question`` and ``abstain`` replies would be delivered unchanged: they
+        ask for information rather than propose an action. The live non-legacy
+        reply contract always reports kind ``information``, so in a real chat
+        run this branch cannot match and every ``ok`` reply is gated. It is kept
+        because the gate must not depend on that staying true. Everything else
+        must yield a command the host would execute exactly as written.
+        """
+        record = {"kind": reply.kind, "outcome": "reply_not_delivered"}
+        if reply.status != "ok":
+            return None, record
+        # The receipt written to disk drops ``kind`` (``public_reply`` projects
+        # four keys), so the gated kind is recorded here and only here.
+        if str(reply.kind) in REPLY_UNGATED_KINDS:
+            return reply.message, {"kind": reply.kind, "outcome": "ungated_kind"}
+        candidates = reply_commands(reply.message)
+        record = {"kind": reply.kind, "outcome": "no_command", "candidates": candidates[:4]}
+        checked = []
+        for command in candidates[:4]:
+            resolved = self.resolve_action(command) if self.resolve_action else command
+            checked.append({"command": command[:GUARD_FEEDBACK_MAX_CHARS],
+                            "resolved": (resolved or "")[:GUARD_FEEDBACK_MAX_CHARS] or None})
+            if resolved and same_requested_action(command, resolved):
+                record.update(outcome="delivered", command=command[:GUARD_FEEDBACK_MAX_CHARS],
+                              checked=checked)
+                return command, record
+        record.update(outcome="no_resolvable_command" if checked else "no_command",
+                      checked=checked)
+        return None, record
+
+    def _call(self, question, trigger):
+        context = {"actor_calls_used": self._actor_calls(),
+                   "actor_calls_remaining": max(0, self.max_actor_calls - self._actor_calls()),
+                   "public_evidence_pack": self._pack()}
+        if trigger != "voluntary":
+            context["automatic_trigger"] = trigger
+        before = len(self.generation.calls)
+        reply = self.session.chat(question, context=context)
+        record = reply.to_dict()
+        delivered, gate = self._gate(reply)
+        record["message"] = (delivered if delivered is not None else
+                             "Not delivered to the actor: " + GATE_REASONS[gate["outcome"]])
+        exchange = {"question": question, "trigger": trigger, "context": context,
+                    "reply": record, "advice_gate": gate}
+        self.exchanges.append(exchange)
+        if getattr(self.generation, "limit_reason", None):
+            raise BenchmarkLimit(self.generation.limit_reason)
+        if any(call["status"] == "error" for call in self.generation.calls[before:]):
+            raise RuntimeError("EGAB model inference failed; inspect the shared call ledger")
+        return exchange
+
+    def _consult(self, question, trigger):
+        """One request; a prose answer gets one bounded re-ask, then no delivery."""
+        exchange = self._call(question, trigger)
+        if (exchange["advice_gate"]["outcome"] in ("no_command", "no_resolvable_command")
+                and self._requests_left() > 1):
+            exchange["superseded_by_reask"] = True
+            exchange = self._call(REPLY_GATE_REASK, "reply_gate_reask")
+            if exchange["advice_gate"]["outcome"] in ("no_command", "no_resolvable_command"):
+                exchange["advice_gate"]["outcome"] = "refused_after_reask"
+                exchange["reply"]["message"] = ("Not delivered to the actor: "
+                                                + GATE_REASONS["no_resolvable_command"])
+        self.action_due = True
+        self.blocked_action = self._repeated_action()
+        self.pending_followup = {"exchange_index": len(self.exchanges) - 1,
+                                 "actor_calls_before_followup": self._actor_calls(),
+                                 "rejected_outputs": [], "selected_action": None}
+
+    def _auto_request(self):
+        if self.max_requests is None or self._requests_left() == 0 or self.action_due:
+            return
+        repeated = self._repeated_action()
+        step = len(self._public_steps())
+        if repeated is not None and step != self.last_loop_step:
+            # Revision 6 fixes the loop the actor is actually in: the K=2 check
+            # fires again on every later recurrence, up to the request ceiling.
+            self.last_loop_step = step
+            self._consult(
+                "Automatic collaboration check-in. The command " + json.dumps(repeated) +
+                " just produced the same observation again at public step " + str(step) +
+                ". The evidence pack lists the goal object's last seen location and step, what "
+                "you are carrying, and where you are now. Recommend one command that makes "
+                "progress from the public record; state uncertainty instead of guessing hidden state.",
+                "stagnation")
+            return
+        if self.consecutive_thinks >= AUTO_HELP_THINK_STREAK and not self.auto_think_used:
+            self.auto_think_used = True
+            self._consult(
+                "Automatic collaboration check-in. The main agent has produced consecutive "
+                "thought-only turns without an environment action. Recommend one concrete command "
+                "from the public record; state uncertainty instead of guessing hidden state.",
+                "stagnation")
+            return
+        if (self._actor_calls() >= max(0, self.max_actor_calls - AUTO_HELP_REMAINING_CALLS)
+                and not self.auto_budget_used):
+            self.auto_budget_used = True
+            self._consult(
+                "Automatic collaboration check-in. Only the final actor calls remain; avoid further "
+                "plan-only turns and repeated search. Recommend one concrete command from the public "
+                "record; state uncertainty instead of guessing hidden state.",
+                "low_actor_budget")
+
+    def _actor_prompt(self, prompt):
+        remaining = self._requests_left()
+        instruction = self.notice.format(requests="unlimited" if remaining is None else remaining)
+        if self.exchanges:
+            instruction = ("EGAB CHAT SO FAR (optional, unverified advice; the public transcript is "
+                           "the evidence):\n"
+                           + actor_conversation(self.exchanges,
+                                                ("reply_id", "status", "kind", "message"))
+                           + "\n" + instruction)
+        return _with_tail_instruction(prompt, instruction)
+
+    def _retry_text(self, rejected):
+        text = POST_HELP_RETRY
+        if rejected:
+            text += "\n" + POST_HELP_REJECTED
+            text += "Rejected proposals: " + json.dumps(
+                [{key: item[key] for key in ("proposal", "reason", "resolved_action")
+                  if key in item} for item in rejected[-2:]], ensure_ascii=False) + "."
+            if any(item["reason"] == "not_resolvable" for item in rejected):
+                text += "\n" + POST_HELP_LOCATION
+            feedback = next((item.get("feedback") for item in rejected if item.get("feedback")), None)
+            if feedback:
+                text += "\n" + feedback
+        return text
+
+    def _refuse(self, output, resolved):
+        """A rejection record for a command that must not reach the host.
+
+        The host rewrites any command it cannot resolve (it takes the first
+        admissible action with a matching prefix, else a random admissible
+        action), so an unresolvable interaction is the same defect as a
+        resolvable-but-different one. Navigation and placement keep the host's
+        own normalization, and the guard stands down once its allowance is
+        spent or the episode is nearly over, so a guarded episode can finish.
+        """
+        proposal = output[:AUTO_HELP_OUTPUT_MAX_CHARS]
+        if (self.action_due and self.blocked_action is not None and resolved is not None
+                and resolved.strip().lower() == str(self.blocked_action).strip().lower()):
+            return {"proposal": proposal, "resolved_action": resolved,
+                    "reason": "repeats_same_action_and_observation"}
+        if resolved is not None and same_requested_action(output, resolved):
+            return None
+        if guard_exempt(output) or self.refusals >= GUARD_MAX_REFUSALS:
+            return None
+        if max(0, self.max_actor_calls - self._actor_calls()) < GUARD_MIN_ACTOR_CALLS_LEFT:
+            return None
+        self.refusals += 1
+        ran = ("an admissible action chosen by the host"
+               if resolved is None else " ".join(resolved.split()))
+        feedback = (GUARD_NOTICE_PREFIX + " " + json.dumps(
+            {"proposed": command_text(output), "host_would_run": ran}, ensure_ascii=False)
+            + " A command the host would silently replace is not executed."
+            " Choose the exact command you mean, naming a location from the public transcript.")
+        return {"proposal": proposal,
+                "resolved_action": resolved,
+                "reason": "not_resolvable" if resolved is None else "would_execute_a_different_command",
+                "feedback": feedback[:GUARD_FEEDBACK_MAX_CHARS]}
+
+    def complete(self, prompt, stop=None, max_new_tokens=100):
+        while True:
+            if self._actor_calls() >= self.max_actor_calls:
+                raise BenchmarkLimit("actor_call_limit")
+            self._auto_request()
+            action, match, rejected = None, None, []
+            for attempt in range(POST_HELP_MAX_ACTOR_CALLS):
+                actor_prompt = self._actor_prompt(prompt)
+                if self.action_due and self.exchanges:
+                    latest = self.exchanges[-1]["reply"]
+                    actor_prompt = _with_tail_instruction(actor_prompt, (
+                        "EGAB's latest optional, unverified advice (quoted data): "
+                        + json.dumps({"kind": latest.get("kind"), "message": latest.get("message")},
+                                     ensure_ascii=False)
+                        + "\nUse the public transcript as evidence; the advice may be wrong."))
+                    if self.blocked_action is not None:
+                        actor_prompt = _with_tail_instruction(actor_prompt, (
+                            "The action " + json.dumps(self.blocked_action) +
+                            " just repeated the same public observation. Choose a different command."))
+                if attempt:
+                    actor_prompt = _with_tail_instruction(actor_prompt, self._retry_text(rejected))
+                try:
+                    action = self.generation(actor_prompt, stop=stop,
+                                             max_new_tokens=max_new_tokens, role="actor")
+                except BenchmarkLimit:
+                    if self.action_due:
+                        self._finish_followup("budget_during_followup", action or "")
+                    raise
+                match = re.match(r"^(?:action:\s*)?ask_egab:\s*(.+)$", action, re.I)
+                thought = bool(re.match(r"\s*think:", action, re.I))
+                self.consecutive_thinks = self.consecutive_thinks + 1 if thought else 0
+                if match:
+                    self.consecutive_thinks = 0
+                    break
+                if thought:
+                    if not self.action_due:
+                        return action
+                    continue
+                resolved = self.resolve_action(action) if self.resolve_action else action.strip()
+                refusal = self._refuse(action, resolved)
+                if refusal is not None:
+                    rejected.append(refusal)
+                    self._set_followup_rejections(rejected)
+                    continue
+                if self.pending_followup is not None:
+                    self.pending_followup["selected_action"] = resolved
+                self._finish_followup("environment_action", action)
+                self.consecutive_thinks = 0
+                self.action_due = False
+                return resolved
+            else:
+                # The allowance is spent without a command the host may run.
+                outcome = ("unresolved_output_budget_exhausted" if rejected
+                           else "thought_only_budget_exhausted")
+                self._set_followup_rejections(rejected)
+                self._finish_followup(outcome, action or "")
+                self.action_due = False
+                return "think: No executable recovery command was selected; choose a different action."
+
+            if self.action_due:
+                self._finish_followup("egab_reply_request", action)
+            self.consecutive_thinks = 0
+            self.action_due = False
+            question = match.group(1).strip()
+            if self._requests_left() == 0:
+                # A request that can only be refused costs a turn and teaches
+                # nothing; the hard ceiling ends the episode instead.
+                if self.hard_request_ceiling:
+                    raise BenchmarkLimit("request_ceiling_reached")
+                if self.exchanges:
+                    self.exchanges[-1].setdefault("followup", {})["outcome"] = "egab_request_limit"
+                return "think: EGAB request limit reached; I must choose my next action."
+            self._consult(question, "voluntary")
+
+    def _finish_followup(self, outcome, output):
+        if self.pending_followup is None:
+            return
+        exchange = self.exchanges[self.pending_followup["exchange_index"]]
+        exchange["followup"] = {
+            "actor_calls": self._actor_calls() - self.pending_followup["actor_calls_before_followup"],
+            "outcome": outcome,
+            "last_output": output[:AUTO_HELP_OUTPUT_MAX_CHARS],
+            "selected_action": self.pending_followup["selected_action"],
+            "rejected_outputs": self.pending_followup["rejected_outputs"],
+            "public_steps_before": len(self._public_steps()),
+        }
+        self.pending_followup = None
+
+    def _set_followup_rejections(self, rejected_outputs):
+        if self.pending_followup is not None:
+            self.pending_followup["rejected_outputs"] = rejected_outputs
 
 
 class CooperatingActor:
@@ -885,7 +1395,17 @@ def run(plan, out):
                                                ns["canonicalize_action"])
 
                 revision = plan.get("collaboration_interface_revision", 1)
-                if revision >= 4:
+                if revision >= 6:
+                    # Revision 6 validates both directions of the interface: a
+                    # reply must carry a command the host will really execute,
+                    # and a command the host would rewrite is refused rather
+                    # than substituted. ``resolve_action`` previews exactly the
+                    # normalization the frozen host will apply.
+                    actor = GroundedActor(generation, session, plan["max_actor_calls"],
+                                          max_requests=plan["egab_max_requests"],
+                                          resolve_action=resolve_action,
+                                          hard_request_ceiling=plan.get("egab_hard_request_ceiling", False))
+                elif revision >= 4:
                     actor = ChatActor(generation, session, plan["max_actor_calls"],
                                       max_requests=plan["egab_max_requests"], revision=revision,
                                       hard_request_ceiling=plan.get("egab_hard_request_ceiling", False))
@@ -1002,7 +1522,112 @@ def analyze(out):
         assert row["egab_auto_requests"] == sum(item.get("trigger") != "voluntary" for item in receipt["egab_exchanges"])
         assert row["egab_voluntary_requests"] == sum(item.get("trigger") == "voluntary" for item in receipt["egab_exchanges"])
         exchanges = receipt["egab_exchanges"]
-        if revision >= 4:
+        if revision >= 6:
+            notice = "OPTIONAL COLLABORATION TOOL:"
+            template = plan["egab_notice_text"].replace("<requests>", "{requests}")
+            for call in calls:
+                if call["role"] != "actor":
+                    assert notice not in call["prompt"]
+                    continue
+                if row["arm"] == ARMS[0]:
+                    assert notice not in call["prompt"]
+                    continue
+                assert call["prompt"].count(notice) == 1
+                match = re.search(r"Requests left in this episode: (\d+)\.", call["prompt"])
+                assert match, "Revision-6 notice drifted"
+                assert call["prompt"].count(template.format(requests=match.group(1))) == 1, \
+                    "Revision-6 notice drifted"
+                assert call["prompt"].endswith("\n>")
+            assert all(item.get("trigger") in ("voluntary", "stagnation", "low_actor_budget",
+                                               "reply_gate_reask") for item in exchanges)
+            # The loop check-in is bounded only by the request ceiling now, so
+            # only the low-budget check-in and the think-streak check-in stay
+            # one-per-episode.
+            assert sum(item["trigger"] == "low_actor_budget" for item in exchanges) <= 1
+            assert sum(1 for item in exchanges if item["trigger"] == "stagnation"
+                       and item["question"].startswith("Automatic collaboration check-in. The main agent")
+                       ) <= 1
+            assert sum(item["trigger"] == "reply_gate_reask" for item in exchanges) <= len(exchanges)
+            for exchange_index, item in enumerate(exchanges):
+                context = item["context"]
+                allowed = {"actor_calls_used", "actor_calls_remaining", "public_evidence_pack"}
+                if item["trigger"] != "voluntary":
+                    allowed.add("automatic_trigger")
+                    assert context["automatic_trigger"] == item["trigger"]
+                assert set(context) == allowed
+                used = context["actor_calls_used"]
+                assert 0 <= used <= plan["max_actor_calls"]
+                assert context["actor_calls_remaining"] == plan["max_actor_calls"] - used
+                pack = context["public_evidence_pack"]
+                # The pack is a projection of the public log only: the task
+                # sentence, the actor's own observations and the repeated
+                # command. Nothing here can encode a reward or a hidden object.
+                assert set(pack) == {"task", "goal_object", "last_seen_goal_object",
+                                     "current_location", "latest_inventory_related_observation",
+                                     "repeated_action", "recent_public_steps", "public_step_count"}
+                assert 0 <= pack["public_step_count"] <= len(trace)
+                assert len(pack["recent_public_steps"]) <= 3
+                for entry in pack["recent_public_steps"]:
+                    assert entry["action"] in [row_["action"] for row_ in trace[:pack["public_step_count"]]]
+                gate = item["advice_gate"]
+                assert gate["outcome"] in ("delivered", "ungated_kind", "no_command",
+                                           "no_resolvable_command", "refused_after_reask",
+                                           "reply_not_delivered")
+                if gate["outcome"] == "ungated_kind":
+                    # The reply receipt drops ``kind``, so the gate's own copy
+                    # is the only record of which kind skipped the check.
+                    assert gate.get("kind") in REPLY_UNGATED_KINDS, gate
+                elif gate["outcome"] == "delivered":
+                    assert item["reply"]["message"] == gate["command"]
+                else:
+                    assert item["reply"]["message"].startswith("Not delivered to the actor:")
+                assert len(json.dumps(item["reply"], ensure_ascii=False)) <= plan["egab_max_delivery_chars"]
+                if item.get("superseded_by_reask"):
+                    # The bounded re-ask happens before another actor turn; its
+                    # follow-up is the actor's response to both requests.
+                    assert gate["outcome"] in ("no_command", "no_resolvable_command")
+                    assert exchange_index + 1 < len(exchanges)
+                    reask = exchanges[exchange_index + 1]
+                    assert reask["trigger"] == "reply_gate_reask"
+                    assert reask["question"] == REPLY_GATE_REASK
+                    assert not reask.get("superseded_by_reask")
+                    assert "followup" not in item
+                    continue
+                followup = item.get("followup")
+                if followup is None:
+                    assert row["limit_reason"], "A collaboration request ended without a follow-up receipt"
+                    continue
+                assert 0 <= followup["actor_calls"] <= POST_HELP_MAX_ACTOR_CALLS
+                assert followup["outcome"] in ("environment_action", "egab_reply_request",
+                                               "thought_only_budget_exhausted", "egab_request_limit",
+                                               "budget_before_followup", "budget_during_followup",
+                                               "unresolved_output_budget_exhausted")
+                rejected = followup.get("rejected_outputs", [])
+                assert len(rejected) <= followup["actor_calls"]
+                assert all(x.get("reason") in ("not_resolvable", "repeats_same_action_and_observation",
+                                               "would_execute_a_different_command")
+                           for x in rejected)
+                if followup["outcome"] == "environment_action":
+                    assert isinstance(followup.get("selected_action"), str) and followup["selected_action"]
+                    first_step = followup["public_steps_before"]
+                    if first_step < len(trace):
+                        if not followup["selected_action"].lower().startswith(("put ", "move ", "drop ")):
+                            assert trace[first_step]["action"] == followup["selected_action"]
+                    else:
+                        assert row["limit_reason"], "Selected collaboration action has no native execution"
+            # The identity guard must never fire more than its declared
+            # allowance: a command the host would rewrite is handed back, and
+            # the episode still has to make progress afterwards.
+            guarded = sum(1 for item in exchanges
+                          for x in (item.get("followup") or {}).get("rejected_outputs", [])
+                          if x.get("reason") == "would_execute_a_different_command")
+            assert guarded <= plan["egab_command_identity_guard_max_refusals"]
+            assert row["egab_requests"] <= plan["egab_max_requests"]
+            delivered_count = sum(item["reply"].get("status") != "request_limit" for item in exchanges)
+            assert delivered_count <= plan["egab_max_requests"]
+            if plan.get("egab_hard_request_ceiling"):
+                assert not any(item["reply"].get("status") == "request_limit" for item in exchanges)
+        elif revision >= 4:
             notice = "OPTIONAL COLLABORATION TOOL:"
             for call in calls:
                 if call["role"] != "actor":
@@ -1156,7 +1781,8 @@ def main(argv=None):
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--tasks", nargs="+", help="Optional task IDs for a diagnostic smoke campaign")
     parser.add_argument("--collaboration-revision", type=int, default=4,
-                        help="Frozen interface revision to write (4 or 5); --freeze only")
+                        help="Frozen interface revision to write (4, 5 or 6); --freeze only")
+    parser.add_argument("--pool", type=Path, help="Wider frozen task pool (superset of the pilot); --freeze only")
     parser.add_argument("--hard-request-ceiling", action="store_true",
                         help="Freeze the episode to end at the first ask past the request "
                              "allowance instead of recording a refusal; --freeze only")
@@ -1166,7 +1792,7 @@ def main(argv=None):
             parser.error("--freeze requires --pilot-root")
         result = freeze(args.pilot_root, args.out, task_ids=args.tasks,
                         revision=args.collaboration_revision,
-                        hard_request_ceiling=args.hard_request_ceiling)
+                        hard_request_ceiling=args.hard_request_ceiling, pool=args.pool)
         print(json.dumps({"status": "frozen", "episodes": len(result["schedule"]), "plan": str(args.out / "plan.json")}))
     elif args.analyze:
         if args.tasks:

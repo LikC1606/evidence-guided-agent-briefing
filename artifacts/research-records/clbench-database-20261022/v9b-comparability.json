@@ -1,0 +1,19 @@
+{
+  "upstream_identical": true,
+  "model_identical": true,
+  "changes": {
+    "campaign": {
+      "before": "pilot-v8b",
+      "after": "pilot-v9b"
+    },
+    "context_delivery": {
+      "before": "chat_reply_v1: each common session chat reply delivers its bounded selected evidence bodies. No caller-managed evidence slot or accumulated source registry. The host retains ordinary public observations and trims its normal history.",
+      "after": "chat_reply_v2: helper returns message/sources; the host registers public O/M/Q/T sources and delivers selected evidence bodies. No caller-managed evidence slot or accumulated source registry. The host retains ordinary public observations and trims its normal history."
+    },
+    "protocol_revision": {
+      "before": 8,
+      "after": 9
+    }
+  },
+  "plan_sha256": "3690ef1dc791df82c3ce7a2ae0d279160f6eac67e58cd7feb25da8591b30f7ea"
+}

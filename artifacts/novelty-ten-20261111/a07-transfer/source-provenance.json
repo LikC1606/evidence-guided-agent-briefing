@@ -1,0 +1,89 @@
+{
+  "scope": "Retrieval metadata only. Actual reviewed sections, partial sources and challenge pages are classified in sources.md; full_text is a tool flag, not a reading claim.",
+  "sources": [
+    {
+      "url": "https://arxiv.org/html/2606.23127v1",
+      "resolved_url": "https://arxiv.org/pdf/2606.23127v1",
+      "title": "Managing Procedural Memory in LLM Agents: Control, Adaptation, and Evaluation",
+      "content_type": "pdf",
+      "extracted_chars": 68228,
+      "content_scope": "full_text",
+      "truncated": false,
+      "ref": "REF-05E605D819F71CC6",
+      "content_hash": "cb532d2749714ee009a9118276e108cbd8863a8a08864e24a7982a9c3b4d1722",
+      "fetched_at": "2026-11-10T19:05:55.899232+00:00",
+      "line_count": 2532,
+      "snapshot_id": "401886942605c318da1cca397b5509fdfebaffc7e787860639ca65251c78e2b5"
+    },
+    {
+      "url": "https://arxiv.org/abs/2604.05533v1",
+      "resolved_url": "https://arxiv.org/pdf/2604.05533v1",
+      "title": "Experience Transfer for Multimodal LLM Agents in Minecraft Game",
+      "content_type": "pdf",
+      "extracted_chars": 57990,
+      "content_scope": "full_text",
+      "truncated": false,
+      "ref": "REF-0FD6FEEC7E9CB9FE",
+      "content_hash": "83e9197b2efb73f78bdfa94f708d5acf6aef4930c376bfe87e26ff93ba30291c",
+      "fetched_at": "2026-11-10T19:05:57.216533+00:00",
+      "line_count": 1552,
+      "snapshot_id": "f3c8d11a2bbb6c0d6b561234dfb8c06fa9755cb838969a41bd53d1086401516d"
+    },
+    {
+      "url": "https://arxiv.org/abs/2502.14848v1",
+      "resolved_url": "https://arxiv.org/abs/2502.14848v1",
+      "title": "[2502.14848v1] GATE: Graph-based Adaptive Tool Evolution Across Diverse Tasks",
+      "content_type": "html",
+      "extracted_chars": 6520,
+      "content_scope": "full_text",
+      "truncated": false,
+      "ref": "REF-5B7302E3F8A87453",
+      "content_hash": "d7b30c360e84ba2b71c328b97f85145ad8a41654e718f54e8e407a93c9a8bfec",
+      "fetched_at": "2026-11-10T19:07:49.575184+00:00",
+      "line_count": 193,
+      "snapshot_id": "a5baaed0f479a6d9dc188ad3df8a9852842c57c3505e83b66a224a476b12e718"
+    },
+    {
+      "url": "https://arxiv.org/html/2502.14848v1",
+      "resolved_url": "https://arxiv.org/html/2502.14848v1",
+      "title": "G ATE: Graph-based Adaptive Tool Evolution Across Diverse Tasks",
+      "content_type": "html",
+      "extracted_chars": 88425,
+      "content_scope": "full_text",
+      "truncated": false,
+      "ref": "REF-CC266BB600F3BE72",
+      "content_hash": "4188ef6fbdfac9130a7b61f6a36c9ca6b8592d6542975203356bb4fc2f01ddbf",
+      "fetched_at": "2026-11-10T19:08:24.698047+00:00",
+      "line_count": 3371,
+      "snapshot_id": "d0955441d53912a04d84e80e4b5a0901c6f703bd8b91fc2d09d52fd06cc3c7ac"
+    },
+    {
+      "url": "https://arxiv.org/html/2310.10134",
+      "resolved_url": "https://arxiv.org/pdf/2310.10134",
+      "title": "",
+      "content_type": "pdf",
+      "extracted_chars": 62194,
+      "content_scope": "full_text",
+      "truncated": false,
+      "ref": "REF-E729B16C7214030B",
+      "content_hash": "022270268a691c42b97336f480f5090bd83f90b1ffa6016fea370ef96f1c87c3",
+      "fetched_at": "2026-11-10T19:06:03.069386+00:00",
+      "line_count": 1455,
+      "snapshot_id": "c5edf54a1b245f63b598049ce568ceae4b75de33aeb4854deed8d7794a029e8f"
+    },
+    {
+      "url": "https://arxiv.org/abs/2610.07376v1",
+      "resolved_url": "https://arxiv.org/pdf/2610.07376v1",
+      "title": "MemCo: Memory-Centric Collaboration for Generalizing LLM Agents to Unseen Environments",
+      "content_type": "pdf",
+      "extracted_chars": 140463,
+      "content_scope": "full_text",
+      "truncated": false,
+      "ref": "REF-F0473A7BBB56BE04",
+      "content_hash": "4bad44e5412431e02a22d7f97dbcfc0d95178d06be3f30fb10e9afb238ee03bd",
+      "fetched_at": "2026-11-10T19:06:02.767051+00:00",
+      "line_count": 3427,
+      "snapshot_id": "9d97d7bc4ca9b6ff5b0234dceff8e809b9dea858c7eb35f045a26bb33b69a7dd"
+    }
+  ]
+}

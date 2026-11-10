@@ -1,0 +1,355 @@
+{
+  "kind": "existing_public_trace_evidence_audit",
+  "receipt_root": "/home/lzh/workspace/projects/agents/research/egab/artifacts/notice-position-control-20261110/alfworld-notice-control-20261110-v3/run",
+  "receipt_count": 36,
+  "successful_episodes": 22,
+  "unsuccessful_episodes": 14,
+  "native_steps": 541,
+  "action_verbs": {
+    "clean": 5,
+    "cool": 7,
+    "examine": 44,
+    "go": 283,
+    "heat": 33,
+    "move": 22,
+    "open": 110,
+    "take": 31,
+    "use": 6
+  },
+  "step_field_presence": {
+    "action": 541,
+    "done": 541,
+    "observation": 541,
+    "reward": 541,
+    "within_wall_budget": 541,
+    "won": 541
+  },
+  "reward_distribution": {
+    "0.0": 519,
+    "1.0": 22
+  },
+  "denial_pattern": "nothing happens|\\bcan(?:not|'t)\\b|\\binvalid\\b|not possible|\\b(?:don't|do not) see\\b|\\bunable\\b",
+  "denial_pattern_matches": [],
+  "natural_wrong_operator_example": {
+    "receipt": "pick_cool_then_place-control-00--notice_absent.json",
+    "goal": "put a cool tomato in microwave",
+    "selected_transitions": [
+      {
+        "step": 4,
+        "action": "cool tomato 1 with fridge 1",
+        "observation": "You cool the tomato 1 using the fridge 1.",
+        "reward": 0.0,
+        "done": false,
+        "won": false,
+        "within_wall_budget": true
+      },
+      {
+        "step": 6,
+        "action": "heat tomato 1 with microwave 1",
+        "observation": "You heat the tomato 1 using the microwave 1.",
+        "reward": 0.0,
+        "done": false,
+        "won": false,
+        "within_wall_budget": true
+      },
+      {
+        "step": 10,
+        "action": "heat tomato 1 with microwave 1",
+        "observation": "You heat the tomato 1 using the microwave 1.",
+        "reward": 0.0,
+        "done": false,
+        "won": false,
+        "within_wall_budget": true
+      },
+      {
+        "step": 11,
+        "action": "heat tomato 1 with microwave 1",
+        "observation": "You heat the tomato 1 using the microwave 1.",
+        "reward": 0.0,
+        "done": false,
+        "won": false,
+        "within_wall_budget": true
+      },
+      {
+        "step": 12,
+        "action": "heat tomato 1 with microwave 1",
+        "observation": "You heat the tomato 1 using the microwave 1.",
+        "reward": 0.0,
+        "done": false,
+        "won": false,
+        "within_wall_budget": true
+      },
+      {
+        "step": 13,
+        "action": "heat tomato 1 with microwave 1",
+        "observation": "You heat the tomato 1 using the microwave 1.",
+        "reward": 0.0,
+        "done": false,
+        "won": false,
+        "within_wall_budget": true
+      },
+      {
+        "step": 14,
+        "action": "heat tomato 1 with microwave 1",
+        "observation": "You heat the tomato 1 using the microwave 1.",
+        "reward": 0.0,
+        "done": false,
+        "won": false,
+        "within_wall_budget": true
+      },
+      {
+        "step": 15,
+        "action": "heat tomato 1 with microwave 1",
+        "observation": "You heat the tomato 1 using the microwave 1.",
+        "reward": 0.0,
+        "done": false,
+        "won": false,
+        "within_wall_budget": true
+      },
+      {
+        "step": 16,
+        "action": "heat tomato 1 with microwave 1",
+        "observation": "You heat the tomato 1 using the microwave 1.",
+        "reward": 0.0,
+        "done": false,
+        "won": false,
+        "within_wall_budget": true
+      },
+      {
+        "step": 17,
+        "action": "heat tomato 1 with microwave 1",
+        "observation": "You heat the tomato 1 using the microwave 1.",
+        "reward": 0.0,
+        "done": false,
+        "won": false,
+        "within_wall_budget": true
+      },
+      {
+        "step": 18,
+        "action": "heat tomato 1 with microwave 1",
+        "observation": "You heat the tomato 1 using the microwave 1.",
+        "reward": 0.0,
+        "done": false,
+        "won": false,
+        "within_wall_budget": true
+      },
+      {
+        "step": 19,
+        "action": "heat tomato 1 with microwave 1",
+        "observation": "You heat the tomato 1 using the microwave 1.",
+        "reward": 0.0,
+        "done": false,
+        "won": false,
+        "within_wall_budget": true
+      },
+      {
+        "step": 20,
+        "action": "heat tomato 1 with microwave 1",
+        "observation": "You heat the tomato 1 using the microwave 1.",
+        "reward": 0.0,
+        "done": false,
+        "won": false,
+        "within_wall_budget": true
+      },
+      {
+        "step": 21,
+        "action": "heat tomato 1 with microwave 1",
+        "observation": "You heat the tomato 1 using the microwave 1.",
+        "reward": 0.0,
+        "done": false,
+        "won": false,
+        "within_wall_budget": true
+      },
+      {
+        "step": 22,
+        "action": "heat tomato 1 with microwave 1",
+        "observation": "You heat the tomato 1 using the microwave 1.",
+        "reward": 0.0,
+        "done": false,
+        "won": false,
+        "within_wall_budget": true
+      },
+      {
+        "step": 23,
+        "action": "heat tomato 1 with microwave 1",
+        "observation": "You heat the tomato 1 using the microwave 1.",
+        "reward": 0.0,
+        "done": false,
+        "won": false,
+        "within_wall_budget": true
+      },
+      {
+        "step": 24,
+        "action": "heat tomato 1 with microwave 1",
+        "observation": "You heat the tomato 1 using the microwave 1.",
+        "reward": 0.0,
+        "done": false,
+        "won": false,
+        "within_wall_budget": true
+      },
+      {
+        "step": 25,
+        "action": "heat tomato 1 with microwave 1",
+        "observation": "You heat the tomato 1 using the microwave 1.",
+        "reward": 0.0,
+        "done": false,
+        "won": false,
+        "within_wall_budget": true
+      }
+    ],
+    "interpretation": "The public trace reports successful cooling followed by successful heating. This is a task/transition-choice failure, not evidence that a new predicate vocabulary is required."
+  },
+  "inputs": [
+    {
+      "name": "look_at_obj-control-00--notice_absent.json",
+      "sha256": "62ae48d4056a0d9df3b7ddc215f99ea0112d82d967238ee90c1568e9901a5806"
+    },
+    {
+      "name": "look_at_obj-control-01--notice_absent.json",
+      "sha256": "c041f4dde486c0d19fe8f09b99ef5c9f13e5848a1a265183ff6ae4e6a7dddd9e"
+    },
+    {
+      "name": "look_at_obj-control-02--notice_absent.json",
+      "sha256": "a60d5c2590bfe64095b71d168cefad4b38ca5977b4e7625ac3154cda90192412"
+    },
+    {
+      "name": "look_at_obj-control-03--notice_absent.json",
+      "sha256": "0ab6543acb187b280f3823e02dda03e77f70c85d9e715efde6b54c199fc59460"
+    },
+    {
+      "name": "look_at_obj-control-04--notice_absent.json",
+      "sha256": "aa213731f943431ef6690afd33fb3ae29422b0b7cd113f77d55c13d795a6bf02"
+    },
+    {
+      "name": "look_at_obj-control-05--notice_absent.json",
+      "sha256": "124615816bca62502c6dfb759e528608e077984164c3c9221d95cac3ea619588"
+    },
+    {
+      "name": "pick_and_place-control-00--notice_absent.json",
+      "sha256": "2127d954e35e66c2846bcb166981e942acfd9ecbaed62f79172785ea01d42236"
+    },
+    {
+      "name": "pick_and_place-control-01--notice_absent.json",
+      "sha256": "8c27c6f61e3fda2682989acf126b2199a38e7460e3bdc7f9f0694b3944e2ce94"
+    },
+    {
+      "name": "pick_and_place-control-02--notice_absent.json",
+      "sha256": "4e0072e12072df629a612a8ba38a48e2fcc2dc7cb250f74a282c1757dc4645e1"
+    },
+    {
+      "name": "pick_and_place-control-03--notice_absent.json",
+      "sha256": "25db0fdf2bb03f6f7cb64047e814d6fc9b509e8c5def1fd897509e35a9d74855"
+    },
+    {
+      "name": "pick_and_place-control-04--notice_absent.json",
+      "sha256": "48038af9be42eb1cc1420012a401cf66fb0392c5c34b105f8050933c67cefecb"
+    },
+    {
+      "name": "pick_and_place-control-05--notice_absent.json",
+      "sha256": "890fee6432d65ff7352b34a7305e8a9e1f53d165b215a4833aa4619a61f243df"
+    },
+    {
+      "name": "pick_clean_then_place-control-00--notice_absent.json",
+      "sha256": "657543842fb80f691be1639a9a6f3d6c57578f84a8aad0b39b25e1eb2f3e8b49"
+    },
+    {
+      "name": "pick_clean_then_place-control-01--notice_absent.json",
+      "sha256": "6a216f668a64980868694c2a199dba4050efed0fe91dbf5bff835f8b1b00a44e"
+    },
+    {
+      "name": "pick_clean_then_place-control-02--notice_absent.json",
+      "sha256": "3bcfa93c10c8a266bbebe2437ec868a77db1f27119c8f49618daa1dccff2b519"
+    },
+    {
+      "name": "pick_clean_then_place-control-03--notice_absent.json",
+      "sha256": "ef86515a91187cc8a2d1a0a44c7457395111861c761061d837ee47f32c181ec6"
+    },
+    {
+      "name": "pick_clean_then_place-control-04--notice_absent.json",
+      "sha256": "8affe8d61efd5e4ed1c301a0f4f3e61114f94bba353f25004d12e177bcecfaef"
+    },
+    {
+      "name": "pick_clean_then_place-control-05--notice_absent.json",
+      "sha256": "61178cec9f0273eba1afd6143b5c50ec0f69c4fdd0c0f6b44f0cb7de39a70c91"
+    },
+    {
+      "name": "pick_cool_then_place-control-00--notice_absent.json",
+      "sha256": "8fde554c51c4bbe5dd714a56a46f26805e65770d4bd057c42d42cd1c1e1019bc"
+    },
+    {
+      "name": "pick_cool_then_place-control-01--notice_absent.json",
+      "sha256": "4c8b34400357d7265702ca510f3376f047c3829a342267e91a297f933fa90e1a"
+    },
+    {
+      "name": "pick_cool_then_place-control-02--notice_absent.json",
+      "sha256": "9a1abf318f02f6d9be99e772579cdb3d6a7b75f800c536bef9dd9b039a118701"
+    },
+    {
+      "name": "pick_cool_then_place-control-03--notice_absent.json",
+      "sha256": "ecdfb08d00b62ef7f644c9a99d61328393a1e50246c3f946862b988db3e96345"
+    },
+    {
+      "name": "pick_cool_then_place-control-04--notice_absent.json",
+      "sha256": "34c67a4f44dd38cfcfb60e5707d40074e925f8f1f69f99b248d366988a21550c"
+    },
+    {
+      "name": "pick_cool_then_place-control-05--notice_absent.json",
+      "sha256": "cb25c25419c7f7428b36888ff7c7a9674612427c637ed0467018591c2a3ecdaa"
+    },
+    {
+      "name": "pick_heat_then_place-control-00--notice_absent.json",
+      "sha256": "9829c55812107ff468733c712adbd49bd3292a61bae04eabb637414aa8cdcb70"
+    },
+    {
+      "name": "pick_heat_then_place-control-01--notice_absent.json",
+      "sha256": "e9416a6cf3d194d539759cd37f0cc5fd52b65033259a142a01a5b7080da93035"
+    },
+    {
+      "name": "pick_heat_then_place-control-02--notice_absent.json",
+      "sha256": "8b48d499c262c3b1d8b92c09b37c824e4e11b91b4065e29bc7e1beaae6834fe5"
+    },
+    {
+      "name": "pick_heat_then_place-control-03--notice_absent.json",
+      "sha256": "36bae91725e6b4503827bf6a9afd69bd1116ddb292f34ab3b1df2a7a02fffbb6"
+    },
+    {
+      "name": "pick_heat_then_place-control-04--notice_absent.json",
+      "sha256": "557de9a6f41f1fc2a9c61d5f630f9494e30b2accf1e2421d7b525e535d9674a4"
+    },
+    {
+      "name": "pick_heat_then_place-control-05--notice_absent.json",
+      "sha256": "89d33541e580a4caa868867819b6be5175120633e0cf2d659b345350529a2434"
+    },
+    {
+      "name": "pick_two_obj-control-00--notice_absent.json",
+      "sha256": "597ab34e88a4a3458235e81d52a58cc138eba490b188943ed3eeb79641b1fc63"
+    },
+    {
+      "name": "pick_two_obj-control-01--notice_absent.json",
+      "sha256": "d9af53b4cc27c1e3113e5f7b86c35f620d6ecaca67d5b03708f1693ef3bc88b9"
+    },
+    {
+      "name": "pick_two_obj-control-02--notice_absent.json",
+      "sha256": "14f17efe6eef83c81b8715b7768b16538f66d44548c1266d15ba9249b7bd563b"
+    },
+    {
+      "name": "pick_two_obj-control-03--notice_absent.json",
+      "sha256": "85227c683c6998a650c0b1855a24b7a02cedd95602bcb9deac657f03577727be"
+    },
+    {
+      "name": "pick_two_obj-control-04--notice_absent.json",
+      "sha256": "05bf4787b986b0e04f81f670d2a9abae958ecdcdb54f4e952915c9a18d5fd482"
+    },
+    {
+      "name": "pick_two_obj-control-05--notice_absent.json",
+      "sha256": "7a9dfeb6b6ce0ff9ebdaa8ea93749b9c161ab05b42523065387063d15179c34d"
+    }
+  ],
+  "limits": [
+    "A fixed regex cannot prove absence of unsuccessful tool executions.",
+    "Zero task reward is not a negative action-precondition label.",
+    "No abstraction learner or model call was run; no method gain is measured.",
+    "Positive public transitions do not identify unobserved preconditions.",
+    "No private simulator state, invented negative labels, or oracle vocabulary was used."
+  ]
+}

@@ -1,0 +1,74 @@
+{
+  "scope": "Retrieval metadata only. Actual reviewed sections, partial sources and challenge pages are classified in sources.md; full_text is a tool flag, not a reading claim.",
+  "sources": [
+    {
+      "url": "https://arxiv.org/pdf/2610.19386v1",
+      "resolved_url": "https://arxiv.org/pdf/2610.19386v1",
+      "title": "STRATA: Self-Maintaining Structured Experience Graphs for Self-Evolving Language Agents",
+      "content_type": "pdf",
+      "extracted_chars": 73407,
+      "content_scope": "full_text",
+      "truncated": false,
+      "ref": "REF-1DAC2BC3EBB6BEF6",
+      "content_hash": "fcc7f62693f22529a5f13a18b3221bf253bc6280264c5407f6ae05a3a187321b",
+      "fetched_at": "2026-11-10T18:57:00.148187+00:00",
+      "line_count": 1890,
+      "snapshot_id": "d2dba2c840cd1b4649adb4f7256f9e4fdf54b284c11b8fcb3e355818fba15fec"
+    },
+    {
+      "url": "/home/lzh/workspace/outputs/research/egab-discovery-ten-20261111/a02-auto-abstraction/scalar.html",
+      "title": "SCALAR: Learning and Composing Skills through LLM Guided Symbolic Planning and Deep RL Grounding",
+      "content_type": "html",
+      "extracted_chars": 111663,
+      "content_scope": "local_file",
+      "truncated": false,
+      "ref": "REF-A1A7C4B6D37C5491",
+      "content_hash": "b983d30147fef99f7dafec514d14bfccf167e6ee4a136d44acedf9107e377a4f",
+      "fetched_at": "2026-11-10T18:55:55.177479+00:00",
+      "line_count": 4923,
+      "snapshot_id": "df052ed2ffe73b12a90d7bfb2f207f34ae147b1916a811f417dc3402383eba1c"
+    },
+    {
+      "url": "https://arxiv.org/abs/2610.26995",
+      "resolved_url": "https://arxiv.org/pdf/2610.26995",
+      "title": "SPEM: Structure-Aware Procedural Memory for Efficient Skill Use in LLM Agents",
+      "content_type": "pdf",
+      "extracted_chars": 40633,
+      "content_scope": "full_text",
+      "truncated": false,
+      "ref": "REF-A7CAF59272B369AC",
+      "content_hash": "56312285a2a718580e414151b04fbe13657908c7f0d446e4dab56971d5cf9d4e",
+      "fetched_at": "2026-11-10T18:57:05.045686+00:00",
+      "line_count": 1113,
+      "snapshot_id": "661321911a21898ce0e1d7327ae716afe852ceab8fe411fb1ac08d3cd7a6b450"
+    },
+    {
+      "url": "https://arxiv.org/pdf/2606.18051",
+      "resolved_url": "https://arxiv.org/pdf/2606.18051",
+      "title": "Compositional Skill Routing for LLM Agents: Decompose, Retrieve, and Compose",
+      "content_type": "pdf",
+      "extracted_chars": 54134,
+      "content_scope": "full_text",
+      "truncated": false,
+      "ref": "REF-B9448AE94472E9F2",
+      "content_hash": "cb0d81ac30dc1a9b0b7add8412957e83d085ca63a2b685c020d7f9656b85fec3",
+      "fetched_at": "2026-11-10T18:58:19.930687+00:00",
+      "line_count": 1843,
+      "snapshot_id": "9221e56bca645c0202b88ff7a2ae6264f1b466b9357f2b3b88852e2af08e7a0b"
+    },
+    {
+      "url": "https://arxiv.org/pdf/2606.03056",
+      "resolved_url": "https://arxiv.org/pdf/2606.03056",
+      "title": "SkillDAG: Self-Evolving Typed Skill Graphs for LLM Skill Selection at Scale",
+      "content_type": "pdf",
+      "extracted_chars": 60231,
+      "content_scope": "full_text",
+      "truncated": false,
+      "ref": "REF-D0DEF9115C124527",
+      "content_hash": "443b557795f667a5d2a45086b61f53c4c707a1e2f7de4b7849e45d9208631f44",
+      "fetched_at": "2026-11-10T18:58:27.874056+00:00",
+      "line_count": 1138,
+      "snapshot_id": "46bbfac7332b1b90b2be4a7b9bbf588b70c0c7935f93b95ee8a2443234a3343b"
+    }
+  ]
+}

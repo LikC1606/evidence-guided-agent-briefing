@@ -1,0 +1,64 @@
+{
+  "id": "a02-auto-abstraction",
+  "area": "Automatic executable experience abstraction and counterexample refinement",
+  "candidate": "Counterexample-triggered refinement of entity, version and temporal scope in executable tool-experience abstractions grounded only in public traces",
+  "decision": "medium / conditional research priority; not an established paper contribution",
+  "natural_failure_evidence": {
+    "observed": "36 existing 7B notice-absent ALFWorld receipts contain 541 native steps and 14 unsuccessful episodes. A cool-tomato task cools the tomato and then repeatedly heats it.",
+    "does_not_establish": "The observed wrong-operator loop does not establish an abstraction-vocabulary limitation; simple state tracking may solve it.",
+    "missing": "No replayable natural entity/version-scope aliasing failure that survives full-history semantic matching has been identified. The identifier-scope example is an untested design target.",
+    "audit": "probe.py and raw-result.json; fixed denial regex matched zero observations, which does not prove absence of unsuccessful actions. Zero reward is not an action-failure label."
+  },
+  "mechanism": "Generate public-history-grounded relation extractors; detect genuine contradictory outcome pairs under the current abstraction; propose minimal entity/version/time scope splits; validate splits on held-out real successes and failures, preserving correct calls and accounting for unidentifiable cases.",
+  "nearest_work": [
+    {
+      "title": "AutoGuide: Automated Generation and Selection of Context-Aware Guidelines for Large Language Model Agents",
+      "url": "https://arxiv.org/html/2403.08978v2",
+      "locator": "Sections 3.2–3.3; Appendix A",
+      "overlap": "Automatically extracts conditional context-aware advice from contrastive trajectories and selects by context.",
+      "difference_status": "Executable public-history scope refinement is a proposed incremental difference; no advantage over semantic context matching demonstrated."
+    },
+    {
+      "title": "Contract2Tool: Learning Preconditions and Effects for Reliable Tool-Augmented LLM Agents",
+      "url": "https://arxiv.org/pdf/2606.07904v1",
+      "locator": "Section IV.C–D, PDF page 4; Section IX, page 9",
+      "overlap": "Learns symbolic contracts from tool documentation and traces; explicitly allows failed traces to suggest missing preconditions.",
+      "difference_status": "Canonical vocabulary is predefined and experiments largely mocked; automatic scope-vocabulary revision on real public traces remains an untested extension, not proof of novelty."
+    },
+    {
+      "title": "Voyager: An Open-Ended Embodied Agent with Large Language Models",
+      "url": "https://arxiv.org/html/2305.16291",
+      "locator": "Sections 2.2–2.3",
+      "overlap": "Executable skill library, execution-error and environment-feedback driven program improvement, self-verification.",
+      "difference_status": "Abstraction-space aliasing repair must show an additional effect beyond ordinary code repair and state tracking."
+    },
+    {
+      "title": "SCALAR: Learning and Composing Skills through LLM Guided Symbolic Planning and Deep RL Grounding",
+      "url": "https://arxiv.org/html/2603.09036v1",
+      "locator": "Partially retrieved HTML only: Sections 3.1–3.2, 4.4; Appendix B.5 body text",
+      "overlap": "Trajectory analysis refines operator specifications in a fixed symbolic space. B.5 explicitly proposes online vocabulary expansion and learning an encoder as future work.",
+      "difference_status": "The general vocabulary-expansion concept is already anticipated; only a specific grounded tool-scope mechanism and measured transfer improvement could be an incremental contribution. Full PDF not retrieved."
+    }
+  ],
+  "novelty_delta": "Hypothesized incremental mechanism and setting: evidence-triggered parameter-scope abstraction splitting without a gold state vocabulary, validated on held-out real tool groups. Predicate invention, CEGIS, ternary logic, state tracking and execution-feedback repair are not claimed novel. Broader classical prior-art exclusivity has not been audited.",
+  "prediction": "On frozen replayable natural scope-aliasing failures, the dynamic mechanism improves held-out native execution outcomes beyond equal-information semantic matching and fairly adapted fixed-vocabulary contracts while preserving correct actions and accounting for total model cost.",
+  "simplest_baseline": "Same model with native-chat full public history, documentation and advice; Contract2Tool-style fixed vocabulary generated from the same evidence and sensibly parameterized; same automatic generator with no counterexample refinement. Gold/manual vocabulary is oracle only.",
+  "minimal_experiment": "First freeze real replayable failures across at least two tool groups and expose identical complete public evidence to semantic/fixed-vocabulary baselines. Stop if these resolve all failures or no natural aliasing remains. Only then implement abstraction revision and compare on held-out tool/task groups with matched data, tokens and replay budget; report task success, false rejections, unidentifiable cases and total inference cost. Small diagnostics would not establish benchmark improvement.",
+  "feasibility": {
+    "executed": "CPU-only real receipt evidence audit completed, no models or paid services called.",
+    "available": "Existing ALFWorld receipts and Python public-trace processing.",
+    "untested": "Automatic grounded extractor generation, real scope-aliasing failure acquisition, stable multi-tool replay and held-out gains."
+  },
+  "blockers": [
+    "No supported natural scope-aliasing failure surviving strong semantic matching.",
+    "Mostly positive native transitions do not identify missing preconditions.",
+    "No gold-free abstraction learner has been implemented or evaluated.",
+    "SCALAR explicitly anticipates vocabulary expansion; concept alone is insufficient novelty.",
+    "A full audit of classical predicate invention and action-model learning remains outside this bounded discovery."
+  ],
+  "evidence_status": {
+    "E": "Three primary full texts retrieved and relevant method/limitation sections read; one partial primary HTML source; reproducible audit of 36 real receipts and 541 steps.",
+    "I": "Fixed-vocabulary limitations support a bounded engineering/research gap, but do not establish that a dynamic abstraction method will help EGAB.",
+    "?": "Specific mechanism, natural scope failure, implementation effectiveness, novelty beyond all related literature and transfer gains remain unverified."
+  }
+}

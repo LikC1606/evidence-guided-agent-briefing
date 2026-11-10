@@ -1,0 +1,137 @@
+{
+  "id": "A07",
+  "area": "跨工具/环境变化的结构经验迁移；自动目标角色与一对多工具子图绑定",
+  "candidate": "源效果关系约束下的目标工具子图绑定：从公开文档与少量执行反馈自动获得源关系到目标操作的实例化，不提供人工 task-role 映射。",
+  "decision": "low",
+  "natural_failure_evidence": [
+    {
+      "status": "E",
+      "source": "AFTER v1 §4.4 Fig.5",
+      "observation": "pdf skill 跨 PM/DS 角色迁移损失 -4.8 至 -7.5 points；不是 API drift 证据"
+    },
+    {
+      "status": "E",
+      "source": "CLIN v1 qualitative analysis/limitations pp.9–10",
+      "observation": "boiling gallium 反复检索 stove 记忆，即使已有替代热源记忆；不是未探索到替代工具"
+    },
+    {
+      "status": "E",
+      "source": "MemCo v1 §3.4, Algorithm 5 line 8, Appendix E.1",
+      "observation": "角色抽象依赖 benchmark-specific/包装器给定的角色映射（其构建自动化程度本轮未核验）；未给移除映射的失败率"
+    },
+    {
+      "status": "E_documented_not_reproduced",
+      "source": "history/docs/sab-cft-transfer-20261013.md",
+      "observation": "人工接口/定义材料帮助，但直接修正文档同样首次成功；本轮未取得原始 summary 以重核"
+    },
+    {
+      "status": "?",
+      "source": "unavailable",
+      "observation": "尚未取得冻结自然工具变更任务集合，不能声称该问题在当前 EGAB 任务中已验证"
+    }
+  ],
+  "mechanism": {
+    "status": "untested_proposal",
+    "steps": [
+      "自动从成功源轨迹提取对象流、效果、顺序与公开输入输出见证",
+      "根据目标原生文档提出一对多目标操作子图，不预置源目标角色表",
+      "使用能区分候选绑定的少量公开行为 probe，保持未知而非人工补条件",
+      "锁定适配器后在留出完整任务评分，计提取、探测与失败成本"
+    ]
+  },
+  "nearest_work": [
+    {
+      "title": "CLIN: A Continually Learning Language Agent for Rapid Task Adaptation and Generalization",
+      "url": "https://arxiv.org/html/2310.10134",
+      "locator": "§3.2–3.3; pp.9–10 limitations, extracted lines 370–431 and 895–929",
+      "overlap": "因果关系抽象、跨任务/环境 meta-memory、真实负迁移",
+      "difference_status": "目标 API 一对多自动绑定未在已读段落展示；不能断言全论文绝无此步骤"
+    },
+    {
+      "title": "Experience Transfer for Multimodal LLM Agents in Minecraft Game (Echo)",
+      "url": "https://arxiv.org/abs/2604.05533v1",
+      "locator": "§3.1–3.3, §5; extracted lines 336–641 and 1172–1192",
+      "overlap": "五轴结构/过程/功能类比、依赖关系和执行验证",
+      "difference_status": "generic structural transfer novelty rejected；具体目标 API 子图绑定和区分性探测仍未证优"
+    },
+    {
+      "title": "MemCo: Memory-Centric Collaboration for Generalizing LLM Agents to Unseen Environments",
+      "url": "https://arxiv.org/abs/2610.07376v1",
+      "locator": "§3.4; Appendix B.3.1 Algorithm 5 line 8; Appendix E.1",
+      "overlap": "条件、动作顺序、结果关系、角色抽象与跨环境共享",
+      "difference_status": "本候选试图消除预置角色映射的输入依赖；MemCo 的 benchmark-specific/包装器给定映射构建自动化程度本轮未核验；暂无消除该输入后的收益证据"
+    },
+    {
+      "title": "Managing Procedural Memory in LLM Agents: Control, Adaptation, and Evaluation (AFTER)",
+      "url": "https://arxiv.org/html/2606.23127v1",
+      "locator": "§2.2–3.2, §4.4 Fig.5",
+      "overlap": "跨模型/角色/任务迁移及程序演化，固定 task-skill mapping",
+      "difference_status": "不主张 transfer protocol 首创；目标接口变化与自动绑定成本是待验证设置差异"
+    },
+    {
+      "title": "GATE: Graph-based Adaptive Tool Evolution Across Diverse Tasks",
+      "url": "https://arxiv.org/html/2502.14848v1",
+      "locator": "§2.1–2.3, especially Self-Check; §8",
+      "overlap": "调用依赖图、组合/修改工具、自生成测试、迭代修订",
+      "difference_status": "图+组合+反馈方法主张 rejected；固定旧经验对未知非同构目标接口适配的实质差别尚未建立"
+    }
+  ],
+  "novelty_delta": "仅剩待证明的具体改进/设置：不依赖任务给定角色表，在非同构 API 分解变化上自动绑定源效果关系，并降低完整适配成本。没有独立算法新颖性结论；传统 API migration/program synthesis 覆盖未充分核对。",
+  "prediction": "在自然的一对多且效果歧义工具变化中，候选在保持相同留出完整任务成功下，比原生目标文档重规划、原始源轨迹直接适配与普通行为测试枚举少用总适配调用。纯改名负控制不预期优势。",
+  "simplest_baseline": [
+    "B0: 原生 agent + 完整、修正且版本一致的目标文档",
+    "B1: 原始成功源轨迹 + 相同目标文档直接适配",
+    "B2: 类型/名称候选 + 普通短程序枚举/行为输入输出匹配",
+    "B3: 忠实 GATE 式组合与自生成测试",
+    "oracle role mapping 仅为上界，非自动方法成绩"
+  ],
+  "minimal_experiment": {
+    "qualification": "先取得至少两个真实公开 SDK/API 家族的自然分解变化；当前数据 unavailable",
+    "development": "冻结至少 6 个独立迁移任务，比较 B0/B1/B2/候选，统一模型和总预算；离线源构建和目标 probes 均计费；先资格/强基线筛选再调度模型",
+    "metrics": [
+      "完整目标任务成功",
+      "总模型/工具/文档/提取成本",
+      "自动绑定与人工映射的差距"
+    ],
+    "stop_rules": [
+      "无两个家族自然接口变化则停止论文级迁移主张",
+      "B0/B1 覆盖且无总成本优势则停止开发",
+      "B2/GATE 同等成功且成本更低则删除复杂模块",
+      "胜出依赖手写角色/接口/条件则仅作 oracle"
+    ]
+  },
+  "feasibility": {
+    "cpu_probe": "completed",
+    "artifacts": [
+      "probe.py",
+      "raw-result.json"
+    ],
+    "probe_scope": "真实 stdlib sqlite3 :memory:，作者设计源契约/grammar/输入，非自然 benchmark",
+    "probe_result": {
+      "programs_tested": 7,
+      "target_training_executions": 14,
+      "adapter": [
+        "t0",
+        "t2"
+      ],
+      "heldout_queries": 2,
+      "heldout_pass": true
+    },
+    "meaning": "普通 BFS 已解决这一个一对多适配；只证明可实现，未显示复杂关系机制优势",
+    "model_gpu_paid_api_calls": 0
+  },
+  "blockers": [
+    "自然成对工具变化任务尚未取得",
+    "自动源关系抽取与目标绑定尚未实现",
+    "未胜过完整目标文档/直接源轨迹/测试枚举/GATE",
+    "传统程序/API migration 文献覆盖不足",
+    "仓库 CFT 原始轨迹未由本轮独立核验"
+  ],
+  "evidence_status": {
+    "method_read": "5 篇原始论文相关方法段落；读取范围明确，不冒称逐页全文阅读",
+    "established": "广泛结构迁移已覆盖；MemCo 角色映射输入边界；简单 CPU 枚举可自动适配一个真实 API 形状变化",
+    "inference": "自动角色绑定可能是比再次抽象经验更具体的问题",
+    "untested": "自然任务 headroom、候选优于强基线、完整成本收益、独立方法新颖性",
+    "standalone_paper_decision": "drop at present; low priority problem candidate only"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "host_runtime_import": {
+    "command": "env PYTHONDONTWRITEBYTECODE=1 PYTHONNOUSERSITE=1 .runtime2/bin/python -B -c import alfworld; import textworld",
+    "result": "ModuleNotFoundError: No module named numpy",
+    "changed_dependencies": false
+  },
+  "first_container": {
+    "result": "PermissionError writing frozen-cases.json with default container user",
+    "fix": "Use the existing uid/gid 1001:1001, as the prior CPU launcher does",
+    "native_actions_before_failure": 0
+  },
+  "openreview": {
+    "attempts": 2,
+    "result": "Both original and api.openreview.net PDF redirected to Verifying your browser, 270 characters; no method text",
+    "further_reading": "stopped"
+  }
+}

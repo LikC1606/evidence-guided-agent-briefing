@@ -1,0 +1,132 @@
+{
+  "id": "a10-open-frontier",
+  "area": "Open frontier: environment-backed construction of procedural experience",
+  "candidate": "Infer necessary partial-order constraints by bounded deletion/commutation replay, while preserving information prerequisites",
+  "decision": "reject_as_current_EGAB_paper_mainline; low-priority problem only",
+  "natural_failure_evidence": {
+    "E_literature": "AgentRR §5 p.16 explicitly rejects a technically feasible order because it was absent from recorded successful traces.",
+    "E_local": "Six naturally generated successful ALFWorld trajectories, 51 actions, exactly replay. Observation-only loop erasure fails 3/6; ordinary mutation-barrier loop erasure restores 6/6 while retaining 48 actions.",
+    "missing": "No actual generated memory with a naturally occurring false necessary-order constraint was located; source path reducibility is not such evidence."
+  },
+  "mechanism": {
+    "status": "untested proposal",
+    "steps": [
+      "Parameterize real source action fragments without hardcoding source object locations.",
+      "Spend bounded native reset/replay budget on deletion or commutation counterexamples.",
+      "Retain per-instance witnesses and preserve observable parameter-binding/information prerequisites.",
+      "Infer supported partial-order constraints across multiple source instances, freeze experience, test unseen layouts."
+    ],
+    "critical_gap": "Fixed-script success can hide hindsight access to source positions; final-state replay alone is not a sound transferable skill verifier."
+  },
+  "nearest_work": [
+    {
+      "title": "Get Experience from Practice: LLM Agents with Record & Replay",
+      "url": "https://arxiv.org/html/2505.17716v1",
+      "locator": "§4.2–4.3 pp.13–14; §5–6 pp.15–16",
+      "overlap": "multi-level experiences, executable replay and checks, original-trace reproducibility",
+      "difference_status": "E: conservative order based on observed traces is explicit; ? whether counterexample-induced dependency relaxation improves frozen deployment"
+    },
+    {
+      "title": "Skill-Pro: Learning Reusable Skills from Experience via Non-Parametric PPO for LLM Agents",
+      "url": "https://arxiv.org/pdf/2602.01869",
+      "locator": "actual PDF v3 2026-05-28, §4.1–4.3 pp.5–6, Appendix F p.22",
+      "overlap": "structured procedural skills, semantic gradient refinement, PPO verification and maintenance",
+      "difference_status": "E: §4.2 verifier uses historical-action likelihood surrogate; ? internal environment-intervention advantage"
+    },
+    {
+      "title": "Memp: Exploring Agent Procedural Memory",
+      "url": "https://arxiv.org/abs/2508.06433v4",
+      "locator": "v4 2026-04-15, §4.2–4.3 pp.4–7",
+      "overlap": "trajectory/script representation, successful trajectory filtering, failed-execution memory revision",
+      "difference_status": "E: generic feedback and validation already covered; proposed necessary-order extraction unvalidated"
+    },
+    {
+      "title": "SkillEvolBench: Benchmarking the Evolution from Episodic Experience to Procedural Skills",
+      "url": "https://arxiv.org/html/2605.24117v1",
+      "locator": "§3, §5 p.9, §6 p.14, C.2 pp.26–27",
+      "overlap": "verifier-backed authoring, raw/no-skill controls, frozen context-shift/shortcut/composition deployment, lossy abstraction findings",
+      "difference_status": "E: backup empirical question substantially covered; ? actual improvement of abstraction remains open"
+    },
+    {
+      "title": "Counterfactual Evolution Credit: Causal Selection for Self-… (full title unverified)",
+      "url": "https://openreview.net/pdf?id=fzQdKAKL9B",
+      "locator": "unavailable; original and api.openreview.net PDF both browser challenge",
+      "overlap": "potentially relevant replay/causal-selection lead from search only",
+      "difference_status": "unread; cannot use snippet to accept/reject novelty"
+    }
+  ],
+  "novelty_delta": {
+    "proposed_only": "Environment counterexamples for internal procedural dependencies, with explicit information prerequisites and frozen cross-layout use.",
+    "not_novel": [
+      "trajectory summarization",
+      "verifier feedback",
+      "successful-source filtering",
+      "structured skills",
+      "skill-level causal utility gating",
+      "ordinary state updating"
+    ],
+    "why_reject_now": "No natural wrong-memory counterexample beyond ordinary state/observation aliasing; cheap control repairs all tested failures; potentially direct unread neighbor remains."
+  },
+  "prediction": {
+    "status": "untested",
+    "falsifiable": "On naturally generated false-order memories, bounded environment intervention should relax incorrect constraints across source instances without losing state/information prerequisites, and improve success/cost on frozen unseen layouts over raw and same-template compression."
+  },
+  "simplest_baseline": {
+    "tested": "Drop explicit no-ops; conservative loop erasure that never crosses take/move/clean/cool/heat/use/open/close; 6/6 source success, 48/51 actions.",
+    "required_before_method_claim": [
+      "same-template ordinary semantic compression",
+      "raw-trajectory reuse",
+      "full Skill-Pro at equal budget if compared",
+      "ordinary state/plan tracking",
+      "extra actor retry budget equal to offline construction cost"
+    ],
+    "why_may_win": "Short ALFWorld procedures and basic state mutation already explain the observed failure; physical path compression may just exploit known source locations."
+  },
+  "minimal_experiment": {
+    "now": "Stop new model campaign. Locate real generated memory imposing a false necessary order, freeze source and natural target failure.",
+    "reentry_only": "If located, use 8–12 frozen natural checkpoints to compare constraints with raw, strong ordinary compression, and mutation-barrier baseline at equal replay budget; this is diagnostic, not task-gain proof.",
+    "decisive_stop_rules": [
+      "No natural false-order memory found.",
+      "Simple compression yields identical constraints.",
+      "Gain arises only from no-op removal, state updates, or hindsight positions."
+    ],
+    "deployment_if_passes": "Freeze memory and actor/template; unseen layouts; count source acquisition, resets, construction, online tokens and equal-budget retries; central model scheduling only."
+  },
+  "feasibility": {
+    "E": "Existing ALFWorld data, actual logs, pinned Docker runtime and native reset/replay are available. No installations needed.",
+    "executed": {
+      "source_cases": 6,
+      "source_actions": 51,
+      "unique_native_resets": 13,
+      "native_actions": 83,
+      "model_calls": 0,
+      "gpu": false,
+      "paid_api": false
+    },
+    "unexecuted": [
+      "greedy deletion search",
+      "commutation search",
+      "automatic skill extraction",
+      "new actor evaluations",
+      "training"
+    ],
+    "files": [
+      "probe.py",
+      "raw-result.json",
+      "probe-state-baseline.py",
+      "raw-state-baseline-result.json",
+      "frozen-cases.json"
+    ]
+  },
+  "blockers": [
+    "No natural skill/order error not already explained by simple baseline.",
+    "No cross-layout procedural improvement evidence.",
+    "Potentially direct Counterfactual Evolution Credit method unread after two blocked PDFs.",
+    "Replay requires resettable source environment; real tool deployment may lack this."
+  ],
+  "evidence_status": {
+    "E": "Four original full texts relevant methods read; real CPU source replay and strong simple control completed.",
+    "I": "Current evidence insufficient for paper mainline; no claim about impossibility of all future variants.",
+    "?": "Proposed transferable dependency learner and effect; blocked neighbor method."
+  }
+}

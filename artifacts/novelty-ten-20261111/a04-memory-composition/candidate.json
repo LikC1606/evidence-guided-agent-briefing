@@ -1,0 +1,46 @@
+{
+  "id": "a04-memory-composition",
+  "area": "experience composition under interacting effects",
+  "candidate": "Binding- and order-conditioned composition exceptions learned from crossed execution replay, retaining compatible and incompatible contexts for the same skill pair",
+  "decision": "low",
+  "natural_failure_evidence": {
+    "established": ["STRATA reports actual harmful negative transfer, but from opposite-operation retrieval rather than jointly valid fragment composition", "SPEM reports imperfect success among template hits, without attributing failures to context-dependent relation signs", "Current EGAB select_operation selects at most one full operation"],
+    "missing": "No verified natural same-pair sign-switch case with both component skills independently valid and a replay-attributed binding/order interaction",
+    "status": "E for source statements; context-dependent composition failure remains unverified"
+  },
+  "mechanism": {
+    "status": "untested proposal",
+    "unit": ["skill_A", "skill_B", "order", "observable_binding_predicate", "positive_and_negative_execution_receipts"],
+    "update": "A first failure creates a scoped candidate exception; CPU crossed replay distinguishes component failure from an interaction before the exception affects new compositions",
+    "use": "Retain positive and negative contexts for the same pair; choose an existing alternative order or binding without globally banning the pair",
+    "scope": "Two-skill seams only; no new GNN, RL, critic or active-question component"
+  },
+  "nearest_work": [
+    {"title": "STRATA: Self-Maintaining Structured Experience Graphs for Self-Evolving Language Agents", "url": "https://arxiv.org/pdf/2610.19386v1", "locator": "p.4 Contrast Edges; p.10 conclusion", "overlap": "Retrieval-time contrast edges and warnings already prevent confusable negative transfer", "difference_status": "E: fixed opposite-operator lexicon; proposed binding/order-conditioned replay is untested"},
+    {"title": "SCALAR: Learning and Composing Skills through LLM Guided Symbolic Planning and Deep RL Grounding", "url": "https://arxiv.org/html/2603.09036v1", "locator": "4.2, 4.3, B.5, D.2; locally cached HTML read", "overlap": "STRIPS composition, resource consumption, ephemeral effects, trajectory refinement and cross-skill returns", "difference_status": "No novelty claim for symbolic composition; proposal concerns frozen textual skills under incomplete empirical interfaces"},
+    {"title": "SPEM: Structure-Aware Procedural Memory for Efficient Skill Use in LLM Agents", "url": "https://arxiv.org/abs/2610.26995", "locator": "Method, Trajectory-DAG Extraction, pp.4-5", "overlap": "State-aware graph selection and reusable successful skill DAGs", "difference_status": "E: failed template runs only update reliability statistics; benefit of localized conditional repair is unverified"},
+    {"title": "SkillDAG: Self-Evolving Typed Skill Graphs for LLM Skill Selection at Scale", "url": "https://arxiv.org/pdf/2606.03056", "locator": "3.2-3.5; Appendix C,F; Limitations; PDF links v5", "overlap": "Online execution-backed conflicts_with/composes_with relations already cover resource contention and state contamination", "difference_status": "E: symmetric global unweighted pair relations and non-contradiction restriction; I: scoped mixed-sign contexts are a representation gap, not proof of inability to reason from textual reasons"},
+    {"title": "Compositional Skill Routing for LLM Agents: Decompose, Retrieve, and Compose", "url": "https://arxiv.org/pdf/2606.18051", "locator": "3, 4.3 and Evaluation Scope", "overlap": "Compatibility-aware skill assignment and DAG planner are already proposed", "difference_status": "E: isolated compatibility ground truth absent; paper primarily tests retrieval, so it does not establish this candidate's natural failure distribution"}
+  ],
+  "novelty_delta": "Potentially an empirical and budgeted improvement to SkillDAG: preserve contextual relation sign changes rather than converting one failed co-use into a global pair ban. Conditional relations and planning no-goods themselves are not claimed novel; a strong conditional-text baseline may eliminate the delta.",
+  "prediction": "On frozen natural same-pair contexts, the structured exception method repairs more harmful combinations than conditional-text SkillDAG while preserving benign combinations and reducing total repeated replanning cost; untested",
+  "simplest_baseline": ["B0 native-chat full-history replanning with all skill text, state and identical positive/negative receipts", "B1 ordinary SkillDAG with the same receipts and a natural-language conditional reason", "B2 ordinary learned precondition/add-delete-effect tracking and planner"],
+  "minimal_experiment": {
+    "stage_0": "Obtain four real skill pairs and twelve target contexts with both harmful and benign same-pair bindings/orders; verify component validity and crossed replay using CPU before any model calls",
+    "stage_0_stop": "If fewer than two reproducible natural relation-sign-switch pairs exist, stop and request no GPU",
+    "stage_1": "At most 36 single-decision local model calls across candidate, full-history and conditional-text arms, frozen evidence and equal budgets; root schedules only after stage 0 succeeds",
+    "metrics": ["native terminal task success", "benign combinations wrongly blocked", "harmful combinations repaired", "total environment actions", "total tokens including extraction and replay cost"],
+    "fairness": "Split source/target tasks and held-out skill pairs or task families; identical counterfactual evidence across arms; no target terminal labels; count preprocessing and environment replay",
+    "stop_rule": "Stop the independent method claim if full-history or conditional-text SkillDAG matches/exceeds terminal success at no higher token cost, or ordinary state tracking explains all cases",
+    "interpretation": "Twelve contexts are a bounded diagnostic, not confirmatory performance evidence"
+  },
+  "feasibility": {
+    "existing": "ALFWorld receipts and reset tooling exist, but current operation runtime injects only one experience per selection",
+    "cpu": "Fixed-action crossed replay appears plausible but was not validated in this scout",
+    "gpu": "No GPU used or requested; any later 36-call budget belongs to root scheduling",
+    "not_recommended": "New Craftax RL training is inappropriate for this bounded frozen-skill feasibility screen",
+    "work_done": "Five nearest original-method readings, one substantive pivot, and read-only source inspection; no model or environment efficacy experiment"
+  },
+  "blockers": ["No replay-attributed natural conditional composition counterexample", "No public mixed-sign same-pair corpus identified in the bounded reading", "SPEM supplementary sections referenced by main paper were unavailable in the retrieved nine-page PDF", "Conditional-text SkillDAG may already solve the entire gap"],
+  "evidence_status": {"prior_overlap": "E", "explicit_pair_representation_gap": "E plus I about consequences", "natural_contextual_conflict": "?", "algorithmic_value": "?", "benchmark_gain": "not measured", "decision": "low, do not promote to main paper innovation"}
+}

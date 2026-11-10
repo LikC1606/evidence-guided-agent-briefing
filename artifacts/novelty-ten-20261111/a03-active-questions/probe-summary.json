@@ -1,0 +1,76 @@
+{
+  "scope": "Descriptive audit of historical real questions and public-evidence access; no model calls or new native actions",
+  "receipts": 216,
+  "episodes_per_model": 108,
+  "tasks": 36,
+  "note": "The helper has no native environment tools in the frozen plan. General location questions can seek useful priors; this audit does not label them all unanswerable. Regex categories are conservative lexical diagnostics, not semantic ground truth.",
+  "summary": [
+    {
+      "model": "14B",
+      "arm": "notice_absent",
+      "exchanges": 21,
+      "exchanges_before_any_environment_step": 0,
+      "strict_current_existence_questions_before_step": 0,
+      "strict_existence_unique_tasks": 0,
+      "strict_existence_with_ok_reply_but_no_source": 0,
+      "location_seeking_before_step": 0,
+      "exact_repeated_questions_before_step": 0
+    },
+    {
+      "model": "14B",
+      "arm": "notice_front",
+      "exchanges": 213,
+      "exchanges_before_any_environment_step": 158,
+      "strict_current_existence_questions_before_step": 0,
+      "strict_existence_unique_tasks": 0,
+      "strict_existence_with_ok_reply_but_no_source": 0,
+      "location_seeking_before_step": 68,
+      "exact_repeated_questions_before_step": 134
+    },
+    {
+      "model": "14B",
+      "arm": "notice_tail",
+      "exchanges": 968,
+      "exchanges_before_any_environment_step": 964,
+      "strict_current_existence_questions_before_step": 0,
+      "strict_existence_unique_tasks": 0,
+      "strict_existence_with_ok_reply_but_no_source": 0,
+      "location_seeking_before_step": 936,
+      "exact_repeated_questions_before_step": 926
+    },
+    {
+      "model": "7B",
+      "arm": "notice_absent",
+      "exchanges": 23,
+      "exchanges_before_any_environment_step": 0,
+      "strict_current_existence_questions_before_step": 0,
+      "strict_existence_unique_tasks": 0,
+      "strict_existence_with_ok_reply_but_no_source": 0,
+      "location_seeking_before_step": 0,
+      "exact_repeated_questions_before_step": 0
+    },
+    {
+      "model": "7B",
+      "arm": "notice_front",
+      "exchanges": 39,
+      "exchanges_before_any_environment_step": 0,
+      "strict_current_existence_questions_before_step": 0,
+      "strict_existence_unique_tasks": 0,
+      "strict_existence_with_ok_reply_but_no_source": 0,
+      "location_seeking_before_step": 0,
+      "exact_repeated_questions_before_step": 0
+    },
+    {
+      "model": "7B",
+      "arm": "notice_tail",
+      "exchanges": 1026,
+      "exchanges_before_any_environment_step": 1000,
+      "strict_current_existence_questions_before_step": 565,
+      "strict_existence_unique_tasks": 22,
+      "strict_existence_with_ok_reply_but_no_source": 69,
+      "location_seeking_before_step": 490,
+      "exact_repeated_questions_before_step": 913
+    }
+  ],
+  "probe_sha256": "7fd12a56ef6f34bd2b96863e05b4007008210558faa342746515a64ba6a9a177"
+}

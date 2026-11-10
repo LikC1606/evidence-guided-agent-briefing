@@ -1,0 +1,19 @@
+{
+  "scope": "Retrieval metadata only. Actual reviewed sections, partial sources and challenge pages are classified in sources.md; full_text is a tool flag, not a reading claim.",
+  "sources": [
+    {
+      "url": "https://arxiv.org/html/2510.02271v2",
+      "resolved_url": "https://arxiv.org/pdf/2510.02271v2",
+      "title": "InfoMosaic-Bench: Evaluating Multi-Source Information Seeking in Tool-Augmented Agents",
+      "content_type": "pdf",
+      "extracted_chars": 79734,
+      "content_scope": "full_text",
+      "truncated": false,
+      "ref": "REF-D8CE6B672E4F57EC",
+      "content_hash": "848fd019162e60cb864d7145c65d8103430836e432982603751bdd2ccb7da986",
+      "fetched_at": "2026-11-10T19:19:08.805888+00:00",
+      "line_count": 2068,
+      "snapshot_id": "03f4790ee6d23a2ad6e72f8884585bd75251152fd8f71b806fe907904efea943"
+    }
+  ]
+}

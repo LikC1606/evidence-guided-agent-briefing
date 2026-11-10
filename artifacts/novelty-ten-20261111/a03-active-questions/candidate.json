@@ -1,0 +1,106 @@
+{
+  "id": "A03",
+  "area": "Decision-relevant active questions and information-source selection",
+  "candidate": "Jointly select the missing fact and an answerable information source under heterogeneous, possibly changing access and a shared execution budget",
+  "decision": {
+    "priority": "medium_conditional",
+    "status": "retain_for_minimal_baseline_screen_not_a_validated_paper_contribution",
+    "reason": "Real receipts expose a question/access mismatch. The untested residual is source-conditioned answerability under access changes; a capability table and deterministic source mask may fully solve it. Novelty beyond general information gain and tool routing is not established."
+  },
+  "natural_failure_evidence": {
+    "protocol": "scripts/benchmark_alfworld.py:344 excludes helper environment tools and hidden state; only task, chat and public executed observations are shared",
+    "example": "pick_and_place-control-04--notice_tail.json asks whether a pencil is in drawers/shelves before environment execution; helper has calculate/respond_to_main_agent only. A prior-search subquestion is mixed into the same question.",
+    "audit": "216 historical receipts, the same 36 tasks across 2 models and 3 notice arms. In 7B tail, 565 strict existence-form exchanges before any environment step cover 22 tasks; 69 have status ok and no sources. Repetition makes exchanges non-independent.",
+    "audit_files": ["probe.py", "probe-summary.json", "raw-result.json"],
+    "limits": "Lexical diagnostics, not semantic answerability labels or causal success measurements. Location questions can legitimately request priors. Missing citations do not prove wrong answers."
+  },
+  "mechanism": {
+    "steps": [
+      "Generate a small set of next-action alternatives and questions that distinguish them; retain act-without-query.",
+      "Separate current-state facts, procedural priors and actual user-intent facts; do not fabricate user-intent uncertainty in ALFWorld.",
+      "Condition source answerability on its accessible evidence, native operations, permission state and freshness, separately from decision value.",
+      "Choose the question-source pair by expected downstream action utility minus all query, token and environment costs; allow evidence-backed unanswerable responses.",
+      "Use a low-cost capability confirmation only when access is uncertain and the confirmation can affect the next action."
+    ],
+    "theory_claim": "None. Expected utility and answer-conditioned information gain are established principles."
+  },
+  "nearest_work": [
+    {
+      "title": "SynAct: Synergistic Active Feedback Learning for LLM Agents",
+      "url": "https://arxiv.org/abs/2610.12651v1",
+      "locator": "Section 3.1, extracted lines 290-361; Limitations 779-784",
+      "overlap": "Ranks consequential decisions using action/outcome mutual information to allocate scarce expert feedback.",
+      "difference_status": "Its inspected setup uses an expert during training and actor alone at test. Joint online heterogeneous-source selection remains an untested setting difference, not evidence of global novelty."
+    },
+    {
+      "title": "Ask Less, Ask Better: Allocating User Attention in Proactive LLM Agents with Interruption Budgets",
+      "url": "https://arxiv.org/abs/2610.24411v1",
+      "locator": "Section 4 / Memory-Guided Review Agent, lines 357-445; Limitations 967-993",
+      "overlap": "Budgeted question review, substitution, blocking, memory and tool alternatives.",
+      "difference_status": "Cannot claim tools are absent. Candidate must measure source-specific partial access and changed knowledge availability beyond MGR with a capability table."
+    },
+    {
+      "title": "Ask or Assume? Uncertainty-Aware Clarification-Seeking in Coding Agents",
+      "url": "https://arxiv.org/abs/2603.26233v3",
+      "locator": "Section 3.3, lines 292-365; Limitations 553-596",
+      "overlap": "Separate intent/missing-information monitor and main execution agent.",
+      "difference_status": "Interactive simulator has the full issue. Heterogeneous incomplete access is a proposed setting change; adding another monitor alone is not novel."
+    },
+    {
+      "title": "Structured Uncertainty guided Clarification for LLM Agents",
+      "url": "https://arxiv.org/html/2511.08798v2",
+      "locator": "Sections 4-5, lines 595-718; Appendix C.1.2 2305-2314; Limitations 1225-1238",
+      "overlap": "Tool-parameter uncertainty, EVPI question choice, redundancy cost; simulator answers only from its intention and background knowledge.",
+      "difference_status": "Perfect-resolution scoring is explicit, but the simulator already limits answerability. Candidate must co-select sources and test access changes; generic grounding or answerability is not new."
+    },
+    {
+      "title": "Uncertainty-Aware Clarification in LLM Agents with Information Gain",
+      "url": "https://arxiv.org/html/2606.03135",
+      "locator": "Section 3.1-3.3, lines 175-280; Strict User Simulator 339-351; Appendix 6.3.4 1448-1484",
+      "overlap": "Execution-grounded question policy optimized by belief update / information gain; strict simulator rejects vague or unknown information.",
+      "difference_status": "General answer distributions already encompass uninformative answers. The proposed residual is a source-conditioned empirical setting; no new information-gain formula is claimed. URL is unversioned and must be frozen for formal citation."
+    }
+  ],
+  "novelty_delta": {
+    "proposed": "Explicitly distinguish decision relevance from source access and calibrate joint question/source decisions under observable access changes, then show a success/cost benefit over capable native-chat baselines.",
+    "not_novel_alone": ["whether to ask", "EIG or VoI", "question rewriting", "separate question reviewer", "tool schema grounding", "static source capability mask", "repetition penalties"],
+    "established": false,
+    "unresolved_prior_art": "Dedicated active information acquisition and expert/tool routing literature has not been exhaustively screened."
+  },
+  "prediction": "Under the same total budget and evidence, source-conditioned selection reduces unanswerable acquisitions and improves downstream task success or total cost after access changes, without suppressing useful procedural priors or degrading static-access tasks.",
+  "simplest_baseline": [
+    "Native chat, full public history and explicit source capability table.",
+    "The same plus deterministic source-access mask and native environment observation fallback.",
+    "The same plus a recent capability/freshness record.",
+    "MGR/SAGE-style question selection given exactly the same capability descriptions, action candidates and shared budget."
+  ],
+  "minimal_experiment": {
+    "first_step": "Manually label one first strict question from each of the 22 audited tasks as current fact, prior or mixed; diagnostic only, not a test set.",
+    "design": "Freeze new task states and source profiles independently of difficulty. Include transcript-only helper, native observation channel and procedural expert. Compare default static access with a legally discoverable access-change condition. All methods receive identical source descriptions and evidence.",
+    "fairness": "Same models, action/token budget, native observation costs, source knowledge and seed pairing. No privileged current-state oracle. Isolate dev/test task and access-profile combinations.",
+    "primary_outcome": "Paired task success and total resources; a useful success/cost tradeoff must be declared on dev before confirmation.",
+    "secondary_outcomes": ["valid new evidence per cost", "unanswerable acquisitions", "next action changed by obtained evidence", "useful priors wrongly blocked"],
+    "stop_rule": "Stop algorithm claim if capability-table/mask/freshness baselines match the candidate, or if benefit requires hiding capability descriptions, prompt-broken-only tasks or hidden-state privilege.",
+    "upgrade_rule": "Require stable paired downstream gains under changed access, no static-access regression, and confirmation on fresh tasks/seeds before calling it a paper contribution.",
+    "executed": false
+  },
+  "feasibility": {
+    "completed": "Read five nearest original sources and ran a standard-library audit over existing real receipts with input SHA256s.",
+    "new_model_calls": 0,
+    "gpu_runs": 0,
+    "engineering": "Source descriptors and a bounded selector can be implemented using current interfaces, but code-level feasibility is not effectiveness.",
+    "implementation_scope": "Read-only repository; only this scout's output directory was written."
+  },
+  "blockers": [
+    "Current receipts expose only one helper access profile; heterogeneous-source counterfactual benefit cannot be inferred offline.",
+    "No semantic answerability labels, calibration data or controlled source intervention result.",
+    "Static capability prompting may solve the observed failure.",
+    "No validated novelty over dedicated source/expert routing work."
+  ],
+  "evidence_status": {
+    "established": ["Frozen helper access boundary", "Natural mixed fact/prior question before environment execution", "Descriptive historical audit counts", "Substantial overlap with five original methods"],
+    "inference": ["Mismatched question/source can waste budget", "A source-access descriptor may be sufficient"],
+    "untested": ["Proposed joint selector", "Heterogeneous-source performance gain", "Dynamic access generalization", "Paper-level novelty"],
+    "causal_efficacy_established": false
+  }
+}

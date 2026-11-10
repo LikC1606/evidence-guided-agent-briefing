@@ -1,0 +1,91 @@
+{
+  "id": "A06",
+  "area": "experience-guided selection of executable diagnostic experiments",
+  "candidate": "Experience-conditioned probes for apparently valid executions: distinguish legitimate constant output, swallowed runtime failure, and semantic error while preserving executable context",
+  "decision": "drop_current_paper_claim; low_priority_untested_pivot",
+  "natural_failure_evidence": {
+    "E_direct": [
+      "Frozen public manifest has three actual generated program states and 24 material-arm request cells; code/task is identical within each state.",
+      "Fallback state: 16 all-zero training columns; ElementProperty existing trace records 2268 errors in 2268 calls, first error KeyError: 'a'.",
+      "Neighbor state: three existing training-input helper probes each record ValueError: too many values to unpack (expected 2).",
+      "Working control: one all-zero training column and zero recorded ElementProperty errors."
+    ],
+    "E_documented_not_rerun": [
+      "Historical report records two isolated-try probe artifacts from omitted preceding locals; full-helper tracing corrected their interpretation.",
+      "Historical report documents a verified neighbor repair that worsened the downstream prediction endpoint; this is motivation only, never a runtime selector condition."
+    ],
+    "limits": "Original revision logs, training structures, preflight and realization audit are absent from the current archive; no scientific execution or endpoint rerun was performed."
+  },
+  "mechanism": {
+    "status": "untested proposal, not implemented",
+    "steps": [
+      "Store observed probe outcome partitions, necessary execution context, healthy negative controls and measured cost, rather than only a diagnosis explanation.",
+      "For apparently valid outputs, retrieve a matching recipe and choose at most one probe that could change the repair decision.",
+      "Execute in complete valid context; record UNKNOWN for missing context, uncovered code or insufficient observation.",
+      "Eliminate only hypotheses contradicted by legal observed evidence; fall back to native logging and minimal reproduction when retrieval does not match."
+    ],
+    "known_conventional_components": "Active diagnosis, value of information, program slicing, instrumentation, minimum reproduction, guards and unknown verdicts are not claimed as novel."
+  },
+  "nearest_work": [
+    {
+      "title": "Towards Self-Improving Error Diagnosis in Multi-Agent Systems (ERRORPROBE)",
+      "url": "https://aclanthology.org/2026.findings-acl.98.pdf",
+      "locator": "Sections 4.3-4.4, Algorithm 1, Limitations; ACL Findings 2026",
+      "overlap": "Tool-grounded hypothesis verification, diagnosis recipes with verification guards, structural context signatures, verified-before-write episodic memory.",
+      "difference_status": "The paper explicitly notes silent failures without detector anomalies. Preemptive budgeted probe selection might improve this setting; no effectiveness or exclusive novelty established."
+    },
+    {
+      "title": "Explainable Automated Debugging via Large Language Model-driven Scientific Debugging (AutoSD)",
+      "url": "https://arxiv.org/html/2304.02195",
+      "locator": "v1, 5 Apr 2023; Sections 2.2, 3.1-3.2, 5.6",
+      "overlap": "Hypotheses, predicted results, executable experiments and observed evidence; failed experimental coverage/protocol already documented.",
+      "difference_status": "Cross-case reuse of probe outcome partitions is a proposed delta; context validity alone is engineering and insufficient."
+    },
+    {
+      "title": "DoVer: Intervention-Driven Auto Debugging for LLM Multi-Agent Systems",
+      "url": "https://arxiv.org/html/2512.06749",
+      "locator": "v3, 31 Jan 2026; Sections 4.1-4.2",
+      "overlap": "Targeted intervention, prefix/context preservation, reexecution, intervention fulfillment, inconclusive category.",
+      "difference_status": "Cheap label-free probes before repair differ from complete repair replay, but improvement remains untested."
+    },
+    {
+      "title": "AgentRx: Diagnosing AI Agent Failures from Execution Trajectories",
+      "url": "https://arxiv.org/html/2602.02475",
+      "locator": "v2, 31 Aug 2026; Sections 3.1-3.4 and 7",
+      "overlap": "Global/dynamic constraints, executable guards, verdict-evidence and noisy-validation limitations.",
+      "difference_status": "Actively obtain missing observations instead of validating only existing prefixes; no demonstrated gain."
+    }
+  ],
+  "novelty_delta": {
+    "established": "None. Broad diagnosis-memory and tool-verification claims are directly covered.",
+    "possible": "Improve existing diagnosis methods by choosing transferable, context-valid probes before an explicit failure signal, under equal total cost.",
+    "not_claimed": "Novel active diagnosis, information gain, context preservation, verified memory or evidence gating."
+  },
+  "prediction": "On unseen natural fault families that remain ambiguous after ordinary logging, learned probe partitions reduce cost to a valid discriminating observation without increasing healthy-program interventions; untested.",
+  "simplest_baseline": "Native exceptions/logs plus full-function reproduction, ordinary binary search/minimum reproducer and official API examples; also same native-chat model with complete current code/logs and text experience under equal budget.",
+  "minimal_experiment": {
+    "stage_0": "Freeze 12 natural states from at least four non-equivalent fault families plus healthy controls. They must return contract-valid outputs and remain ambiguous between different repair-relevant causes after ordinary logging/full-function replay.",
+    "current_stage_0_result": "Not passed: available three seeds comprise two defects already exposed by existing native diagnostics and one working control.",
+    "conditional_next_stage": "Hold out fault families, compare ordinary logging/minimum reproducer, same-template text experience, AutoSD/ERRORPROBE-style verification and candidate at equal tokens/CPU with at most three probes. Use only training/public observations; seal hidden endpoint evaluation until outputs lock.",
+    "metrics": ["legal probe coverage", "incorrect attribution", "cost to first useful discrimination", "healthy-state extra cost and misrepair", "eventual repair delivery; endpoint utility only via sealed evaluation"],
+    "stop_rule": "Stop now for missing qualifying natural cases. If resumed, stop when a simple baseline matches at least 11/12 discriminations at no higher cost, gains vanish after complete-context/logging fixes, or transfer/healthy controls fail. Screening thresholds are not significance claims."
+  },
+  "feasibility": {
+    "completed": "Read four nearest original methods. Ran stdlib read-only manifest/AST audit with zero model/GPU/scientific-environment calls.",
+    "outputs": ["report.md", "sources.md", "probe.py", "raw-result.json"],
+    "implementation": "No new selector implementation: current data fails the discriminating experiment entry criterion.",
+    "resources": "No new paid API, model, GPU, container changes or repository mutations. Restoring original public records would precede further experiment design."
+  },
+  "blockers": [
+    "No verified natural silent semantic-failure queue that survives ordinary exception logging/minimum reproduction.",
+    "Only three selected states from one prediction task; 24 material requests are not independent fault instances.",
+    "Original revision receipts and training structures are missing from the present archive.",
+    "No measured probe-selection cost, comparison to strong baselines, or endpoint benefit."
+  ],
+  "evidence_status": {
+    "E": "Four original method sections read; public manifest receipts and equal code/task per state directly audited; current source reveals isolated-try harness omission.",
+    "I": "Existing ordinary diagnostic evidence likely removes the need for a new selector on available defects; active silent-failure testing could be a distinct improvement setting.",
+    "?": "Transferable probe learning, runtime economics, healthy-state preservation, comparative accuracy and endpoint gains are untested.",
+    "research_boundary": "Bounded nearest-neighbor screen, not a claim that no unreviewed prior art exists."
+  }
+}

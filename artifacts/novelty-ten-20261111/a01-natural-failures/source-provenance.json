@@ -1,0 +1,47 @@
+{
+  "scope": "Retrieval metadata only. Actual reviewed sections, partial sources and challenge pages are classified in sources.md; full_text is a tool flag, not a reading claim.",
+  "sources": [
+    {
+      "url": "https://arxiv.org/abs/2512.15776v1",
+      "resolved_url": "https://arxiv.org/pdf/2512.15776v1",
+      "title": "Emergence: Overcoming Privileged Information Bias in Asymmetric Embodied Agents via Active Querying",
+      "content_type": "pdf",
+      "extracted_chars": 45296,
+      "content_scope": "full_text",
+      "truncated": false,
+      "ref": "REF-08A4104E602F48E2",
+      "content_hash": "ae729aff8cb58ce0989150f9abce4c0762b86f6fc7be19c82d90b15f34811364",
+      "fetched_at": "2026-11-10T18:46:16.051878+00:00",
+      "line_count": 1188,
+      "snapshot_id": "e130fb2a2853d5f20354e01966245c2d8d01d40dbd67f012d333ac627148aad6"
+    },
+    {
+      "url": "https://arxiv.org/abs/2406.14928",
+      "resolved_url": "https://arxiv.org/abs/2406.14928",
+      "title": "[2406.14928] Autonomous Agents for Collaborative Task under Information Asymmetry",
+      "content_type": "html",
+      "extracted_chars": 7563,
+      "content_scope": "full_text",
+      "truncated": false,
+      "ref": "REF-9511E3A1DFBBADA3",
+      "content_hash": "842c281e83602026e01b0bddf3b1bb8b049827350f35b85166ce0e539496a988",
+      "fetched_at": "2026-11-10T18:48:28.927450+00:00",
+      "line_count": 195,
+      "snapshot_id": "1a6a26c8f3ff6cdff0fc05032caab7985184256b14780e810d6b6fc412d1fcf8"
+    },
+    {
+      "url": "https://arxiv.org/abs/2607.06157v1",
+      "resolved_url": "https://arxiv.org/pdf/2607.06157v1",
+      "title": "LLM Agents for Deliberative Collaboration: A Study on Joint Decision Making Under Partial Observability",
+      "content_type": "pdf",
+      "extracted_chars": 78050,
+      "content_scope": "full_text",
+      "truncated": false,
+      "ref": "REF-BC5AF6E48E3AF0CB",
+      "content_hash": "c21dfb141b7bcc4ba4fc8f629dc05abefe6214ef4b79a375140fed97c1e174a8",
+      "fetched_at": "2026-11-10T18:43:44.423277+00:00",
+      "line_count": 2507,
+      "snapshot_id": "3293b2d05df46cfcc959c0c1843b8be1bd78bb309f6c054b02b61fe55c2f07f0"
+    }
+  ]
+}

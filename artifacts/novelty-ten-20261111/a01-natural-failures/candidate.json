@@ -1,0 +1,57 @@
+{
+  "id": "a01-natural-failures",
+  "area": "Natural failures requiring genuinely complementary information",
+  "candidate": "Execution-conditioned acquisition of verifiable source evidence that the actor does not already possess",
+  "decision": "low_conditional_not_ready_for_paper_claim",
+  "natural_failure_evidence": {
+    "established": "216 real ALFWorld receipts audited. 227/227 delivered evidence items match a prior actor observation by ID, action and text; 385 helper tool calls are respond_to_main_agent only; zero nonempty initial extra observations, historical evidence, experience snapshots or enabled experience sessions.",
+    "specific_case": "7B v3 look_at_obj-control-05--notice_front: desklamp location was public at O12; helper advises going there but cites/delivers O15 about picking up the box; actor subsequently revisits sidetables 1, 2 and 3.",
+    "missing": "No current content-benefit-qualified natural example. Legacy audit covered 6 trajectories and 17 experiences and qualified zero candidates.",
+    "scope_limit": "Recorded external-source provenance only. This does not rule out helper parameter knowledge, inference, history organization or additional computation; no causal utility measured."
+  },
+  "mechanism": "Untested proposal: identify an unknown condition blocking current execution, use experience from disjoint fact groups to select a tool operation that obtains a new source, and deliver that source and its applicability conditions. Do not treat summaries of public history as new external evidence.",
+  "nearest_work": [
+    {
+      "title": "Autonomous Agents for Collaborative Task under Information Asymmetry",
+      "url": "https://arxiv.org/html/2406.14928v2",
+      "locator": "Sections 3.3 InfoNav and 3.4 Mixed Memory; local iagents-fulltext.txt lines 149-185",
+      "overlap": "Explicit missing-rationale tracking, active information exchange, exact and semantic retrieval, reactive query updates.",
+      "difference_status": "Potential focus on obtaining fresh execution evidence through tool actions rather than mainly exchanging stored user information. This scope difference is not established novelty; procedural-memory neighbors remain to check."
+    },
+    {
+      "title": "LLM Agents for Deliberative Collaboration: A Study on Joint Decision Making Under Partial Observability",
+      "url": "https://arxiv.org/abs/2607.06157v1",
+      "locator": "Section 2.1 after Algorithm 1; centralized-information baseline; Limitations",
+      "overlap": "Complementary private observations, deliberation and a centralized combined-information comparison.",
+      "difference_status": "Original formulation holds environment fixed and makes a single-stage decision; dynamic execution is outside that formulation, but this alone is not a mechanism novelty."
+    },
+    {
+      "title": "Emergence: Overcoming Privileged Information Bias in Asymmetric Embodied Agents via Active Querying",
+      "url": "https://arxiv.org/abs/2512.15776v1",
+      "locator": "Sections 3.1-3.5, especially 3.2 and 3.3.2; Section 5.4.1",
+      "overlap": "Dynamic embodied execution, asymmetric perception, local verification and active clarification already directly covered.",
+      "difference_status": "Separate real access boundaries and auditable sources differ from its single-core dual-persona shared context; no evidence that this produces an algorithmic gain."
+    }
+  ],
+  "novelty_delta": "No established novelty yet. Conditional delta would be measured improvement in obtaining genuinely missing evidence for current execution on disjoint facts, beyond actor retrieval, same-information helper and extra-deliberation controls. Information asymmetry, querying, memory retrieval and provenance metadata alone are not contributions.",
+  "prediction": "With matched total compute and tool costs, automatic evidence acquisition improves over actor self-check and same-information helper, approaches actor-direct-source oracle performance, and beats ordinary direct retrieval. No such effect has been tested.",
+  "simplest_baseline": "Actor uses ordinary retrieval and receives exactly the same primitive source directly, with the same total inference/tool budget; also compare top-1 relevant public observation and one continuation.",
+  "minimal_experiment": {
+    "stage": "First qualify real content benefit; do not train a selector yet.",
+    "cases": "8-12 frozen naturally failed prefixes from at least two independent fact groups, with fixed remaining budget. No qualified cases currently available.",
+    "arms": ["actor continuation/self-check", "same-public-information helper", "actor directly receives the identical acquired source", "helper automatically chooses evidence-acquisition operation"],
+    "metrics": ["new valid evidence obtained", "supported and legal next action", "final task success", "actual inference, token and tool cost"],
+    "stop_rule": "Stop before algorithm development if no qualified natural sources exist or manually selected true source evidence does not improve continuation. Drop a mechanism claim if ordinary direct retrieval matches it or gains arise only from extra budget, hidden oracle state or same-fact answer reuse."
+  },
+  "feasibility": {
+    "completed": "Read three primary methods and executed CPU-only source-provenance audit; no mismatches across 227 delivered items. probe.py and raw-result.json include complete file denominators and hashes.",
+    "not_completed": "No candidate algorithm or real-model counterfactual test. No GPU, paid API, model inference, main-repository edit or manuscript edit.",
+    "resources": "Existing receipts suffice for provenance audit; causal benefit requires qualified natural prefixes and centrally scheduled small model runs."
+  },
+  "blockers": ["No current natural content-benefit-qualified cases", "Procedural-memory nearest-work difference not established", "No evidence that source echo caused actor overconfidence or errors"],
+  "evidence_status": {
+    "E": "Recorded primitive evidence provenance and method overlap verified.",
+    "I": "Relevant-history retrieval may be a strong explanation of some failures; not causally tested.",
+    "untested": "Complementary acquisition mechanism, effectiveness, cost benefit and manuscript novelty."
+  }
+}

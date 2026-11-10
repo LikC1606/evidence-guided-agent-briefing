@@ -1,0 +1,498 @@
+{
+  "selection": "lexicographically first successful absent receipt in each fixed family",
+  "campaign": "/home/lzh/workspace/projects/agents/research/egab/artifacts/notice-position-control-20261110/alfworld-notice-control-20261110-v3",
+  "cases": [
+    {
+      "task": {
+        "id": "look_at_obj-control-00",
+        "family": "look_at_obj",
+        "gamefile": "json_2.1.1/valid_seen/look_at_obj_in_light-CD-None-DeskLamp-302/trial_T20190907_154618_526741/game.tw-pddl",
+        "sha256": "dbe0e0cc7b1c20680573cf051f64587d4895b365dda0f6c84f4a5454460429a3",
+        "exposure": "not_listed_in_checked_prior_manifests"
+      },
+      "receipt_path": "/home/lzh/workspace/projects/agents/research/egab/artifacts/notice-position-control-20261110/alfworld-notice-control-20261110-v3/run/look_at_obj-control-00--notice_absent.json",
+      "receipt_sha256": "62ae48d4056a0d9df3b7ddc215f99ea0112d82d967238ee90c1568e9901a5806",
+      "initial_observation": "You are in the middle of a room. Looking quickly around you, you see a bed 1, a desk 1, a drawer 3, a drawer 2, a drawer 1, a garbagecan 1, a safe 1, a shelf 5, a shelf 4, a shelf 3, a shelf 2, a shelf 1, a sidetable 2, and a sidetable 1.\nYour task is to: examine the cd with the desklamp.",
+      "trace": [
+        {
+          "action": "go to desk 1",
+          "observation": "You arrive at desk 1. On the desk 1, you see a alarmclock 1, a book 3, a creditcard 3, a creditcard 2, a pencil 3, a pencil 2, and a pencil 1.",
+          "reward": 0.0,
+          "done": false,
+          "won": false,
+          "within_wall_budget": true
+        },
+        {
+          "action": "go to sidetable 1",
+          "observation": "You arrive at sidetable 1. On the sidetable 1, you see a bowl 1.",
+          "reward": 0.0,
+          "done": false,
+          "won": false,
+          "within_wall_budget": true
+        },
+        {
+          "action": "go to sidetable 2",
+          "observation": "You arrive at sidetable 2. On the sidetable 2, you see a book 2, a desklamp 1, and a pen 1.",
+          "reward": 0.0,
+          "done": false,
+          "won": false,
+          "within_wall_budget": true
+        },
+        {
+          "action": "go to desk 1",
+          "observation": "You arrive at desk 1. On the desk 1, you see a alarmclock 1, a book 3, a creditcard 3, a creditcard 2, a pencil 3, a pencil 2, and a pencil 1.",
+          "reward": 0.0,
+          "done": false,
+          "won": false,
+          "within_wall_budget": true
+        },
+        {
+          "action": "go to sidetable 2",
+          "observation": "You arrive at sidetable 2. On the sidetable 2, you see a book 2, a desklamp 1, and a pen 1.",
+          "reward": 0.0,
+          "done": false,
+          "won": false,
+          "within_wall_budget": true
+        },
+        {
+          "action": "go to shelf 1",
+          "observation": "You arrive at shelf 1. On the shelf 1, you see a cellphone 1.",
+          "reward": 0.0,
+          "done": false,
+          "won": false,
+          "within_wall_budget": true
+        },
+        {
+          "action": "go to shelf 2",
+          "observation": "You arrive at shelf 2. On the shelf 2, you see a bowl 2, and a keychain 1.",
+          "reward": 0.0,
+          "done": false,
+          "won": false,
+          "within_wall_budget": true
+        },
+        {
+          "action": "go to shelf 3",
+          "observation": "You arrive at shelf 3. On the shelf 3, you see a cd 1.",
+          "reward": 0.0,
+          "done": false,
+          "won": false,
+          "within_wall_budget": true
+        },
+        {
+          "action": "take cd 1 from shelf 3",
+          "observation": "You pick up the cd 1 from the shelf 3.",
+          "reward": 0.0,
+          "done": false,
+          "won": false,
+          "within_wall_budget": true
+        },
+        {
+          "action": "go to sidetable 2",
+          "observation": "You arrive at sidetable 2. On the sidetable 2, you see a book 2, a desklamp 1, and a pen 1.",
+          "reward": 0.0,
+          "done": false,
+          "won": false,
+          "within_wall_budget": true
+        },
+        {
+          "action": "use desklamp 1",
+          "observation": "You turn on the desklamp 1.",
+          "reward": 1.0,
+          "done": true,
+          "won": true,
+          "within_wall_budget": true
+        }
+      ]
+    },
+    {
+      "task": {
+        "id": "pick_and_place-control-00",
+        "family": "pick_and_place",
+        "gamefile": "json_2.1.1/valid_seen/pick_and_place_simple-Mug-None-Dresser-311/trial_T20190909_152837_739016/game.tw-pddl",
+        "sha256": "1d1cf0fc6b9527b62b73f0d734aed478aeea3285bc0823f1d7172cb860ba0712",
+        "exposure": "not_listed_in_checked_prior_manifests"
+      },
+      "receipt_path": "/home/lzh/workspace/projects/agents/research/egab/artifacts/notice-position-control-20261110/alfworld-notice-control-20261110-v3/run/pick_and_place-control-00--notice_absent.json",
+      "receipt_sha256": "2127d954e35e66c2846bcb166981e942acfd9ecbaed62f79172785ea01d42236",
+      "initial_observation": "You are in the middle of a room. Looking quickly around you, you see a armchair 2, a armchair 1, a bed 1, a countertop 1, a diningtable 1, a drawer 2, a drawer 1, a dresser 1, a garbagecan 1, a laundryhamper 1, and a sidetable 1.\nYour task is to: put some mug on dresser.",
+      "trace": [
+        {
+          "action": "go to drawer 1",
+          "observation": "You arrive at drawer 1. The drawer 1 is closed.",
+          "reward": 0.0,
+          "done": false,
+          "won": false,
+          "within_wall_budget": true
+        },
+        {
+          "action": "open drawer 1",
+          "observation": "You open the drawer 1. The drawer 1 is open. In it, you see a creditcard 3, and a creditcard 2.",
+          "reward": 0.0,
+          "done": false,
+          "won": false,
+          "within_wall_budget": true
+        },
+        {
+          "action": "go to drawer 2",
+          "observation": "You arrive at drawer 2. The drawer 2 is closed.",
+          "reward": 0.0,
+          "done": false,
+          "won": false,
+          "within_wall_budget": true
+        },
+        {
+          "action": "open drawer 2",
+          "observation": "You open the drawer 2. The drawer 2 is open. In it, you see a creditcard 1, and a remotecontrol 2.",
+          "reward": 0.0,
+          "done": false,
+          "won": false,
+          "within_wall_budget": true
+        },
+        {
+          "action": "go to countertop 1",
+          "observation": "You arrive at countertop 1. On the countertop 1, you see a book 1, a bowl 1, a mirror 1, and a pen 3.",
+          "reward": 0.0,
+          "done": false,
+          "won": false,
+          "within_wall_budget": true
+        },
+        {
+          "action": "go to diningtable 1",
+          "observation": "You arrive at diningtable 1. On the diningtable 1, you see a alarmclock 1, a cd 2, a cellphone 2, a cellphone 1, a mug 1, and a pen 2.",
+          "reward": 0.0,
+          "done": false,
+          "won": false,
+          "within_wall_budget": true
+        },
+        {
+          "action": "take mug 1 from diningtable 1",
+          "observation": "You pick up the mug 1 from the diningtable 1.",
+          "reward": 0.0,
+          "done": false,
+          "won": false,
+          "within_wall_budget": true
+        },
+        {
+          "action": "go to dresser 1",
+          "observation": "You arrive at dresser 1. On the dresser 1, you see a cd 1, a remotecontrol 1, and a television 1.",
+          "reward": 0.0,
+          "done": false,
+          "won": false,
+          "within_wall_budget": true
+        },
+        {
+          "action": "move mug 1 to dresser 1",
+          "observation": "You move the mug 1 to the dresser 1.",
+          "reward": 1.0,
+          "done": true,
+          "won": true,
+          "within_wall_budget": true
+        }
+      ]
+    },
+    {
+      "task": {
+        "id": "pick_clean_then_place-control-01",
+        "family": "pick_clean_then_place",
+        "gamefile": "json_2.1.1/valid_seen/pick_clean_then_place_in_recep-Mug-None-CoffeeMachine-26/trial_T20190907_233056_022802/game.tw-pddl",
+        "sha256": "f366616a4675098054e99418abbb95cc179e6648f47cb6056f4efd63c850887b",
+        "exposure": "not_listed_in_checked_prior_manifests"
+      },
+      "receipt_path": "/home/lzh/workspace/projects/agents/research/egab/artifacts/notice-position-control-20261110/alfworld-notice-control-20261110-v3/run/pick_clean_then_place-control-01--notice_absent.json",
+      "receipt_sha256": "6a216f668a64980868694c2a199dba4050efed0fe91dbf5bff835f8b1b00a44e",
+      "initial_observation": "You are in the middle of a room. Looking quickly around you, you see a cabinet 10, a cabinet 9, a cabinet 8, a cabinet 7, a cabinet 6, a cabinet 5, a cabinet 4, a cabinet 3, a cabinet 2, a cabinet 1, a coffeemachine 1, a countertop 2, a countertop 1, a diningtable 2, a diningtable 1, a drawer 3, a drawer 2, a drawer 1, a fridge 1, a garbagecan 1, a microwave 1, a sinkbasin 1, a stoveburner 4, a stoveburner 3, a stoveburner 2, a stoveburner 1, and a toaster 1.\nYour task is to: clean some mug and put it in coffeemachine.",
+      "trace": [
+        {
+          "action": "go to countertop 1",
+          "observation": "You arrive at countertop 1. On the countertop 1, you see a mug 2, a potato 1, a soapbottle 1, a spoon 1, and a tomato 1.",
+          "reward": 0.0,
+          "done": false,
+          "won": false,
+          "within_wall_budget": true
+        },
+        {
+          "action": "take mug 2 from countertop 1",
+          "observation": "You pick up the mug 2 from the countertop 1.",
+          "reward": 0.0,
+          "done": false,
+          "won": false,
+          "within_wall_budget": true
+        },
+        {
+          "action": "go to sinkbasin 1",
+          "observation": "You arrive at sinkbasin 1. On the sinkbasin 1, you see a egg 1, a plate 2, a spatula 3, and a spoon 2.",
+          "reward": 0.0,
+          "done": false,
+          "won": false,
+          "within_wall_budget": true
+        },
+        {
+          "action": "clean mug 2 with sinkbasin 1",
+          "observation": "You clean the mug 2 using the sinkbasin 1.",
+          "reward": 1.0,
+          "done": true,
+          "won": true,
+          "within_wall_budget": true
+        }
+      ]
+    },
+    {
+      "task": {
+        "id": "pick_cool_then_place-control-02",
+        "family": "pick_cool_then_place",
+        "gamefile": "json_2.1.1/valid_seen/pick_cool_then_place_in_recep-Bread-None-CounterTop-7/trial_T20190909_045605_307949/game.tw-pddl",
+        "sha256": "f44e90d4370ec9174c95568baf3865d428af59c376c062679dd153adc008591a",
+        "exposure": "not_listed_in_checked_prior_manifests"
+      },
+      "receipt_path": "/home/lzh/workspace/projects/agents/research/egab/artifacts/notice-position-control-20261110/alfworld-notice-control-20261110-v3/run/pick_cool_then_place-control-02--notice_absent.json",
+      "receipt_sha256": "9a1abf318f02f6d9be99e772579cdb3d6a7b75f800c536bef9dd9b039a118701",
+      "initial_observation": "You are in the middle of a room. Looking quickly around you, you see a cabinet 13, a cabinet 12, a cabinet 11, a cabinet 10, a cabinet 9, a cabinet 8, a cabinet 7, a cabinet 6, a cabinet 5, a cabinet 4, a cabinet 3, a cabinet 2, a cabinet 1, a coffeemachine 1, a countertop 2, a countertop 1, a diningtable 1, a drawer 4, a drawer 3, a drawer 2, a drawer 1, a fridge 1, a garbagecan 1, a microwave 1, a shelf 3, a shelf 2, a shelf 1, a sinkbasin 1, a stoveburner 4, a stoveburner 3, a stoveburner 2, a stoveburner 1, and a toaster 1.\nYour task is to: cool some bread and put it in countertop.",
+      "trace": [
+        {
+          "action": "go to countertop 1",
+          "observation": "You arrive at countertop 1. On the countertop 1, you see nothing.",
+          "reward": 0.0,
+          "done": false,
+          "won": false,
+          "within_wall_budget": true
+        },
+        {
+          "action": "go to countertop 2",
+          "observation": "You arrive at countertop 2. On the countertop 2, you see a bread 1, a butterknife 2, a egg 1, a kettle 1, a knife 3, a pan 3, a sink 1, and a soapbottle 2.",
+          "reward": 0.0,
+          "done": false,
+          "won": false,
+          "within_wall_budget": true
+        },
+        {
+          "action": "take bread 1 from countertop 2",
+          "observation": "You pick up the bread 1 from the countertop 2.",
+          "reward": 0.0,
+          "done": false,
+          "won": false,
+          "within_wall_budget": true
+        },
+        {
+          "action": "go to fridge 1",
+          "observation": "You arrive at fridge 1. The fridge 1 is closed.",
+          "reward": 0.0,
+          "done": false,
+          "won": false,
+          "within_wall_budget": true
+        },
+        {
+          "action": "cool bread 1 with fridge 1",
+          "observation": "You cool the bread 1 using the fridge 1.",
+          "reward": 0.0,
+          "done": false,
+          "won": false,
+          "within_wall_budget": true
+        },
+        {
+          "action": "go to countertop 1",
+          "observation": "You arrive at countertop 1. On the countertop 1, you see nothing.",
+          "reward": 0.0,
+          "done": false,
+          "won": false,
+          "within_wall_budget": true
+        },
+        {
+          "action": "move bread 1 to countertop 1",
+          "observation": "You move the bread 1 to the countertop 1.",
+          "reward": 1.0,
+          "done": true,
+          "won": true,
+          "within_wall_budget": true
+        }
+      ]
+    },
+    {
+      "task": {
+        "id": "pick_heat_then_place-control-00",
+        "family": "pick_heat_then_place",
+        "gamefile": "json_2.1.1/valid_seen/pick_heat_then_place_in_recep-Potato-None-Fridge-12/trial_T20190908_014451_271080/game.tw-pddl",
+        "sha256": "5ffda61ca5f7b6682eb49075d0f0d804e8d15f362b1f12fd9272517e018db4a6",
+        "exposure": "not_listed_in_checked_prior_manifests"
+      },
+      "receipt_path": "/home/lzh/workspace/projects/agents/research/egab/artifacts/notice-position-control-20261110/alfworld-notice-control-20261110-v3/run/pick_heat_then_place-control-00--notice_absent.json",
+      "receipt_sha256": "9829c55812107ff468733c712adbd49bd3292a61bae04eabb637414aa8cdcb70",
+      "initial_observation": "You are in the middle of a room. Looking quickly around you, you see a cabinet 19, a cabinet 18, a cabinet 17, a cabinet 16, a cabinet 15, a cabinet 14, a cabinet 13, a cabinet 12, a cabinet 11, a cabinet 10, a cabinet 9, a cabinet 8, a cabinet 7, a cabinet 6, a cabinet 5, a cabinet 4, a cabinet 3, a cabinet 2, a cabinet 1, a coffeemachine 1, a countertop 3, a countertop 2, a countertop 1, a drawer 4, a drawer 3, a drawer 2, a drawer 1, a fridge 1, a garbagecan 1, a microwave 1, a sinkbasin 1, a stoveburner 4, a stoveburner 3, a stoveburner 2, a stoveburner 1, and a toaster 1.\nYour task is to: put a hot potato in fridge.",
+      "trace": [
+        {
+          "action": "go to fridge 1",
+          "observation": "You arrive at fridge 1. The fridge 1 is closed.",
+          "reward": 0.0,
+          "done": false,
+          "won": false,
+          "within_wall_budget": true
+        },
+        {
+          "action": "open fridge 1",
+          "observation": "You open the fridge 1. The fridge 1 is open. In it, you see a apple 3, a apple 2, a bowl 3, a bread 1, and a potato 2.",
+          "reward": 0.0,
+          "done": false,
+          "won": false,
+          "within_wall_budget": true
+        },
+        {
+          "action": "take potato 2 from fridge 1",
+          "observation": "You pick up the potato 2 from the fridge 1.",
+          "reward": 0.0,
+          "done": false,
+          "won": false,
+          "within_wall_budget": true
+        },
+        {
+          "action": "go to microwave 1",
+          "observation": "You arrive at microwave 1. The microwave 1 is closed.",
+          "reward": 0.0,
+          "done": false,
+          "won": false,
+          "within_wall_budget": true
+        },
+        {
+          "action": "heat potato 2 with microwave 1",
+          "observation": "You heat the potato 2 using the microwave 1.",
+          "reward": 0.0,
+          "done": false,
+          "won": false,
+          "within_wall_budget": true
+        },
+        {
+          "action": "go to fridge 1",
+          "observation": "You arrive at fridge 1. The fridge 1 is open. In it, you see a apple 3, a apple 2, a bowl 3, and a bread 1.",
+          "reward": 0.0,
+          "done": false,
+          "won": false,
+          "within_wall_budget": true
+        },
+        {
+          "action": "move potato 2 to fridge 1",
+          "observation": "You move the potato 2 to the fridge 1.",
+          "reward": 1.0,
+          "done": true,
+          "won": true,
+          "within_wall_budget": true
+        }
+      ]
+    },
+    {
+      "task": {
+        "id": "pick_two_obj-control-02",
+        "family": "pick_two_obj",
+        "gamefile": "json_2.1.1/valid_seen/pick_two_obj_and_place-CD-None-Drawer-304/trial_T20190907_230232_832893/game.tw-pddl",
+        "sha256": "22ece0c7c8a46fb385c7b02da3efabcc6164579f194211aeb237623236bcc54b",
+        "exposure": "not_listed_in_checked_prior_manifests"
+      },
+      "receipt_path": "/home/lzh/workspace/projects/agents/research/egab/artifacts/notice-position-control-20261110/alfworld-notice-control-20261110-v3/run/pick_two_obj-control-02--notice_absent.json",
+      "receipt_sha256": "14f17efe6eef83c81b8715b7768b16538f66d44548c1266d15ba9249b7bd563b",
+      "initial_observation": "You are in the middle of a room. Looking quickly around you, you see a bed 2, a bed 1, a desk 1, a drawer 3, a drawer 2, a drawer 1, a garbagecan 1, a laundryhamper 1, and a shelf 1.\nYour task is to: put two cd in drawer.",
+      "trace": [
+        {
+          "action": "go to desk 1",
+          "observation": "You arrive at desk 1. On the desk 1, you see a alarmclock 1, a bowl 1, a cd 2, a cd 1, a cellphone 2, a cellphone 1, a mug 1, a pen 3, and a pencil 1.",
+          "reward": 0.0,
+          "done": false,
+          "won": false,
+          "within_wall_budget": true
+        },
+        {
+          "action": "take cd 1 from desk 1",
+          "observation": "You pick up the cd 1 from the desk 1.",
+          "reward": 0.0,
+          "done": false,
+          "won": false,
+          "within_wall_budget": true
+        },
+        {
+          "action": "go to laundryhamper 1",
+          "observation": "You arrive at laundryhamper 1. On the laundryhamper 1, you see nothing.",
+          "reward": 0.0,
+          "done": false,
+          "won": false,
+          "within_wall_budget": true
+        },
+        {
+          "action": "go to drawer 1",
+          "observation": "You arrive at drawer 1. On the drawer 1, you see a book 1, and a cellphone 3.",
+          "reward": 0.0,
+          "done": false,
+          "won": false,
+          "within_wall_budget": true
+        },
+        {
+          "action": "move cd 1 to drawer 1",
+          "observation": "You move the cd 1 to the drawer 1.",
+          "reward": 0.0,
+          "done": false,
+          "won": false,
+          "within_wall_budget": true
+        },
+        {
+          "action": "examine drawer 1",
+          "observation": "On the drawer 1, you see a book 1, a cd 1, and a cellphone 3.",
+          "reward": 0.0,
+          "done": false,
+          "won": false,
+          "within_wall_budget": true
+        },
+        {
+          "action": "go to bed 1",
+          "observation": "You arrive at bed 1. On the bed 1, you see nothing.",
+          "reward": 0.0,
+          "done": false,
+          "won": false,
+          "within_wall_budget": true
+        },
+        {
+          "action": "go to bed 2",
+          "observation": "You arrive at bed 2. On the bed 2, you see a laptop 1, a pillow 2, and a pillow 1.",
+          "reward": 0.0,
+          "done": false,
+          "won": false,
+          "within_wall_budget": true
+        },
+        {
+          "action": "go to desk 1",
+          "observation": "You arrive at desk 1. On the desk 1, you see a alarmclock 1, a bowl 1, a cd 2, a cellphone 2, a cellphone 1, a mug 1, a pen 3, and a pencil 1.",
+          "reward": 0.0,
+          "done": false,
+          "won": false,
+          "within_wall_budget": true
+        },
+        {
+          "action": "take cd 2 from desk 1",
+          "observation": "You pick up the cd 2 from the desk 1.",
+          "reward": 0.0,
+          "done": false,
+          "won": false,
+          "within_wall_budget": true
+        },
+        {
+          "action": "go to laundryhamper 1",
+          "observation": "You arrive at laundryhamper 1. On the laundryhamper 1, you see nothing.",
+          "reward": 0.0,
+          "done": false,
+          "won": false,
+          "within_wall_budget": true
+        },
+        {
+          "action": "go to drawer 1",
+          "observation": "You arrive at drawer 1. On the drawer 1, you see a book 1, a cd 1, and a cellphone 3.",
+          "reward": 0.0,
+          "done": false,
+          "won": false,
+          "within_wall_budget": true
+        },
+        {
+          "action": "move cd 2 to drawer 1",
+          "observation": "You move the cd 2 to the drawer 1.",
+          "reward": 1.0,
+          "done": true,
+          "won": true,
+          "within_wall_budget": true
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "scope": "Ten independent scouts for defensible EGAB research directions; exploration, not efficacy claims",
+  "max_concurrent_children": 3,
+  "lanes": [
+    {
+      "id": "a01",
+      "directory": "a01-natural-failures",
+      "area": "Natural complementary-information failures: identify real tasks where a helper has useful information the strong actor does not, not duplicated thinking",
+      "state": "complete",
+      "agent": "scout01_natural"
+    },
+    {
+      "id": "a02",
+      "directory": "a02-auto-abstraction",
+      "area": "Automatically induce executable experience abstractions and refine them from counterexamples, beyond manually authored preconditions",
+      "state": "complete",
+      "agent": "scout02_abstraction"
+    },
+    {
+      "id": "a03",
+      "directory": "a03-active-questions",
+      "area": "Decide which missing fact to ask a helper or environment about, under a shared budget, beyond whether-to-ask gates",
+      "state": "complete",
+      "agent": "scout03_questions"
+    },
+    {
+      "id": "a04",
+      "directory": "a04-memory-composition",
+      "area": "Compose experience fragments with interacting prerequisites and conflicting advice, beyond independent retrieval",
+      "state": "complete",
+      "agent": "scout04_composition"
+    },
+    {
+      "id": "a05",
+      "directory": "a05-decision-compression",
+      "area": "Compress evidence while preserving distinctions that change the next decision, beyond generic summaries and fewer tokens",
+      "state": "complete",
+      "agent": "scout05_compression"
+    },
+    {
+      "id": "a06",
+      "directory": "a06-diagnostic-experiments",
+      "area": "Use experience to choose distinguishing diagnostic experiments for competing failure causes, beyond textual critique",
+      "state": "complete",
+      "agent": "scout06_diagnosis"
+    },
+    {
+      "id": "a07",
+      "directory": "a07-transfer",
+      "area": "Transfer experience across model/tool/environment changes through structure rather than surface similarity",
+      "state": "complete",
+      "agent": "scout07_transfer"
+    },
+    {
+      "id": "a08",
+      "directory": "a08-memory-acquisition",
+      "area": "Acquire the most useful experience with limited exploration, including heterogeneous source quality, beyond retrieval gating",
+      "state": "complete",
+      "agent": "scout08_acquisition"
+    },
+    {
+      "id": "a09",
+      "directory": "a09-information-benchmark",
+      "area": "A scientific measurement or benchmark contribution that disentangles information benefit from communication burden with meaningful causal controls",
+      "state": "complete",
+      "agent": "scout09_measurement"
+    },
+    {
+      "id": "a10",
+      "directory": "a10-open-frontier",
+      "area": "Independent open frontier and adversarial novelty scout; may reject the existing EGAB framing and find a better paper-level research question",
+      "state": "complete",
+      "agent": "scout10_frontier"
+    }
+  ],
+  "updated_at_unix": 1794339087.9275475,
+  "completed_agents": 10
+}

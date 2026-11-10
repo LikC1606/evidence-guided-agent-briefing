@@ -1,0 +1,84 @@
+{
+  "status": "completed_read_only_receipt_audit",
+  "source_path": "/home/lzh/workspace/projects/agents/research/egab/history/paper/analysis/results/prior_diagnosis_recipe_raw/manifest.json",
+  "source_sha256": "357fb5a6c507e134bfd140016f9aa9fd6a3976db4bf61e7ea9ea40a96def8c51",
+  "independent_states": 3,
+  "frozen_request_cells_not_independent_states": 24,
+  "states": [
+    {
+      "state": "fallback",
+      "frozen_cells": 8,
+      "unique_programs": 1,
+      "task_and_program_equal_across_arms": true,
+      "program_sha256": "6af7b02338803f6e3e730c25608c29c2fcf42095d163289783994466ca10baf4",
+      "ast_try_blocks": 1,
+      "training_all_zero_columns": 16,
+      "existing_api_trace_errors": [
+        {
+          "boundary": "ElementProperty",
+          "calls": 2268,
+          "errors": 2268,
+          "first_errors": [
+            "KeyError: 'a'"
+          ]
+        }
+      ],
+      "existing_helper_probe_rows": 0,
+      "existing_helper_error_counts": {},
+      "native_diagnostic_error_signature_present": true,
+      "signature_kind": [
+        "KeyError"
+      ]
+    },
+    {
+      "state": "neighbor",
+      "frozen_cells": 8,
+      "unique_programs": 1,
+      "task_and_program_equal_across_arms": true,
+      "program_sha256": "7be7d5fca835e84a6048556962d9ebd9203e7661cdd7639db762d90ffdadd794",
+      "ast_try_blocks": 1,
+      "training_all_zero_columns": 3,
+      "existing_api_trace_errors": [],
+      "existing_helper_probe_rows": 3,
+      "existing_helper_error_counts": {
+        "ValueError: too many values to unpack (expected 2)": 3
+      },
+      "native_diagnostic_error_signature_present": true,
+      "signature_kind": [
+        "ValueError"
+      ]
+    },
+    {
+      "state": "working",
+      "frozen_cells": 8,
+      "unique_programs": 1,
+      "task_and_program_equal_across_arms": true,
+      "program_sha256": "db8364a1f97307c69495d4bb027a7f978acd841b4d4bf796f45f460b07a3c7fa",
+      "ast_try_blocks": 2,
+      "training_all_zero_columns": 1,
+      "existing_api_trace_errors": [],
+      "existing_helper_probe_rows": 0,
+      "existing_helper_error_counts": {},
+      "native_diagnostic_error_signature_present": false,
+      "signature_kind": []
+    }
+  ],
+  "summary": {
+    "zero_column_heuristic_flags": 3,
+    "states_with_existing_native_error_signature": 2,
+    "working_control_flagged_by_zero_column_heuristic": true,
+    "working_control_has_existing_error_signature": false
+  },
+  "archived_raw_files_present": {
+    "runs.jsonl": false,
+    "preflight.json": false,
+    "realization_and_case_audit.json": false,
+    "assets/agent_data.json": false
+  },
+  "model_calls": 0,
+  "gpu_calls": 0,
+  "scientific_environment_executions": 0,
+  "evaluator_labels_read": false,
+  "endpoint_scores_read": false,
+  "interpretation": "Two defective selected seeds already have native diagnostic signatures in the frozen public manifest. This is not new logger/agent accuracy, cost, repair, or endpoint evidence; original scientific execution was not repeated."
+}

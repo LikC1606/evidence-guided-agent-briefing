@@ -1,0 +1,103 @@
+{
+  "scope": "Retrieval metadata only. Actual reviewed sections, partial sources and challenge pages are classified in sources.md; full_text is a tool flag, not a reading claim.",
+  "sources": [
+    {
+      "url": "https://aclanthology.org/2024.acl-long.91/",
+      "resolved_url": "https://aclanthology.org/2024.acl-long.91/",
+      "title": "LongLLMLingua: Accelerating and Enhancing LLMs in Long Context Scenarios via Prompt Compression - ACL Anthology",
+      "content_type": "html",
+      "extracted_chars": 13104,
+      "content_scope": "full_text",
+      "truncated": false,
+      "ref": "REF-21B9648ED469FE83",
+      "content_hash": "e7039ce01bd30d974122776e47fb7df08b98a0bf1a840513b6c894e5f5b9cb2e",
+      "fetched_at": "2026-11-10T18:57:00.254696+00:00",
+      "line_count": 257,
+      "snapshot_id": "114922d2b050b8470189a411727ee53d9b352a556256360d4cae2ba95b887175"
+    },
+    {
+      "url": "https://arxiv.org/abs/2403.12968",
+      "resolved_url": "https://arxiv.org/pdf/2403.12968",
+      "title": "",
+      "content_type": "pdf",
+      "extracted_chars": 73741,
+      "content_scope": "full_text",
+      "truncated": false,
+      "ref": "REF-31FF4C063D859C9D",
+      "content_hash": "5fc8039f3cec5d7ac230d03e4f10f8eef7ae1f92fbef03725ec0a2d3864fee12",
+      "fetched_at": "2026-11-10T18:59:14.088294+00:00",
+      "line_count": 2400,
+      "snapshot_id": "9cb3d8199cb52a2296f08c589d153a237fb2cde1787987b699cdb5a61ad23e0a"
+    },
+    {
+      "url": "https://arxiv.org/abs/2510.00615v3",
+      "resolved_url": "https://arxiv.org/pdf/2510.00615v3",
+      "title": "ACON: Optimizing Context Compression for Long-horizon LLM Agents",
+      "content_type": "pdf",
+      "extracted_chars": 166754,
+      "content_scope": "full_text",
+      "truncated": false,
+      "ref": "REF-3E37ACFF8D6DB9D4",
+      "content_hash": "13c95331c5e32dc1c1057af8e4987b1d8937810653cbb19ba631baa3fe1f298b",
+      "fetched_at": "2026-11-10T18:58:35.137992+00:00",
+      "line_count": 5979,
+      "snapshot_id": "f7596205305f5ffcbaafc2c39552b2d144e5d246db3c63e98e40cb16e45b5a5c"
+    },
+    {
+      "url": "https://aclanthology.org/2024.acl-long.91.pdf",
+      "resolved_url": "https://aclanthology.org/2024.acl-long.91.pdf",
+      "title": "",
+      "content_type": "pdf",
+      "extracted_chars": 79690,
+      "content_scope": "full_text",
+      "truncated": false,
+      "ref": "REF-CA073C8631CBAA1F",
+      "content_hash": "82ed8347bc54192c84f9db426f8604cc1af070b1c4698b1afa8d5cd243df5a16",
+      "fetched_at": "2026-11-10T18:57:38.929531+00:00",
+      "line_count": 2820,
+      "snapshot_id": "8a0d27fc9071f7663e67e765120dac752a82c683da49d2dc6f2fa62b244e06b7"
+    },
+    {
+      "url": "https://arxiv.org/abs/2603.08462v3",
+      "resolved_url": "https://arxiv.org/pdf/2603.08462v3",
+      "title": "Reasoning as Compression: Unifying Budget Forcing via the Conditional Information Bottleneck",
+      "content_type": "pdf",
+      "extracted_chars": 86687,
+      "content_scope": "full_text",
+      "truncated": false,
+      "ref": "REF-E0CABB064E5BCF9A",
+      "content_hash": "41ee2124d9a3bb2677a1ef57906b4bf380537864541bb39c3470a8f3ea053c01",
+      "fetched_at": "2026-11-10T18:59:14.097250+00:00",
+      "line_count": 2252,
+      "snapshot_id": "86a0c53caa25d936b992b90477eb9bd0bd6012179ee963079d55bf0ef2112e06"
+    },
+    {
+      "url": "https://arxiv.org/abs/2606.08151v4",
+      "resolved_url": "https://arxiv.org/pdf/2606.08151v4",
+      "title": "Decision-Aware Memory Cards: Counterfactual-Inspired Context Selection and Compression for Tool-Using LLM Agents",
+      "content_type": "pdf",
+      "extracted_chars": 45139,
+      "content_scope": "full_text",
+      "truncated": false,
+      "ref": "REF-E7ACACF1821F9A72",
+      "content_hash": "3c0a7146d86348bb9788be2d0177da00e55bfbc68f3422ba895988b0064953a5",
+      "fetched_at": "2026-11-10T18:57:04.959075+00:00",
+      "line_count": 1155,
+      "snapshot_id": "2d25f22bce34759f1a787fa1ff5e3cdb1931700244e1b51d9f401f944018c708"
+    },
+    {
+      "url": "https://arxiv.org/abs/2611.06500v1",
+      "resolved_url": "https://arxiv.org/pdf/2611.06500v1",
+      "title": "Tools Need Not Speak in Text: Latent Context Compression for Agents",
+      "content_type": "pdf",
+      "extracted_chars": 58785,
+      "content_scope": "full_text",
+      "truncated": false,
+      "ref": "REF-ED4B9B8866C9A4D1",
+      "content_hash": "3e2fb068b2c849d481e3f78c5dfaf8e3be40e800d51ea803e733913e38e04daa",
+      "fetched_at": "2026-11-10T18:57:05.108472+00:00",
+      "line_count": 1482,
+      "snapshot_id": "ce3a84e9e23b999cb6096ef28d5f60240a41a458ad363a03d77df55be54c65e8"
+    }
+  ]
+}

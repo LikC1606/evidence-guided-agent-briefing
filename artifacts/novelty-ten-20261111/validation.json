@@ -1,0 +1,82 @@
+{
+  "status": "passed",
+  "scope": "Documentation, provenance and cheap probe reproduction only; no new model or native-environment efficacy evaluation.",
+  "agents_completed": 10,
+  "candidate_schemas_checked": 10,
+  "json_files_parsed_excluding_this_result": 36,
+  "python_files_ast_checked": 7,
+  "original_receipt_hashes_checked": 216,
+  "a10_frozen_source_hashes_checked": 6,
+  "a06_manifest_hash_checked": true,
+  "cheap_probe_reruns": [
+    {
+      "lane": "a01-natural-failures",
+      "exit_code": 0,
+      "result_identical": true
+    },
+    {
+      "lane": "a02-auto-abstraction",
+      "exit_code": 0,
+      "result_identical": true
+    },
+    {
+      "lane": "a03-active-questions",
+      "exit_code": 0,
+      "result_identical": true
+    },
+    {
+      "lane": "a06-diagnostic-experiments",
+      "exit_code": 0,
+      "result_identical": true
+    },
+    {
+      "lane": "a07-transfer",
+      "exit_code": 0,
+      "result_identical": true
+    }
+  ],
+  "cheap_rerun_record": "The preceding validation command reran these five probes successfully and checked their outputs before reaching a generated-file link ordering error. They were not rerun a second time.",
+  "native_rerun_performed_by_root": false,
+  "a10_independent_receipt_recount": {
+    "variants": {
+      "original": {
+        "successes": 6,
+        "kept_steps": 51
+      },
+      "drop_explicit_noop": {
+        "successes": 6,
+        "kept_steps": 51
+      },
+      "exact_observation_loop_erasure": {
+        "successes": 3,
+        "kept_steps": 30
+      },
+      "hindsight_initial_search_drop": {
+        "successes": 6,
+        "kept_steps": 38
+      }
+    },
+    "ordinary_state_barrier": {
+      "successes": 6,
+      "kept_steps": 48
+    },
+    "unique_resets": 13,
+    "native_actions": 83
+  },
+  "public_table_root_check": {
+    "rows": 621,
+    "schema_columns": [
+      "query",
+      "domain",
+      "id",
+      "label"
+    ],
+    "inspected_row_ids": [
+      0,
+      1,
+      2
+    ]
+  },
+  "limits": "Does not establish novelty, causal benefit, primary-study validity or full task replication. Root reruns are duplicate verification, not independent tasks.",
+  "new_document_local_links_checked": 51
+}

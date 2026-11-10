@@ -10,6 +10,14 @@ records the later 13-target ScienceWorld batch and ALFWorld/database development
 campaigns. Those later systems and datasets are separate from the compact
 experience arm in this manuscript; their scores are not pooled.
 
+The [ten-agent discovery screen](novelty-discovery-ten-20261111.md) retains two
+conditional mechanism candidates: counterexample-driven scope refinement and
+joint question/source selection. An online evidence-dependency study remains a
+data-dependent empirical option. No innovation or task gain is established.
+[Individual reports and feasibility evidence](../artifacts/novelty-ten-20261111/README.md)
+include receipt audits, CPU replay and a constructed SQLite control, with zero
+new model calls. The proposed mechanisms are not current system features.
+
 The [five-direction novelty and feasibility screen](novelty-screen-20261111.md)
 is complete: five independent agents read primary literature and ran bounded
 diagnostics, with 102 local model calls plus native environment probes. No

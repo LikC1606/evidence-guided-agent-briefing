@@ -1,0 +1,61 @@
+{
+  "scope": "Retrieval metadata only. Actual reviewed sections, partial sources and challenge pages are classified in sources.md; full_text is a tool flag, not a reading claim.",
+  "sources": [
+    {
+      "url": "https://arxiv.org/html/2305.16291",
+      "resolved_url": "https://arxiv.org/html/2305.16291",
+      "title": "Voyager: An Open-Ended Embodied Agentwith Large Language Models",
+      "content_type": "html",
+      "extracted_chars": 119386,
+      "content_scope": "full_text",
+      "truncated": false,
+      "ref": "REF-06008C04E55366DA",
+      "content_hash": "79c45e38ad77aed558de97282d203f9063a50d12c613fe44745b641180a5e263",
+      "fetched_at": "2026-11-10T18:48:17.912755+00:00",
+      "line_count": 9405,
+      "snapshot_id": "2b79b6368affec4776a165f2f133a899102c248b19e0e13c79f4e4701720af74"
+    },
+    {
+      "url": "https://arxiv.org/abs/2603.09036v1",
+      "resolved_url": "https://arxiv.org/abs/2603.09036v1",
+      "title": "[2603.09036v1] SCALAR: Learning and Composing Skills through LLM Guided Symbolic Planning and Deep RL Grounding",
+      "content_type": "html",
+      "extracted_chars": 6537,
+      "content_scope": "full_text",
+      "truncated": false,
+      "ref": "REF-A22A6AC3D7CD23AD",
+      "content_hash": "76e09c5dc3e44229c4501103e61188a6a66c701359c31f7d17d099bd649e1594",
+      "fetched_at": "2026-11-10T18:48:38.372086+00:00",
+      "line_count": 184,
+      "snapshot_id": "cf2f76e233850e9152eb5da0f0e9a6f19ee716aeaefbb97ac60373a3fba5bee0"
+    },
+    {
+      "url": "https://arxiv.org/html/2403.08978v2",
+      "resolved_url": "https://arxiv.org/html/2403.08978v2",
+      "title": "AutoGuide: Automated Generation and Selection of Context-Aware Guidelines for Large Language Model Agents",
+      "content_type": "html",
+      "extracted_chars": 78776,
+      "content_scope": "full_text",
+      "truncated": false,
+      "ref": "REF-BCCEB5AE51705C17",
+      "content_hash": "716d3d84e1e70124957ca909e2d32cb8dea20f613f3629b70a03aa77bb72b661",
+      "fetched_at": "2026-11-10T18:47:56.473336+00:00",
+      "line_count": 2449,
+      "snapshot_id": "235b6cd0e5298c07af84b3c5da5da8946471b9d81b1f9780e84a5d3f69db8dcb"
+    },
+    {
+      "url": "https://arxiv.org/pdf/2606.07904v1",
+      "resolved_url": "https://arxiv.org/pdf/2606.07904v1",
+      "title": "Contract2Tool: Learning Preconditions and Effects for Reliable Tool-Augmented LLM Agents",
+      "content_type": "pdf",
+      "extracted_chars": 41955,
+      "content_scope": "full_text",
+      "truncated": false,
+      "ref": "REF-DB037ADC66AB67A2",
+      "content_hash": "d47fe22f5f2282d0f8f86b8d651fe462fd34b55536af53f068df09f61bad2f4b",
+      "fetched_at": "2026-11-10T18:47:12.534135+00:00",
+      "line_count": 609,
+      "snapshot_id": "4e58a7e28b076f07b19ca632cd9c0f910d5e46e8c2943f909b4c818fd9558a7b"
+    }
+  ]
+}

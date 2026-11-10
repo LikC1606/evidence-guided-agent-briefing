@@ -1,0 +1,425 @@
+{
+  "scope": "constructed API shape-change using real sqlite3; no natural task or model success claim",
+  "python": "3.12.3",
+  "sqlite": "3.45.1",
+  "source_contract": "one call returns rows; established via authored source examples",
+  "target_api": {
+    "t0": "Connection/Cursor.execute",
+    "t1": "Cursor.fetchone",
+    "t2": "Cursor.fetchall",
+    "t3": "Cursor.rowcount"
+  },
+  "algorithm": "ordinary breadth-first enumeration, no graph transfer mechanism",
+  "probe_cost_definition": "candidate programs times authored training cases; each fresh disposable DB",
+  "programs_tested": 7,
+  "training_candidate_executions": 14,
+  "source_train_calls": 2,
+  "source_test_calls": 2,
+  "one_step_training_pass": false,
+  "adapter": [
+    "t0",
+    "t2"
+  ],
+  "heldout_pass": true,
+  "heldout": [
+    {
+      "query": "select id, name from sample where id >= 2 order by id",
+      "expected": [
+        [
+          2,
+          "beta"
+        ],
+        [
+          3,
+          "gamma"
+        ]
+      ],
+      "ok": true,
+      "output": [
+        [
+          2,
+          "beta"
+        ],
+        [
+          3,
+          "gamma"
+        ]
+      ],
+      "receipt": [
+        {
+          "tool": "t0",
+          "input_type": "Connection",
+          "output_type": "Cursor"
+        },
+        {
+          "tool": "t2",
+          "input_type": "Cursor",
+          "output_type": "list"
+        }
+      ],
+      "matches": true
+    },
+    {
+      "query": "select count(*) from sample",
+      "expected": [
+        [
+          3
+        ]
+      ],
+      "ok": true,
+      "output": [
+        [
+          3
+        ]
+      ],
+      "receipt": [
+        {
+          "tool": "t0",
+          "input_type": "Connection",
+          "output_type": "Cursor"
+        },
+        {
+          "tool": "t2",
+          "input_type": "Cursor",
+          "output_type": "list"
+        }
+      ],
+      "matches": true
+    }
+  ],
+  "trials": [
+    {
+      "program": [
+        "t0"
+      ],
+      "training_pass": false,
+      "receipts": [
+        {
+          "query": "select name from sample order by id",
+          "expected": [
+            [
+              "alpha"
+            ],
+            [
+              "beta"
+            ],
+            [
+              "gamma"
+            ]
+          ],
+          "ok": false,
+          "error_type": "NotSerializable",
+          "receipt": [
+            {
+              "tool": "t0",
+              "input_type": "Connection",
+              "output_type": "Cursor"
+            }
+          ],
+          "matches": false
+        },
+        {
+          "query": "select name from sample where id = 99",
+          "expected": [],
+          "ok": false,
+          "error_type": "NotSerializable",
+          "receipt": [
+            {
+              "tool": "t0",
+              "input_type": "Connection",
+              "output_type": "Cursor"
+            }
+          ],
+          "matches": false
+        }
+      ]
+    },
+    {
+      "program": [
+        "t1"
+      ],
+      "training_pass": false,
+      "receipts": [
+        {
+          "query": "select name from sample order by id",
+          "expected": [
+            [
+              "alpha"
+            ],
+            [
+              "beta"
+            ],
+            [
+              "gamma"
+            ]
+          ],
+          "ok": false,
+          "error_type": "AttributeError",
+          "receipt": [],
+          "matches": false
+        },
+        {
+          "query": "select name from sample where id = 99",
+          "expected": [],
+          "ok": false,
+          "error_type": "AttributeError",
+          "receipt": [],
+          "matches": false
+        }
+      ]
+    },
+    {
+      "program": [
+        "t2"
+      ],
+      "training_pass": false,
+      "receipts": [
+        {
+          "query": "select name from sample order by id",
+          "expected": [
+            [
+              "alpha"
+            ],
+            [
+              "beta"
+            ],
+            [
+              "gamma"
+            ]
+          ],
+          "ok": false,
+          "error_type": "AttributeError",
+          "receipt": [],
+          "matches": false
+        },
+        {
+          "query": "select name from sample where id = 99",
+          "expected": [],
+          "ok": false,
+          "error_type": "AttributeError",
+          "receipt": [],
+          "matches": false
+        }
+      ]
+    },
+    {
+      "program": [
+        "t3"
+      ],
+      "training_pass": false,
+      "receipts": [
+        {
+          "query": "select name from sample order by id",
+          "expected": [
+            [
+              "alpha"
+            ],
+            [
+              "beta"
+            ],
+            [
+              "gamma"
+            ]
+          ],
+          "ok": false,
+          "error_type": "AttributeError",
+          "receipt": [],
+          "matches": false
+        },
+        {
+          "query": "select name from sample where id = 99",
+          "expected": [],
+          "ok": false,
+          "error_type": "AttributeError",
+          "receipt": [],
+          "matches": false
+        }
+      ]
+    },
+    {
+      "program": [
+        "t0",
+        "t0"
+      ],
+      "training_pass": false,
+      "receipts": [
+        {
+          "query": "select name from sample order by id",
+          "expected": [
+            [
+              "alpha"
+            ],
+            [
+              "beta"
+            ],
+            [
+              "gamma"
+            ]
+          ],
+          "ok": false,
+          "error_type": "NotSerializable",
+          "receipt": [
+            {
+              "tool": "t0",
+              "input_type": "Connection",
+              "output_type": "Cursor"
+            },
+            {
+              "tool": "t0",
+              "input_type": "Cursor",
+              "output_type": "Cursor"
+            }
+          ],
+          "matches": false
+        },
+        {
+          "query": "select name from sample where id = 99",
+          "expected": [],
+          "ok": false,
+          "error_type": "NotSerializable",
+          "receipt": [
+            {
+              "tool": "t0",
+              "input_type": "Connection",
+              "output_type": "Cursor"
+            },
+            {
+              "tool": "t0",
+              "input_type": "Cursor",
+              "output_type": "Cursor"
+            }
+          ],
+          "matches": false
+        }
+      ]
+    },
+    {
+      "program": [
+        "t0",
+        "t1"
+      ],
+      "training_pass": false,
+      "receipts": [
+        {
+          "query": "select name from sample order by id",
+          "expected": [
+            [
+              "alpha"
+            ],
+            [
+              "beta"
+            ],
+            [
+              "gamma"
+            ]
+          ],
+          "ok": true,
+          "output": [
+            "alpha"
+          ],
+          "receipt": [
+            {
+              "tool": "t0",
+              "input_type": "Connection",
+              "output_type": "Cursor"
+            },
+            {
+              "tool": "t1",
+              "input_type": "Cursor",
+              "output_type": "tuple"
+            }
+          ],
+          "matches": false
+        },
+        {
+          "query": "select name from sample where id = 99",
+          "expected": [],
+          "ok": true,
+          "output": null,
+          "receipt": [
+            {
+              "tool": "t0",
+              "input_type": "Connection",
+              "output_type": "Cursor"
+            },
+            {
+              "tool": "t1",
+              "input_type": "Cursor",
+              "output_type": "NoneType"
+            }
+          ],
+          "matches": false
+        }
+      ]
+    },
+    {
+      "program": [
+        "t0",
+        "t2"
+      ],
+      "training_pass": true,
+      "receipts": [
+        {
+          "query": "select name from sample order by id",
+          "expected": [
+            [
+              "alpha"
+            ],
+            [
+              "beta"
+            ],
+            [
+              "gamma"
+            ]
+          ],
+          "ok": true,
+          "output": [
+            [
+              "alpha"
+            ],
+            [
+              "beta"
+            ],
+            [
+              "gamma"
+            ]
+          ],
+          "receipt": [
+            {
+              "tool": "t0",
+              "input_type": "Connection",
+              "output_type": "Cursor"
+            },
+            {
+              "tool": "t2",
+              "input_type": "Cursor",
+              "output_type": "list"
+            }
+          ],
+          "matches": true
+        },
+        {
+          "query": "select name from sample where id = 99",
+          "expected": [],
+          "ok": true,
+          "output": [],
+          "receipt": [
+            {
+              "tool": "t0",
+              "input_type": "Connection",
+              "output_type": "Cursor"
+            },
+            {
+              "tool": "t2",
+              "input_type": "Cursor",
+              "output_type": "list"
+            }
+          ],
+          "matches": true
+        }
+      ]
+    }
+  ],
+  "conclusion": "Simple enumeration solves this one-to-many adaptation. Feasibility only; it supplies no advantage for a proposed relation-transfer method.",
+  "source_sha256": "60d437d72b7cacf0bf371d4053e44ad43b68b1cf07e8c338e648a288ba12775e"
+}

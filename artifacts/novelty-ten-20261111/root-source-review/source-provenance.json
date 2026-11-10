@@ -1,0 +1,33 @@
+{
+  "scope": "Retrieval metadata for the two supplemental routing sources; other root checks refer to the relevant scout sources.",
+  "sources": [
+    {
+      "url": "https://arxiv.org/html/2502.19298v1",
+      "resolved_url": "https://arxiv.org/pdf/2502.19298v1",
+      "title": "Agent-centric Information Access",
+      "content_type": "pdf",
+      "extracted_chars": 66666,
+      "content_scope": "full_text",
+      "truncated": false,
+      "ref": "REF-B2F798EFBEF6A8F2",
+      "content_hash": "22b35c3bd0a38252e2e5daed2f0249b9ecfadab0512afd37a624c160cd63e666",
+      "fetched_at": "2026-11-10T19:02:28.484832+00:00",
+      "line_count": 1198,
+      "snapshot_id": "f759823353a53dffcde5ae17488b8bb1d6746ccd764ae373a0f0c0bb0278b65b"
+    },
+    {
+      "url": "https://arxiv.org/html/2511.02200v2",
+      "resolved_url": "https://arxiv.org/pdf/2511.02200v2",
+      "title": "Optimal-Agent-Selection: State-Aware Routing Framework for Efficient Multi-Agent Collaboration",
+      "content_type": "pdf",
+      "extracted_chars": 43432,
+      "content_scope": "full_text",
+      "truncated": false,
+      "ref": "REF-FB899C146091F47F",
+      "content_hash": "c741dced5e8a41537d33a3b9c3209e2c951849f3ada98d0886f16ef2b4d21471",
+      "fetched_at": "2026-11-10T19:02:28.349214+00:00",
+      "line_count": 1202,
+      "snapshot_id": "5172a4f8a26300a691bc5337bea1db855a964dff50275171adf90035d2f3669b"
+    }
+  ]
+}

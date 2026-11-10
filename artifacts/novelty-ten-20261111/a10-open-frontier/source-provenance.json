@@ -1,0 +1,103 @@
+{
+  "scope": "Retrieval metadata only. Actual reviewed sections, partial sources and challenge pages are classified in sources.md; full_text is a tool flag, not a reading claim.",
+  "sources": [
+    {
+      "url": "https://arxiv.org/pdf/2602.01869",
+      "resolved_url": "https://arxiv.org/pdf/2602.01869",
+      "title": "Skill-Pro: Learning Reusable Skills from Experience via Non-Parametric PPO for LLM Agents",
+      "content_type": "pdf",
+      "extracted_chars": 85977,
+      "content_scope": "full_text",
+      "truncated": false,
+      "ref": "REF-04479C407549929B",
+      "content_hash": "39ff37deab76ab83caec2ee2bec4338f3f08a4929c3976453b3eeb87fd8dc253",
+      "fetched_at": "2026-11-10T18:59:03.336394+00:00",
+      "line_count": 2044,
+      "snapshot_id": "519b2729a0fee0e8c0a0f460061af4341b48419824e35f9df9dfb51b4d82a74e"
+    },
+    {
+      "url": "https://arxiv.org/html/2505.17716v1",
+      "resolved_url": "https://arxiv.org/pdf/2505.17716v1",
+      "title": "",
+      "content_type": "pdf",
+      "extracted_chars": 89454,
+      "content_scope": "full_text",
+      "truncated": false,
+      "ref": "REF-4E60C8DB6B5ABA67",
+      "content_hash": "528c1375f88eceb07722e5cbabe7451f4b0e7f8497377b5e946e60cb53f01e40",
+      "fetched_at": "2026-11-10T18:58:48.732942+00:00",
+      "line_count": 1498,
+      "snapshot_id": "4717f3370dc8b83d5bd1d199394705db2332b1b7e7251c4520e15f62b353cd41"
+    },
+    {
+      "url": "https://openreview.net/pdf?id=fzQdKAKL9B",
+      "resolved_url": "https://openreview.net/challenge?redirect=%2Fpdf%3Fid%3DfzQdKAKL9B",
+      "title": "Verifying your browser | OpenReview",
+      "content_type": "html",
+      "extracted_chars": 270,
+      "content_scope": "full_text",
+      "truncated": false,
+      "ref": "REF-9D205540913D8712",
+      "content_hash": "ab9e10016a26cc5850ff35211e82d041b128bd74c8262fc0a4e4ad8f327e4649",
+      "fetched_at": "2026-11-10T19:01:07.075598+00:00",
+      "line_count": 7,
+      "snapshot_id": "6db1a67af8b893b2c2533163110071f1dcf1308e6b5ec635e5766b603ececbe6"
+    },
+    {
+      "url": "https://arxiv.org/abs/2508.06433v4",
+      "resolved_url": "https://arxiv.org/pdf/2508.06433v4",
+      "title": "Memp: Exploring Agent Procedural Memory",
+      "content_type": "pdf",
+      "extracted_chars": 48905,
+      "content_scope": "full_text",
+      "truncated": false,
+      "ref": "REF-B1A180D6E7199EE4",
+      "content_hash": "c8bbe9e4b1006769a95857ac70b9c5e3ecae5467e1bee3f3c045752f17126f48",
+      "fetched_at": "2026-11-10T18:58:59.627186+00:00",
+      "line_count": 1410,
+      "snapshot_id": "daa352a6366d28737e062f38c09ede9098d2e67ee30669c43f8fcc194f659b7f"
+    },
+    {
+      "url": "https://doi.org/10.48550/arxiv.2605.24117",
+      "resolved_url": "https://api.openalex.org/works/https%3A%2F%2Fdoi.org%2F10.48550%2Farxiv.2605.24117?select=id%2Cdisplay_name%2Cdoi%2Cabstract_inverted_index",
+      "title": "SkillEvolBench: Benchmarking the Evolution from Episodic Experience to Procedural Skills",
+      "content_type": "openalex_abstract",
+      "extracted_chars": 1816,
+      "content_scope": "abstract",
+      "truncated": false,
+      "ref": "REF-B640D60C6006E096",
+      "content_hash": "b0c7f5f99fcb7d4bcc34fe1cac5a2efe47ceb06f83f971e6228ce6bf74fd2da5",
+      "fetched_at": "2026-11-10T18:58:30.580987+00:00",
+      "line_count": 1,
+      "snapshot_id": "d639c02144e3b1c2572249021418a3723eacda1fd0f5f454f853431b8e240b10"
+    },
+    {
+      "url": "https://arxiv.org/html/2605.24117v1",
+      "resolved_url": "https://arxiv.org/pdf/2605.24117v1",
+      "title": "SkillEvolBench: Benchmarking the Evolution from Episodic Experience to Procedural Skills",
+      "content_type": "pdf",
+      "extracted_chars": 153268,
+      "content_scope": "full_text",
+      "truncated": false,
+      "ref": "REF-B91DE51891ABCC24",
+      "content_hash": "00f67f9192169c99ac7b3099dabf5c4103c5d34bf50563241b7c30d24372a84c",
+      "fetched_at": "2026-11-10T18:59:15.331747+00:00",
+      "line_count": 5263,
+      "snapshot_id": "ef0d98fa8633e7876bf3d82bd2327b620b78f8324968dae5819261498c05cefe"
+    },
+    {
+      "url": "https://api.openreview.net/pdf?id=fzQdKAKL9B",
+      "resolved_url": "https://openreview.net/challenge?redirect=%2Fpdf%3Fid%3DfzQdKAKL9B",
+      "title": "Verifying your browser | OpenReview",
+      "content_type": "html",
+      "extracted_chars": 270,
+      "content_scope": "full_text",
+      "truncated": false,
+      "ref": "REF-F9AE74C4E22FFEF7",
+      "content_hash": "ab9e10016a26cc5850ff35211e82d041b128bd74c8262fc0a4e4ad8f327e4649",
+      "fetched_at": "2026-11-10T19:02:49.766911+00:00",
+      "line_count": 7,
+      "snapshot_id": "104923b9ad8d48b3eb1f26befeec1ff90403ae95d76d8823fb3d189df1419c3d"
+    }
+  ]
+}

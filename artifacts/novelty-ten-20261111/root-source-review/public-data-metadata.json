@@ -1,0 +1,69 @@
+{
+  "scope": "Official table structure and first three row identities only; no claim about other channels or uninspected values.",
+  "endpoint": "https://datasets-server.huggingface.co/rows?dataset=Dorothydu%2FInfoMosaic_Bench&config=default&split=test&offset=0&length=3",
+  "resolved_url": "https://datasets-server.huggingface.co/rows?dataset=Dorothydu%2FInfoMosaic_Bench&config=default&split=test&offset=0&length=3",
+  "fetched_at": "2026-11-10T19:30:38.709041+00:00",
+  "response_sha256": "e8ee3ad4f7a3f60ef5c063c46e5edf6e7dcb457d341efbf031daa8a483896bbb",
+  "num_rows_total": 621,
+  "partial": false,
+  "features": [
+    {
+      "feature_idx": 0,
+      "name": "query",
+      "type": {
+        "dtype": "string",
+        "_type": "Value"
+      }
+    },
+    {
+      "feature_idx": 1,
+      "name": "domain",
+      "type": {
+        "dtype": "string",
+        "_type": "Value"
+      }
+    },
+    {
+      "feature_idx": 2,
+      "name": "id",
+      "type": {
+        "dtype": "int64",
+        "_type": "Value"
+      }
+    },
+    {
+      "feature_idx": 3,
+      "name": "label",
+      "type": {
+        "dtype": "string",
+        "_type": "Value"
+      }
+    }
+  ],
+  "inspected_row_ids": [
+    0,
+    1,
+    2
+  ],
+  "row_keys": [
+    [
+      "query",
+      "domain",
+      "id",
+      "label"
+    ],
+    [
+      "query",
+      "domain",
+      "id",
+      "label"
+    ],
+    [
+      "query",
+      "domain",
+      "id",
+      "label"
+    ]
+  ],
+  "structured_trace_columns_present": false
+}

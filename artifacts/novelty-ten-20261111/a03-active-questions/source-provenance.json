@@ -1,0 +1,75 @@
+{
+  "scope": "Retrieval metadata only. Actual reviewed sections, partial sources and challenge pages are classified in sources.md; full_text is a tool flag, not a reading claim.",
+  "sources": [
+    {
+      "url": "https://arxiv.org/abs/2610.12651v1",
+      "resolved_url": "https://arxiv.org/pdf/2610.12651v1",
+      "title": "SynAct: Synergistic Active Feedback Learning for LLM Agents",
+      "content_type": "pdf",
+      "extracted_chars": 123385,
+      "content_scope": "full_text",
+      "truncated": false,
+      "ref": "REF-3C5C38BBCAF74699",
+      "content_hash": "b360713edf406ccaa61ee4df87a70017dbae42329fdd878a479ab0383721361d",
+      "fetched_at": "2026-11-10T18:44:52.142135+00:00",
+      "line_count": 2816,
+      "snapshot_id": "141f207bf07b978705f9e1244168207b5d458044a9b61e68ea9a1a937ae42f06"
+    },
+    {
+      "url": "https://arxiv.org/abs/2603.26233v3",
+      "resolved_url": "https://arxiv.org/pdf/2603.26233v3",
+      "title": "Ask or Assume? Uncertainty-Aware Clarification-Seeking in Coding Agents",
+      "content_type": "pdf",
+      "extracted_chars": 70054,
+      "content_scope": "full_text",
+      "truncated": false,
+      "ref": "REF-5BD7B71F6DF1BD57",
+      "content_hash": "eeb3f4be5142df3bc7d130b19d2fa90c24891cb8b7ede0c7d1e5d798fadd3e0e",
+      "fetched_at": "2026-11-10T18:44:27.489369+00:00",
+      "line_count": 1672,
+      "snapshot_id": "bc4a5d51c8cb5a38d7ebf0993a3081c83082e9beaf7cccc57bbe442bc5293f02"
+    },
+    {
+      "url": "https://arxiv.org/abs/2610.24411v1",
+      "resolved_url": "https://arxiv.org/pdf/2610.24411v1",
+      "title": "Ask Less, Ask Better: Allocating User Attention in Proactive LLM Agents with Interruption Budgets",
+      "content_type": "pdf",
+      "extracted_chars": 164635,
+      "content_scope": "full_text",
+      "truncated": false,
+      "ref": "REF-6E9AC89DDF01F820",
+      "content_hash": "636aa2a6867ee026d162231f433de1316de38326ebee96a2e09175f941dbd233",
+      "fetched_at": "2026-11-10T18:44:24.115683+00:00",
+      "line_count": 5226,
+      "snapshot_id": "339c3f8eec53b800a992691077a7cafd38991b2d6279f6734a04681616dfcf3d"
+    },
+    {
+      "url": "https://arxiv.org/html/2511.08798v2",
+      "resolved_url": "https://arxiv.org/pdf/2511.08798v2",
+      "title": "Structured Uncertainty guided Clarification for LLM Agents",
+      "content_type": "pdf",
+      "extracted_chars": 94181,
+      "content_scope": "full_text",
+      "truncated": false,
+      "ref": "REF-7C521686A422C65C",
+      "content_hash": "d79472b530e3cb15aafef4d7681326513e7ea34df3b37b4dbc5a337071cbedca",
+      "fetched_at": "2026-11-10T18:46:15.853330+00:00",
+      "line_count": 3995,
+      "snapshot_id": "19916cfc81e3f1f8157169a97d80324d7b5e672783dc45bd625e98e90a86c98f"
+    },
+    {
+      "url": "https://arxiv.org/html/2606.03135",
+      "resolved_url": "https://arxiv.org/pdf/2606.03135",
+      "title": "Uncertainty-Aware Clarification in LLM Agents with Information Gain",
+      "content_type": "pdf",
+      "extracted_chars": 74740,
+      "content_scope": "full_text",
+      "truncated": false,
+      "ref": "REF-8DC37DBF4B6CCDDD",
+      "content_hash": "94a3e8357bde722021013503db22910ec3c39a254d43b1d3ba3613db55d40783",
+      "fetched_at": "2026-11-10T18:48:36.942903+00:00",
+      "line_count": 1650,
+      "snapshot_id": "a9f6a43fc73f5dba60453700ee9ae953d1e01f521c11773eb502cd80dea7a29f"
+    }
+  ]
+}

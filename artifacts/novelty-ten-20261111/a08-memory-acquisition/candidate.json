@@ -1,0 +1,128 @@
+{
+  "id": "A08",
+  "area": "budgeted acquisition of new procedural experience under heterogeneous source replay quality",
+  "candidate": "Use reached-frontier exposure and shared failed prerequisite edges to allocate one bounded local reacquisition/alternative-source attempt before further downstream experience collection",
+  "decision": "low; conditional keep for a natural-failure audit only; not established novelty and not ready as main contribution",
+  "natural_failure_evidence": {
+    "established": [
+      {
+        "source": "SCOPE Appendix I p24",
+        "claim": "Dynamic webpage context may make previously acquired skills inapplicable."
+      },
+      {
+        "source": "SCALAR 4.3, B.3.1-B.3.2",
+        "claim": "Prerequisite execution can starve target-skill exposure; graduation-threshold tradeoff depends on bottleneck, and native checkpointing has explicit constraints."
+      }
+    ],
+    "egab_observation": "unavailable: no verified natural shared-prefix acquisition failure in this lane",
+    "inference": "Scheduled target attempts can fail before target exposure, and a failed shared prerequisite can block multiple acquisition gaps."
+  },
+  "mechanism": {
+    "status": "untested proposal",
+    "steps": [
+      "Record attempted target, actual frontier reach, first failed prefix edge, source route, and complete tool/token cost.",
+      "Count target exposure only when its initial state is reached and target action attempted.",
+      "Identify one prerequisite edge that actually blocked at least two distinct targets with unmet frozen exposure quotas.",
+      "Prioritize bounded local reacquisition/alternative-source execution using shared unmet descendant quotas and observed replay cost.",
+      "Admit only actually executed successful new transitions; after one capped failed repair defer route and resume best available route."
+    ]
+  },
+  "nearest_work": [
+    {
+      "title": "SCOPE",
+      "url": "https://arxiv.org/abs/2611.03116v1",
+      "locator": "3.1-3.3; Appendix I; Table7",
+      "overlap": "failure-directed skill acquisition, skill graph, frontier restoration, visitation counts, robust skill replay",
+      "difference_status": "possible shared-prefix repair versus expansion allocation under failed replay; unverified novelty"
+    },
+    {
+      "title": "SCALAR",
+      "url": "https://arxiv.org/html/2603.09036v1",
+      "locator": "4.3; B.3.1-B.3.2",
+      "overlap": "actual target exposure, prerequisite training, graduation threshold, native frontier checkpointing and bottleneck tradeoff",
+      "difference_status": "large overlap; residual is multi-source/no-native-snapshot joint acquisition scheduling, not reliability threshold"
+    },
+    {
+      "title": "SKILL.nb",
+      "url": "https://arxiv.org/abs/2606.08049v1",
+      "locator": "3.2-3.4",
+      "overlap": "evidence counts, group-calibrated thresholds, gated repair, fallback, demotion and retirement",
+      "difference_status": "lifecycle objective broad enough to encompass tradeoff; concrete new acquisition rule not verified against all implementation"
+    },
+    {
+      "title": "CAMA",
+      "url": "https://arxiv.org/abs/2608.19701v1",
+      "locator": "Active Independent-Evidence Recovery; Eq8-9",
+      "overlap": "source reliability and correlated memories; budgeted Expand/Trace/Stop",
+      "difference_status": "already covers initial independent-source recovery idea; read actions operate on existing memory store"
+    },
+    {
+      "title": "MemSkill",
+      "url": "https://arxiv.org/pdf/2602.02474",
+      "locator": "3.4-3.5; actual PDF v3 dated2026-11-06",
+      "overlap": "representative clustered hard cases, repeated failure priority, skill redesign and rollback",
+      "difference_status": "memory-operation redesign differs from new environment trajectory collection; generic failure priority not novel"
+    },
+    {
+      "title": "SEAgent",
+      "url": "https://arxiv.org/pdf/2508.04700",
+      "locator": "3.1 and limitations; actualPDFv2",
+      "overlap": "self-evolving experience curriculum with guidebook and state judge",
+      "difference_status": "adaptive curriculum already covered; not a central comparison for residual mechanism"
+    }
+  ],
+  "novelty_delta": {
+    "proposal": "Explicitly schedule capped shared-prerequisite reacquisition versus downstream collection, using actual reached exposure and multiple blocked target quotas under complete cost accounting.",
+    "not_claimed": [
+      "first reliability threshold",
+      "first failure-driven acquisition",
+      "first frontier exposure accounting",
+      "first explore/repair tradeoff",
+      "generic source reliability",
+      "generic VoI"
+    ],
+    "status": "unestablished; classical curriculum/Go-Explore/cascading feedback nearest-work audit incomplete"
+  },
+  "prediction": "In natural shared-blocker groups only, save repeated failed-prefix cost and complete additional unseen targets versus reached-count quotas plus fixed repair under equal total tool and auxiliary model cost.",
+  "simplest_baseline": {
+    "critical": "Fixed three source replays, defer after two failures, choose cheapest reliable route, fill quotas by actual reached-frontier counts.",
+    "others": [
+      "SCOPE-style progress+visitation+failure guidance",
+      "SCALAR-style graduation threshold and continuing prerequisite practice",
+      "Uniform acquisition with equal complete budget"
+    ],
+    "why_it_may_win": "The counting correction and fixed replay/repair may explain all benefit without a shared-dependency scheduler."
+  },
+  "minimal_experiment": {
+    "stage0": "Audit4-8 executed workflows, at most3 native resets each; require2 naturally observed shared blocker groups affecting at least2 distinct unknown targets each. Stop if absent.",
+    "stage1": "Freeze8 acquisition groups; pair4 arms(B1,B2,B3,proposal),2fixedseeds, same100 native-action cap plus auxiliary-token cap, then frozen-bank held-out completion. This is drop/keep screening, not confirmation.",
+    "stop_rules": [
+      "No natural shared blockers: drop.",
+      "No advantage over critical simple baseline: drop method claim.",
+      "Extra success erased by full cost or repair unlocks fewer than2targets: stop.",
+      "Only synthetic-noise wins: retain engineering diagnosis only."
+    ],
+    "not_executed": true
+  },
+  "feasibility": {
+    "available": "EGAB has source-bound executed traces, host conditions and operation-memory interface.",
+    "cpu_probe": "Not run: arbitrary repair-learning curves in a toy would encode the desired effect and cannot establish natural failure.",
+    "resource_scope": "No model/GPU/paidAPI/container changes in this lane. Future runtime/cost requires central scheduling after stage0."
+  },
+  "blockers": [
+    "No verified natural shared-prefix acquisition failure in EGAB",
+    "Replayable development harness and alternative-source routes unverified",
+    "Automatic frontier/dependency extraction not established",
+    "No acquisition-effect data",
+    "Prior-art boundary versus Go-Explore/curriculum/cascading feedback incomplete"
+  ],
+  "evidence_status": {
+    "primary_method_bodies_read": 6,
+    "external_effects_reproduced": false,
+    "new_egab_effects_measured": false,
+    "proposal_tested": false,
+    "prior_art_exclusion_complete": false,
+    "first_angle": "rejected after CAMA/SCOPE overlap",
+    "substantive_pivot": "shared prefix reacquisition versus expansion; heavily constrained by SCALAR/SKILL.nb"
+  }
+}

@@ -1,0 +1,18 @@
+# Same-task 14B replication: frozen launch records
+
+Protocol and plans were frozen at 2026-11-10 16:00:21 UTC (2026-11-11 00:00:21 Asia/Shanghai), before any 14B model call. The directory date follows the preparation and UTC campaign identity. This initial archive records launch preparation; it contains no 14B performance result.
+
+The [protocol](../../paper/notice-position-replication-protocol.md) specifies the same 36 previously evaluated tasks, six existing valid_seen families and three arms. Actor and helper both use Qwen2.5-14B-Instruct at revision `cf98f3b3bbb457ad9e2bb7baf9a0125b6b88caa8`. Controller, notices, schedule, seed, demonstrations and episode budgets match the [7B reference](../notice-position-control-20261110/README.md). This is a same-task, same-family replication; the two models do not create 72 independent tasks.
+
+| Stage | Frozen records | Role |
+| --- | --- | --- |
+| Nine-episode smoke | [Plan](alfworld-notice-replication-14b-20261110-v1-smoke/plan.json), [lock](alfworld-notice-replication-14b-20261110-v1-smoke/protocol-lock.json), [preflight](alfworld-notice-replication-14b-20261110-v1-smoke/preflight.json) | Function and integrity gate; success rate does not select the next stage |
+| Planned 108-episode replication | [Plan](alfworld-notice-replication-14b-20261110-v1/plan.json), [lock](alfworld-notice-replication-14b-20261110-v1/protocol-lock.json), [analysis identity](alfworld-notice-replication-14b-20261110-v1/replication-lock.json), [36-reset preflight](alfworld-notice-replication-14b-20261110-v1/preflight.json) | Starts from the beginning after the smoke integrity gate; complete 108 required for primary analysis |
+
+[Fresh full-file verification](preparation/model-verification.json) checked all 18 model files, including eight weight shards, against the pinned official metadata. [The runtime probe](preparation/runtime-probe-validated.json) checked the fixed image, one visible GPU UUID, CUDA computation and 8 GiB scratch. The runtime changes NVIDIA_VISIBLE_DEVICES to `void` after device injection; the first probe's overly strict environment-string assertion and the subsequent actual-device diagnostic are both retained. Both CUDA and nvidia-smi show only the requested GPU. Another workload shares its compute; elapsed-time efficiency is descriptive.
+
+[Offline integration](preparation/offline-integration-check.json) exercised the entire frozen base analyzer and replication wrapper using reused 7B receipts with a prospective-plan fixture. It made zero model calls and is software verification, not 14B evidence. Its fixture outputs and duplicated receipts are excluded from this archive.
+
+The [controller](preparation/campaign_controller.py) runs smoke, then the complete replication and offline analysis once. It stops on infrastructure failures and retains attempt accounting, without resuming, stitching or selecting successful cells. Stages have separate costs and identities. The operational bounds are 2,700 and 10,800 seconds; per-episode limits remain unchanged.
+
+Local paths and commands in frozen records identify the original execution. Model weights, datasets, installed runtime, and the original asset mounts are not bundled. Source, configuration and protocol retain their original bytes. Runtime shell commands, the machine-specific preparation helper and model-path text use reversible original-text JSON records; encode original_text as UTF-8 to restore the original named file before reusing a launcher. The [manifest](manifest.json) records the published files and hashes; this initial freeze is not a fresh model result or a complete execution archive.

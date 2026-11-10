@@ -18,10 +18,12 @@ while front-minus-absent does not establish a collaboration gain (p = 1).
 The complete replacement campaign and the earlier infrastructure interruption
 are separately archived; neither is pooled with the historical studies.
 
-The [14B same-task replication preparation](../artifacts/notice-position-replication-preparation-20261110/README.md)
-contains a draft offline analyzer and a cached-model feasibility check. No 14B
-campaign has run and its protocol is not frozen. Its synthetic software tests
-provide no new evidence for model generalization or collaboration benefit.
+The 14B same-task replication now has a [frozen protocol](notice-position-replication-protocol.md)
+and [launch archive](../artifacts/notice-position-replication-20261110/README.md),
+including fresh full-weight checks and matching 36-environment preflight.
+The launch freeze precedes model calls and reports no 14B performance result.
+The [earlier preparation](../artifacts/notice-position-replication-preparation-20261110/README.md)
+and synthetic software tests provide no model-generalization or collaboration-benefit evidence.
 
 Research question (revised 2026-10-21, after the confirmatory test): **does
 source-derived procedural experience improve a failing host's correctness?**

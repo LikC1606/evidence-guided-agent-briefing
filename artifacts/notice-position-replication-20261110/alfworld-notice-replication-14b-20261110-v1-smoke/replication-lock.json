@@ -1,0 +1,7 @@
+{
+  "reference_campaign": "alfworld-notice-control-20261110-v3",
+  "reference_plan_sha256": "065fcdc2192dc28d8ee71e27c73e63c09c7ebffe144f3c7e8e4eabc745db01f7",
+  "reference_result_sha256": "6cd1f21d51de6bd92228cc38b1630bf32cac0870055fc30127cfcabad06929c4",
+  "base_analyzer_sha256": "b268807e3c605f347937aad7875b81cf4ef1acfbf20fb816d5a2c16d8815e2b7",
+  "replication_analyzer_sha256": "f7e13947a0dc38cb05b7c558b5028ddc145e346458f6a0938980a844375baa6a"
+}

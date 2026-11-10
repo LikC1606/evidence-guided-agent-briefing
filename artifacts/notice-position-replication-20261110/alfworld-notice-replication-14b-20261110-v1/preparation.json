@@ -1,0 +1,13 @@
+{
+  "prepared_at_utc": "2026-11-10T15:54:54.350568+00:00",
+  "model_verification_sha256": "fb5ae974b81a8f9233a6847c9c6ec7806c3b8b5c377eff0be3e61f82ab0bd304",
+  "plan_sha256": "0e3106844df3277f20114c96262c4ce7d3daa204fae8a507dde425ddd5283980",
+  "same_settings_as_reference": true,
+  "model_calls": 0,
+  "campaign_wall_seconds": 10800,
+  "gpu_uuid": "GPU-33381ed8-c897-351a-705f-998bd78f3cab",
+  "image": "vllm/vllm-openai@sha256:fc56161ee42a011aeee78b65d0a81b6683c7d04402fd40503d14d4d6c98f07cb",
+  "runtime_launcher_sha256": "f8251138e60d88042dfebe2181b6d399b689145d6504b00807e5244e6c1ab7a3",
+  "reference_plan_sha256": "065fcdc2192dc28d8ee71e27c73e63c09c7ebffe144f3c7e8e4eabc745db01f7",
+  "reference_result_sha256": "6cd1f21d51de6bd92228cc38b1630bf32cac0870055fc30127cfcabad06929c4"
+}

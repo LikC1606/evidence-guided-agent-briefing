@@ -20,7 +20,7 @@
 
 ## 复现准备
 
-[Qwen2.5-14B同任务复现](../artifacts/notice-position-replication-preparation-20261110/README.md)仅完成缓存可行性核查和离线分析草稿。收尾补齐了两份计划的控制器、任务顺序、预算及非模型输入一致性检查，以及合成数据的软件测试；没有运行14B模型、冻结正式协议或产生新成绩。后续若执行，将复用原36任务，不能增加独立任务数或作为跨模型家族泛化证据。
+[Qwen2.5-14B同任务复现](../paper/notice-position-replication-protocol.md)于北京时间2026-11-11进入启动流程。[模型调用前归档](../artifacts/notice-position-replication-20261110/README.md)保留固定版本全18文件核验、36次零模型复位、单GPU动态检查和冻结协议/配置。9集smoke仅门控功能和完整性，通过后从头运行108集；启动记录不提供新模型成绩。复用原36任务，不增加独立任务数，也不作为跨模型家族泛化证据。[先前收尾准备](../artifacts/notice-position-replication-preparation-20261110/README.md)作为历史过程保留。
 
 ## 仓库内证据
 

@@ -1,0 +1,27 @@
+{
+  "started_at_utc": "2026-11-10T15:58:44.100728+00:00",
+  "completed_at_utc": "2026-11-10T15:58:44.957181+00:00",
+  "fixture_kind": "reused_7b_receipts_with_prospective_plan_not_14b_evidence",
+  "model_calls": 0,
+  "command": [
+    "/usr/bin/python3",
+    "-I",
+    "-B",
+    "/home/lzh/workspace/outputs/research/egab-core-research-20261016/notice-replication-14b-20261110-preparation/offline-integration-7b-receipt-fixture/notice_position_replication.py",
+    "--campaign",
+    "/home/lzh/workspace/outputs/research/egab-core-research-20261016/notice-replication-14b-20261110-preparation/offline-integration-7b-receipt-fixture",
+    "--reference-campaign",
+    "/home/lzh/workspace/projects/agents/research/egab/artifacts/notice-position-control-20261110/alfworld-notice-control-20261110-v3",
+    "--out",
+    "/home/lzh/workspace/outputs/research/egab-core-research-20261016/notice-replication-14b-20261110-preparation/offline-integration-7b-receipt-fixture/derived"
+  ],
+  "returncode": 0,
+  "stdout": "{\"status\": \"verified\", \"episodes\": 108, \"primary\": {\"treatment\": \"notice_front\", \"control\": \"notice_tail\", \"tasks\": 36, \"wins\": 23, \"losses\": 0, \"ties\": 13, \"success_difference\": 0.6388888888888888, \"exact_mcnemar_p\": 2.384185791015625e-07, \"stratified_bootstrap_95_percentile_interval\": [0.5, 0.7777777777777778], \"bootstrap_samples\": 20000, \"bootstrap_seed\": 20261110}, \"secondary_difference\": 0}\n",
+  "stderr": "",
+  "status": "passed",
+  "episodes_exercised": 108,
+  "reference_primary_reproduced": true,
+  "synthetic_cross_model_difference": 0,
+  "base_analyzer_sha256": "b268807e3c605f347937aad7875b81cf4ef1acfbf20fb816d5a2c16d8815e2b7",
+  "replication_analyzer_sha256": "f7e13947a0dc38cb05b7c558b5028ddc145e346458f6a0938980a844375baa6a"
+}

@@ -15,6 +15,17 @@ intervention in that fixed setup. Front versus no notice is 23/36 versus 22/36
 (secondary p = 1), so collaboration benefit remains unestablished. The new
 study is separate from the historical counts and exploratory analyses below.
 
+**Same-task replication, completed 2026-11-11:** the
+[14B follow-up](results/notice-position-replication-14b-20261111.md) retains the
+same controller, tasks, schedule and budgets, replacing both actor and helper
+with the pinned Qwen2.5-14B model. Absent/front/tail succeeded on 21/36,
+22/36 and 2/36; front minus tail is +55.56 points, exact p =
+1.0967254638671875e-5, 95% task interval [38.89, 72.22] points. This reproduces
+the direction on the same tasks within the Qwen2.5 family. Front minus absent
+remains p = 1 and five front episodes never acted. The two models do not
+provide 72 independent tasks or establish a safe, useful collaboration method.
+Historical claims and limitations below still refer to their original campaigns.
+
 ## Abstract
 
 Nine design revisions compared optional-tool notices at different positions in

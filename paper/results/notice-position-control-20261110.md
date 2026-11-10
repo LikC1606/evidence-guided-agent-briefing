@@ -13,6 +13,13 @@ Thus the placement effect is supported in this setup; a collaboration benefit
 beyond the no-notice control is not established. Non-significance does not show
 equivalence. The earlier ScienceWorld negative decisions remain unchanged.
 
+**Follow-up completed 2026-11-11:** the same 36 tasks and controller settings
+were [replicated with Qwen2.5-14B](notice-position-replication-14b-20261111.md),
+with absent/front/tail success 21/36, 22/36 and 2/36. The front-minus-tail
+effect reproduced (+55.56 points, exact p = 1.0967254638671875e-5).
+This follow-up is reported separately; it does not create more independent
+tasks, overturn the no-collaboration-benefit interpretation, or prove safety.
+
 ## Design and evidence boundary
 
 The [protocol](../notice-position-control-protocol.md), target pool, model,
@@ -132,11 +139,10 @@ Avoiding the tail failure is also not evidence of net improvement over the
 no-notice control.
 
 The next contribution should separate an interface's ability to preserve
-action execution from useful advice content. A prospective follow-up should
-test the placement result on another model and with a length-matched neutral
-notice, then compare source-derived advice against a matched neutral-advice
-control under the same working interface and computation budget. Those are
-unperformed tests, not claims supported by this result.
+action execution from useful advice content. The subsequent 14B same-task
+replication is now complete, as linked above. A length-matched neutral notice,
+other model families and source-derived versus matched neutral advice under
+the same interface and computation budget remain unperformed tests.
 
 ## Evidence and offline reproduction
 

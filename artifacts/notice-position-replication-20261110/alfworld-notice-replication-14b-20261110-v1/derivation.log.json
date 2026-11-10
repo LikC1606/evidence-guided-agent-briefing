@@ -1,0 +1,6 @@
+{
+  "representation": "original_utf8_text",
+  "original_sha256": "346d48ee41706feb76972e3cfcd8ca6c6eb208a13a4703a3b94b507e8e5012e4",
+  "original_bytes": 434,
+  "original_text": "{\"status\": \"verified\", \"episodes\": 108, \"primary\": {\"treatment\": \"notice_front\", \"control\": \"notice_tail\", \"tasks\": 36, \"wins\": 21, \"losses\": 1, \"ties\": 14, \"success_difference\": 0.5555555555555556, \"exact_mcnemar_p\": 1.0967254638671875e-05, \"stratified_bootstrap_95_percentile_interval\": [0.3888888888888889, 0.7222222222222222], \"bootstrap_samples\": 20000, \"bootstrap_seed\": 20261110}, \"secondary_difference\": -0.08333333333333333}\n"
+}

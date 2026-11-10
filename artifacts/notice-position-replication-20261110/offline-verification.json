@@ -1,0 +1,60 @@
+{
+  "started_at_utc": "2026-11-10T17:30:12.788422+00:00",
+  "completed_at_utc": "2026-11-10T17:30:14.280117+00:00",
+  "image": "python@sha256:9534e5a8e315485d4061ed659af0fd78a284c015f9b73661b41d6bab25604534",
+  "network": "none",
+  "archived_inputs_read_only": true,
+  "original_pilot_model_or_dataset_mounted": false,
+  "command": [
+    "/usr/bin/docker",
+    "run",
+    "--rm",
+    "--pull=never",
+    "--network",
+    "none",
+    "--read-only",
+    "--cap-drop",
+    "ALL",
+    "--security-opt",
+    "no-new-privileges",
+    "--user",
+    "1001:1001",
+    "--tmpfs",
+    "/tmp:rw,nosuid,nodev,noexec,size=512m",
+    "-v",
+    "/home/lzh/workspace/projects/agents/research/egab/artifacts/notice-position-replication-20261110/alfworld-notice-replication-14b-20261110-v1:/evidence/alfworld-notice-replication-14b-20261110-v1:ro",
+    "-v",
+    "/home/lzh/workspace/projects/agents/research/egab/artifacts/notice-position-control-20261110/alfworld-notice-control-20261110-v3:/reference/alfworld-notice-control-20261110-v3:ro",
+    "-v",
+    "/tmp/egab-14b-offline-recompute-7iqn0279:/recomputed:rw",
+    "python@sha256:9534e5a8e315485d4061ed659af0fd78a284c015f9b73661b41d6bab25604534",
+    "python",
+    "-I",
+    "-B",
+    "/evidence/alfworld-notice-replication-14b-20261110-v1/notice_position_replication.py",
+    "--campaign",
+    "/evidence/alfworld-notice-replication-14b-20261110-v1",
+    "--reference-campaign",
+    "/reference/alfworld-notice-control-20261110-v3",
+    "--out",
+    "/recomputed/derived"
+  ],
+  "returncode": 0,
+  "stdout": "{\"status\": \"verified\", \"episodes\": 108, \"primary\": {\"treatment\": \"notice_front\", \"control\": \"notice_tail\", \"tasks\": 36, \"wins\": 21, \"losses\": 1, \"ties\": 14, \"success_difference\": 0.5555555555555556, \"exact_mcnemar_p\": 1.0967254638671875e-05, \"stratified_bootstrap_95_percentile_interval\": [0.3888888888888889, 0.7222222222222222], \"bootstrap_samples\": 20000, \"bootstrap_seed\": 20261110}, \"secondary_difference\": -0.08333333333333333}\n",
+  "stderr": "",
+  "files": [
+    {
+      "name": "result.json",
+      "bytes": 55548,
+      "sha256": "bed3e379b6ed6117de5ee7f5c81ff64ad41d356bd29104e9be0051557821e8f1",
+      "byte_identical": true
+    },
+    {
+      "name": "result.md",
+      "bytes": 3228,
+      "sha256": "417ea7749903660d7733e4d2b262ff9a8515e86c189c0fa257463f557332ea9f",
+      "byte_identical": true
+    }
+  ],
+  "status": "passed"
+}

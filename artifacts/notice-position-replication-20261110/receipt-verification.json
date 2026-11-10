@@ -1,0 +1,75 @@
+{
+  "status": "verified",
+  "checked_at_utc": "2026-11-10T17:37:35.523968+00:00",
+  "method": "Separate standard-library receipt traversal, native success reconstruction, exact combinatorial paired tests, and joint-task family-stratified bootstrap; no frozen analyzer imported",
+  "episodes": 108,
+  "infrastructure_errors": 0,
+  "frozen_settings_match_reference": true,
+  "metrics": {
+    "notice_absent": {
+      "episodes": 36,
+      "successes": 21,
+      "zero_steps": 0,
+      "native_steps": 575
+    },
+    "notice_front": {
+      "episodes": 36,
+      "successes": 22,
+      "zero_steps": 5,
+      "native_steps": 391
+    },
+    "notice_tail": {
+      "episodes": 36,
+      "successes": 2,
+      "zero_steps": 34,
+      "native_steps": 16
+    }
+  },
+  "costs": {
+    "notice_absent": {
+      "model_calls": 761,
+      "actor_calls": 733,
+      "egab_calls": 28,
+      "prompt_tokens": 1617795,
+      "generated_tokens": 12427,
+      "seconds": 964.9416862227954
+    },
+    "notice_front": {
+      "model_calls": 770,
+      "actor_calls": 714,
+      "egab_calls": 56,
+      "prompt_tokens": 1804505,
+      "generated_tokens": 16586,
+      "seconds": 1201.1764332884923
+    },
+    "notice_tail": {
+      "model_calls": 1164,
+      "actor_calls": 1016,
+      "egab_calls": 148,
+      "prompt_tokens": 3034655,
+      "generated_tokens": 23094,
+      "seconds": 1741.3854441926815
+    }
+  },
+  "primary": {
+    "wins": 21,
+    "losses": 1,
+    "ties": 14,
+    "success_difference": 0.5555555555555556,
+    "exact_mcnemar_p": 1.0967254638671875e-05
+  },
+  "front_minus_absent": {
+    "wins": 3,
+    "losses": 2,
+    "ties": 31,
+    "success_difference": 0.027777777777777776,
+    "exact_mcnemar_p": 1.0
+  },
+  "cross_model_difference": -0.08333333333333333,
+  "cross_model_95_interval": [
+    -0.2777777777777778,
+    0.1111111111111111
+  ],
+  "replication_result_sha256": "bed3e379b6ed6117de5ee7f5c81ff64ad41d356bd29104e9be0051557821e8f1",
+  "agent_review": "No completed agent review is claimed; the review service returned a model-availability error. Container reproduction and this receipt check completed."
+}

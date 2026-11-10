@@ -1,5 +1,7 @@
 # ALFWorld 协作 Agent 开发测试
 
+2026-11-11完成[14B同任务复现](../paper/results/notice-position-replication-14b-20261111.md)：108/108集、零基础设施错误，无说明/前置/尾置成功21/36、22/36、2/36。主front−tail为+55.56个百分点，21胜1负14平，p=1.0967254638671875e-5，95%区间[38.89,72.22]个百分点；前置相对无说明p=1。尾置34/36集、前置5/36集零环境动作。位置效应在同家族第二模型及相同36任务复现，但协作净收益与接口安全仍未建立，不能计成72个独立任务。
+
 2026-11-10新增[同一控制器下的受控说明位置结果](../paper/results/notice-position-control-20261110.md)：36目标×3臂完整108集，absent/front/tail成功22/36、23/36、0/36；主front−tail为+63.89个百分点，p=2.384185791015625e-7。位置效应在该设置下得到支持，前置相对无说明p=1，仍未证明协作净收益。新实验与下述历史版本分开报告。
 
 ## 开发分支记录：revision 6，2026-10-27
@@ -346,7 +348,7 @@ v11 资产：[冻结合同](../artifacts/research-records/alfworld-collaboration
 
 ### 下一步
 
-revision 4 与 revision 5 中入口实际被使用（revision 4 每集平均 1.92 次、revision 5 每集平均 4 次送达），同时观察到环境行动退化。2026-11-10 解释修正：历史版本没有隔离位置与 actor 实现；硬边界实验检验了成本截停，没有检验关闭求助后允许继续执行时的恢复。下面保留原后续研究安排；第 1 项现已由[2026-11-10受控实验](../paper/results/notice-position-control-20261110.md)完成，第 2 项是既有成本截停记录，第 3 项尚未执行：
+revision 4 与 revision 5 中入口实际被使用（revision 4 每集平均 1.92 次、revision 5 每集平均 4 次送达），同时观察到环境行动退化。2026-11-10 解释修正：历史版本没有隔离位置与 actor 实现；硬边界实验检验了成本截停，没有检验关闭求助后允许继续执行时的恢复。下面保留原后续研究安排；第 1 项现已由[2026-11-10受控实验](../paper/results/notice-position-control-20261110.md)完成，第 2 项是既有成本截停记录，第 3 项后由[同任务14B复现](../paper/results/notice-position-replication-14b-20261111.md)检验，仍未建立协作净收益：
 
 1. 把说明移回提示开头或整段去掉，作为“续写点放置”这一单变量的反向对照；v2/v6/rev3 与 v7/v11 已经分别提供 7–9/12 的证据，缺的是同一代 actor 类的直接对照。
 2. 硬边界的成本截停效果已经验证（此项已完成）。开关是冻结合同里的 `egab_hard_request_ceiling`（`--freeze --hard-request-ceiling`），默认 `false`，只影响宿主侧行为、不改提示正文。2026-10-27 的 `alfworld-collaboration-rev5-ceiling-20261027` 把它打开跑完一整代：计划与 revision 5 只差 `campaign`、`egab_hard_request_ceiling` 与基准脚本哈希三个字段，零调用 preflight 的回执与 revision 5 逐字节相同。结果成本端完全按设计生效（送达 48 次、零拒绝、提问轮 292 → 57、主 Agent 调用 348 → 112），但原生成功仍是 **0/12**（配对 W0/L9/T3，精确 McNemar p = 0.00390625），12 集里 10 集在零环境步数时以 `request_ceiling_reached` 结束。2026-11-10 解释修正：开关直接终止 episode，没有给予 actor 在关闭求助后继续行动的机会，因此不能据此排除持续咨询对失败的作用，也不能判断允许继续执行时能否恢复。证据见 `paper/alfworld-notice-position.md` 的 request-ceiling follow-up 一节与可复算的 `paper/results/alfworld-notice-position.md`。

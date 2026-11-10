@@ -18,12 +18,16 @@ while front-minus-absent does not establish a collaboration gain (p = 1).
 The complete replacement campaign and the earlier infrastructure interruption
 are separately archived; neither is pooled with the historical studies.
 
-The 14B same-task replication now has a [frozen protocol](notice-position-replication-protocol.md)
-and [launch archive](../artifacts/notice-position-replication-20261110/README.md),
-including fresh full-weight checks and matching 36-environment preflight.
-The launch freeze precedes model calls. All nine smoke episodes passed receipt
-checks without infrastructure errors; the formal 108-episode run is in progress.
-No complete primary 14B performance result is available yet.
+The [14B same-task replication](results/notice-position-replication-14b-20261111.md)
+is complete: absent/front/tail success is 21/36, 22/36 and 2/36, with 108/108
+verified episodes and no infrastructure errors. Front-minus-tail is +55.56
+points, exact p = 1.0967254638671875e-5; front-minus-absent remains p = 1.
+Five front episodes never acted, so a safe interface or collaboration gain is
+not established. The [protocol](notice-position-replication-protocol.md) and
+[full archive](../artifacts/notice-position-replication-20261110/README.md)
+retain the pre-model freeze, separate smoke, all receipts and offline reproduction.
+The paired two-model contrast is descriptive; the reused tasks remain 36,
+without cross-family or model-family generalization.
 The [earlier preparation](../artifacts/notice-position-replication-preparation-20261110/README.md)
 and synthetic software tests provide no model-generalization or collaboration-benefit evidence.
 
@@ -85,6 +89,9 @@ task families and stronger models?
 - [Controlled notice-position result](results/notice-position-control-20261110.md):
   108 complete episodes, action-execution diagnostics, full attempt costs and
   [machine-readable statistics](results/notice-position-control-20261110.json).
+- [Same-task 14B replication](results/notice-position-replication-14b-20261111.md):
+  108 verified episodes, the prespecified within-model contrast and secondary
+  paired cross-model description, with [statistics JSON](results/notice-position-replication-14b-20261111.json).
 
 ## First-week deliverables
 

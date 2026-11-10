@@ -12,6 +12,15 @@ reported separately there; this manuscript retains its 2026-10-21 study scope.
 Interpretation corrections dated 2026-11-10 clarify the host interventions,
 repeat pairing and statistical limits below; the recorded results are unchanged.
 
+Separate interface study, completed 2026-11-11: a fixed-controller ALFWorld
+notice-placement effect was observed in 7B and [replicated with 14B on the same
+36 tasks](results/notice-position-replication-14b-20261111.md). Front-versus-tail
+differences were +63.89 and +55.56 points. Front versus the shared no-notice
+controller did not establish a collaboration gain in either model (secondary
+p = 1 in each); 14B front had five zero-action episodes. These results concern
+interface behavior, are reported separately, and do not change this manuscript's
+ScienceWorld negative decisions.
+
 ## 1. Introduction
 
 Tool-using agents often encounter related tasks repeatedly. A previous

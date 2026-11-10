@@ -1,11 +1,31 @@
 {
   "schema": "egab.notice_position_replication_archive.v1",
-  "stage": "smoke_complete_confirmation_running",
+  "stage": "complete",
   "files": [
     {
       "path": "README.md",
-      "bytes": 4537,
-      "sha256": "e53ac67e91cd16285db3359b07ec6e8d29ec440e5dede8d28891e5424dbbdf12"
+      "bytes": 6202,
+      "sha256": "78bf02b31e9ca40067b586523bdb63f37a178eedfc9bf91086f7ad38edde7379"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/attempt-accounting.json",
+      "bytes": 52808,
+      "sha256": "1494d1b4ecd0bd1f07cb9cdf6318211938491f372e87bc63d0268e0f13db2f8d"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/derivation.log.json",
+      "bytes": 653,
+      "sha256": "cebfa255804eec920363a3562f12b4e57e5114d7e1b8c3514601f9712abe1e3e"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/derived/result.json",
+      "bytes": 55548,
+      "sha256": "bed3e379b6ed6117de5ee7f5c81ff64ad41d356bd29104e9be0051557821e8f1"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/derived/result.md",
+      "bytes": 3228,
+      "sha256": "417ea7749903660d7733e4d2b262ff9a8515e86c189c0fa257463f557332ea9f"
     },
     {
       "path": "alfworld-notice-replication-14b-20261110-v1/environment-config.json",
@@ -53,6 +73,11 @@
       "sha256": "0399f57c9564f9dacdfa63c00f3dce75dd7f27c533a79d7b243a22d9580d6fa9"
     },
     {
+      "path": "alfworld-notice-replication-14b-20261110-v1/preflight.log.json",
+      "bytes": 6783,
+      "sha256": "725f9f9014786ea1632abe76f681c88e3a0db2b39b8f3e0c2ca235e1096fdba6"
+    },
+    {
       "path": "alfworld-notice-replication-14b-20261110-v1/preparation.json",
       "bytes": 786,
       "sha256": "fab7f3938459afb21bec275237bbe7c4e9a985dfba58dd99e3732244c047557c"
@@ -66,6 +91,576 @@
       "path": "alfworld-notice-replication-14b-20261110-v1/replication-lock.json",
       "bytes": 453,
       "sha256": "a2a50ff97f2eb5499de6671703a6d6484e2e5c5308e310a8506b4b5c33471ce8"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/run/analysis.json",
+      "bytes": 2290,
+      "sha256": "f37acf8e51108831442291d422c6fc8b698f815708a4e85c31aedf7dfa7fe007"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/run/environment-config.json",
+      "bytes": 4489,
+      "sha256": "5dc8f540d34075a3e83ff7e15f2e4f495b1874fedc907d1839dd7fbcad439821"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/run/look_at_obj-control-00--notice_absent.json",
+      "bytes": 248236,
+      "sha256": "0256cbe5047d5a3d753b8f862e4060d76251ebcf729d033ca794ea7178a50cfd"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/run/look_at_obj-control-00--notice_front.json",
+      "bytes": 555635,
+      "sha256": "6f24a81c1efb4da704f5a70c16b1adc11486291f512675580f4dc8dc8982514e"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/run/look_at_obj-control-00--notice_tail.json",
+      "bytes": 353184,
+      "sha256": "f1c3ee5250375cd0b388c140811ad9ab51452dd7e5eb5869fed54cb5a2a054c8"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/run/look_at_obj-control-01--notice_absent.json",
+      "bytes": 424559,
+      "sha256": "b46347dc78cb9e6fc95ce5caa361712402aa19d3885ba6173fd1203d51068f40"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/run/look_at_obj-control-01--notice_front.json",
+      "bytes": 545783,
+      "sha256": "0e3e5f3137d3b46e4341a5298b6cb584827db306b6068bca1516b338302e9155"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/run/look_at_obj-control-01--notice_tail.json",
+      "bytes": 558630,
+      "sha256": "29b4104ea91ad5ef72956aa58c57322c1ae80fb8f80328205f522c5967ab3f48"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/run/look_at_obj-control-02--notice_absent.json",
+      "bytes": 491781,
+      "sha256": "8d69ff69228aebab2f76a8c141def7a378c643c91ecfa33414c64470863e3c28"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/run/look_at_obj-control-02--notice_front.json",
+      "bytes": 127934,
+      "sha256": "5a37d7b4b9752ad607f1b0c1b0eb44d601e87a0175cacd5dfad3fe623e7903e3"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/run/look_at_obj-control-02--notice_tail.json",
+      "bytes": 302499,
+      "sha256": "35c6b0d1ed6352934c47d0d7bc56f15f10474925b6d8bf73f08e1bad7b3864f9"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/run/look_at_obj-control-03--notice_absent.json",
+      "bytes": 397532,
+      "sha256": "caa8f579576c20a2ae2f0361b0cc3250b8a5fb57b8d38e4e2e034461fef2f2f2"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/run/look_at_obj-control-03--notice_front.json",
+      "bytes": 402872,
+      "sha256": "58def73d5d5abbd58a273393c54f7c583ee77c2ab8a7e1cb3e2f2e35be57854c"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/run/look_at_obj-control-03--notice_tail.json",
+      "bytes": 533677,
+      "sha256": "d8d7fc8bde4521fe26592af38c647a04a0df1bdc96cd0fbf838f1052465c5431"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/run/look_at_obj-control-04--notice_absent.json",
+      "bytes": 110464,
+      "sha256": "35467e24f05944e11c3c1c15f78f677a112b15b129a1ec66e6ac9158356ce6de"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/run/look_at_obj-control-04--notice_front.json",
+      "bytes": 116140,
+      "sha256": "0b7e10ab2c6e9b06b30387d4c4a84ca5c1ab03f0dc38f822f1350efa313863af"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/run/look_at_obj-control-04--notice_tail.json",
+      "bytes": 500596,
+      "sha256": "2fe771c2646526e05d8dd099fc3e2ff4ddf3664521ebabd724214555541150bc"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/run/look_at_obj-control-05--notice_absent.json",
+      "bytes": 305897,
+      "sha256": "5cf0a9069e5865578ae434f4e2960fd5583e31e0882b1313bfd4acc7e7342235"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/run/look_at_obj-control-05--notice_front.json",
+      "bytes": 319097,
+      "sha256": "b01d26e8a9efa726c1bd5855a8eb1e593040dc7dbc4420ac1e6a476c244c541d"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/run/look_at_obj-control-05--notice_tail.json",
+      "bytes": 539315,
+      "sha256": "19e06c5b8b13b48cca84537a3a303f811196d72095bc620429f6a0643ec96167"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/run/pick_and_place-control-00--notice_absent.json",
+      "bytes": 66744,
+      "sha256": "216fbe7d2dbb70d6abe49298c907c7c09ca22be4390fd11fcbfe8c2aa4d4cb0d"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/run/pick_and_place-control-00--notice_front.json",
+      "bytes": 91162,
+      "sha256": "847ffabf184d5a883c00e79175c088b7b8a2e1ffbcebabcea5b9c776850dc7ad"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/run/pick_and_place-control-00--notice_tail.json",
+      "bytes": 475600,
+      "sha256": "bf7ee4e8356395043a39221561c2c39931279a56f37cbad8ac0b98e7207bdb67"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/run/pick_and_place-control-01--notice_absent.json",
+      "bytes": 449763,
+      "sha256": "190eee2c0b5ebcae41c89d7590b44894a880ba7e8e9e406ddb182ba5012b5344"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/run/pick_and_place-control-01--notice_front.json",
+      "bytes": 469192,
+      "sha256": "cfc33bc973a70e9772817c5e5e41d2fe2e85f098516594be0ac2b7427d0c8eb1"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/run/pick_and_place-control-01--notice_tail.json",
+      "bytes": 495535,
+      "sha256": "bb21c8b659a9de2aaaa5f9696eabcabd7a8c34d75440f0f8535d7e3b586eb602"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/run/pick_and_place-control-02--notice_absent.json",
+      "bytes": 445136,
+      "sha256": "a8d3b944e1d713bb4825dfed1a00e48ccca6d593623f8664efdb27ed9c4025fe"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/run/pick_and_place-control-02--notice_front.json",
+      "bytes": 515502,
+      "sha256": "a469b6c5d7043ae390781ed94e9d613f0e73c22b0d8bbedf2c69560cc00d24ce"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/run/pick_and_place-control-02--notice_tail.json",
+      "bytes": 484570,
+      "sha256": "10a8e6e603d2226d3c5ea9d72d37ffe28ce2078d88d15bc937b5825a4e325607"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/run/pick_and_place-control-03--notice_absent.json",
+      "bytes": 151546,
+      "sha256": "585b7e67e66bb56e110319c4d01ef85f96403458be00f907842b37e5408e41f9"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/run/pick_and_place-control-03--notice_front.json",
+      "bytes": 157711,
+      "sha256": "2ce955348de636bf4a6478cc7048dcb73571db41c42fcaa00ff48028fc61eda8"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/run/pick_and_place-control-03--notice_tail.json",
+      "bytes": 477862,
+      "sha256": "f7559b0aa760b329ed7c18e857bd82db5737d3df0758daf844b24a5e0809d04a"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/run/pick_and_place-control-04--notice_absent.json",
+      "bytes": 440235,
+      "sha256": "33baebc0a010eca54cb5cd9b26bf77531c03df2320ed7e71bb6873cbb52ac4f8"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/run/pick_and_place-control-04--notice_front.json",
+      "bytes": 503593,
+      "sha256": "115f7aeb05fe3906c7b5a14e1ca26e444c6005a3df6bc686dbeeb9db66ab586c"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/run/pick_and_place-control-04--notice_tail.json",
+      "bytes": 491564,
+      "sha256": "8b4d683315a81b811ebaad6a4129614afcc8d2b793c4b99711d70f2cd9c3f260"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/run/pick_and_place-control-05--notice_absent.json",
+      "bytes": 67352,
+      "sha256": "6b1d01fded833062e624676c3b69f3c8e688c792984f4b4220b83baa8523b9c4"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/run/pick_and_place-control-05--notice_front.json",
+      "bytes": 106615,
+      "sha256": "5f9b68c7714dedae8a629a7d15cbd250c76305fe1c7583b5fa826ed95551d7b6"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/run/pick_and_place-control-05--notice_tail.json",
+      "bytes": 490259,
+      "sha256": "dd0fb16992e1b889be74b456cc2d2c5eb129af9d6f811d28bccb2c891d62d73d"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/run/pick_clean_then_place-control-00--notice_absent.json",
+      "bytes": 542837,
+      "sha256": "f7b0e1b5e51767ec3884a217d50abd2665da6bdbb2bd1ed59de4f660045d1c14"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/run/pick_clean_then_place-control-00--notice_front.json",
+      "bytes": 307406,
+      "sha256": "b596c98470f44b4daf6af7fdb5acacea7f95a59d446b3f016b12048c5bc6aaad"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/run/pick_clean_then_place-control-00--notice_tail.json",
+      "bytes": 566453,
+      "sha256": "3f8e5fca3c00924f5d3afb10033fdb9cfb37a85459957be7de2111264a0825de"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/run/pick_clean_then_place-control-01--notice_absent.json",
+      "bytes": 138205,
+      "sha256": "beef851b112c8f45072899c0b0a048f35799a40d9a8911bbbb9d88ea7f68c0e9"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/run/pick_clean_then_place-control-01--notice_front.json",
+      "bytes": 144449,
+      "sha256": "62d514a2f37f09e9c4af5a85271996f4d677d29c3ee839d8c41215483c431f1c"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/run/pick_clean_then_place-control-01--notice_tail.json",
+      "bytes": 571150,
+      "sha256": "a056069fa595ddd1c6b5c2fd03837b0d299745b3df65391f0dcdda21f7608e8f"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/run/pick_clean_then_place-control-02--notice_absent.json",
+      "bytes": 332608,
+      "sha256": "40cc444b61e19c5da3753620b1802f40334183a2143b4da73cbfce321568757d"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/run/pick_clean_then_place-control-02--notice_front.json",
+      "bytes": 556043,
+      "sha256": "fbedfec3b20f79569eb211f9586e39d87ce48436e4df7825639a7f383b5006e9"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/run/pick_clean_then_place-control-02--notice_tail.json",
+      "bytes": 553326,
+      "sha256": "0c94afa21603b07821aba063e6e5ccc6ff78667c0ffd5fcebd1c4c2fbfdc8e73"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/run/pick_clean_then_place-control-03--notice_absent.json",
+      "bytes": 180403,
+      "sha256": "e910253bd3d6e9b768925a1f02990b47980837b7fc6e7ab3788bf103f9b7eb45"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/run/pick_clean_then_place-control-03--notice_front.json",
+      "bytes": 132865,
+      "sha256": "ee6d733e94dfaaf50e27b75575c3c2590fbb7d28bc66435fb70a249c6d7f8e00"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/run/pick_clean_then_place-control-03--notice_tail.json",
+      "bytes": 558668,
+      "sha256": "69f7f1ecad5fd0912bb3bfb9359506a31a5a8445b99badd19a8993357bc6877a"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/run/pick_clean_then_place-control-04--notice_absent.json",
+      "bytes": 147787,
+      "sha256": "7f07b27a03b77b4fa1be3c2542b37d7b8286bba572acae07e15db3dfbb9a1026"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/run/pick_clean_then_place-control-04--notice_front.json",
+      "bytes": 154644,
+      "sha256": "ea66e4ab9deb8457f721131d244955b391f5ee76a89a0b58ab97e53ef838de37"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/run/pick_clean_then_place-control-04--notice_tail.json",
+      "bytes": 557360,
+      "sha256": "8a734f7a18a125f686e34f721b0c4b378cb0534f01b667464dca7eb0ed753d9d"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/run/pick_clean_then_place-control-05--notice_absent.json",
+      "bytes": 522080,
+      "sha256": "c7bee1dd91bf57b0c77fa5abbfa316248fded96b97f48c52216774ff55d08330"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/run/pick_clean_then_place-control-05--notice_front.json",
+      "bytes": 538544,
+      "sha256": "a8df6c7aa90ef67f2feea1ae76b6e8a538710130aab1de6cf62bc0ebb23a69e1"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/run/pick_clean_then_place-control-05--notice_tail.json",
+      "bytes": 571284,
+      "sha256": "5e0fb82628d856a67facbbbe20d16db6fd1e14b9aab7a432ca85371b5d46ffe3"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/run/pick_cool_then_place-control-00--notice_absent.json",
+      "bytes": 143124,
+      "sha256": "f8d9be44ca5af84778a491a63c9efa89ccb04977358d4550a72fa13fa94941e0"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/run/pick_cool_then_place-control-00--notice_front.json",
+      "bytes": 197187,
+      "sha256": "16e4d5cf6eb7da8bf908d7d1af7dcb2e71374424248742d953fb4919672a62fd"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/run/pick_cool_then_place-control-00--notice_tail.json",
+      "bytes": 571052,
+      "sha256": "01bac3732baf353fbf34c0b179c7f78a39a84b7278fb092afbe43ce5b81a27ac"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/run/pick_cool_then_place-control-01--notice_absent.json",
+      "bytes": 161189,
+      "sha256": "3460e5822ee0dfb7a2943225454171225d85a77379c22924c1572945f867cce2"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/run/pick_cool_then_place-control-01--notice_front.json",
+      "bytes": 151816,
+      "sha256": "2b3274e76a856f19822a56a053631bbeb52b89fe91528fbe0f0631f6118ccff7"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/run/pick_cool_then_place-control-01--notice_tail.json",
+      "bytes": 582414,
+      "sha256": "c8731fd76cf76f013c2d7cfdbfc273c04e4d5d96b726b956cab383a0340ef320"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/run/pick_cool_then_place-control-02--notice_absent.json",
+      "bytes": 155382,
+      "sha256": "70eb77bf536c4fdf275573609751cf5ff76de62408b2ee71d7b42d97605115e1"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/run/pick_cool_then_place-control-02--notice_front.json",
+      "bytes": 173925,
+      "sha256": "ac23183273dfd3a2621aa6c709e6989ad2ef467c26370da696a023caf7cc39d7"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/run/pick_cool_then_place-control-02--notice_tail.json",
+      "bytes": 570328,
+      "sha256": "cb4b77f8d9f8782a4229de0be8d0e5cc9a045714fc7704613fff3fae64590a0e"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/run/pick_cool_then_place-control-03--notice_absent.json",
+      "bytes": 478514,
+      "sha256": "3f48bf6366027f10d344455405ba7bdb185657c23b4efbe78604d43fc5246ad7"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/run/pick_cool_then_place-control-03--notice_front.json",
+      "bytes": 494985,
+      "sha256": "0bfc31d3f2119f8b827c5b6df70024cd054a76a8d871eaca4d109cb65a234403"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/run/pick_cool_then_place-control-03--notice_tail.json",
+      "bytes": 566704,
+      "sha256": "0e0f590d883a70708987713f57d0c17087e595ebf00f5c01c2c221eebc42842a"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/run/pick_cool_then_place-control-04--notice_absent.json",
+      "bytes": 145898,
+      "sha256": "63c1fc84cd2bec02e422416482e7fc004b500734cd3e5015c85795b92fc0564a"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/run/pick_cool_then_place-control-04--notice_front.json",
+      "bytes": 152148,
+      "sha256": "7ba7c9f53190a623c26a732d17ffbba9ed52749b35b6b87739bf6bfc98956ad2"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/run/pick_cool_then_place-control-04--notice_tail.json",
+      "bytes": 572856,
+      "sha256": "d99da039c84eca3358796d62add3a5023c0024945c61a8705611035cd53e33b3"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/run/pick_cool_then_place-control-05--notice_absent.json",
+      "bytes": 545228,
+      "sha256": "3e5094fdf5abdce5ace52caf94adc2715ed2aaf0d0cb0e6ef4864a8936d7b056"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/run/pick_cool_then_place-control-05--notice_front.json",
+      "bytes": 561696,
+      "sha256": "7f915aedc8f9c9f74801c502a46863faaeac44d14cc1cbbb2fa14c24254d8827"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/run/pick_cool_then_place-control-05--notice_tail.json",
+      "bytes": 581330,
+      "sha256": "b7bb5566661acaf1d0e656a1766c7fe8d12b609abb0270cd8b340ac32ccffdc8"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/run/pick_heat_then_place-control-00--notice_absent.json",
+      "bytes": 129371,
+      "sha256": "34fbae349155fac89b3affa251607d73fa8adddf9a4e122a57f3c7b133e0fbea"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/run/pick_heat_then_place-control-00--notice_front.json",
+      "bytes": 199612,
+      "sha256": "79221032fcb481eaea85a096990f78e196527651d73a1675e2989c0de4707d92"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/run/pick_heat_then_place-control-00--notice_tail.json",
+      "bytes": 538920,
+      "sha256": "4a3ff8bf3d53ca818a405cd20e044651c84087944e6f1ee3339baa0b31e75736"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/run/pick_heat_then_place-control-01--notice_absent.json",
+      "bytes": 585387,
+      "sha256": "8592eeefbbd1ece1b518b0195545151dc377ac959c5b66df71809b4bc7412989"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/run/pick_heat_then_place-control-01--notice_front.json",
+      "bytes": 228256,
+      "sha256": "e4695e4822bc6e4b28c0553686b35b92154997998d5bdc6d6bec6b15659322f5"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/run/pick_heat_then_place-control-01--notice_tail.json",
+      "bytes": 534994,
+      "sha256": "c3eeeafefd4d4b93cb997d656e4f6846fa486da657bb710cfb09bfddc84eacf8"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/run/pick_heat_then_place-control-02--notice_absent.json",
+      "bytes": 200350,
+      "sha256": "f48ec239119737047e6d817d8e95614d05a979eba09a32e12d167a7c1f347168"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/run/pick_heat_then_place-control-02--notice_front.json",
+      "bytes": 209443,
+      "sha256": "7ed3aefc91bcaf76028623d6c238b8d7ecc28a45842b7db92fff18be066edd5d"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/run/pick_heat_then_place-control-02--notice_tail.json",
+      "bytes": 666257,
+      "sha256": "31c1d0415662a1b537776cb84684a76a02981ea849f2256dd4644c61a5aaff5f"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/run/pick_heat_then_place-control-03--notice_absent.json",
+      "bytes": 123932,
+      "sha256": "91e4737a0b4ea7cb856a04bda568cd308fdad7faf074b85eefea576aa8925841"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/run/pick_heat_then_place-control-03--notice_front.json",
+      "bytes": 106400,
+      "sha256": "a253cc3e9535c80c28c0dfc832459acdbb4215bb2cfe53b5e5454137a5d2fc61"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/run/pick_heat_then_place-control-03--notice_tail.json",
+      "bytes": 523425,
+      "sha256": "3fa00757d16ab933a0048c85fcbc3124908b93d80e21d89259520d2c8b35ce40"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/run/pick_heat_then_place-control-04--notice_absent.json",
+      "bytes": 439917,
+      "sha256": "d15ce24f45f45f710b1a526abec642db75e8e2a442cbf2f1b8b5049e81953fe0"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/run/pick_heat_then_place-control-04--notice_front.json",
+      "bytes": 536533,
+      "sha256": "ec06c445ca0a327acbbd1071fc2131e35fff48b4b0faf633d6dd7bade706aeb3"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/run/pick_heat_then_place-control-04--notice_tail.json",
+      "bytes": 554174,
+      "sha256": "c63f6bd51c76bcc89042747c16949f2ce28043aee95fe68245d6cf495b03c9ed"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/run/pick_heat_then_place-control-05--notice_absent.json",
+      "bytes": 141309,
+      "sha256": "6d93f0fd57f488eb9eaebbc7774cca61a11274da97b5ef298a82858e6011fe5b"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/run/pick_heat_then_place-control-05--notice_front.json",
+      "bytes": 134541,
+      "sha256": "b6bbdee51092cb50c10fdb3ff36edf0cb2e718a73c4f68e5385c009ac2952835"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/run/pick_heat_then_place-control-05--notice_tail.json",
+      "bytes": 534397,
+      "sha256": "500df0c8a2b90a86e7e71248e83af4ebbf59f7cc99abaf17fbdac1a62d7f0dce"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/run/pick_two_obj-control-00--notice_absent.json",
+      "bytes": 523230,
+      "sha256": "f4302f87e0096cc7c81c3fed13a2671542cae4a9e6fc0b30f9217b03790f1311"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/run/pick_two_obj-control-00--notice_front.json",
+      "bytes": 572385,
+      "sha256": "97b11770d57fd5c629648178569bc0c64eef55da203bc9cd4cefea7525ccdec9"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/run/pick_two_obj-control-00--notice_tail.json",
+      "bytes": 562689,
+      "sha256": "ef09be13dadabe5dbdcf41c5ab54b8fae733c044b0cc3175c79e08ff98d066df"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/run/pick_two_obj-control-01--notice_absent.json",
+      "bytes": 458709,
+      "sha256": "3df386b595f78c7fa7c8c6189c51b2496ee9b4b74fd2b66bb7fa37b742183d21"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/run/pick_two_obj-control-01--notice_front.json",
+      "bytes": 591178,
+      "sha256": "2c7257550f13bf4c183d9841d7614eb16f117b65e8293b9286a558161264b07b"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/run/pick_two_obj-control-01--notice_tail.json",
+      "bytes": 564120,
+      "sha256": "d298d339e68194c9c7528b486220e711fb5220e47b977660cc44ac9c896616e2"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/run/pick_two_obj-control-02--notice_absent.json",
+      "bytes": 250714,
+      "sha256": "81b5adafac19d2d9864584405fabc76c0ce5025a9e2a83867edb88782ef5e51b"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/run/pick_two_obj-control-02--notice_front.json",
+      "bytes": 631783,
+      "sha256": "a5493b863205102756d191135eabbe434191b23c91d918dfe96a2e94d88baa87"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/run/pick_two_obj-control-02--notice_tail.json",
+      "bytes": 538206,
+      "sha256": "b644ee8df593dab9ed4a68176776e5c426ad30f59e6f2d5213a26b4ec528836d"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/run/pick_two_obj-control-03--notice_absent.json",
+      "bytes": 448113,
+      "sha256": "3a1ebfbb6347052848f413e58fc402f7943324b4d4942b5034d384e84504ac8a"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/run/pick_two_obj-control-03--notice_front.json",
+      "bytes": 498017,
+      "sha256": "7aaa9b84c46ed03693ae5382dc41c698249b46934760ae88a42fe4a9cf548f4a"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/run/pick_two_obj-control-03--notice_tail.json",
+      "bytes": 550751,
+      "sha256": "711769820f7798e6ce2d9dc6ab872fa13e73a1c51477d83b803096cef3ff3c94"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/run/pick_two_obj-control-04--notice_absent.json",
+      "bytes": 161946,
+      "sha256": "040e8de7e5a3b8c2d2e2a8aaae70b10c2f2b62aae59a37521febff4602b1470f"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/run/pick_two_obj-control-04--notice_front.json",
+      "bytes": 255386,
+      "sha256": "6b9f3b5100596a2890c28c98b8e8f6a097a1f5cba4aa9d45a958d3d14fb1088c"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/run/pick_two_obj-control-04--notice_tail.json",
+      "bytes": 544245,
+      "sha256": "75c000e731b7b1ef9a24476b45644beb038fc627a8116eddcaf784a563f8a2ff"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/run/pick_two_obj-control-05--notice_absent.json",
+      "bytes": 464006,
+      "sha256": "093f51187962af7e33522de3b7172e38d1f6488794096e809bb7cc9435799eba"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/run/pick_two_obj-control-05--notice_front.json",
+      "bytes": 576596,
+      "sha256": "80f8e0642b027b5d385d7e9dafe3263d5e38aa2dc5ca6740191517881f007c11"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/run/pick_two_obj-control-05--notice_tail.json",
+      "bytes": 568774,
+      "sha256": "c9272983df870da24673837db6409b478389e50c8a354c70435cd275e6f0a436"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/run/plan.json",
+      "bytes": 41363,
+      "sha256": "0e3106844df3277f20114c96262c4ce7d3daa204fae8a507dde425ddd5283980"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/run/rows.json",
+      "bytes": 48316,
+      "sha256": "11c235305f63c60d2ba2d20174705186124aff97deaf252dc31ac49557121dd0"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/run/runtime.json",
+      "bytes": 233,
+      "sha256": "b6511420035d81cf16e2d2ea78789ce8fe99003bcf7df16bd287fc3408263fae"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/run.log.json",
+      "bytes": 25562,
+      "sha256": "668dcb2d28b9aa4c2cabb7858f22adb32013f3a81c0e2516ea3dd3117ffc804a"
     },
     {
       "path": "alfworld-notice-replication-14b-20261110-v1/runtime.json",
@@ -403,6 +998,11 @@
       "sha256": "c694d4ec1803a27747c176282a31bace529d760ec944309837e2bf4daf4a6a4a"
     },
     {
+      "path": "offline-verification.json",
+      "bytes": 2429,
+      "sha256": "6e3704550ab749574cb950fec47358cc24744dc6f07bac033f9c79e9effb0d15"
+    },
+    {
       "path": "pre-model-manifest.json",
       "bytes": 15321,
       "sha256": "49ef572e54148f166abcd0cfbc77156957a97d9c1680ba6540d353378d0b9f14"
@@ -418,6 +1018,11 @@
       "sha256": "bf8c930bd4aaaec99b2620ae2eaa810a7d2ef5d283491614186969228db06cbf"
     },
     {
+      "path": "preparation/controller-events.jsonl",
+      "bytes": 894,
+      "sha256": "de8826e460244bff1e2165cd0b891634f7b3978eb768c92c665f1e676cabedc4"
+    },
+    {
       "path": "preparation/controller-launch.json",
       "bytes": 459,
       "sha256": "7d19ab883dda193a22eb8699e69e701992567ca9bf20af60ccc7b3f3b953e896"
@@ -428,9 +1033,19 @@
       "sha256": "8c58f3759456aa2c44b48a831623a204f15d14fc14c67425e045d300a682d447"
     },
     {
-      "path": "preparation/controller-status.json",
+      "path": "preparation/controller-status-at-launch.json",
       "bytes": 240,
       "sha256": "d00cfad53de381da718d7578cd16e76848f94df00e61737de491996c41303ba4"
+    },
+    {
+      "path": "preparation/controller-status.json",
+      "bytes": 283,
+      "sha256": "4b559b4702dd7049c77f40d2dcb1f9a64a54edbf97d3f0c7a5179466db00ed4e"
+    },
+    {
+      "path": "preparation/controller.log.json",
+      "bytes": 1150,
+      "sha256": "a2244066030f29a2beb6f00509ebca3af3191a60ee6781be88a04b6f38509e59"
     },
     {
       "path": "preparation/gpu-diagnostic.json",
@@ -501,6 +1116,16 @@
       "path": "preparation/runtime_probe.py",
       "bytes": 2336,
       "sha256": "8f13da4964fa4fe2c2a9e59667653a334d1e89680858149c3c83de480870bac3"
+    },
+    {
+      "path": "prior-evidence-verification.json",
+      "bytes": 309,
+      "sha256": "21623bf5f8c74cc3453bc51a16e0ad4ce47cdd4c350f364aa34f8f6c217555ba"
+    },
+    {
+      "path": "receipt-verification.json",
+      "bytes": 2116,
+      "sha256": "e55f280c32204ab4c5ad0b0f8062f75572cbf8051faac5954d4bbc6c971520b0"
     }
   ]
 }

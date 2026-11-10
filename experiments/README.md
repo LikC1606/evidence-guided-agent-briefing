@@ -8,6 +8,7 @@
 
 | 研究 | 冻结设计与结果 | 证据范围 |
 | --- | --- | --- |
+| ALFWorld，2026-11-11同任务14B复现 | [协议](../paper/notice-position-replication-protocol.md)、[结果](../paper/results/notice-position-replication-14b-20261111.md)：36目标×3臂、108/108集，absent/front/tail成功21/36、22/36、2/36；主front−tail为+55.56个百分点，p=1.0967254638671875e-5，95%区间[38.89,72.22]个百分点 | 同一控制器和原36任务，两模型均为Qwen2.5；前置相对无说明p=1，前置5/36集零动作。跨模型D仅描述，不计72个独立任务 |
 | ALFWorld，2026-11-10受控说明位置 | [协议](../paper/notice-position-control-protocol.md)、[结果](../paper/results/notice-position-control-20261110.md)：36目标×3臂，完整108集；absent/front/tail成功22/36、23/36、0/36；主front−tail为+63.89个百分点，p=2.384185791015625e-7，95%任务bootstrap区间[50.00,77.78]个百分点 | 同一控制器、helper、预算和chat位置；六个既有valid_seen家族。前置相对无说明p=1，未证明协作净收益；原中断批次独立保留，不合并 |
 | ScienceWorld，2026-10-20至21 | [提升空间实验](../paper/headroom-result.md)108集；[弱档复现](../paper/headroom-replication.md)108集，compact−baseline平均得分差+9.75，p=0.25，未复现主要收益 | 12目标、单模型、单环境；重复运行不增加独立目标数 |
 | ScienceWorld，失败恢复确认 | [协议](../paper/confirmatory-protocol.md)、[结果](../paper/failure-recovery-confirmatory.md)：7目标×3臂×3重复；baseline/raw/compact成功10/21、13/21、16/21；主要p=0.125，`not_supported` | 先按baseline失败富集再冻结；compact也破坏3次baseline成功 |
@@ -18,9 +19,9 @@
 
 主稿中的`egab`/`compact`是操作经验呈现臂；后续独立协作helper、`reviewg`和数据库修复分别对应其他实现。各轮分开报告，不拼接成功数。ScienceWorld的救援/破坏计数按目标和重复编号配对独立运行，不表示同一轨迹上的因果救援。
 
-## 复现准备
+## 14B复现执行记录
 
-[Qwen2.5-14B同任务复现](../paper/notice-position-replication-protocol.md)于北京时间2026-11-11启动。[独立归档](../artifacts/notice-position-replication-20261110/README.md)保留固定版本全18文件核验、36次零模型复位、单GPU动态检查和模型调用前冻结。9集smoke完整性检查通过、零基础设施错误；正式108集已从头启动，尚无完整主分析。smoke不计入正式成绩。复用原36任务，不增加独立任务数，也不作为跨模型家族泛化证据。[先前收尾准备](../artifacts/notice-position-replication-preparation-20261110/README.md)作为历史过程保留。
+[Qwen2.5-14B同任务复现](../paper/notice-position-replication-protocol.md)于北京时间2026-11-11 01:18:57完成。[完整归档](../artifacts/notice-position-replication-20261110/README.md)保留全18文件核验、36次零模型复位、单GPU动态检查、模型调用前冻结、9集smoke及108集正式回执。两阶段均零基础设施错误，smoke不计入正式成绩；完整主分析已在无网络、无原模型或数据挂载的容器中复算，JSON/Markdown逐字节一致。复用原36任务，不增加独立任务数，也不作为跨模型家族泛化证据。[先前收尾准备](../artifacts/notice-position-replication-preparation-20261110/README.md)作为历史过程保留。
 
 ## 仓库内证据
 
@@ -32,6 +33,7 @@
 
 | 记录 | 仓库内入口 |
 | --- | --- |
+| 同任务14B复现，2026-11-11 | [结果与费用](../paper/results/notice-position-replication-14b-20261111.md)、[完整统计JSON](../paper/results/notice-position-replication-14b-20261111.json)、[smoke与正式回执归档](../artifacts/notice-position-replication-20261110/README.md) |
 | 受控说明位置，2026-11-10 | [结果及费用](../paper/results/notice-position-control-20261110.md)、[完整统计JSON](../paper/results/notice-position-control-20261110.json)、[各阶段归档与清单](../artifacts/notice-position-control-20261110/README.md) |
 | 弱档复现现存副本 | [协议](../artifacts/research-records/scienceworld-feedback-verified-20261021/PROTOCOL.md)、[汇总JSON](../artifacts/research-records/scienceworld-feedback-verified-20261021/summary.json)、[中文结果](../artifacts/research-records/scienceworld-feedback-verified-20261021/result.zh.md) |
 | 后续ScienceWorld反馈研究 | [英文稿](../artifacts/research-records/scienceworld-feedback-verified-20261021/PAPER-en.md)、[中文稿](../artifacts/research-records/scienceworld-feedback-verified-20261021/PAPER.md)、[主张记录](../artifacts/research-records/scienceworld-feedback-verified-20261021/CLAIM.md)、[当前勘误](../paper/decision-point-review-corrections.md)；与同目录保留的旧复现汇总分别解释 |
@@ -46,6 +48,16 @@
 弱档复现副本的协议为`egab.scienceworld_headroom_replication.v1`，实验哈希为`6c7525ee6984cfea7e64bb76f99f94a690a0691740bb2595da0ddcacd0a8673b`，与主稿复现记录一致。其所在目录后来用于反馈研究；该目录的其他论文稿与当前主稿分别保留，不能按目录名合并实验。
 
 ## 离线核对
+
+14B同任务复现的完整分析同样只需标准库Python，参考与新模型仍按36个任务配对；输出目录须尚不存在：
+
+```bash
+campaign=artifacts/notice-position-replication-20261110/alfworld-notice-replication-14b-20261110-v1
+reference=artifacts/notice-position-control-20261110/alfworld-notice-control-20261110-v3
+python -I -B "$campaign/notice_position_replication.py" \
+  --campaign "$campaign" --reference-campaign "$reference" --out "$FRESH_RECOMPUTE_DIR"
+cmp "$campaign/derived/result.json" "$FRESH_RECOMPUTE_DIR/result.json"
+```
 
 受控说明位置108集的复算只需标准库Python与仓库内记录；`FRESH_RECOMPUTE_DIR`须是尚不存在的新目录：
 

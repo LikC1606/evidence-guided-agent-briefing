@@ -4,7 +4,7 @@ EGAB 配合已有的 baseline 主 Agent，按需查资料、提供建议或追�
 
 论文、实验与系统入口：[论文当前稿](paper/manuscript.md)、[论文工作区](paper/README.md)、[实验记录总览](experiments/README.md)、[研究状态](docs/RESEARCH_STATUS.md)、[系统说明](docs/system.md)。实验记录包含已完成的负面结果、冻结配置、费用与原生回执；各轮结果对应各自实现。
 
-最新受控ALFWorld实验在同一控制器下完成36任务×3臂：无说明/前置/尾置成功22/36、23/36、0/36。该固定设置支持说明位置效应，前置相对无说明尚未建立协作净收益，详见[结果与限制](paper/results/notice-position-control-20261110.md)。14B同任务复现已按[协议](paper/notice-position-replication-protocol.md)冻结并进入启动流程；[启动归档](artifacts/notice-position-replication-20261110/README.md)保留权重核验、预检及配置，不提供新模型成绩。
+最新受控ALFWorld实验在同一控制器下完成36任务×3臂：无说明/前置/尾置成功22/36、23/36、0/36。该固定设置支持说明位置效应，前置相对无说明尚未建立协作净收益，详见[结果与限制](paper/results/notice-position-control-20261110.md)。14B同任务复现已按[协议](paper/notice-position-replication-protocol.md)冻结，9集smoke完整性检查通过，正式108集正在运行；[启动归档](artifacts/notice-position-replication-20261110/README.md)保留权重核验、预检及smoke回执，暂无正式结果。
 
 ```python
 from egab import EGAB, OpenAICompatibleModel

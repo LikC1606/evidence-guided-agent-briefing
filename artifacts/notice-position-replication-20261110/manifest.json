@@ -1,11 +1,21 @@
 {
   "schema": "egab.notice_position_replication_archive.v1",
-  "stage": "pre_model_freeze",
+  "stage": "smoke_complete_confirmation_running",
   "files": [
     {
       "path": "README.md",
-      "bytes": 3638,
-      "sha256": "1d107bb21de811c1b72f31471effa175760937a2bef02ea8896154be2a33334e"
+      "bytes": 4537,
+      "sha256": "e53ac67e91cd16285db3359b07ec6e8d29ec440e5dede8d28891e5424dbbdf12"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/environment-config.json",
+      "bytes": 4489,
+      "sha256": "5dc8f540d34075a3e83ff7e15f2e4f495b1874fedc907d1839dd7fbcad439821"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/execution-gate.json",
+      "bytes": 811,
+      "sha256": "5312c23a2ccd19dff56983569608537b55660bb63ed0b7cc0d2b6ee8a28614c5"
     },
     {
       "path": "alfworld-notice-replication-14b-20261110-v1/model-verification.json",
@@ -56,6 +66,11 @@
       "path": "alfworld-notice-replication-14b-20261110-v1/replication-lock.json",
       "bytes": 453,
       "sha256": "a2a50ff97f2eb5499de6671703a6d6484e2e5c5308e310a8506b4b5c33471ce8"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/runtime.json",
+      "bytes": 233,
+      "sha256": "b6511420035d81cf16e2d2ea78789ce8fe99003bcf7df16bd287fc3408263fae"
     },
     {
       "path": "alfworld-notice-replication-14b-20261110-v1/runtime.sh.json",
@@ -153,6 +168,11 @@
       "sha256": "05a70429350241ad0cce3286bfaf52ef228f9a911ee9ec7a502d1caf480208bb"
     },
     {
+      "path": "alfworld-notice-replication-14b-20261110-v1-smoke/attempt-accounting.json",
+      "bytes": 4817,
+      "sha256": "456c68273b2d8a159a3b58f51a6eaa9b977458164169aff924df119fb7e183f4"
+    },
+    {
       "path": "alfworld-notice-replication-14b-20261110-v1-smoke/model-verification.json",
       "bytes": 12511,
       "sha256": "fb5ae974b81a8f9233a6847c9c6ec7806c3b8b5c377eff0be3e61f82ab0bd304"
@@ -188,6 +208,11 @@
       "sha256": "b4bdcda36a59dbd096208ee5c90fda20f90a338ee5389afb41554d0851df12b7"
     },
     {
+      "path": "alfworld-notice-replication-14b-20261110-v1-smoke/preflight.log.json",
+      "bytes": 1025,
+      "sha256": "bc80a47ee8420a42ab6bfb9e068a6dac384ea5ee65c7a1338d9f41c9dfd84f6f"
+    },
+    {
       "path": "alfworld-notice-replication-14b-20261110-v1-smoke/preparation.json",
       "bytes": 785,
       "sha256": "fa60ba05e0f586b571302e5dd806f44d9441a620f1a480668270d4c4466488be"
@@ -201,6 +226,81 @@
       "path": "alfworld-notice-replication-14b-20261110-v1-smoke/replication-lock.json",
       "bytes": 453,
       "sha256": "a2a50ff97f2eb5499de6671703a6d6484e2e5c5308e310a8506b4b5c33471ce8"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1-smoke/run/analysis.json",
+      "bytes": 2118,
+      "sha256": "528fa64e73fa36b77373d47759cfd00433e197c29eeb64594fe7b9f70535d3d7"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1-smoke/run/environment-config.json",
+      "bytes": 4489,
+      "sha256": "5dc8f540d34075a3e83ff7e15f2e4f495b1874fedc907d1839dd7fbcad439821"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1-smoke/run/look_at_obj-02--notice_absent.json",
+      "bytes": 221506,
+      "sha256": "6dc6223a3313b25d65eb6c5976fe5ba72f5fc18fca64a9a2dc4641c20d8b15b4"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1-smoke/run/look_at_obj-02--notice_front.json",
+      "bytes": 179792,
+      "sha256": "25aef5e20389083541307dbe2bf6af61092e78f3743b9d0e8b2caeefebbb6b0a"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1-smoke/run/look_at_obj-02--notice_tail.json",
+      "bytes": 523703,
+      "sha256": "193209113e9d95e62554ccc7224b4eabc1d19c18f49f864f3faf374d14e02bb3"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1-smoke/run/pick_and_place-00--notice_absent.json",
+      "bytes": 319698,
+      "sha256": "a709815bafac29008f962f77995ed380a778fdd5b689f229b487c5c5519eb6fc"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1-smoke/run/pick_and_place-00--notice_front.json",
+      "bytes": 403779,
+      "sha256": "4801f919a8f509bc412046db2b5fd29912926371d2a06f9a90aa120ffc3071d5"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1-smoke/run/pick_and_place-00--notice_tail.json",
+      "bytes": 481799,
+      "sha256": "c22993e1a218f4a7ababa6608f8310a94aba12bf46be82e1eef2c42041ba88f9"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1-smoke/run/pick_two_obj-10--notice_absent.json",
+      "bytes": 457068,
+      "sha256": "5029befeab4a3fc112693a996125eb3f70a5565d1e0130ac68d0043e3bb2fbeb"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1-smoke/run/pick_two_obj-10--notice_front.json",
+      "bytes": 598682,
+      "sha256": "6c61b046012c25e7ed566e861426a14ff60da7ad3e162b1d80a2292bde3f66d9"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1-smoke/run/pick_two_obj-10--notice_tail.json",
+      "bytes": 555060,
+      "sha256": "57cf043ba1f675b863ab1751b51b2e56ff51fcb4ede4ccc16ab411bdb88dc8f6"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1-smoke/run/plan.json",
+      "bytes": 10018,
+      "sha256": "8acd67a87e605062d7d343b286a5bde94314dd10bfc2af16c6d3664f6b5fdcd5"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1-smoke/run/rows.json",
+      "bytes": 3893,
+      "sha256": "fcb19ca6be0a6a2f961d44cd6ffde9f58f1d19c0f133ea544843695540bc0708"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1-smoke/run/runtime.json",
+      "bytes": 233,
+      "sha256": "b6511420035d81cf16e2d2ea78789ce8fe99003bcf7df16bd287fc3408263fae"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1-smoke/run.log.json",
+      "bytes": 6566,
+      "sha256": "e9770ace5739ae3465019b9ea8f04ae17c43bd1a414bd0e4fcdbb95b210b50a7"
     },
     {
       "path": "alfworld-notice-replication-14b-20261110-v1-smoke/runtime.sh.json",
@@ -298,6 +398,16 @@
       "sha256": "05a70429350241ad0cce3286bfaf52ef228f9a911ee9ec7a502d1caf480208bb"
     },
     {
+      "path": "launch-verification.json",
+      "bytes": 1085,
+      "sha256": "c694d4ec1803a27747c176282a31bace529d760ec944309837e2bf4daf4a6a4a"
+    },
+    {
+      "path": "pre-model-manifest.json",
+      "bytes": 15321,
+      "sha256": "49ef572e54148f166abcd0cfbc77156957a97d9c1680ba6540d353378d0b9f14"
+    },
+    {
       "path": "preparation/campaign_controller.py",
       "bytes": 6834,
       "sha256": "751da63bbe472b793fb83d519dc6640b3f6595ebdf1a4c335d50945667ca713b"
@@ -306,6 +416,21 @@
       "path": "preparation/check_offline_integration.py",
       "bytes": 4083,
       "sha256": "bf8c930bd4aaaec99b2620ae2eaa810a7d2ef5d283491614186969228db06cbf"
+    },
+    {
+      "path": "preparation/controller-launch.json",
+      "bytes": 459,
+      "sha256": "7d19ab883dda193a22eb8699e69e701992567ca9bf20af60ccc7b3f3b953e896"
+    },
+    {
+      "path": "preparation/controller-start.json",
+      "bytes": 432,
+      "sha256": "8c58f3759456aa2c44b48a831623a204f15d14fc14c67425e045d300a682d447"
+    },
+    {
+      "path": "preparation/controller-status.json",
+      "bytes": 240,
+      "sha256": "d00cfad53de381da718d7578cd16e76848f94df00e61737de491996c41303ba4"
     },
     {
       "path": "preparation/gpu-diagnostic.json",

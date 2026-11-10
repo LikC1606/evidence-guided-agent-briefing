@@ -1,0 +1,20 @@
+{
+  "checked_at_utc": "2026-11-10T16:15:38.320556+00:00",
+  "phase": "confirmation_running",
+  "planned_episodes": 108,
+  "closed_receipts": 5,
+  "infrastructure_errors_in_closed_receipts": 0,
+  "controller_pid": 3453684,
+  "container_running": true,
+  "container_started_at": "2026-11-10T16:13:13.375197958Z",
+  "runtime_sha256": "b6511420035d81cf16e2d2ea78789ce8fe99003bcf7df16bd287fc3408263fae",
+  "receipt_sha256": {
+    "look_at_obj-control-02--notice_front.json": "5a37d7b4b9752ad607f1b0c1b0eb44d601e87a0175cacd5dfad3fe623e7903e3",
+    "look_at_obj-control-02--notice_tail.json": "35c6b0d1ed6352934c47d0d7bc56f15f10474925b6d8bf73f08e1bad7b3864f9",
+    "look_at_obj-control-04--notice_absent.json": "35467e24f05944e11c3c1c15f78f677a112b15b129a1ec66e6ac9158356ce6de",
+    "look_at_obj-control-04--notice_front.json": "0b7e10ab2c6e9b06b30387d4c4a84ca5c1ab03f0dc38f822f1350efa313863af",
+    "look_at_obj-control-04--notice_tail.json": "2fe771c2646526e05d8dd099fc3e2ff4ddf3664521ebabd724214555541150bc"
+  },
+  "primary_analysis_available": false,
+  "snapshot_not_live_status": true
+}

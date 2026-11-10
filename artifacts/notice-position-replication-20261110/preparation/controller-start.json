@@ -1,0 +1,13 @@
+{
+  "started_at_utc": "2026-11-10T16:07:09.073359+00:00",
+  "pid": 3453684,
+  "controller_sha256": "751da63bbe472b793fb83d519dc6640b3f6595ebdf1a4c335d50945667ca713b",
+  "autorun_stages": [
+    "smoke",
+    "confirmation",
+    "offline_analysis"
+  ],
+  "authorizing_instruction": "User explicitly requested launch after the documented preparation",
+  "no_success_based_gate_or_tuning": true,
+  "no_resume_or_partial_pooling": true
+}

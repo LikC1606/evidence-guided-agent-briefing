@@ -1,0 +1,75 @@
+{
+  "status": "ok",
+  "scope": "Controlled notice-position comparison on 3 tasks selected from frozen inputs; task selection and exposure follow those inputs; one greedy pass per arm.",
+  "arms": {
+    "notice_absent": {
+      "successes": 3,
+      "episodes": 3,
+      "mean_model_calls": 24.666666666666668,
+      "mean_actor_calls": 24,
+      "mean_egab_calls": 0.6666666666666666,
+      "mean_egab_requests": 0.6666666666666666,
+      "mean_prompt_tokens": 47572.666666666664,
+      "mean_generated_tokens": 365.3333333333333,
+      "mean_steps": 20,
+      "mean_seconds": 27.542944416558992,
+      "behaviour": {
+        "think": 13,
+        "ask": 0,
+        "other": 59,
+        "zero_environment_step_episodes": 0,
+        "environment_steps": 60
+      }
+    },
+    "notice_front": {
+      "successes": 2,
+      "episodes": 3,
+      "mean_model_calls": 25,
+      "mean_actor_calls": 23.333333333333332,
+      "mean_egab_calls": 1.6666666666666667,
+      "mean_egab_requests": 1,
+      "mean_prompt_tokens": 56660.666666666664,
+      "mean_generated_tokens": 569.6666666666666,
+      "mean_steps": 18.666666666666668,
+      "mean_seconds": 38.07235025443757,
+      "behaviour": {
+        "think": 14,
+        "ask": 1,
+        "other": 55,
+        "zero_environment_step_episodes": 0,
+        "environment_steps": 56
+      }
+    },
+    "notice_tail": {
+      "successes": 0,
+      "episodes": 3,
+      "mean_model_calls": 33,
+      "mean_actor_calls": 29,
+      "mean_egab_calls": 4,
+      "mean_egab_requests": 28,
+      "mean_prompt_tokens": 81034,
+      "mean_generated_tokens": 595.6666666666666,
+      "mean_steps": 0,
+      "mean_seconds": 45.033542689401656,
+      "behaviour": {
+        "think": 3,
+        "ask": 84,
+        "other": 0,
+        "zero_environment_step_episodes": 3,
+        "environment_steps": 0
+      }
+    }
+  },
+  "receipts_verified": 9,
+  "primary": {
+    "contrast": {
+      "treatment": "notice_front",
+      "control": "notice_tail"
+    },
+    "front_wins": 2,
+    "front_losses": 0,
+    "ties": 1,
+    "exact_mcnemar_p": 0.5,
+    "success_difference": 0.6666666666666666
+  }
+}

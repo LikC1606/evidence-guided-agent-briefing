@@ -1,0 +1,12 @@
+{
+  "launched_at_utc": "2026-11-10T16:07:09.051339+00:00",
+  "pid": 3453684,
+  "command": [
+    "/usr/bin/python3",
+    "-u",
+    "/home/lzh/workspace/outputs/research/egab-core-research-20261016/notice-replication-14b-20261110-preparation/campaign_controller.py"
+  ],
+  "pre_model_git_commit": "b835ca758268c6bba70cc60f44cbaddeb48e617f",
+  "controller_sha256": "751da63bbe472b793fb83d519dc6640b3f6595ebdf1a4c335d50945667ca713b",
+  "detached_session": true
+}

@@ -1,6 +1,6 @@
 # EGAB 实验记录
 
-整理日期：2026-11-10。本页已加入当日真实运行的受控说明位置实验；执行日期、模型、预算和源码身份以各轮冻结记录为准。
+整理日期：2026-11-11。本页包含7B受控说明位置结果及14B复现启动状态；执行日期、模型、预算和源码身份以各轮冻结记录为准。
 
 项目入口：[论文当前稿](../paper/manuscript.md)、[论文工作区](../paper/README.md)、[研究状态](../docs/RESEARCH_STATUS.md)、[系统说明](../docs/system.md)、[使用方式](../docs/quickstart.md)。
 
@@ -20,7 +20,7 @@
 
 ## 复现准备
 
-[Qwen2.5-14B同任务复现](../paper/notice-position-replication-protocol.md)于北京时间2026-11-11进入启动流程。[模型调用前归档](../artifacts/notice-position-replication-20261110/README.md)保留固定版本全18文件核验、36次零模型复位、单GPU动态检查和冻结协议/配置。9集smoke仅门控功能和完整性，通过后从头运行108集；启动记录不提供新模型成绩。复用原36任务，不增加独立任务数，也不作为跨模型家族泛化证据。[先前收尾准备](../artifacts/notice-position-replication-preparation-20261110/README.md)作为历史过程保留。
+[Qwen2.5-14B同任务复现](../paper/notice-position-replication-protocol.md)于北京时间2026-11-11启动。[独立归档](../artifacts/notice-position-replication-20261110/README.md)保留固定版本全18文件核验、36次零模型复位、单GPU动态检查和模型调用前冻结。9集smoke完整性检查通过、零基础设施错误；正式108集已从头启动，尚无完整主分析。smoke不计入正式成绩。复用原36任务，不增加独立任务数，也不作为跨模型家族泛化证据。[先前收尾准备](../artifacts/notice-position-replication-preparation-20261110/README.md)作为历史过程保留。
 
 ## 仓库内证据
 

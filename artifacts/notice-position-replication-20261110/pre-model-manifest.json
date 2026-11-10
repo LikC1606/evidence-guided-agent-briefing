@@ -1,0 +1,381 @@
+{
+  "schema": "egab.notice_position_replication_archive.v1",
+  "stage": "pre_model_freeze",
+  "files": [
+    {
+      "path": "README.md",
+      "bytes": 3638,
+      "sha256": "1d107bb21de811c1b72f31471effa175760937a2bef02ea8896154be2a33334e"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/model-verification.json",
+      "bytes": 12511,
+      "sha256": "fb5ae974b81a8f9233a6847c9c6ec7806c3b8b5c377eff0be3e61f82ab0bd304"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/notice-position-control-pool.json",
+      "bytes": 23639,
+      "sha256": "33e29f6edbcef6e62cff59fd8752b86b4b02949d0c8a6d45f6c278c51644f260"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/notice-position-control-protocol.md",
+      "bytes": 9340,
+      "sha256": "422ac12513cf7b5c9d4008f7145aa199204d61bacac986238c29e4e3f7e7d4cb"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/notice_position_control.py",
+      "bytes": 8968,
+      "sha256": "b268807e3c605f347937aad7875b81cf4ef1acfbf20fb816d5a2c16d8815e2b7"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/notice_position_replication.py",
+      "bytes": 12507,
+      "sha256": "f7e13947a0dc38cb05b7c558b5028ddc145e346458f6a0938980a844375baa6a"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/plan.json",
+      "bytes": 41363,
+      "sha256": "0e3106844df3277f20114c96262c4ce7d3daa204fae8a507dde425ddd5283980"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/preflight.json",
+      "bytes": 5892,
+      "sha256": "0399f57c9564f9dacdfa63c00f3dce75dd7f27c533a79d7b243a22d9580d6fa9"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/preparation.json",
+      "bytes": 786,
+      "sha256": "fab7f3938459afb21bec275237bbe7c4e9a985dfba58dd99e3732244c047557c"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/protocol-lock.json",
+      "bytes": 1602,
+      "sha256": "d30861d2f4452ef4bcd7993ce3cb953429f78050cdde5fc634278202748938ee"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/replication-lock.json",
+      "bytes": 453,
+      "sha256": "a2a50ff97f2eb5499de6671703a6d6484e2e5c5308e310a8506b4b5c33471ce8"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/runtime.sh.json",
+      "bytes": 3301,
+      "sha256": "029c549561b174788e6fe527a5d4bd84241877ecd412e14338549e68fa768d16"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/source/scripts/__init__.py",
+      "bytes": 35,
+      "sha256": "aad5bce0b0dfce649bd36ed600a49619d4394fe6035f0de6753b3a2abfd06489"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/source/scripts/agent.py",
+      "bytes": 23661,
+      "sha256": "9d50083ce9073b0e25eacf3f64e8ef8465550ca6c366f9c63bf8b053413f3b02"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/source/scripts/agent_model.py",
+      "bytes": 8702,
+      "sha256": "71970a24e990eec71f93c586179ab09990332ddcb5e53f42bf4c6cd714173ee6"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/source/scripts/agent_tools.py",
+      "bytes": 15089,
+      "sha256": "db82be5168b29597c475a565d87d029812299efd9442e6d4398ba7d2f0c803fb"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/source/scripts/benchmark_alfworld.py",
+      "bytes": 114306,
+      "sha256": "225e157c16c27ecd7e6c3f8b1c18d3fc445fcf4ab36e5fa73e4eba2365f0eda8"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/source/scripts/collaboration_agent.py",
+      "bytes": 53152,
+      "sha256": "106a068495a7efb1fbfd2303e35a22c5f2354822b0e5aee4e6d48902cc0ec2b4"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/source/scripts/collaboration_domain.py",
+      "bytes": 45198,
+      "sha256": "bf443d648ac288f7ff150e1e2fe83caa7d65c0321f127a34b2afb2dd4b0a7b29"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/source/scripts/collaboration_evidence.py",
+      "bytes": 19181,
+      "sha256": "92969d4df2480ffb5068d14b2515aa05d535660b5479aabed6f0e6802d1642de"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/source/scripts/collaboration_information.py",
+      "bytes": 5022,
+      "sha256": "dbe06d38a3b4df8e2c3a79e6374ca3dfa7aaa7fbdd9875a3d9e646365a6be366"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/source/scripts/collaboration_legacy.py",
+      "bytes": 16416,
+      "sha256": "7d1f68793f6496be44e6c68625a329d45a165a833626fb29226670bd1dac31ab"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/source/scripts/collaboration_reply.py",
+      "bytes": 7022,
+      "sha256": "f72b79a4f47980f216c3dea1b555f7efe7325962885188458abfc233fa2f3e94"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/source/scripts/database_assistance.py",
+      "bytes": 256950,
+      "sha256": "b4c03217d0d3fb13b2e253f63f9c42563e7661542cf7839202f0207518409d71"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/source/scripts/database_evidence.py",
+      "bytes": 56169,
+      "sha256": "85a64337de0eef1d39bb1348267c532186f729a10403182b6743bf09f6283233"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/source/scripts/database_investigation.py",
+      "bytes": 11856,
+      "sha256": "a0414f173666ab5e4c52f79648067986d3336a4265ff8efb39576e1919824ac3"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/source/scripts/database_task_contract.py",
+      "bytes": 101313,
+      "sha256": "36c5adbbfc228a0e8d6e5f03e98768873c5dc72e61ec341c285f97590589b6a3"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/source/scripts/experience_memory.py",
+      "bytes": 69375,
+      "sha256": "2280324f9983c0f186fdb91f82ffaadc188cb79752e2321298477889af346fd9"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/source/scripts/fire_memory_conditions.py",
+      "bytes": 3646,
+      "sha256": "46aefbd022dcfe14973b2b45ff7ded9c0b2b804eb18c58b70b943cfe6352696d"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1/source/scripts/operation_memory.py",
+      "bytes": 37894,
+      "sha256": "05a70429350241ad0cce3286bfaf52ef228f9a911ee9ec7a502d1caf480208bb"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1-smoke/model-verification.json",
+      "bytes": 12511,
+      "sha256": "fb5ae974b81a8f9233a6847c9c6ec7806c3b8b5c377eff0be3e61f82ab0bd304"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1-smoke/notice-position-control-pool.json",
+      "bytes": 23639,
+      "sha256": "33e29f6edbcef6e62cff59fd8752b86b4b02949d0c8a6d45f6c278c51644f260"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1-smoke/notice-position-control-protocol.md",
+      "bytes": 9340,
+      "sha256": "422ac12513cf7b5c9d4008f7145aa199204d61bacac986238c29e4e3f7e7d4cb"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1-smoke/notice_position_control.py",
+      "bytes": 8968,
+      "sha256": "b268807e3c605f347937aad7875b81cf4ef1acfbf20fb816d5a2c16d8815e2b7"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1-smoke/notice_position_replication.py",
+      "bytes": 12507,
+      "sha256": "f7e13947a0dc38cb05b7c558b5028ddc145e346458f6a0938980a844375baa6a"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1-smoke/plan.json",
+      "bytes": 10018,
+      "sha256": "8acd67a87e605062d7d343b286a5bde94314dd10bfc2af16c6d3664f6b5fdcd5"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1-smoke/preflight.json",
+      "bytes": 531,
+      "sha256": "b4bdcda36a59dbd096208ee5c90fda20f90a338ee5389afb41554d0851df12b7"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1-smoke/preparation.json",
+      "bytes": 785,
+      "sha256": "fa60ba05e0f586b571302e5dd806f44d9441a620f1a480668270d4c4466488be"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1-smoke/protocol-lock.json",
+      "bytes": 1592,
+      "sha256": "5455ab06e9a0f89083ee8f9c2f30fa5107ca11c8a9f4ffb0e2414854834d53f0"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1-smoke/replication-lock.json",
+      "bytes": 453,
+      "sha256": "a2a50ff97f2eb5499de6671703a6d6484e2e5c5308e310a8506b4b5c33471ce8"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1-smoke/runtime.sh.json",
+      "bytes": 3336,
+      "sha256": "88eca022745a435c9912652af5bff9c2df39d112bd61074c35c72d86168ac002"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1-smoke/source/scripts/__init__.py",
+      "bytes": 35,
+      "sha256": "aad5bce0b0dfce649bd36ed600a49619d4394fe6035f0de6753b3a2abfd06489"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1-smoke/source/scripts/agent.py",
+      "bytes": 23661,
+      "sha256": "9d50083ce9073b0e25eacf3f64e8ef8465550ca6c366f9c63bf8b053413f3b02"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1-smoke/source/scripts/agent_model.py",
+      "bytes": 8702,
+      "sha256": "71970a24e990eec71f93c586179ab09990332ddcb5e53f42bf4c6cd714173ee6"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1-smoke/source/scripts/agent_tools.py",
+      "bytes": 15089,
+      "sha256": "db82be5168b29597c475a565d87d029812299efd9442e6d4398ba7d2f0c803fb"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1-smoke/source/scripts/benchmark_alfworld.py",
+      "bytes": 114306,
+      "sha256": "225e157c16c27ecd7e6c3f8b1c18d3fc445fcf4ab36e5fa73e4eba2365f0eda8"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1-smoke/source/scripts/collaboration_agent.py",
+      "bytes": 53152,
+      "sha256": "106a068495a7efb1fbfd2303e35a22c5f2354822b0e5aee4e6d48902cc0ec2b4"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1-smoke/source/scripts/collaboration_domain.py",
+      "bytes": 45198,
+      "sha256": "bf443d648ac288f7ff150e1e2fe83caa7d65c0321f127a34b2afb2dd4b0a7b29"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1-smoke/source/scripts/collaboration_evidence.py",
+      "bytes": 19181,
+      "sha256": "92969d4df2480ffb5068d14b2515aa05d535660b5479aabed6f0e6802d1642de"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1-smoke/source/scripts/collaboration_information.py",
+      "bytes": 5022,
+      "sha256": "dbe06d38a3b4df8e2c3a79e6374ca3dfa7aaa7fbdd9875a3d9e646365a6be366"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1-smoke/source/scripts/collaboration_legacy.py",
+      "bytes": 16416,
+      "sha256": "7d1f68793f6496be44e6c68625a329d45a165a833626fb29226670bd1dac31ab"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1-smoke/source/scripts/collaboration_reply.py",
+      "bytes": 7022,
+      "sha256": "f72b79a4f47980f216c3dea1b555f7efe7325962885188458abfc233fa2f3e94"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1-smoke/source/scripts/database_assistance.py",
+      "bytes": 256950,
+      "sha256": "b4c03217d0d3fb13b2e253f63f9c42563e7661542cf7839202f0207518409d71"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1-smoke/source/scripts/database_evidence.py",
+      "bytes": 56169,
+      "sha256": "85a64337de0eef1d39bb1348267c532186f729a10403182b6743bf09f6283233"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1-smoke/source/scripts/database_investigation.py",
+      "bytes": 11856,
+      "sha256": "a0414f173666ab5e4c52f79648067986d3336a4265ff8efb39576e1919824ac3"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1-smoke/source/scripts/database_task_contract.py",
+      "bytes": 101313,
+      "sha256": "36c5adbbfc228a0e8d6e5f03e98768873c5dc72e61ec341c285f97590589b6a3"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1-smoke/source/scripts/experience_memory.py",
+      "bytes": 69375,
+      "sha256": "2280324f9983c0f186fdb91f82ffaadc188cb79752e2321298477889af346fd9"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1-smoke/source/scripts/fire_memory_conditions.py",
+      "bytes": 3646,
+      "sha256": "46aefbd022dcfe14973b2b45ff7ded9c0b2b804eb18c58b70b943cfe6352696d"
+    },
+    {
+      "path": "alfworld-notice-replication-14b-20261110-v1-smoke/source/scripts/operation_memory.py",
+      "bytes": 37894,
+      "sha256": "05a70429350241ad0cce3286bfaf52ef228f9a911ee9ec7a502d1caf480208bb"
+    },
+    {
+      "path": "preparation/campaign_controller.py",
+      "bytes": 6834,
+      "sha256": "751da63bbe472b793fb83d519dc6640b3f6595ebdf1a4c335d50945667ca713b"
+    },
+    {
+      "path": "preparation/check_offline_integration.py",
+      "bytes": 4083,
+      "sha256": "bf8c930bd4aaaec99b2620ae2eaa810a7d2ef5d283491614186969228db06cbf"
+    },
+    {
+      "path": "preparation/gpu-diagnostic.json",
+      "bytes": 4313,
+      "sha256": "f18c9d7cd191910f5afdf78e6272023a14f0be8c9ad91a14448190d6f21b3b20"
+    },
+    {
+      "path": "preparation/hf-pinned-tree-14b.json",
+      "bytes": 3576,
+      "sha256": "1c9f699a71884c497ca90009cecc3b093832ec31adbdf04308e3c7440db5c51a"
+    },
+    {
+      "path": "preparation/lock_replication.py",
+      "bytes": 4589,
+      "sha256": "59a3924ea5d1444ca4619d41183cad8127f8c46f4c55791293b55c07007a1246"
+    },
+    {
+      "path": "preparation/model-verification.json",
+      "bytes": 12511,
+      "sha256": "fb5ae974b81a8f9233a6847c9c6ec7806c3b8b5c377eff0be3e61f82ab0bd304"
+    },
+    {
+      "path": "preparation/offline-integration-check.json",
+      "bytes": 1792,
+      "sha256": "01769a4786bdd867a8f7e28bed1a93c044165f959d3cd82019d083f8015f7442"
+    },
+    {
+      "path": "preparation/pilot/hf-pinned-tree.json",
+      "bytes": 3576,
+      "sha256": "1c9f699a71884c497ca90009cecc3b093832ec31adbdf04308e3c7440db5c51a"
+    },
+    {
+      "path": "preparation/pilot/model-path.txt.json",
+      "bytes": 295,
+      "sha256": "94e671e37a769d9dfdc1eb4dec81b5d50a12dfaf72544873b744c02c4683f1d6"
+    },
+    {
+      "path": "preparation/pilot/pilot-plan.json",
+      "bytes": 4984,
+      "sha256": "d614a069c5c4115e6aa7c78f02bf0bc02b0ff40666e466a42b3404251dca3cbc"
+    },
+    {
+      "path": "preparation/pilot/run_pilot.py",
+      "bytes": 23685,
+      "sha256": "f612b7b7b369935e9fa7d25aebdd1c67525418ed74b3fcebb461848e33e6232a"
+    },
+    {
+      "path": "preparation/pilot/upstream-base-config.yaml",
+      "bytes": 7718,
+      "sha256": "2fb5f24f344eaaf14d517605a27c248b9bb1bce445ca22f5fc4eb8a6d3156863"
+    },
+    {
+      "path": "preparation/prepare_replication.py.json",
+      "bytes": 6970,
+      "sha256": "9c0d73dd578b997aea13392895c4e15f176de3b5459d34834d36c94be0d9a1bc"
+    },
+    {
+      "path": "preparation/runtime-probe-validated.json",
+      "bytes": 6357,
+      "sha256": "0982307d923fb12d8777d3e2a4b5b2d19262c27f9125f30e54827c93a2110a08"
+    },
+    {
+      "path": "preparation/runtime-probe.json",
+      "bytes": 4965,
+      "sha256": "8a42b635d37df26329c14898ef4199aee506a610ac94ae9c3b8e38d5ae908eee"
+    },
+    {
+      "path": "preparation/runtime_probe.py",
+      "bytes": 2336,
+      "sha256": "8f13da4964fa4fe2c2a9e59667653a334d1e89680858149c3c83de480870bac3"
+    }
+  ]
+}

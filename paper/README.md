@@ -21,7 +21,9 @@ are separately archived; neither is pooled with the historical studies.
 The 14B same-task replication now has a [frozen protocol](notice-position-replication-protocol.md)
 and [launch archive](../artifacts/notice-position-replication-20261110/README.md),
 including fresh full-weight checks and matching 36-environment preflight.
-The launch freeze precedes model calls and reports no 14B performance result.
+The launch freeze precedes model calls. All nine smoke episodes passed receipt
+checks without infrastructure errors; the formal 108-episode run is in progress.
+No complete primary 14B performance result is available yet.
 The [earlier preparation](../artifacts/notice-position-replication-preparation-20261110/README.md)
 and synthetic software tests provide no model-generalization or collaboration-benefit evidence.
 

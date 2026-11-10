@@ -1,0 +1,6 @@
+{
+  "representation": "original_utf8_text",
+  "original_sha256": "0a60a76d7e00f54ac42a783d8313e81819f466f5a47e0b604266227e46317dad",
+  "original_bytes": 754,
+  "original_text": "Initializing AlfredTWEnv...\n\r  0%|          | 0/494 [00:00<?, ?it/s]\r100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 494/494 [00:00<00:00, 5312.53it/s]\nOverall we have 140 games in split=eval_in_distribution\nEvaluating with 140 games\n{\n  \"status\": \"ok\",\n  \"episodes_reset\": 3,\n  \"model_calls\": 0,\n  \"records\": [\n    {\n      \"task\": \"pick_and_place-00\",\n      \"initial_observation_sha256\": \"96fa421fc3c6632c90be76f8606724bc1da18e9c4276f00d8a7e8327dce677cc\"\n    },\n    {\n      \"task\": \"look_at_obj-02\",\n      \"initial_observation_sha256\": \"306662177720fc0357180db23a3b19d79ac7c6cdf707131773d3f336c09c3798\"\n    },\n    {\n      \"task\": \"pick_two_obj-10\",\n      \"initial_observation_sha256\": \"2fcfe514bffa1d458d2f7de1f950e56ccbe0fab6f66797ca7989d0da3add79e1\"\n    }\n  ]\n}\n"
+}

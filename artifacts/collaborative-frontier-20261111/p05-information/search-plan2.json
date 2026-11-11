@@ -1,0 +1,16 @@
+{
+  "searches": [
+    {
+      "query": "LLM incident response agent forensic volatile evidence containment evidence collection planning",
+      "reason": "找取证与修复动作冲突的agent方法和可观测接口"
+    },
+    {
+      "query": "automated forensic triage minimal evidence collection diagnostic decision budget volatile",
+      "reason": "查最小决策证据保留是否已有完整自动化算法"
+    },
+    {
+      "query": "LLM agent destructive information gathering epistemic planning sensing observations irreversible",
+      "reason": "查决策区分性与不可逆信息损失的规划近邻"
+    }
+  ]
+}

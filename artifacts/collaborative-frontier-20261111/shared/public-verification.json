@@ -1,0 +1,57 @@
+{
+  "scope": "Public CPU replays and receipt/accounting checks; no independent agent efficacy or native environment rerun.",
+  "portable_replays": [
+    {
+      "lane": "p05-information",
+      "byte_identical": true,
+      "sha256": "cd512ff4c545aa2d983711cb680dbf1522bb042463456651ab22acd1a681b788"
+    },
+    {
+      "lane": "p06-verification",
+      "byte_identical": true,
+      "sha256": "0d0665b123839f2a87a6d65a1427b6421d995b00a51bd63be55391a3ad6994fb"
+    },
+    {
+      "lane": "p07-natural_evaluation",
+      "byte_identical": true,
+      "sha256": "da1ca294c2c6ad9080dc9dcc16f88062a6e9b4d6a14f0f42604df2ce9c67718a"
+    },
+    {
+      "lane": "p08-algorithm",
+      "byte_identical": true,
+      "sha256": "7d9344cb86da83c7c325269f231dc739f5656d219088958b1148b39acf734fb9"
+    },
+    {
+      "lane": "p08-algorithm",
+      "byte_identical": true,
+      "sha256": "831ae53fa4715192b365020fb2fd34071d490286c682a151655279b46fdb4d0b"
+    }
+  ],
+  "public_cohort": {
+    "source_files": 40,
+    "pairs": 87,
+    "lexical_counts": {
+      "prose_plan_no_explicit_sql": 40,
+      "lexically_matches_one_suggested_sql": 27,
+      "different_sql_requires_semantic_review": 16,
+      "next_action_not_query": 4
+    }
+  },
+  "q18_positive_numeric_pairs": [
+    [
+      "7499",
+      "74.99"
+    ],
+    [
+      "2349",
+      "23.49"
+    ]
+  ],
+  "native_receipt_accounting": {
+    "unique_resets": 7,
+    "environment_actions": 34,
+    "all_prefixes_match": true,
+    "environment_rerun": false
+  },
+  "python_files_parsed": 9
+}

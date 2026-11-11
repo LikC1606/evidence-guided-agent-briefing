@@ -1,0 +1,35 @@
+[
+  {
+    "ref": "REF-E8617E098479E9C9",
+    "url": "https://arxiv.org/html/2609.03340v1",
+    "resolved_url": "https://arxiv.org/pdf/2609.03340v1",
+    "snapshot_id": "91a584728c998b487b846acad4733670e572511f3da07a4b9b630862fad634c1",
+    "content_hash": "26aab4b9f6fd6a29bd07a48fd97554b0a76e4311dbbc75eed65334f39d69a358",
+    "body_path": "/home/lzh/workspace/outputs/research/egab-collaborative-frontier-20261111/p02-coordination/research/.deep-research/sources/REF-E8617E098479E9C9/26aab4b9f6fd6a29bd07a48fd97554b0a76e4311dbbc75eed65334f39d69a358.txt",
+    "content_scope": "full_text",
+    "truncated": false,
+    "fetched_at": "2026-11-11T04:57:38.178758+00:00"
+  },
+  {
+    "ref": "REF-87467C0C18DCD263",
+    "url": "https://arxiv.org/html/2603.11445v1",
+    "resolved_url": "https://arxiv.org/pdf/2603.11445v1",
+    "snapshot_id": "5676b46ac49075e0fda899e9dc39ff98b266135fbc9e42965c1d77c078635c2d",
+    "content_hash": "d80aa30a0dd3ca955e551dff16bcb6f80e1a2eee60ca8ce5e41cae35f98fe616",
+    "body_path": "/home/lzh/workspace/outputs/research/egab-collaborative-frontier-20261111/p02-coordination/research/.deep-research/sources/REF-87467C0C18DCD263/d80aa30a0dd3ca955e551dff16bcb6f80e1a2eee60ca8ce5e41cae35f98fe616.txt",
+    "content_scope": "full_text",
+    "truncated": false,
+    "fetched_at": "2026-11-11T04:57:38.496131+00:00"
+  },
+  {
+    "ref": "REF-4653A1F2D67D36F8",
+    "url": "https://aclanthology.org/2026.eacl-long.353.pdf",
+    "resolved_url": "https://aclanthology.org/2026.eacl-long.353.pdf",
+    "snapshot_id": "e3582781ab045303781c3852ba3aedb2eb64a1f4fe6d5255843c35e5eb08a981",
+    "content_hash": "4dc8818e63ec9fa465121add5ca8a104019663827201512202938ea32c73dc08",
+    "body_path": "/home/lzh/workspace/outputs/research/egab-collaborative-frontier-20261111/p02-coordination/research/.deep-research/sources/REF-4653A1F2D67D36F8/4dc8818e63ec9fa465121add5ca8a104019663827201512202938ea32c73dc08.txt",
+    "content_scope": "full_text",
+    "truncated": false,
+    "fetched_at": "2026-11-11T04:57:39.347169+00:00"
+  }
+]

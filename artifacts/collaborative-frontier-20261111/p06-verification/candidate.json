@@ -1,0 +1,81 @@
+{
+  "id": "P06",
+  "candidate": "合成程序新增关系的决策相关外部检验",
+  "mechanism": "从当前consumer定位没有公共见证的关系，公开schema枚举候选及unknown分支；只在候选影响下一动作时选择一次可访问关系见证，允许合法别名，无见证不补事实。",
+  "input": [
+    "公开schema/工具输出",
+    "当前consumer程序或合成关系",
+    "可访问关系来源与预算",
+    "候选穷尽性若有的公共契约"
+  ],
+  "output": [
+    "消费关系及候选",
+    "实际关系receipt",
+    "仍不可区分分支",
+    "下一动作或UNKNOWN"
+  ],
+  "nearest_delta": {
+    "WKGFC": "已有缺关系动态KG/web检索；差值须落到agent消费时隐含关系定位及成本",
+    "Tool-MAD": "已有逐statement grounding和动态query，不是仅投票",
+    "QuERy": "已有query-driven/lazy ER；lazy关系核验本身不新",
+    "remaining": "自由合成里未显式记录但被消费的关系自动定位/自然实证，未验证"
+  },
+  "baselines": [
+    "qualified-ID+timestamp/unit tuple",
+    "普通lazy显式键检查",
+    "单agent同全信息",
+    "同预算一次独立关系自检",
+    "同槽提取器的WKGFC/Tool-MAD式检索",
+    "每关系都查",
+    "健康别名/合法时间合并"
+  ],
+  "probe": {
+    "type": "five authored in-memory SQLite cases",
+    "candidate_keys": "from unique TEXT public schema; no gold binding",
+    "status": "CPU passed; simple lazy key checker ties all cases",
+    "verification_query_counts": [
+      1,
+      1,
+      1,
+      1,
+      0
+    ],
+    "check_all_counts": [
+      2,
+      2,
+      2,
+      2,
+      2
+    ],
+    "setup_cost_scope": "public schema reads and two candidate SELECTs shared setup not included in verification counts",
+    "natural_task_gain": false,
+    "new_model_calls": 0
+  },
+  "falsifier": [
+    "无自然隐含关系失败队列",
+    "候选关系或穷尽假设来自gold",
+    "普通lazy/key/time/unit控制同准确同总成本",
+    "健康别名或合法合并被频繁误拒",
+    "只提高关系标注率无任务/可证成本收益"
+  ],
+  "status": "conditional_problem_and_mechanism_candidate; finite_backend_implemented; no_verified_novelty_or_task_gain",
+  "evidence_level": {
+    "E": [
+      "WKGFC §4.1",
+      "Tool-MAD §III B-D",
+      "QuERy §4-5",
+      "5 authored SQLite cases",
+      "P04/P05 mutual exchanges"
+    ],
+    "I": [
+      "叶子真实和合法SQL不保证跨源语义关系",
+      "consumer隐含关系定位可能减少重复叶子验证"
+    ],
+    "?": [
+      "自然失败频率",
+      "NL关系槽可靠提取",
+      "跨工具增量",
+      "相对强对照的净收益"
+    ]
+  }
+}

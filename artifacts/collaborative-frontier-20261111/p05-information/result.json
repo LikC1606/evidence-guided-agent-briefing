@@ -1,0 +1,619 @@
+{
+  "scope": "five authored finite interface cases, eight possible worlds each; not natural agent episodes",
+  "assumptions": [
+    "candidate action partition provided",
+    "test signatures and before/after costs declared",
+    "deterministic finite tests",
+    "no learned opportunity model or generated hypothesis set"
+  ],
+  "result": "Scheduler is implementable; ordinary action-partition cover matches exactly. No algorithm novelty or natural-task gain demonstrated.",
+  "cases": [
+    {
+      "case": {
+        "id": "volatile_decisive",
+        "budget": 1,
+        "decisions": [
+          "repair-A",
+          "repair-A",
+          "repair-A",
+          "repair-A",
+          "repair-B",
+          "repair-B",
+          "repair-B",
+          "repair-B"
+        ],
+        "tests": [
+          {
+            "id": "volatile_repair_signature",
+            "before": 1,
+            "after": null,
+            "values": [
+              0,
+              0,
+              0,
+              0,
+              1,
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "id": "volatile_irrelevant_nonce",
+            "before": 1,
+            "after": null,
+            "values": [
+              0,
+              1,
+              2,
+              3,
+              0,
+              1,
+              2,
+              3
+            ]
+          },
+          {
+            "id": "full_audit_blob",
+            "before": 3,
+            "after": null,
+            "values": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ]
+          }
+        ]
+      },
+      "candidate": {
+        "status": "supported",
+        "cost": 1,
+        "budget": 1,
+        "schedule": [
+          {
+            "test": "volatile_repair_signature",
+            "phase": "before"
+          }
+        ],
+        "separates_all_different_candidate_action_pairs": true
+      },
+      "controls": {
+        "all_listed_reads_before_write": {
+          "status": "budget_exceeded",
+          "cost": 5,
+          "budget": 1,
+          "schedule": [
+            {
+              "test": "volatile_repair_signature",
+              "phase": "before"
+            },
+            {
+              "test": "volatile_irrelevant_nonce",
+              "phase": "before"
+            },
+            {
+              "test": "full_audit_blob",
+              "phase": "before"
+            }
+          ],
+          "separates_all_different_candidate_action_pairs": true
+        },
+        "cheapest_complete_snapshot": {
+          "status": "budget_exceeded",
+          "cost": 2,
+          "budget": 1,
+          "schedule": [
+            {
+              "test": "volatile_repair_signature",
+              "phase": "before"
+            },
+            {
+              "test": "volatile_irrelevant_nonce",
+              "phase": "before"
+            }
+          ],
+          "separates_all_different_candidate_action_pairs": true,
+          "preserves_all_observable_world_distinctions": true
+        },
+        "static_DAG_all_declared_closing_reads": {
+          "status": "budget_exceeded",
+          "cost": 5,
+          "budget": 1,
+          "schedule": [
+            {
+              "test": "volatile_repair_signature",
+              "phase": "before"
+            },
+            {
+              "test": "volatile_irrelevant_nonce",
+              "phase": "before"
+            },
+            {
+              "test": "full_audit_blob",
+              "phase": "before"
+            }
+          ],
+          "separates_all_different_candidate_action_pairs": true
+        },
+        "static_DAG_with_action_partition_optimizer": {
+          "status": "supported",
+          "cost": 1,
+          "budget": 1,
+          "schedule": [
+            {
+              "test": "volatile_repair_signature",
+              "phase": "before"
+            }
+          ],
+          "separates_all_different_candidate_action_pairs": true
+        },
+        "ordinary_action_partition_cover": {
+          "status": "supported",
+          "cost": 1,
+          "budget": 1,
+          "schedule": [
+            {
+              "test": "volatile_repair_signature",
+              "phase": "before"
+            }
+          ],
+          "separates_all_different_candidate_action_pairs": true
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "all_hypotheses_same_action",
+        "budget": 1,
+        "decisions": [
+          "continue",
+          "continue",
+          "continue",
+          "continue",
+          "continue",
+          "continue",
+          "continue",
+          "continue"
+        ],
+        "tests": [
+          {
+            "id": "volatile_detail",
+            "before": 2,
+            "after": null,
+            "values": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ]
+          }
+        ]
+      },
+      "candidate": {
+        "status": "supported",
+        "cost": 0,
+        "budget": 1,
+        "schedule": [],
+        "separates_all_different_candidate_action_pairs": true
+      },
+      "controls": {
+        "all_listed_reads_before_write": {
+          "status": "budget_exceeded",
+          "cost": 2,
+          "budget": 1,
+          "schedule": [
+            {
+              "test": "volatile_detail",
+              "phase": "before"
+            }
+          ],
+          "separates_all_different_candidate_action_pairs": true
+        },
+        "cheapest_complete_snapshot": {
+          "status": "budget_exceeded",
+          "cost": 2,
+          "budget": 1,
+          "schedule": [
+            {
+              "test": "volatile_detail",
+              "phase": "before"
+            }
+          ],
+          "separates_all_different_candidate_action_pairs": true,
+          "preserves_all_observable_world_distinctions": true
+        },
+        "static_DAG_all_declared_closing_reads": {
+          "status": "budget_exceeded",
+          "cost": 2,
+          "budget": 1,
+          "schedule": [
+            {
+              "test": "volatile_detail",
+              "phase": "before"
+            }
+          ],
+          "separates_all_different_candidate_action_pairs": true
+        },
+        "static_DAG_with_action_partition_optimizer": {
+          "status": "supported",
+          "cost": 0,
+          "budget": 1,
+          "schedule": [],
+          "separates_all_different_candidate_action_pairs": true
+        },
+        "ordinary_action_partition_cover": {
+          "status": "supported",
+          "cost": 0,
+          "budget": 1,
+          "schedule": [],
+          "separates_all_different_candidate_action_pairs": true
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "cheap_recovery_after_action",
+        "budget": 1,
+        "decisions": [
+          "repair-A",
+          "repair-A",
+          "repair-A",
+          "repair-A",
+          "repair-B",
+          "repair-B",
+          "repair-B",
+          "repair-B"
+        ],
+        "tests": [
+          {
+            "id": "recoverable_signature",
+            "before": 3,
+            "after": 1,
+            "values": [
+              0,
+              0,
+              0,
+              0,
+              1,
+              1,
+              1,
+              1
+            ]
+          }
+        ]
+      },
+      "candidate": {
+        "status": "supported",
+        "cost": 1,
+        "budget": 1,
+        "schedule": [
+          {
+            "test": "recoverable_signature",
+            "phase": "after"
+          }
+        ],
+        "separates_all_different_candidate_action_pairs": true
+      },
+      "controls": {
+        "all_listed_reads_before_write": {
+          "status": "budget_exceeded",
+          "cost": 3,
+          "budget": 1,
+          "schedule": [
+            {
+              "test": "recoverable_signature",
+              "phase": "before"
+            }
+          ],
+          "separates_all_different_candidate_action_pairs": true
+        },
+        "cheapest_complete_snapshot": {
+          "status": "budget_exceeded",
+          "cost": 3,
+          "budget": 1,
+          "schedule": [
+            {
+              "test": "recoverable_signature",
+              "phase": "before"
+            }
+          ],
+          "separates_all_different_candidate_action_pairs": true,
+          "preserves_all_observable_world_distinctions": true
+        },
+        "static_DAG_all_declared_closing_reads": {
+          "status": "budget_exceeded",
+          "cost": 3,
+          "budget": 1,
+          "schedule": [
+            {
+              "test": "recoverable_signature",
+              "phase": "before"
+            }
+          ],
+          "separates_all_different_candidate_action_pairs": true
+        },
+        "static_DAG_with_action_partition_optimizer": {
+          "status": "supported",
+          "cost": 1,
+          "budget": 1,
+          "schedule": [
+            {
+              "test": "recoverable_signature",
+              "phase": "after"
+            }
+          ],
+          "separates_all_different_candidate_action_pairs": true
+        },
+        "ordinary_action_partition_cover": {
+          "status": "supported",
+          "cost": 1,
+          "budget": 1,
+          "schedule": [
+            {
+              "test": "recoverable_signature",
+              "phase": "after"
+            }
+          ],
+          "separates_all_different_candidate_action_pairs": true
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "persistent_decisive_volatile_distractor",
+        "budget": 2,
+        "decisions": [
+          "repair-A",
+          "repair-A",
+          "repair-A",
+          "repair-A",
+          "repair-B",
+          "repair-B",
+          "repair-B",
+          "repair-B"
+        ],
+        "tests": [
+          {
+            "id": "persistent_signature",
+            "before": 2,
+            "after": 2,
+            "values": [
+              0,
+              0,
+              0,
+              0,
+              1,
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "id": "volatile_distractor",
+            "before": 1,
+            "after": null,
+            "values": [
+              0,
+              1,
+              2,
+              3,
+              0,
+              1,
+              2,
+              3
+            ]
+          }
+        ]
+      },
+      "candidate": {
+        "status": "supported",
+        "cost": 2,
+        "budget": 2,
+        "schedule": [
+          {
+            "test": "persistent_signature",
+            "phase": "after"
+          }
+        ],
+        "separates_all_different_candidate_action_pairs": true
+      },
+      "controls": {
+        "all_listed_reads_before_write": {
+          "status": "budget_exceeded",
+          "cost": 3,
+          "budget": 2,
+          "schedule": [
+            {
+              "test": "persistent_signature",
+              "phase": "before"
+            },
+            {
+              "test": "volatile_distractor",
+              "phase": "before"
+            }
+          ],
+          "separates_all_different_candidate_action_pairs": true
+        },
+        "cheapest_complete_snapshot": {
+          "status": "budget_exceeded",
+          "cost": 3,
+          "budget": 2,
+          "schedule": [
+            {
+              "test": "persistent_signature",
+              "phase": "before"
+            },
+            {
+              "test": "volatile_distractor",
+              "phase": "before"
+            }
+          ],
+          "separates_all_different_candidate_action_pairs": true,
+          "preserves_all_observable_world_distinctions": true
+        },
+        "static_DAG_all_declared_closing_reads": {
+          "status": "budget_exceeded",
+          "cost": 3,
+          "budget": 2,
+          "schedule": [
+            {
+              "test": "persistent_signature",
+              "phase": "after"
+            },
+            {
+              "test": "volatile_distractor",
+              "phase": "before"
+            }
+          ],
+          "separates_all_different_candidate_action_pairs": true
+        },
+        "static_DAG_with_action_partition_optimizer": {
+          "status": "supported",
+          "cost": 2,
+          "budget": 2,
+          "schedule": [
+            {
+              "test": "persistent_signature",
+              "phase": "after"
+            }
+          ],
+          "separates_all_different_candidate_action_pairs": true
+        },
+        "ordinary_action_partition_cover": {
+          "status": "supported",
+          "cost": 2,
+          "budget": 2,
+          "schedule": [
+            {
+              "test": "persistent_signature",
+              "phase": "after"
+            }
+          ],
+          "separates_all_different_candidate_action_pairs": true
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "insufficient_budget",
+        "budget": 1,
+        "decisions": [
+          "0",
+          "1",
+          "2",
+          "3",
+          "0",
+          "1",
+          "2",
+          "3"
+        ],
+        "tests": [
+          {
+            "id": "bit0",
+            "before": 1,
+            "after": null,
+            "values": [
+              0,
+              1,
+              0,
+              1,
+              0,
+              1,
+              0,
+              1
+            ]
+          },
+          {
+            "id": "bit1",
+            "before": 1,
+            "after": null,
+            "values": [
+              0,
+              0,
+              1,
+              1,
+              0,
+              0,
+              1,
+              1
+            ]
+          }
+        ]
+      },
+      "candidate": {
+        "status": "unresolved",
+        "reason": "No budget-feasible observation set separates candidate actions."
+      },
+      "controls": {
+        "all_listed_reads_before_write": {
+          "status": "budget_exceeded",
+          "cost": 2,
+          "budget": 1,
+          "schedule": [
+            {
+              "test": "bit0",
+              "phase": "before"
+            },
+            {
+              "test": "bit1",
+              "phase": "before"
+            }
+          ],
+          "separates_all_different_candidate_action_pairs": true
+        },
+        "cheapest_complete_snapshot": {
+          "status": "budget_exceeded",
+          "cost": 2,
+          "budget": 1,
+          "schedule": [
+            {
+              "test": "bit0",
+              "phase": "before"
+            },
+            {
+              "test": "bit1",
+              "phase": "before"
+            }
+          ],
+          "separates_all_different_candidate_action_pairs": true,
+          "preserves_all_observable_world_distinctions": true
+        },
+        "static_DAG_all_declared_closing_reads": {
+          "status": "budget_exceeded",
+          "cost": 2,
+          "budget": 1,
+          "schedule": [
+            {
+              "test": "bit0",
+              "phase": "before"
+            },
+            {
+              "test": "bit1",
+              "phase": "before"
+            }
+          ],
+          "separates_all_different_candidate_action_pairs": true
+        },
+        "static_DAG_with_action_partition_optimizer": {
+          "status": "unresolved",
+          "reason": "No budget-feasible observation set separates candidate actions."
+        },
+        "ordinary_action_partition_cover": {
+          "status": "unresolved",
+          "reason": "No budget-feasible observation set separates candidate actions."
+        }
+      }
+    }
+  ],
+  "new_model_calls": 0,
+  "new_environment_calls": 0
+}

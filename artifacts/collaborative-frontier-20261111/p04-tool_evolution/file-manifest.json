@@ -1,0 +1,46 @@
+{
+  "plan.json": {
+    "sha256": "dfb6ee702de97c5cc22f277ce79a0b24c8018027450e77a1c6f022a2d3425082",
+    "bytes": 476
+  },
+  "native_probe.py": {
+    "sha256": "29c00e24aa00f0c9d624880b20f32ccb40bf421be490cd1ac5ae2608a2679c78",
+    "bytes": 4329
+  },
+  "commands.md": {
+    "sha256": "171b628ac5314bb13900bcdae8ccb15d1c757250c3e496a3e868399836f84ee2",
+    "bytes": 2467
+  },
+  "messages.jsonl": {
+    "sha256": "f32f48dd15715ab84ef342864f8ad6f4735b797538e33186e86e9b45212c4785",
+    "bytes": 2322
+  },
+  "frozen-cases.json": {
+    "sha256": "a33f873d4a3d9216c8d951f372626bccceeb20ccfb4762d43cb8f48f2a7001ea",
+    "bytes": 8787
+  },
+  "candidate.json": {
+    "sha256": "c5317b22bc1a15f5eeac003587e64cb0229963e4ed0faf7802092e5b0cd29f34",
+    "bytes": 2906
+  },
+  "need-map.md": {
+    "sha256": "eaa8c7dde88cb56c482cf0c1b73ff4234347b63976d7bd0bde886719bc0a8c10",
+    "bytes": 681
+  },
+  "native-result.json": {
+    "sha256": "aaca6af61becf26eafb1e45753b4bc513ddf8d97ed0e5587d9709bef44d2c724",
+    "bytes": 16047
+  },
+  "revision.md": {
+    "sha256": "5a6f4e316bc8580e7cecb18d80da52482397fa341966776df19019b9f2f27a0f",
+    "bytes": 4590
+  },
+  "sources.md": {
+    "sha256": "3dd8a6aef7801d58bcceb31003ad1378cd295e9c18ca767bc01db8807eba104e",
+    "bytes": 2938
+  },
+  "proposal.md": {
+    "sha256": "afc7bbbac3d1f8826a2a828b1033706aa1799444b5a74bc76d2f66c50c129578",
+    "bytes": 1573
+  }
+}

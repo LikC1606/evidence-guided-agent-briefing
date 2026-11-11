@@ -1,0 +1,70 @@
+{
+  "id": "P08",
+  "candidate": "按实际consumer所需证据强度编译与修复部分检验",
+  "mechanism": "从有限公开建议文本与SQL编译存在见证/摘要问题，按actual作用域和结果支持子命题；从后续consumer literal抽取可复用要求，未完成部分保留，残余查询只是可选诊断。",
+  "input": [
+    "公开建议文本与SQL",
+    "actual SQL/receipt",
+    "后续consumer SQL若已可见",
+    "公开table/column原始标识与预算"
+  ],
+  "output": [
+    "量词/scope含ambiguity的诊断子问题",
+    "实际见证及仍open项",
+    "consumer literal是否已被公开观察",
+    "可选残余SQL，unsupported/unknown"
+  ],
+  "nearest_delta": {
+    "EPC_AW": "已有执行是否满足计划诊断，不能声称首次",
+    "VMAO_VERIMAP": "partial/VF已有；增量只可能在无gold的证据强度编译及可执行支持",
+    "semantic_cache": "有限后端同逻辑可覆盖，未独立baseline比较，不宣称新算法"
+  },
+  "baselines": [
+    "同compiler semantic cache/普通VF",
+    "固定scope/quantifier模板",
+    "全计划all-or-none",
+    "VMAO式partial",
+    "原样重发",
+    "同预算一次LLM自检"
+  ],
+  "probe": {
+    "status": "executed",
+    "natural_receipts": 3,
+    "later_consumer_sql": 1,
+    "q18_compiled_questions": 5,
+    "q18_positive_witness_counts": [
+      0,
+      2
+    ],
+    "authored_sqlite_selects": 1,
+    "scope_counterexamples": 3,
+    "new_model_calls": 0,
+    "production_sql_calls": 0,
+    "independent_baseline_execution": false,
+    "natural_task_gain": false
+  },
+  "falsifier": [
+    "固定模板/同compiler完成表解释全部效果则撤有限backend方法主张",
+    "自由文本translator需gold或错误多则不可成立",
+    "只能提升support标签无任务或总成本收益",
+    "健康改写因scope过保守被频繁误拒"
+  ],
+  "status": "working_finite_prototype; conditional research delta; no verified novelty or gain",
+  "evidence_level": {
+    "E": [
+      "两脚本运行",
+      "q18/q25公开回执与consumer读取",
+      "EPC-AW§4.1实际局部读",
+      "与P07/P09双向真实交流"
+    ],
+    "I": [
+      "同translator cache逻辑覆盖",
+      "模糊scope不应自动升级"
+    ],
+    "?": [
+      "通用自由文本编译可靠性",
+      "相对近邻的任务/总成本提升",
+      "发表级新颖性"
+    ]
+  }
+}

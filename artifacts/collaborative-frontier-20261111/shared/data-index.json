@@ -1,0 +1,369 @@
+{
+  "use": "previously exposed development run; no new efficacy evaluation",
+  "ordered_fixes": [
+    {
+      "path": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/clbench-database-20261022/pilot-v11-ordered-fixes-20261025/run/egab_experience--run-0--q-00.json",
+      "sha256": "6db60dc68582aa6f630531be2313cac6673a0f08c94deefe4f3b6eb95e60d0f1",
+      "question_index": 0,
+      "stage": "pre_migration",
+      "actions": 10,
+      "receipts": 10,
+      "consultations": 2
+    },
+    {
+      "path": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/clbench-database-20261022/pilot-v11-ordered-fixes-20261025/run/egab_experience--run-0--q-01.json",
+      "sha256": "9e99384fbc65ce2372f1500ae10d55bb1b7ba4dadd8e9301a7c0075951741c9b",
+      "question_index": 1,
+      "stage": "pre_migration",
+      "actions": 10,
+      "receipts": 10,
+      "consultations": 2
+    },
+    {
+      "path": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/clbench-database-20261022/pilot-v11-ordered-fixes-20261025/run/egab_experience--run-0--q-02.json",
+      "sha256": "e9ddc640429c288a0537275b0298c1aa38590dbcb53e184afccd5e9ae72d0ea6",
+      "question_index": 2,
+      "stage": "pre_migration",
+      "actions": 12,
+      "receipts": 12,
+      "consultations": 3
+    },
+    {
+      "path": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/clbench-database-20261022/pilot-v11-ordered-fixes-20261025/run/egab_experience--run-0--q-03.json",
+      "sha256": "3989f9d671b94baf407be5e15ed76877960de2fede9edfbcc3fbc6ddf4ad41cf",
+      "question_index": 3,
+      "stage": "pre_migration",
+      "actions": 5,
+      "receipts": 5,
+      "consultations": 3
+    },
+    {
+      "path": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/clbench-database-20261022/pilot-v11-ordered-fixes-20261025/run/egab_experience--run-0--q-04.json",
+      "sha256": "3ed64b9ce88cad0518956e4aa23b2d6ce96a3472b0db50d4d7c2b719692c74e2",
+      "question_index": 4,
+      "stage": "pre_migration",
+      "actions": 5,
+      "receipts": 5,
+      "consultations": 1
+    },
+    {
+      "path": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/clbench-database-20261022/pilot-v11-ordered-fixes-20261025/run/egab_experience--run-0--q-05.json",
+      "sha256": "a8c3d66a1138327de6efe0ca0ecb58d2536b42bc33f2c455c2ef63f96015f870",
+      "question_index": 5,
+      "stage": "pre_migration",
+      "actions": 4,
+      "receipts": 4,
+      "consultations": 1
+    },
+    {
+      "path": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/clbench-database-20261022/pilot-v11-ordered-fixes-20261025/run/egab_experience--run-0--q-06.json",
+      "sha256": "e484c95ac5a4c17d0c4a4264954bf9f43b01fd088ab3a7dffb3b8f8cb1ae1d4a",
+      "question_index": 6,
+      "stage": "pre_migration",
+      "actions": 13,
+      "receipts": 13,
+      "consultations": 3
+    },
+    {
+      "path": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/clbench-database-20261022/pilot-v11-ordered-fixes-20261025/run/egab_experience--run-0--q-07.json",
+      "sha256": "4bcd4ead7e6155a8f73e4b86c7288eb4407485aa5ba623601b67a12ac81792c2",
+      "question_index": 7,
+      "stage": "pre_migration",
+      "actions": 6,
+      "receipts": 6,
+      "consultations": 0
+    },
+    {
+      "path": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/clbench-database-20261022/pilot-v11-ordered-fixes-20261025/run/egab_experience--run-0--q-08.json",
+      "sha256": "946fc4dca2b82a07bf75a78515acd08a0a6bf8348e6e75cec284e9d1c1ca3030",
+      "question_index": 8,
+      "stage": "pre_migration",
+      "actions": 11,
+      "receipts": 11,
+      "consultations": 0
+    },
+    {
+      "path": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/clbench-database-20261022/pilot-v11-ordered-fixes-20261025/run/egab_experience--run-0--q-09.json",
+      "sha256": "1d7d158c2aeaf46afe5dbb9f0b34fc75a91251b645853bd6b511c3f29cc4cf50",
+      "question_index": 9,
+      "stage": "pre_migration",
+      "actions": 4,
+      "receipts": 4,
+      "consultations": 1
+    },
+    {
+      "path": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/clbench-database-20261022/pilot-v11-ordered-fixes-20261025/run/egab_experience--run-0--q-10.json",
+      "sha256": "d04e73521c134cdfcb2d55f2797d27c3a56d16dc2d58f10eb4d2088e98531985",
+      "question_index": 10,
+      "stage": "pre_migration",
+      "actions": 16,
+      "receipts": 16,
+      "consultations": 3
+    },
+    {
+      "path": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/clbench-database-20261022/pilot-v11-ordered-fixes-20261025/run/egab_experience--run-0--q-11.json",
+      "sha256": "86b493ad7862e49e4283ad5d627389be4e994cf87f7c3e50b2af9d7160ff93f2",
+      "question_index": 11,
+      "stage": "pre_migration",
+      "actions": 9,
+      "receipts": 9,
+      "consultations": 3
+    },
+    {
+      "path": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/clbench-database-20261022/pilot-v11-ordered-fixes-20261025/run/egab_experience--run-0--q-12.json",
+      "sha256": "23ec5238376b373de49d1ed15b6616f275e81041347cf569e4b6a8fde67c8c4c",
+      "question_index": 12,
+      "stage": "pre_migration",
+      "actions": 6,
+      "receipts": 6,
+      "consultations": 3
+    },
+    {
+      "path": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/clbench-database-20261022/pilot-v11-ordered-fixes-20261025/run/egab_experience--run-0--q-13.json",
+      "sha256": "dc4c04a5363565668b03e79d6707c9c0d99907cdfd421171dea5f60a39fe741f",
+      "question_index": 13,
+      "stage": "pre_migration",
+      "actions": 9,
+      "receipts": 9,
+      "consultations": 3
+    },
+    {
+      "path": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/clbench-database-20261022/pilot-v11-ordered-fixes-20261025/run/egab_experience--run-0--q-14.json",
+      "sha256": "3ea46b3ab142dfb586040344f7b4ce75c812a6b4199ce1aa8b4f6a37be7900c4",
+      "question_index": 14,
+      "stage": "pre_migration",
+      "actions": 7,
+      "receipts": 7,
+      "consultations": 3
+    },
+    {
+      "path": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/clbench-database-20261022/pilot-v11-ordered-fixes-20261025/run/egab_experience--run-0--q-15.json",
+      "sha256": "5baad2c9becdc14ecdf7f7347c5b7ae5fbb35608a6e27d70ceed45ad63b31e57",
+      "question_index": 15,
+      "stage": "pre_migration",
+      "actions": 6,
+      "receipts": 6,
+      "consultations": 1
+    },
+    {
+      "path": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/clbench-database-20261022/pilot-v11-ordered-fixes-20261025/run/egab_experience--run-0--q-16.json",
+      "sha256": "75060f660cbe49358744af03441e1d2ad05472b99f279214a0cd6512b794b491",
+      "question_index": 16,
+      "stage": "pre_migration",
+      "actions": 6,
+      "receipts": 6,
+      "consultations": 3
+    },
+    {
+      "path": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/clbench-database-20261022/pilot-v11-ordered-fixes-20261025/run/egab_experience--run-0--q-17.json",
+      "sha256": "957d58565ae89c0e0e244fa81d6f8a9462df68c07ef07bc997c21669f64c4bc2",
+      "question_index": 17,
+      "stage": "pre_migration",
+      "actions": 7,
+      "receipts": 7,
+      "consultations": 2
+    },
+    {
+      "path": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/clbench-database-20261022/pilot-v11-ordered-fixes-20261025/run/egab_experience--run-0--q-18.json",
+      "sha256": "8b0ab94b8f1a393456cb893329bdf67a8248c0e388b160b2fda6878dfca20e60",
+      "question_index": 18,
+      "stage": "pre_migration",
+      "actions": 8,
+      "receipts": 8,
+      "consultations": 3
+    },
+    {
+      "path": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/clbench-database-20261022/pilot-v11-ordered-fixes-20261025/run/egab_experience--run-0--q-19.json",
+      "sha256": "a98a2faa69879bbb4457c4516c8294c5937782843e0151e57f35afc9d656d575",
+      "question_index": 19,
+      "stage": "pre_migration",
+      "actions": 6,
+      "receipts": 6,
+      "consultations": 1
+    },
+    {
+      "path": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/clbench-database-20261022/pilot-v11-ordered-fixes-20261025/run/egab_experience--run-0--q-20.json",
+      "sha256": "131753624e113e15a72d25e1cbd20c2b6dcd534c0d772c62ab490dca36af598e",
+      "question_index": 20,
+      "stage": "post_migration",
+      "actions": 8,
+      "receipts": 8,
+      "consultations": 2
+    },
+    {
+      "path": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/clbench-database-20261022/pilot-v11-ordered-fixes-20261025/run/egab_experience--run-0--q-21.json",
+      "sha256": "e20e8301bae4991311997784283d35ea246fb5174ef69db6a63c7c55a3f362cf",
+      "question_index": 21,
+      "stage": "post_migration",
+      "actions": 9,
+      "receipts": 9,
+      "consultations": 0
+    },
+    {
+      "path": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/clbench-database-20261022/pilot-v11-ordered-fixes-20261025/run/egab_experience--run-0--q-22.json",
+      "sha256": "bceaef08067de3aa761c8edde19ce99ea6965ba183dd3a3c418259a6f5ec9dda",
+      "question_index": 22,
+      "stage": "post_migration",
+      "actions": 5,
+      "receipts": 5,
+      "consultations": 2
+    },
+    {
+      "path": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/clbench-database-20261022/pilot-v11-ordered-fixes-20261025/run/egab_experience--run-0--q-23.json",
+      "sha256": "4dc1bb5501f085748c6bd3b3d619cc626d8050b09bd6e8e8223e9bc44a3b014e",
+      "question_index": 23,
+      "stage": "post_migration",
+      "actions": 15,
+      "receipts": 15,
+      "consultations": 3
+    },
+    {
+      "path": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/clbench-database-20261022/pilot-v11-ordered-fixes-20261025/run/egab_experience--run-0--q-24.json",
+      "sha256": "6b352b03e95fdd71b419e426f975d2a3f561cd2b9eb241d880cdd6e6af8e7bf5",
+      "question_index": 24,
+      "stage": "post_migration",
+      "actions": 6,
+      "receipts": 6,
+      "consultations": 1
+    },
+    {
+      "path": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/clbench-database-20261022/pilot-v11-ordered-fixes-20261025/run/egab_experience--run-0--q-25.json",
+      "sha256": "078ea1c2752ff5cf706a771e5325583a9ddeaf675f175a18bd687a151f588d8a",
+      "question_index": 25,
+      "stage": "post_migration",
+      "actions": 6,
+      "receipts": 6,
+      "consultations": 2
+    },
+    {
+      "path": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/clbench-database-20261022/pilot-v11-ordered-fixes-20261025/run/egab_experience--run-0--q-26.json",
+      "sha256": "7b296175401a54593914e2d04f4ca08cd6b6efb5fc4d9dfee3bb4b7ed4d0c729",
+      "question_index": 26,
+      "stage": "post_migration",
+      "actions": 12,
+      "receipts": 12,
+      "consultations": 3
+    },
+    {
+      "path": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/clbench-database-20261022/pilot-v11-ordered-fixes-20261025/run/egab_experience--run-0--q-27.json",
+      "sha256": "ad291cc2ff3e506a17bf962bd46c5effb77557cc4f46e560bff260263f2fe5b3",
+      "question_index": 27,
+      "stage": "post_migration",
+      "actions": 3,
+      "receipts": 3,
+      "consultations": 1
+    },
+    {
+      "path": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/clbench-database-20261022/pilot-v11-ordered-fixes-20261025/run/egab_experience--run-0--q-28.json",
+      "sha256": "856e605275ae54ab1ccb2e7a61ac6b95d0aefb4a2f3abc8c50b81da847e2a655",
+      "question_index": 28,
+      "stage": "post_migration",
+      "actions": 11,
+      "receipts": 11,
+      "consultations": 3
+    },
+    {
+      "path": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/clbench-database-20261022/pilot-v11-ordered-fixes-20261025/run/egab_experience--run-0--q-29.json",
+      "sha256": "7885cabe0e35f77a0c4f4bd02b317945dcd53e8c5c81fa1c1f46fd9124710602",
+      "question_index": 29,
+      "stage": "post_migration",
+      "actions": 5,
+      "receipts": 5,
+      "consultations": 2
+    },
+    {
+      "path": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/clbench-database-20261022/pilot-v11-ordered-fixes-20261025/run/egab_experience--run-0--q-30.json",
+      "sha256": "c091614371572ed5c66d2bef3538cff336556428ae0820aeec631151a8e03d67",
+      "question_index": 30,
+      "stage": "post_migration",
+      "actions": 12,
+      "receipts": 12,
+      "consultations": 3
+    },
+    {
+      "path": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/clbench-database-20261022/pilot-v11-ordered-fixes-20261025/run/egab_experience--run-0--q-31.json",
+      "sha256": "963bc691da11f43fbea465ee776202961a617e075624a9e59f1498f67b943a22",
+      "question_index": 31,
+      "stage": "post_migration",
+      "actions": 8,
+      "receipts": 8,
+      "consultations": 2
+    },
+    {
+      "path": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/clbench-database-20261022/pilot-v11-ordered-fixes-20261025/run/egab_experience--run-0--q-32.json",
+      "sha256": "a770a60ed3153d65b72b8fa28d2bba373e3a1eec50c7d845795ab103b7e2fd4b",
+      "question_index": 32,
+      "stage": "post_migration",
+      "actions": 11,
+      "receipts": 11,
+      "consultations": 3
+    },
+    {
+      "path": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/clbench-database-20261022/pilot-v11-ordered-fixes-20261025/run/egab_experience--run-0--q-33.json",
+      "sha256": "fc0ac5f7990b5f6f26a7e17a54cbe00a877a0ad193692601f5d5b5384571a6be",
+      "question_index": 33,
+      "stage": "post_migration",
+      "actions": 12,
+      "receipts": 12,
+      "consultations": 3
+    },
+    {
+      "path": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/clbench-database-20261022/pilot-v11-ordered-fixes-20261025/run/egab_experience--run-0--q-34.json",
+      "sha256": "76ef05cf51c5ad7fb84668bc2c98da8ee41b415cbe2ee04e27966dbfc513a92b",
+      "question_index": 34,
+      "stage": "post_migration",
+      "actions": 10,
+      "receipts": 10,
+      "consultations": 3
+    },
+    {
+      "path": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/clbench-database-20261022/pilot-v11-ordered-fixes-20261025/run/egab_experience--run-0--q-35.json",
+      "sha256": "d9737c64545aa7a9af91d71a22fc58627baaa989630a5ec80af15f093134ce81",
+      "question_index": 35,
+      "stage": "post_migration",
+      "actions": 5,
+      "receipts": 5,
+      "consultations": 1
+    },
+    {
+      "path": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/clbench-database-20261022/pilot-v11-ordered-fixes-20261025/run/egab_experience--run-0--q-36.json",
+      "sha256": "1444f9d8b4c38e12b868fe011e2e0c7ad52a3a9e0c112b9d87afaa269c14b838",
+      "question_index": 36,
+      "stage": "post_migration",
+      "actions": 13,
+      "receipts": 13,
+      "consultations": 3
+    },
+    {
+      "path": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/clbench-database-20261022/pilot-v11-ordered-fixes-20261025/run/egab_experience--run-0--q-37.json",
+      "sha256": "88d6a7d1aaddd9200bd9c6784b4b75978b5bac97745fc2f6474c778723eb842f",
+      "question_index": 37,
+      "stage": "post_migration",
+      "actions": 9,
+      "receipts": 9,
+      "consultations": 3
+    },
+    {
+      "path": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/clbench-database-20261022/pilot-v11-ordered-fixes-20261025/run/egab_experience--run-0--q-38.json",
+      "sha256": "d47f32f9c088b93abfc16a049bdda3a37947793365beded11747fa5013b2aee3",
+      "question_index": 38,
+      "stage": "post_migration",
+      "actions": 9,
+      "receipts": 9,
+      "consultations": 3
+    },
+    {
+      "path": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/clbench-database-20261022/pilot-v11-ordered-fixes-20261025/run/egab_experience--run-0--q-39.json",
+      "sha256": "4fcbf5172d07eaa57f6668186244d05548b55aafbe40b847329dbdfd625e57fa",
+      "question_index": 39,
+      "stage": "post_migration",
+      "actions": 15,
+      "receipts": 15,
+      "consultations": 3
+    }
+  ],
+  "other_freezes": [
+    "/home/lzh/workspace/outputs/research/egab-core-research-20261016/clbench-database-20261022/questionwise-20261025/q03/attempt-14-32b-public-recovery/native-run/egab_experience--run-0--q-03.json",
+    "/home/lzh/workspace/outputs/research/egab-core-research-20261016/clbench-database-20261022/questionwise-20261025/q07/attempt-03-32b-category-target/native-run/egab_experience--run-0--q-07.json"
+  ]
+}

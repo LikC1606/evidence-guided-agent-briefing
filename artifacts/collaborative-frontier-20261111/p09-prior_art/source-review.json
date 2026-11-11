@@ -1,0 +1,144 @@
+[
+  {
+    "name": "VERIMAP",
+    "url": "https://aclanthology.org/2026.eacl-long.353.pdf",
+    "access": "Read existing successful primary-text cache without changing owner files",
+    "body_path": "/home/lzh/workspace/outputs/research/egab-collaborative-frontier-20261111/p02-coordination/research/.deep-research/sources/REF-4653A1F2D67D36F8/4dc8818e63ec9fa465121add5ca8a104019663827201512202938ea32c73dc08.txt",
+    "body_sha256": "4dc8818e63ec9fa465121add5ca8a104019663827201512202938ea32c73dc08",
+    "lines_read": [
+      [
+        148,
+        350
+      ]
+    ],
+    "scope": "listed method/limitations windows only; not full-paper close reading"
+  },
+  {
+    "name": "VMAO",
+    "url": "https://arxiv.org/html/2603.11445v1",
+    "access": "Read existing successful primary-text cache without changing owner files",
+    "body_path": "/home/lzh/workspace/outputs/research/egab-collaborative-frontier-20261111/p02-coordination/research/.deep-research/sources/REF-87467C0C18DCD263/d80aa30a0dd3ca955e551dff16bcb6f80e1a2eee60ca8ce5e41cae35f98fe616.txt",
+    "body_sha256": "d80aa30a0dd3ca955e551dff16bcb6f80e1a2eee60ca8ce5e41cae35f98fe616",
+    "lines_read": [
+      [
+        183,
+        315
+      ],
+      [
+        535,
+        550
+      ],
+      [
+        622,
+        667
+      ]
+    ],
+    "scope": "listed method/limitations windows only; not full-paper close reading"
+  },
+  {
+    "name": "EPC-AW",
+    "url": "https://arxiv.org/html/2605.23414v1",
+    "access": "Read existing successful primary-text cache without changing owner files",
+    "body_path": "/home/lzh/workspace/outputs/research/egab-collaborative-frontier-20261111/p05-information/research/.deep-research/sources/REF-621D73B0F7EC54F4/f07203c9b7a448f218f1ff2865113508c405091ba85b9dfb0575cbcc2f49783f.txt",
+    "body_sha256": "f07203c9b7a448f218f1ff2865113508c405091ba85b9dfb0575cbcc2f49783f",
+    "lines_read": [
+      [
+        350,
+        460
+      ]
+    ],
+    "scope": "listed method/limitations windows only; not full-paper close reading"
+  },
+  {
+    "name": "CAVA",
+    "url": "https://arxiv.org/html/2607.13716v1",
+    "access": "Read existing successful primary-text cache without changing owner files",
+    "body_path": "/home/lzh/workspace/outputs/research/egab-collaborative-frontier-20261111/p04-tool_evolution/research/.deep-research/sources/REF-5C9BB1CD1E0E88FF/db5c36c40c5452c29c8127dd97cfb4017b2a5f72aca74c1eb2825de74675a55e.txt",
+    "body_sha256": "db5c36c40c5452c29c8127dd97cfb4017b2a5f72aca74c1eb2825de74675a55e",
+    "lines_read": [
+      [
+        80,
+        102
+      ],
+      [
+        130,
+        225
+      ]
+    ],
+    "scope": "listed method/limitations windows only; not full-paper close reading"
+  },
+  {
+    "name": "ContractBench",
+    "url": "https://arxiv.org/html/2605.17281v1",
+    "access": "Read existing successful primary-text cache without changing owner files",
+    "body_path": "/home/lzh/workspace/outputs/research/egab-collaborative-frontier-20261111/p04-tool_evolution/research/.deep-research/sources/REF-0901745AEC5E738C/f32cd459d7a24c2ec555ddf34f9b2a5e9db033781ada7e51dfc3da201bdb0f90.txt",
+    "body_sha256": "f32cd459d7a24c2ec555ddf34f9b2a5e9db033781ada7e51dfc3da201bdb0f90",
+    "lines_read": [
+      [
+        220,
+        360
+      ]
+    ],
+    "scope": "listed method/limitations windows only; not full-paper close reading"
+  },
+  {
+    "name": "QuERy",
+    "url": "https://www.vldb.org/pvldb/vol9/p120-altwaijry.pdf",
+    "access": "Read existing successful primary-text cache without changing owner files",
+    "body_path": "/home/lzh/workspace/outputs/research/egab-collaborative-frontier-20261111/p06-verification/research/.deep-research/sources/REF-D38C92DB1A62FB8C/ecb1f1aaa278e414f3ca6f60071d25980de2faec84d04d79b73e5c5e04f9dbfa.txt",
+    "body_sha256": "ecb1f1aaa278e414f3ca6f60071d25980de2faec84d04d79b73e5c5e04f9dbfa",
+    "lines_read": [
+      [
+        507,
+        580
+      ],
+      [
+        600,
+        760
+      ]
+    ],
+    "scope": "listed method/limitations windows only; not full-paper close reading"
+  },
+  {
+    "name": "EC2",
+    "url": "https://arxiv.org/pdf/1010.3091",
+    "access": "Read existing successful primary-text cache without changing owner files",
+    "body_path": "/home/lzh/workspace/outputs/research/egab-collaborative-frontier-20261111/p05-information/research/.deep-research/sources/REF-D400BD669DDFC315/c68c5812610bf7823d5d03954ab3a172b9ab7f6398a8094da0518bb28af9d11e.txt",
+    "body_sha256": "c68c5812610bf7823d5d03954ab3a172b9ab7f6398a8094da0518bb28af9d11e",
+    "lines_read": [
+      [
+        150,
+        245
+      ]
+    ],
+    "scope": "listed method/limitations windows only; not full-paper close reading"
+  },
+  {
+    "name": "RFC3227",
+    "url": "https://www.rfc-editor.org/rfc/rfc3227.html",
+    "access": "Read existing successful primary-text cache without changing owner files",
+    "body_path": "/home/lzh/workspace/outputs/research/egab-collaborative-frontier-20261111/p05-information/research/.deep-research/sources/REF-89AE466E6087B438/ba84ab7708d7f640da810291193bbdbcb27470a6695c8d2dfb0acda452bc6545.txt",
+    "body_sha256": "ba84ab7708d7f640da810291193bbdbcb27470a6695c8d2dfb0acda452bc6545",
+    "lines_read": [
+      [
+        168,
+        243
+      ]
+    ],
+    "scope": "listed method/limitations windows only; not full-paper close reading"
+  },
+  {
+    "name": "SQLens",
+    "url": "https://arxiv.org/pdf/2506.04494",
+    "access": "Read prior-round successful primary cache, verified body hash",
+    "body_path": "/home/lzh/workspace/outputs/research/egab-discovery-ten-r2-20261111/b06-weak-verifiers/.deep-research/sources/REF-B6E35C2DECE7D5C8/a22483c1ed0a6802e9709d5337e72cd92f8006804ce3807f588d8ea56167446f.txt",
+    "body_sha256": "a22483c1ed0a6802e9709d5337e72cd92f8006804ce3807f588d8ea56167446f",
+    "lines_read": [
+      [
+        170,
+        405
+      ]
+    ],
+    "scope": "v1 §3.1–3.4 only; no entire signal appendix/code/effect reproduction"
+  }
+]

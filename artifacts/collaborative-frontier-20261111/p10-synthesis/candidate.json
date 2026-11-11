@@ -1,0 +1,154 @@
+{
+  "id": "P10",
+  "decision": "B empirical first; A finite method qualification; D/C gated reserves",
+  "candidates": [
+    {
+      "id": "A",
+      "title": "建议与实际消费的证据支持强度编译",
+      "status": "conditional_method_qualification",
+      "mechanism": "冻结有限自动C(plan,SQL)与R(consumer SQL, 原题)，将实际receipt降到其scope；分离建议过强、consumer所需证据不足和consumer漏原题约束；给普通VF/cache相同接口，以任务/成本分离贡献。",
+      "input": [
+        "公开task/advice/schema",
+        "advice SQL",
+        "actual SQL+receipt",
+        "actual consumer program"
+      ],
+      "output": [
+        "quantifier/domain/literal/ambiguous slots",
+        "supported and unsupported consumption",
+        "separate omitted-task-constraint diagnosis",
+        "residual probe or UNKNOWN"
+      ],
+      "nearest_delta": "EPC-AW/VERIMAP/VMAO/cache已有执行验证、partial与remainder；只保有限支持编译可靠性及自然升级/遗漏的实测增量。",
+      "baselines": [
+        "raw+free VF/SQLens",
+        "same automatic C/R+free VF",
+        "same C/R+ordinary scope/cache",
+        "fixed literal/quantifier rules",
+        "original SQL replay with merged aggregates"
+      ],
+      "probe": "P08两有限原型已实现；P10未新增运行。下一步双标P07混合输入，先测接口，再最多6 prefixes×3 arms×2 seeds=36拟议pilot continuation。 P08为有限子接口，完整原题约束对齐未实现/验证。",
+      "falsifier": [
+        "同C/R普通后端覆盖有限判断则不立后端创新",
+        "固定规则或原输入VF同准确同成本则停方法扩张",
+        "只提高support标签无原任务/真实成本收益则不立任务主张"
+      ],
+      "priority": "method qualification now"
+    },
+    {
+      "id": "B",
+      "title": "宿主静默修复的策略与评测归因",
+      "status": "priority_natural_empirical",
+      "mechanism": "同prefix比较native error、冻结host silent substitution、完全同一substitution明确披露。后两者固定transition，只改变公开feedback；前者用于运行时处理总效应。",
+      "input": [
+        "raw proposal",
+        "host executed action",
+        "public prefix/result",
+        "resettable environment",
+        "same actor and remaining budget"
+      ],
+      "output": [
+        "free downstream trajectories",
+        "native task outcome",
+        "recovery/alias rejection/cost",
+        "controller-conditioned attribution"
+      ],
+      "nearest_delta": "CAVA动作identity治理、Limbo harness/retry和C3同prefix干预均已有；新意须来自自然silent-repair机制及可复现下游效应。",
+      "baselines": [
+        "native admissible structured action",
+        "identity/operator+target guard",
+        "legal alias/macro control",
+        "same replacement explicit-vs-silent",
+        "neutral fixed-format feedback if claiming pure content effect"
+      ],
+      "probe": "P04已跑direct/host/identity-block三臂3state7reset34actions；披露臂与actor continuation尚未执行。",
+      "falsifier": [
+        "只有旧单点bug无第二harness证据",
+        "同prefix下游差异不可重复",
+        "把非法proposal虚构成合法策略反事实"
+      ],
+      "priority": "first natural continuation experiment"
+    },
+    {
+      "id": "D",
+      "title": "自由合成新增关系的外部见证",
+      "status": "natural_cohort_gate",
+      "mechanism": "定位实际consumer新使用但无公开见证的entity/time/unit关系，按决策影响请求关系证据或UNKNOWN；同关系槽给普通lazy checker。",
+      "input": [
+        "public source records",
+        "actual consumer join/relation",
+        "accessible mapping/FK evidence"
+      ],
+      "output": [
+        "unsupported consumed relation",
+        "relation receipt or UNKNOWN",
+        "task/cost effect"
+      ],
+      "nearest_delta": "QuERy/lazy ER及WKGFC/Tool-MAD补关系证据已有；只保自然自由合成隐含关系的定位与实证。",
+      "baselines": [
+        "qualified ID/time/unit",
+        "one independent relation check",
+        "same extracted slots+lazy key verification"
+      ],
+      "probe": "P06五SQLite作者例后端全部被普通lazy控制追平；q24仅自然非唯一绑定入口。",
+      "falsifier": [
+        "无自然错误关系队列",
+        "显式键或独立自检同准确同成本",
+        "候选非穷尽却凭动作相同省略UNKNOWN"
+      ],
+      "priority": "after natural cross-source gate"
+    },
+    {
+      "id": "C",
+      "title": "行动关闭取证机会时的失效边界",
+      "status": "reobservability_data_gate",
+      "mechanism": "保持当前信息与任务不变，干预未来重查为持久/可恢复有成本/不可恢复，比较现有取证与验证策略；公开effect契约足以实现。",
+      "input": [
+        "public action effects",
+        "current observations",
+        "future access/recovery contract",
+        "task budget"
+      ],
+      "output": [
+        "evidence loss/recovery",
+        "native task/cost outcome",
+        "reobservability sensitivity"
+      ],
+      "nearest_delta": "RFC3227 volatile取证、EC2行动类测试、ContractBench时效完整性均已有；只保自然或明示受控部署条件实证。",
+      "baselines": [
+        "transaction prelog/delta snapshot",
+        "cheapest complete snapshot",
+        "optimized static DAG",
+        "ordinary action-partition cover"
+      ],
+      "probe": "P05五作者例被普通cover/优化静态DAG追平，未找到自然agent机会关闭记录。",
+      "falsifier": [
+        "无可复位自然事件则不报自然发生率",
+        "普通planner解释全部则不立新调度算法",
+        "把TTL或预设migration直接当agent丢证"
+      ],
+      "priority": "after true evidence-opportunity gate"
+    }
+  ],
+  "evidence_level": {
+    "E": [
+      "P07/P08/P09最终报告直接读取；不等于独立运行",
+      "P04/P05/P06 raw-result限定字段读取",
+      "3篇原始正文限定窗口已读并hash核对",
+      "与P01/P02真实质询回应"
+    ],
+    "I": [
+      "A/B是当前可执行优先投入顺序",
+      "有限C/R可把两类诊断分离，但收益未知"
+    ],
+    "?": [
+      "新颖性优先权",
+      "任务净收益",
+      "跨harness普遍性",
+      "C/D自然资格"
+    ]
+  },
+  "new_model_calls": 0,
+  "new_sql_calls": 0,
+  "new_environment_calls": 0
+}

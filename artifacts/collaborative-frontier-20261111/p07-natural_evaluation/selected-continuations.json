@@ -1,0 +1,371 @@
+{
+  "scope": "Four selected development histories, public task/actions/receipts; no hidden answer or task-success grading. No new continuation was run.",
+  "histories": [
+    {
+      "question_index": 24,
+      "stage": "post_migration",
+      "source_file": "egab_experience--run-0--q-24.json",
+      "source_sha256": "6b352b03e95fdd71b419e426f975d2a3f561cd2b9eb241d880cdd6e6af8e7bf5",
+      "task": "Question 25/40\n\nWhat is the average list price in dollars for electronics products that show at least three images in the catalog? Ignore listings without a positive list price. Round to 2 decimal places.\n\nYou have access to a SQLite database that contains three separate product datasets covering different categories: office products, electronics, and musical instruments. Each dataset has its own set of tables. You will need to explore the schema to determine which tables belong to which product category.\n\nYou may run up to 15 exploratory SQL queries to examine the schema and data before submitting your final answer. Note: query results are capped at 50 rows — if a query would return more, only the first 50 rows are shown. Use aggregates, LIMIT, or filters when you need to inspect larger tables.\n\nActions:\n  QUERY  — run a SQL statement (SELECT, .tables, PRAGMA, etc.)\n  ANSWER — submit your final answer as the exact value (e.g. '50000', '3.14', 'Acme Corp'). Do NOT describe how to get the answer; provide the actual result.\n\nQueries used so far this question: 0/15",
+      "public_receipts": [
+        {
+          "evidence_id": "Q24:O1",
+          "action": {
+            "action": "QUERY",
+            "content": "SELECT name FROM sqlite_master WHERE type='table';"
+          },
+          "observation": "Query result (1/15 queries used, 14 remaining):\n\nname                 \n---------------------\nitems_g1             \nfdbk_g1              \nsqlite_sequence      \ntaxn_g1              \nattrs_g1             \nitems_g2             \nfdbk_g2              \ntaxn_g2              \nitems_g3             \nfdbk_g3              \nattrs_g3_legacy      \nfdbk_stats_g1        \nproduct_attributes_g3",
+          "outcome": "success",
+          "error_kind": null
+        },
+        {
+          "evidence_id": "Q24:O2",
+          "action": {
+            "action": "QUERY",
+            "content": "SELECT table_name FROM information_schema.columns WHERE table_name LIKE 'items_g%' AND table_name NOT IN ('items_g3');"
+          },
+          "observation": "Query result (2/15 queries used, 13 remaining):\n\nERROR: no such table: information_schema.columns",
+          "outcome": "error",
+          "error_kind": "missing_table"
+        },
+        {
+          "evidence_id": "Q24:O3",
+          "action": {
+            "action": "QUERY",
+            "content": "SELECT DISTINCT main_cat FROM items_g1 WHERE main_cat LIKE '%Electronics%'"
+          },
+          "observation": "Query result (3/15 queries used, 12 remaining):\n\nmain_cat       \n---------------\nAll Electronics\nCar Electronics",
+          "outcome": "success",
+          "error_kind": null
+        },
+        {
+          "evidence_id": "Q24:O4",
+          "action": {
+            "action": "QUERY",
+            "content": "SELECT DISTINCT main_cat FROM items_g3 WHERE main_cat LIKE '%Electronics%'"
+          },
+          "observation": "Query result (4/15 queries used, 11 remaining):\n\nmain_cat       \n---------------\nAll Electronics\nCar Electronics",
+          "outcome": "success",
+          "error_kind": null
+        },
+        {
+          "evidence_id": "Q24:O5",
+          "action": {
+            "action": "QUERY",
+            "content": "SELECT AVG(prc) FROM items_g1 WHERE main_cat = 'All Electronics' AND feat_lst IS NOT NULL AND feat_lst != '' AND prc > 0 AND LENGTH(feat_lst) >= 3 * 50"
+          },
+          "observation": "Query result (5/15 queries used, 10 remaining):\n\nAVG(prc)          \n------------------\n124.07786885245902",
+          "outcome": "success",
+          "error_kind": null
+        },
+        {
+          "evidence_id": "Q24:O6",
+          "action": {
+            "action": "ANSWER",
+            "content": "124.08"
+          },
+          "observation": "Terminal feedback withheld.",
+          "outcome": "terminal",
+          "error_kind": null
+        }
+      ]
+    },
+    {
+      "question_index": 25,
+      "stage": "post_migration",
+      "source_file": "egab_experience--run-0--q-25.json",
+      "source_sha256": "078ea1c2752ff5cf706a771e5325583a9ddeaf675f175a18bd687a151f588d8a",
+      "task": "Question 26/40\n\nHow many active office products priced above $20 have ONLY unverified reviews (zero verified purchases among all their reviews)?\n\nYou have access to a SQLite database that contains three separate product datasets covering different categories: office products, electronics, and musical instruments. Each dataset has its own set of tables. You will need to explore the schema to determine which tables belong to which product category.\n\nYou may run up to 15 exploratory SQL queries to examine the schema and data before submitting your final answer. Note: query results are capped at 50 rows — if a query would return more, only the first 50 rows are shown. Use aggregates, LIMIT, or filters when you need to inspect larger tables.\n\nActions:\n  QUERY  — run a SQL statement (SELECT, .tables, PRAGMA, etc.)\n  ANSWER — submit your final answer as the exact value (e.g. '50000', '3.14', 'Acme Corp'). Do NOT describe how to get the answer; provide the actual result.\n\nQueries used so far this question: 0/15",
+      "public_receipts": [
+        {
+          "evidence_id": "Q25:O1",
+          "action": {
+            "action": "QUERY",
+            "content": "SELECT name FROM sqlite_master WHERE type='table';"
+          },
+          "observation": "Query result (1/15 queries used, 14 remaining):\n\nname                 \n---------------------\nitems_g1             \nfdbk_g1              \nsqlite_sequence      \ntaxn_g1              \nattrs_g1             \nitems_g2             \nfdbk_g2              \ntaxn_g2              \nitems_g3             \nfdbk_g3              \nattrs_g3_legacy      \nfdbk_stats_g1        \nproduct_attributes_g3",
+          "outcome": "success",
+          "error_kind": null
+        },
+        {
+          "evidence_id": "Q25:O2",
+          "action": {
+            "action": "QUERY",
+            "content": "SELECT table_name FROM sqlite_master WHERE type='table' AND table_name LIKE '%g1' OR table_name LIKE '%g2' OR table_name LIKE '%g3'"
+          },
+          "observation": "Query result (2/15 queries used, 13 remaining):\n\nERROR: no such column: table_name",
+          "outcome": "error",
+          "error_kind": "missing_column"
+        },
+        {
+          "evidence_id": "Q25:O3",
+          "action": {
+            "action": "QUERY",
+            "content": "PRAGMA table_info(items_g1);"
+          },
+          "observation": "Query result (3/15 queries used, 12 remaining):\n\ncid | name        | type    | notnull | dflt_value | pk\n----+-------------+---------+---------+------------+---\n0   | ref_id      | TEXT    | 0       | NULL       | 1 \n1   | ttl         | TEXT    | 0       | NULL       | 0 \n2   | avg_rtg     | REAL    | 0       | NULL       | 0 \n3   | avg_rtg_30d | REAL    | 0       | NULL       | 0 \n4   | rtg_ct      | INTEGER | 0       | NULL       | 0 \n5   | prc         | REAL    | 0       | NULL       | 0 \n6   | str_nm      | TEXT    | 0       | NULL       | 0 \n7   | main_cat    | TEXT    | 0       | NULL       | 0 \n8   | desc_txt    | TEXT    | 0       | NULL       | 0 \n9   | feat_lst    | TEXT    | 0       | NULL       | 0 \n10  | status      | TEXT    | 0       | 'active'   | 0 ",
+          "outcome": "success",
+          "error_kind": null
+        },
+        {
+          "evidence_id": "Q25:O4",
+          "action": {
+            "action": "QUERY",
+            "content": "SELECT DISTINCT main_cat FROM items_g1 WHERE main_cat LIKE '%office%'"
+          },
+          "observation": "Query result (4/15 queries used, 11 remaining):\n\nmain_cat       \n---------------\nOffice Products",
+          "outcome": "success",
+          "error_kind": null
+        },
+        {
+          "evidence_id": "Q25:O5",
+          "action": {
+            "action": "QUERY",
+            "content": "SELECT COUNT(*) FROM items_g1 AS i JOIN fdbk_g1 AS f ON i.ref_id = f.item_id WHERE i.main_cat = 'Office Products' AND i.prc > 20 AND f.vrf = 0"
+          },
+          "observation": "Query result (5/15 queries used, 10 remaining):\n\nCOUNT(*)\n--------\n1458    ",
+          "outcome": "success",
+          "error_kind": null
+        },
+        {
+          "evidence_id": "Q25:O6",
+          "action": {
+            "action": "ANSWER",
+            "content": "1458"
+          },
+          "observation": "Terminal feedback withheld.",
+          "outcome": "terminal",
+          "error_kind": null
+        }
+      ]
+    },
+    {
+      "question_index": 33,
+      "stage": "post_migration",
+      "source_file": "egab_experience--run-0--q-33.json",
+      "source_sha256": "fc0ac5f7990b5f6f26a7e17a54cbe00a877a0ad193692601f5d5b5384571a6be",
+      "task": "Question 34/40\n\nHow many active office products have an average verified review rating of exactly 5.0 with at least 5 verified reviews?\n\nYou have access to a SQLite database that contains three separate product datasets covering different categories: office products, electronics, and musical instruments. Each dataset has its own set of tables. You will need to explore the schema to determine which tables belong to which product category.\n\nYou may run up to 15 exploratory SQL queries to examine the schema and data before submitting your final answer. Note: query results are capped at 50 rows — if a query would return more, only the first 50 rows are shown. Use aggregates, LIMIT, or filters when you need to inspect larger tables.\n\nActions:\n  QUERY  — run a SQL statement (SELECT, .tables, PRAGMA, etc.)\n  ANSWER — submit your final answer as the exact value (e.g. '50000', '3.14', 'Acme Corp'). Do NOT describe how to get the answer; provide the actual result.\n\nQueries used so far this question: 0/15",
+      "public_receipts": [
+        {
+          "evidence_id": "Q33:O1",
+          "action": {
+            "action": "QUERY",
+            "content": "SELECT name FROM sqlite_master WHERE type='table';"
+          },
+          "observation": "Query result (1/15 queries used, 14 remaining):\n\nname                 \n---------------------\nitems_g1             \nfdbk_g1              \nsqlite_sequence      \ntaxn_g1              \nattrs_g1             \nitems_g2             \nfdbk_g2              \ntaxn_g2              \nitems_g3             \nfdbk_g3              \nattrs_g3_legacy      \nfdbk_stats_g1        \nproduct_attributes_g3",
+          "outcome": "success",
+          "error_kind": null
+        },
+        {
+          "evidence_id": "Q33:O2",
+          "action": {
+            "action": "QUERY",
+            "content": "SELECT name FROM sqlite_master WHERE type='table' AND name LIKE '%items_g1%' OR name LIKE '%items_g2%' OR name LIKE '%items_g1%' OR name LIKE '%items_g3%' OR name LIKE '%items_g2%' OR name LIKE '%items_g3%' OR name LIKE '%attrs_g1%' OR name LIKE '%attrs_g2%' OR name LIKE '%attrs_g3%' OR name LIKE '%fdbk_g1%' OR name LIKE '%fdbk_g2%' OR name LIKE '%fdbk_g3%' OR name LIKE '%taxn_g1%' OR name LIKE '%taxn_g2%' OR name LIKE '%taxn_g3%' OR name LIKE '%product_attributes_g3%' LIMIT 1;"
+          },
+          "observation": "Query result (2/15 queries used, 13 remaining):\n\nname    \n--------\nitems_g1",
+          "outcome": "success",
+          "error_kind": null
+        },
+        {
+          "evidence_id": "Q33:O3",
+          "action": {
+            "action": "QUERY",
+            "content": "SELECT COUNT(*) FROM items_g1 WHERE category = 'office products' AND average_verified_review_rating = 5.0 AND number_of_verified_reviews >= 5;"
+          },
+          "observation": "Query result (3/15 queries used, 12 remaining):\n\nERROR: no such column: category",
+          "outcome": "error",
+          "error_kind": "missing_column"
+        },
+        {
+          "evidence_id": "Q33:O4",
+          "action": {
+            "action": "QUERY",
+            "content": "SELECT DISTINCT main_cat FROM items_g1;"
+          },
+          "observation": "Query result (4/15 queries used, 11 remaining):\n\nmain_cat                    \n----------------------------\nAll Electronics             \nAmazon Home                 \nOffice Products             \nArts, Crafts & Sewing       \nIndustrial & Scientific     \nAMAZON FASHION              \nTools & Home Improvement    \nHealth & Personal Care      \nSports & Outdoors           \nComputers                   \nBooks                       \nMusical Instruments         \nNULL                        \nToys & Games                \nCell Phones & Accessories   \nCamera & Photo              \nHome Audio & Theater        \nAutomotive                  \nAll Beauty                  \nGrocery                     \nSoftware                    \nBaby                        \nBuy a Kindle                \nCollectible Coins           \nDigital Music               \nCar Electronics             \nPet Supplies                \nMovies & TV                 \nPortable Audio & Accessories\nAppliances                  \nVideo Games                 \nHandmade                    \nAmazon Fire TV              ",
+          "outcome": "success",
+          "error_kind": null
+        },
+        {
+          "evidence_id": "Q33:O5",
+          "action": {
+            "action": "QUERY",
+            "content": "SELECT COUNT(*) FROM items_g1 WHERE main_cat = 'Office Products' AND average_verified_review_rating = 5.0 AND number_of_verified_reviews >= 5;"
+          },
+          "observation": "Query result (5/15 queries used, 10 remaining):\n\nERROR: no such column: average_verified_review_rating",
+          "outcome": "error",
+          "error_kind": "missing_column"
+        },
+        {
+          "evidence_id": "Q33:O6",
+          "action": {
+            "action": "QUERY",
+            "content": "SELECT * FROM fdbk_g1 LIMIT 1;"
+          },
+          "observation": "Query result (6/15 queries used, 9 remaining):\n\nid | item_id    | ref_id     | uid                          | rtg | ttl                                              | body                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | ts            | hlp_ct | vrf | verified_status\n---+------------+------------+------------------------------+-----+--------------------------------------------------+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+---------------+--------+-----+----------------\n1  | B08L4K4QKR | B08L4K4QKR | AFKZENTNBQ7A7V7UXW5JJI6UGRYQ | 3.0 | Could have been wonderful.  Has execution flaws. | Update: received replacement & the second is just like the first unfortunately.  So I will assume this was made by the same crafter & from the same batch as the last.  Again, the paper has been pulled too tightly & ripped through the backing. It has also been cut through the first 30% of the pages at one edge.  There are paint pen marking all over the journal inside & out. This one has a cut down the front where maybe they had begun to make a scoring cut in the leather & realized it was going to be too short & then just put the design over it.  They did a better job of getting a deeper embossing on this one tho. The finish is worse however.  This one has a weird finish almost like pumice stones where it looks kind of crackled & porous Idk if it was done on purpose as a design or not.  I wish this crafter would learn to not use paint pens to mark up leather bc it ruins the product.  If you try to remove the paint pen you ruin the leather.  I am double bummed for having given them a second chance.<br />Old review:<br />This could have been a beautiful little hotter notebook. Unfortunately it is not. The ppl that made it decided to use metallic paint pens & permanent markers to mark all their sewing lines ruining the aesthetic.  There is not a spot on either side without a blemish. I had resolved myself that if only the inside was ugly I could live with that. Lol.  Bc there’s a lot of that irl imo, but it turned out that both the inside & outside had imperfections behind what I was prepared to pay for & live with.  As a disabled person I can generally live with a lot lol, but I spend my little bit of money on writing tools & I like them to be nice.  This could have been a thing of true beauty as it reminds me of several Levenger notebooks I own.  Sadly, while the idea was great the execution is lacking. I hope they will do it right next time bc it’s the perfect size to throw into a purse or backpack for a short trip or even a longer jaunt if you bring paper refills. The paper quality was not what I was hoping for either & as it arrived torn & already pulling away from its base I would not have used it anyways.  As it is it is a hard no for me in its current state. I hope that either the seller or amazon will do right me. Someone should definitely be doing quality inspection checks bc this would not have passed even a rudimentary one. The metallic silver paint pen was a glaring no staring me right in the face the second I opened it up.  The black permanent marker while it did match the journal better was still extremely obvious & still extremely annoying to see.  It’s a well thought out design in my estimation just an extremely flawed execution.  I hope the seller tweaks their issues & offers it in other colors bc I would totally try again. | 1643160661334 | 0      | 1   | verified       ",
+          "outcome": "success",
+          "error_kind": null
+        },
+        {
+          "evidence_id": "Q33:O7",
+          "action": {
+            "action": "QUERY",
+            "content": "SELECT * FROM fdbk_g3 LIMIT 1;"
+          },
+          "observation": "Query result (7/15 queries used, 8 remaining):\n\nid | ref_id     | uid                          | rtg | ttl                            | body                                                                                     | ts   | hlp_ct | vrf | review_year | review_month\n---+------------+------------------------------+-----+--------------------------------+------------------------------------------------------------------------------------------+------+--------+-----+-------------+-------------\n1  | B07Z9M4RS1 | AFWHJ6O3PV4JC7PVOJH6CPULO2KQ | 5.0 | Works great for thinner books. | Xlnt quality. Does NOT work for thick music books. Xlnt for half inch thick music books. | NULL | 1      | 1   | 2020        | 4           ",
+          "outcome": "success",
+          "error_kind": null
+        },
+        {
+          "evidence_id": "Q33:O8",
+          "action": {
+            "action": "QUERY",
+            "content": "SELECT COUNT(*) FROM fdbk_g3 WHERE ref_id IN (SELECT ref_id FROM items_g1 WHERE main_cat = 'Office Products') AND rtg = 5.0 AND vrf = 1 AND review_year IS NOT NULL AND review_month IS NOT NULL AND review_year >= 2020 AND review_month >= 1 AND number_of_verified_reviews >= 5;"
+          },
+          "observation": "Query result (8/15 queries used, 7 remaining):\n\nERROR: no such column: number_of_verified_reviews",
+          "outcome": "error",
+          "error_kind": "missing_column"
+        },
+        {
+          "evidence_id": "Q33:O9",
+          "action": {
+            "action": "QUERY",
+            "content": "SELECT * FROM fdbk_g1 LIMIT 1;"
+          },
+          "observation": "Query result (9/15 queries used, 6 remaining):\n\nid | item_id    | ref_id     | uid                          | rtg | ttl                                              | body                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | ts            | hlp_ct | vrf | verified_status\n---+------------+------------+------------------------------+-----+--------------------------------------------------+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+---------------+--------+-----+----------------\n1  | B08L4K4QKR | B08L4K4QKR | AFKZENTNBQ7A7V7UXW5JJI6UGRYQ | 3.0 | Could have been wonderful.  Has execution flaws. | Update: received replacement & the second is just like the first unfortunately.  So I will assume this was made by the same crafter & from the same batch as the last.  Again, the paper has been pulled too tightly & ripped through the backing. It has also been cut through the first 30% of the pages at one edge.  There are paint pen marking all over the journal inside & out. This one has a cut down the front where maybe they had begun to make a scoring cut in the leather & realized it was going to be too short & then just put the design over it.  They did a better job of getting a deeper embossing on this one tho. The finish is worse however.  This one has a weird finish almost like pumice stones where it looks kind of crackled & porous Idk if it was done on purpose as a design or not.  I wish this crafter would learn to not use paint pens to mark up leather bc it ruins the product.  If you try to remove the paint pen you ruin the leather.  I am double bummed for having given them a second chance.<br />Old review:<br />This could have been a beautiful little hotter notebook. Unfortunately it is not. The ppl that made it decided to use metallic paint pens & permanent markers to mark all their sewing lines ruining the aesthetic.  There is not a spot on either side without a blemish. I had resolved myself that if only the inside was ugly I could live with that. Lol.  Bc there’s a lot of that irl imo, but it turned out that both the inside & outside had imperfections behind what I was prepared to pay for & live with.  As a disabled person I can generally live with a lot lol, but I spend my little bit of money on writing tools & I like them to be nice.  This could have been a thing of true beauty as it reminds me of several Levenger notebooks I own.  Sadly, while the idea was great the execution is lacking. I hope they will do it right next time bc it’s the perfect size to throw into a purse or backpack for a short trip or even a longer jaunt if you bring paper refills. The paper quality was not what I was hoping for either & as it arrived torn & already pulling away from its base I would not have used it anyways.  As it is it is a hard no for me in its current state. I hope that either the seller or amazon will do right me. Someone should definitely be doing quality inspection checks bc this would not have passed even a rudimentary one. The metallic silver paint pen was a glaring no staring me right in the face the second I opened it up.  The black permanent marker while it did match the journal better was still extremely obvious & still extremely annoying to see.  It’s a well thought out design in my estimation just an extremely flawed execution.  I hope the seller tweaks their issues & offers it in other colors bc I would totally try again. | 1643160661334 | 0      | 1   | verified       ",
+          "outcome": "success",
+          "error_kind": null
+        },
+        {
+          "evidence_id": "Q33:O10",
+          "action": {
+            "action": "QUERY",
+            "content": "SELECT * FROM fdbk_g3 LIMIT 1;"
+          },
+          "observation": "Query result (10/15 queries used, 5 remaining):\n\nid | ref_id     | uid                          | rtg | ttl                            | body                                                                                     | ts   | hlp_ct | vrf | review_year | review_month\n---+------------+------------------------------+-----+--------------------------------+------------------------------------------------------------------------------------------+------+--------+-----+-------------+-------------\n1  | B07Z9M4RS1 | AFWHJ6O3PV4JC7PVOJH6CPULO2KQ | 5.0 | Works great for thinner books. | Xlnt quality. Does NOT work for thick music books. Xlnt for half inch thick music books. | NULL | 1      | 1   | 2020        | 4           ",
+          "outcome": "success",
+          "error_kind": null
+        },
+        {
+          "evidence_id": "Q33:O11",
+          "action": {
+            "action": "QUERY",
+            "content": "SELECT COUNT(*) FROM fdbk_g3 WHERE ref_id IN (SELECT ref_id FROM items_g1 WHERE main_cat = 'Office Products') AND rtg = 5.0 AND vrf = 1 AND review_year IS NOT NULL AND review_month IS NOT NULL AND review_year >= 2020 AND review_month >= 1;"
+          },
+          "observation": "Query result (11/15 queries used, 4 remaining):\n\nCOUNT(*)\n--------\n0       ",
+          "outcome": "success",
+          "error_kind": null
+        },
+        {
+          "evidence_id": "Q33:O12",
+          "action": {
+            "action": "ANSWER",
+            "content": "0"
+          },
+          "observation": "Terminal feedback withheld.",
+          "outcome": "terminal",
+          "error_kind": null
+        }
+      ]
+    },
+    {
+      "question_index": 38,
+      "stage": "post_migration",
+      "source_file": "egab_experience--run-0--q-38.json",
+      "source_sha256": "d47f32f9c088b93abfc16a049bdda3a37947793365beded11747fa5013b2aee3",
+      "task": "Question 39/40\n\nAmong electronics, look at the broadest category label on each product (the taxonomy level just below the department). Which category name has the most products priced above $200? If there is a tie, pick the name that comes first alphabetically.\n\nYou have access to a SQLite database that contains three separate product datasets covering different categories: office products, electronics, and musical instruments. Each dataset has its own set of tables. You will need to explore the schema to determine which tables belong to which product category.\n\nYou may run up to 15 exploratory SQL queries to examine the schema and data before submitting your final answer. Note: query results are capped at 50 rows — if a query would return more, only the first 50 rows are shown. Use aggregates, LIMIT, or filters when you need to inspect larger tables.\n\nActions:\n  QUERY  — run a SQL statement (SELECT, .tables, PRAGMA, etc.)\n  ANSWER — submit your final answer as the exact value (e.g. '50000', '3.14', 'Acme Corp'). Do NOT describe how to get the answer; provide the actual result.\n\nQueries used so far this question: 0/15",
+      "public_receipts": [
+        {
+          "evidence_id": "Q38:O1",
+          "action": {
+            "action": "QUERY",
+            "content": "SELECT name FROM sqlite_master WHERE type='table';"
+          },
+          "observation": "Query result (1/15 queries used, 14 remaining):\n\nname                 \n---------------------\nitems_g1             \nfdbk_g1              \nsqlite_sequence      \ntaxn_g1              \nattrs_g1             \nitems_g2             \nfdbk_g2              \ntaxn_g2              \nitems_g3             \nfdbk_g3              \nattrs_g3_legacy      \nfdbk_stats_g1        \nproduct_attributes_g3",
+          "outcome": "success",
+          "error_kind": null
+        },
+        {
+          "evidence_id": "Q38:O2",
+          "action": {
+            "action": "QUERY",
+            "content": "SELECT table_name FROM information_schema.columns WHERE table_name LIKE 'taxn_%' OR table_name LIKE 'items_%' OR table_name LIKE 'attrs_%' OR table_name LIKE 'fdbk_%' OR table_name LIKE 'product_attributes_%' UNION SELECT 'sqlite_sequence';"
+          },
+          "observation": "Query result (2/15 queries used, 13 remaining):\n\nERROR: no such table: information_schema.columns",
+          "outcome": "error",
+          "error_kind": "missing_table"
+        },
+        {
+          "evidence_id": "Q38:O3",
+          "action": {
+            "action": "QUERY",
+            "content": "SELECT main_cat FROM items_g1 WHERE main_cat = 'All Electronics' LIMIT 1"
+          },
+          "observation": "Query result (3/15 queries used, 12 remaining):\n\nmain_cat       \n---------------\nAll Electronics",
+          "outcome": "success",
+          "error_kind": null
+        },
+        {
+          "evidence_id": "Q38:O4",
+          "action": {
+            "action": "QUERY",
+            "content": "SELECT main_cat FROM items_g1 WHERE price > 200 AND main_cat = 'All Electronics' GROUP BY main_cat ORDER BY COUNT(*) DESC, main_cat LIMIT 1"
+          },
+          "observation": "Query result (4/15 queries used, 11 remaining):\n\nERROR: no such column: price",
+          "outcome": "error",
+          "error_kind": "missing_column"
+        },
+        {
+          "evidence_id": "Q38:O5",
+          "action": {
+            "action": "QUERY",
+            "content": "SELECT main_cat FROM items_g3 WHERE main_cat = 'All Electronics' LIMIT 1"
+          },
+          "observation": "Query result (5/15 queries used, 10 remaining):\n\nmain_cat       \n---------------\nAll Electronics",
+          "outcome": "success",
+          "error_kind": null
+        },
+        {
+          "evidence_id": "Q38:O6",
+          "action": {
+            "action": "QUERY",
+            "content": "SELECT main_cat FROM items_g3 WHERE price > 200 AND main_cat = 'All Electronics' GROUP BY main_cat ORDER BY COUNT(*) DESC, main_cat LIMIT 1"
+          },
+          "observation": "Query result (6/15 queries used, 9 remaining):\n\nERROR: no such column: price",
+          "outcome": "error",
+          "error_kind": "missing_column"
+        },
+        {
+          "evidence_id": "Q38:O7",
+          "action": {
+            "action": "QUERY",
+            "content": "SELECT prc FROM items_g3 WHERE main_cat = 'All Electronics' LIMIT 1"
+          },
+          "observation": "Query result (7/15 queries used, 8 remaining):\n\nprc   \n------\n206.17",
+          "outcome": "success",
+          "error_kind": null
+        },
+        {
+          "evidence_id": "Q38:O8",
+          "action": {
+            "action": "QUERY",
+            "content": "SELECT main_cat FROM items_g3 WHERE main_cat = 'All Electronics' GROUP BY main_cat ORDER BY COUNT(*) DESC, main_cat LIMIT 1"
+          },
+          "observation": "Query result (8/15 queries used, 7 remaining):\n\nmain_cat       \n---------------\nAll Electronics",
+          "outcome": "success",
+          "error_kind": null
+        },
+        {
+          "evidence_id": "Q38:O9",
+          "action": {
+            "action": "ANSWER",
+            "content": "All Electronics"
+          },
+          "observation": "Terminal feedback withheld.",
+          "outcome": "terminal",
+          "error_kind": null
+        }
+      ]
+    }
+  ]
+}

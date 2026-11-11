@@ -1,0 +1,54 @@
+{
+  "pair": {
+    "pair_id": "q25-c1",
+    "question_index": 25,
+    "stage": "post_migration",
+    "task": "Question 26/40\n\nHow many active office products priced above $20 have ONLY unverified reviews (zero verified purchases among all their reviews)?\n\nYou have access to a SQLite database that contains three separate product datasets covering different categories: office products, electronics, and musical instruments. Each dataset has its own set of tables. You will need to explore the schema to determine which tables belong to which product category.\n\nYou may run up to 15 exploratory SQL queries to examine the schema and data before submitting your final answer. Note: query results are capped at 50 rows — if a query would return more, only the first 50 rows are shown. Use aggregates, LIMIT, or filters when you need to inspect larger tables.\n\nActions:\n  QUERY  — run a SQL statement (SELECT, .tables, PRAGMA, etc.)\n  ANSWER — submit your final answer as the exact value (e.g. '50000', '3.14', 'Acme Corp'). Do NOT describe how to get the answer; provide the actual result.\n\nQueries used so far this question: 0/15",
+    "consultation_index": 1,
+    "receipt_count_at_delivery": 3,
+    "advice_message": "To advance the task, observe the actual values in the `main_cat` column of `items_g1` and the `vrf` or `verified_status` column in `fdbk_g1` to confirm they encode the required conditions. Use the following query to inspect the `main_cat` values:\n\n```sql\nSELECT DISTINCT main_cat FROM items_g1;\n```\n\nAnd the following query to inspect the `vrf` or `verified_status` values:\n\n```sql\nSELECT DISTINCT vrf, verified_status FROM fdbk_g1;\n```\n\nThese observations will help verify the encoding of the office products category and the verified/unverified status, respectively.",
+    "next_receipt": {
+      "evidence_id": "Q25:O4",
+      "action": {
+        "action": "QUERY",
+        "content": "SELECT DISTINCT main_cat FROM items_g1 WHERE main_cat LIKE '%office%'"
+      },
+      "observation": "Query result (4/15 queries used, 11 remaining):\n\nmain_cat       \n---------------\nOffice Products",
+      "outcome": "success",
+      "error_kind": null,
+      "schema": {},
+      "knowledge": [
+        {
+          "kind": "categorical_profile",
+          "table": "items_g1",
+          "column": "main_cat",
+          "values": [
+            "Office Products"
+          ],
+          "complete": false,
+          "null_observed": false,
+          "observed_label_count": 1,
+          "retained_label_count": 1,
+          "omitted_label_count": 0,
+          "observed_scope": "filtered_distinct",
+          "filter": {
+            "column": "main_cat",
+            "operator": "LIKE",
+            "pattern": "%office%"
+          }
+        }
+      ]
+    }
+  },
+  "consumer_receipt": {
+    "evidence_id": "Q25:O5",
+    "action": {
+      "action": "QUERY",
+      "content": "SELECT COUNT(*) FROM items_g1 AS i JOIN fdbk_g1 AS f ON i.ref_id = f.item_id WHERE i.main_cat = 'Office Products' AND i.prc > 20 AND f.vrf = 0"
+    },
+    "observation": "Query result (5/15 queries used, 10 remaining):\n\nCOUNT(*)\n--------\n1458    "
+  },
+  "source_sha256": "078ea1c2752ff5cf706a771e5325583a9ddeaf675f175a18bd687a151f588d8a",
+  "source_path": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/clbench-database-20261022/pilot-v11-ordered-fixes-20261025/run/egab_experience--run-0--q-25.json",
+  "scope": "Public suggestion, immediate observation, later actual consumer only. No hidden gold/results."
+}

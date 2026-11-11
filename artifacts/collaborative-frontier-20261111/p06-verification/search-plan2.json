@@ -1,0 +1,12 @@
+{
+  "searches": [
+    {
+      "query": "active entity resolution decision focused query selection joins uncertainty entity matching task",
+      "reason": "查有限候选关系按下游决策选查询的直接经典近邻"
+    },
+    {
+      "query": "query driven entity resolution task based disambiguation value information entity matching",
+      "reason": "查query-driven/lazy entity resolution是否已实现只解析当前消费关系"
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "searches": [
+    {
+      "query": "LLM agent evidence collection destructive actions information loss planning diagnostic logs",
+      "reason": "找行动关闭取证机会的一手方法与自然案例"
+    },
+    {
+      "query": "language agents observation planning irreversible actions information gathering dual control",
+      "reason": "查与POMDP/active sensing直接重叠边界"
+    },
+    {
+      "query": "tool agents ephemeral observations evidence preservation before action benchmark",
+      "reason": "找有公开工具receipt的可实现入口"
+    }
+  ]
+}

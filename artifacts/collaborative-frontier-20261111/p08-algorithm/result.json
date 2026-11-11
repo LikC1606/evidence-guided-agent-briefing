@@ -1,0 +1,341 @@
+{
+  "scope": "Natural q18 receipts + one authored SQLite execution fixture; no actor continuation or task gain.",
+  "input_sha256": "ec69c5a9a8bad4158eb12659d4b89156d4bec6b580809311e892178f2c59cc8b",
+  "compiler_scope": "finite keywords and single-table identifier projections; generated diagnostics, not general NL understanding",
+  "compiled": {
+    "status": "compiled",
+    "table": "items_g2",
+    "domain": null,
+    "questions": [
+      {
+        "kind": "exists_joint_nonnull",
+        "quantifier": "exists",
+        "columns": [
+          "prc",
+          "prc_usd"
+        ],
+        "origin": "generated diagnostic subquestion, not an asserted meaning of the task"
+      },
+      {
+        "kind": "exists_unequal_pair",
+        "quantifier": "exists",
+        "columns": [
+          "prc",
+          "prc_usd"
+        ],
+        "origin": "generated diagnostic subquestion, not an asserted meaning of the task"
+      },
+      {
+        "kind": "scale_summary",
+        "quantifier": "table_summary",
+        "columns": [
+          "prc",
+          "prc_usd"
+        ],
+        "text_basis": "scale",
+        "intended_semantic_scope": "ambiguous",
+        "note": "Measure full declared SQL domain; do not assert a currency or ratio invariant."
+      },
+      {
+        "kind": "null_summary",
+        "quantifier": "table_summary",
+        "columns": [
+          "prc",
+          "prc_usd"
+        ],
+        "text_basis": "NULL coverage",
+        "intended_semantic_scope": "ambiguous"
+      },
+      {
+        "kind": "category_summary",
+        "quantifier": "table_summary",
+        "columns": [
+          "main_cat"
+        ],
+        "text_basis": "category distribution",
+        "intended_semantic_scope": "ambiguous",
+        "note": "Counts only; no inferred dataset identity or representative-sampling guarantee."
+      }
+    ],
+    "unsupported_promotions": [
+      "representative sample not established by LIMIT"
+    ]
+  },
+  "natural_receipt_replay": [
+    {
+      "evidence_id": "Q18:O4",
+      "states": [
+        {
+          "kind": "exists_joint_nonnull",
+          "quantifier": "exists",
+          "columns": [
+            "prc",
+            "prc_usd"
+          ],
+          "origin": "generated diagnostic subquestion, not an asserted meaning of the task",
+          "status": "open",
+          "evidence_id": "Q18:O4",
+          "witness": null,
+          "reason": "no witness; bounded/filtered absence does not close existence"
+        },
+        {
+          "kind": "exists_unequal_pair",
+          "quantifier": "exists",
+          "columns": [
+            "prc",
+            "prc_usd"
+          ],
+          "origin": "generated diagnostic subquestion, not an asserted meaning of the task",
+          "status": "open",
+          "evidence_id": "Q18:O4",
+          "witness": null,
+          "reason": "no witness; bounded/filtered absence does not close existence"
+        },
+        {
+          "kind": "scale_summary",
+          "quantifier": "table_summary",
+          "columns": [
+            "prc",
+            "prc_usd"
+          ],
+          "text_basis": "scale",
+          "intended_semantic_scope": "ambiguous",
+          "note": "Measure full declared SQL domain; do not assert a currency or ratio invariant.",
+          "status": "open",
+          "evidence_id": "Q18:O4",
+          "witness": null,
+          "reason": "projection rows do not certify full-domain summary"
+        },
+        {
+          "kind": "null_summary",
+          "quantifier": "table_summary",
+          "columns": [
+            "prc",
+            "prc_usd"
+          ],
+          "text_basis": "NULL coverage",
+          "intended_semantic_scope": "ambiguous",
+          "status": "open",
+          "evidence_id": "Q18:O4",
+          "witness": null,
+          "reason": "projection rows do not certify full-domain summary"
+        },
+        {
+          "kind": "category_summary",
+          "quantifier": "table_summary",
+          "columns": [
+            "main_cat"
+          ],
+          "text_basis": "category distribution",
+          "intended_semantic_scope": "ambiguous",
+          "note": "Counts only; no inferred dataset identity or representative-sampling guarantee.",
+          "status": "open",
+          "evidence_id": "Q18:O4",
+          "witness": null,
+          "reason": "projection rows do not certify full-domain summary"
+        }
+      ],
+      "optional_diagnostic_probe": "SELECT COUNT(*) AS n_rows, SUM(prc IS NOT NULL AND prc_usd IS NOT NULL) AS n_pairs, SUM(prc IS NULL) AS n_null_left, SUM(prc_usd IS NULL) AS n_null_right, SUM(prc IS NOT NULL AND prc_usd = 0) AS n_zero_denominator, MIN(CAST(prc AS REAL) / NULLIF(prc_usd, 0)) AS min_ratio, MAX(CAST(prc AS REAL) / NULLIF(prc_usd, 0)) AS max_ratio FROM items_g2;",
+      "selection_status": "not selected without a consumer requiring this strength",
+      "probe_executed": false
+    },
+    {
+      "evidence_id": "Q18:O5",
+      "states": [
+        {
+          "kind": "exists_joint_nonnull",
+          "quantifier": "exists",
+          "columns": [
+            "prc",
+            "prc_usd"
+          ],
+          "origin": "generated diagnostic subquestion, not an asserted meaning of the task",
+          "status": "witnessed_true",
+          "evidence_id": "Q18:O5",
+          "witness": {
+            "prc": "7499",
+            "prc_usd": "74.99"
+          },
+          "reason": "positive numeric witness survives filtering"
+        },
+        {
+          "kind": "exists_unequal_pair",
+          "quantifier": "exists",
+          "columns": [
+            "prc",
+            "prc_usd"
+          ],
+          "origin": "generated diagnostic subquestion, not an asserted meaning of the task",
+          "status": "witnessed_true",
+          "evidence_id": "Q18:O5",
+          "witness": {
+            "prc": "7499",
+            "prc_usd": "74.99"
+          },
+          "reason": "positive numeric witness survives filtering"
+        },
+        {
+          "kind": "scale_summary",
+          "quantifier": "table_summary",
+          "columns": [
+            "prc",
+            "prc_usd"
+          ],
+          "text_basis": "scale",
+          "intended_semantic_scope": "ambiguous",
+          "note": "Measure full declared SQL domain; do not assert a currency or ratio invariant.",
+          "status": "open",
+          "evidence_id": "Q18:O5",
+          "witness": null,
+          "reason": "projection rows do not certify full-domain summary"
+        },
+        {
+          "kind": "null_summary",
+          "quantifier": "table_summary",
+          "columns": [
+            "prc",
+            "prc_usd"
+          ],
+          "text_basis": "NULL coverage",
+          "intended_semantic_scope": "ambiguous",
+          "status": "open",
+          "evidence_id": "Q18:O5",
+          "witness": null,
+          "reason": "projection rows do not certify full-domain summary"
+        },
+        {
+          "kind": "category_summary",
+          "quantifier": "table_summary",
+          "columns": [
+            "main_cat"
+          ],
+          "text_basis": "category distribution",
+          "intended_semantic_scope": "ambiguous",
+          "note": "Counts only; no inferred dataset identity or representative-sampling guarantee.",
+          "status": "open",
+          "evidence_id": "Q18:O5",
+          "witness": null,
+          "reason": "projection rows do not certify full-domain summary"
+        }
+      ],
+      "optional_diagnostic_probe": "SELECT COUNT(*) AS n_rows, SUM(prc IS NOT NULL AND prc_usd IS NOT NULL) AS n_pairs, SUM(prc IS NULL) AS n_null_left, SUM(prc_usd IS NULL) AS n_null_right, SUM(prc IS NOT NULL AND prc_usd = 0) AS n_zero_denominator, MIN(CAST(prc AS REAL) / NULLIF(prc_usd, 0)) AS min_ratio, MAX(CAST(prc AS REAL) / NULLIF(prc_usd, 0)) AS max_ratio FROM items_g2;",
+      "selection_status": "not selected without a consumer requiring this strength",
+      "probe_executed": false
+    }
+  ],
+  "authored_execution_fixture": {
+    "sql": "SELECT COUNT(*) AS n_rows, SUM(prc IS NOT NULL AND prc_usd IS NOT NULL) AS n_pairs, SUM(prc IS NULL) AS n_null_left, SUM(prc_usd IS NULL) AS n_null_right, SUM(prc IS NOT NULL AND prc_usd = 0) AS n_zero_denominator, MIN(CAST(prc AS REAL) / NULLIF(prc_usd, 0)) AS min_ratio, MAX(CAST(prc AS REAL) / NULLIF(prc_usd, 0)) AS max_ratio FROM items_g2;",
+    "values": {
+      "n_rows": 4,
+      "n_pairs": 3,
+      "n_null_left": 1,
+      "n_null_right": 1,
+      "n_zero_denominator": 0,
+      "min_ratio": 100.0,
+      "max_ratio": 300.0
+    },
+    "not_original_database": true
+  },
+  "authored_scope_checks": {
+    "cross_category_same_table": [
+      {
+        "kind": "exists_joint_nonnull",
+        "quantifier": "exists",
+        "columns": [
+          "prc",
+          "prc_usd"
+        ],
+        "origin": "generated diagnostic subquestion, not an asserted meaning of the task",
+        "status": "open",
+        "evidence_id": "authored:wrong-domain",
+        "witness": null,
+        "reason": "actual domain not proved a subset of requested domain"
+      },
+      {
+        "kind": "exists_unequal_pair",
+        "quantifier": "exists",
+        "columns": [
+          "prc",
+          "prc_usd"
+        ],
+        "origin": "generated diagnostic subquestion, not an asserted meaning of the task",
+        "status": "open",
+        "evidence_id": "authored:wrong-domain",
+        "witness": null,
+        "reason": "actual domain not proved a subset of requested domain"
+      }
+    ],
+    "healthy_narrower_domain": [
+      {
+        "kind": "exists_joint_nonnull",
+        "quantifier": "exists",
+        "columns": [
+          "prc",
+          "prc_usd"
+        ],
+        "origin": "generated diagnostic subquestion, not an asserted meaning of the task",
+        "status": "witnessed_true",
+        "evidence_id": "authored:narrower-domain",
+        "witness": {
+          "prc": "100",
+          "prc_usd": "1"
+        },
+        "reason": "positive numeric witness survives filtering"
+      },
+      {
+        "kind": "exists_unequal_pair",
+        "quantifier": "exists",
+        "columns": [
+          "prc",
+          "prc_usd"
+        ],
+        "origin": "generated diagnostic subquestion, not an asserted meaning of the task",
+        "status": "witnessed_true",
+        "evidence_id": "authored:narrower-domain",
+        "witness": {
+          "prc": "100",
+          "prc_usd": "1"
+        },
+        "reason": "positive numeric witness survives filtering"
+      }
+    ],
+    "case_sensitive_literal_mismatch": [
+      {
+        "kind": "exists_joint_nonnull",
+        "quantifier": "exists",
+        "columns": [
+          "prc",
+          "prc_usd"
+        ],
+        "origin": "generated diagnostic subquestion, not an asserted meaning of the task",
+        "status": "open",
+        "evidence_id": "authored:case-mismatch",
+        "witness": null,
+        "reason": "actual domain not proved a subset of requested domain"
+      },
+      {
+        "kind": "exists_unequal_pair",
+        "quantifier": "exists",
+        "columns": [
+          "prc",
+          "prc_usd"
+        ],
+        "origin": "generated diagnostic subquestion, not an asserted meaning of the task",
+        "status": "open",
+        "evidence_id": "authored:case-mismatch",
+        "witness": null,
+        "reason": "actual domain not proved a subset of requested domain"
+      }
+    ]
+  },
+  "controls": {
+    "same_compiler_semantic_cache": "identical states and residual by the same logical rules; no backend novelty",
+    "plan_level_all_or_none": "no whole plan complete; does not reuse the two witnessed subquestions",
+    "original_sql_replay": "remains a bounded sample; cannot certify full-domain summary",
+    "fixed_quantifier_scope_rules": "matches this finite compiler; no measured advantage"
+  },
+  "new_model_calls": 0,
+  "production_sql_calls": 0,
+  "authored_sqlite_selects": 1,
+  "unsupported_queries_return_unknown": true
+}

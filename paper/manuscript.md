@@ -28,6 +28,13 @@ questions. The audits and CPU probes establish no new recovery method or
 full-task benefit; their separate evidence does not change the study scope or
 decisions below.
 
+Collaborative research design, 2026-11-11: [ten participants exchanged challenges
+and revised four research directions](collaborative-frontier-20261111.md).
+Evidence-strength compilation and the behavioral effect of silent host repair
+are prioritized for qualification experiments. Public receipt audits and bounded
+CPU prototypes support implementability, while ordinary baselines explain
+several backends; neither method novelty nor task benefit is established.
+
 ## 1. Introduction
 
 Tool-using agents often encounter related tasks repeatedly. A previous

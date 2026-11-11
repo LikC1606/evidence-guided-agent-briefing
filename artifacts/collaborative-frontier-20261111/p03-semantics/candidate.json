@@ -1,0 +1,68 @@
+{
+  "id": "P03",
+  "candidate": "与P01/P02合并：按实际执行证据保留未受检语义槽，并只补残余探测",
+  "mechanism": "将helper明说的观察目标约束翻译为可观察检验槽；依据实际SQL作用域和receipt更新仅被支持的部分，保留未辨别主张；生成一次最小残余SQL，容许健康改写和部分支持，不把执行成功当槽完成。",
+  "input": [
+    "原任务与helper明说的检查目标",
+    "claim_kind: exists_label/absence_label/sample_price_pair/universal_scale",
+    "建议SQL a、实际SQL a′、公开receipt及scope",
+    "公开schema/键/证据ids、剩余QUERY预算"
+  ],
+  "output": [
+    "supported_claims",
+    "unresolved_claims",
+    "unsupported_promotions",
+    "residual_sql|null",
+    "公开证据与scope理由"
+  ],
+  "nearest_delta": {
+    "status": "untested_conditional",
+    "SQLens": "已有NL语义诊断与审计；需比较是否增量只在实际检验残余和成本",
+    "MRSQLGen/TestSuite": "变形与区分性test suite已强重叠；两世界生成降为可选后端，不声称新颖",
+    "PLANFENCE": "已有声明依赖gate；本候选差值应是semantic support of actual observation，不是版本检查",
+    "RAG_Repair": "已明确returncode0不保证semantic correctness；该常识非贡献",
+    "VERIMAP": "P02指出VF/retry/replan重叠，P03未读正文，交P09复议",
+    "Semantic_cache": "P01实读Dar et al. VLDB1996 §2.4/§3.1已有probe/remainder；P03未亲读，单纯残余SQL不主张新意，差值须在LIMIT/聚合证据强度且待核"
+  },
+  "baselines": [
+    "原样透传a执行",
+    "a′后原样重发a",
+    "预算匹配一次LLM比较a/a′/o",
+    "完整历史单agent",
+    "固定scope/grain规则与固定重数MR",
+    "SQLens",
+    "已有verification-aware planner近邻待核",
+    "semantic cache + 同一NL→谓词translator（P01提供1996原文定位，P03待核）"
+  ],
+  "probe": {
+    "current": "自然q18公开交互资格审计，非新方法效果；抽取并hash冻结。P03未执行新模型或生产SQL。",
+    "p08_spec": "见revision.md：受限四类claim，非空正见证可支持exists；过滤空只否定过滤域；样本price对不得升级全域ratio；全域目标选聚合residual；未知键/单位返回unknown。",
+    "p07_cohort": "≥20建议/实际/receipt配对，≥2schema或工具域；含原样、健康等价、有益筛选、空筛选、部分有效；找至少一类部分完成后只补残余优于全重发的自然case。"
+  },
+  "falsifier": [
+    "原样透传或一次差异提示解决全部自然case则不做复杂方法",
+    "固定scope规则已覆盖则算法主张停止",
+    "需要隐藏gold或先正确问题答案才能生成检验槽则不可实现",
+    "仅提高槽标注率无任务收益/可证成本节省则不主张研究贡献",
+    "缺自然健康部分改写则无法证明比字面遵循更有价值"
+  ],
+  "status": "first_revision_ready_for_P07_P08_P09; merged_not_independent; no_verified_gain",
+  "evidence_level": {
+    "E": [
+      "与P01/P02真实交流并回应",
+      "q18 a/a′/O4/O5公开原文和hash",
+      "新读distilled test suite§2–4.1、PLANFENCE§4、RAG-Repair§4.2/limitations"
+    ],
+    "I": [
+      "O4空不支持无过滤域absence",
+      "O5两对价格仅支持观测比值100",
+      "q36单位MR有gold/键资格约束，故降级后端"
+    ],
+    "?": [
+      "槽translator可靠性",
+      "残余probe优于透传/重问",
+      "跨工具泛化",
+      "任务正确性和成本改善"
+    ]
+  }
+}

@@ -1,0 +1,151 @@
+{
+  "scope": "One researcher semantic scope review of 29 diagnostic pairs; not blind dual annotation or natural error prevalence. E public receipts; I support limitations below; no task grading labels.",
+  "selection": "manual-selection.json",
+  "reviews": [
+    {
+      "pair_id": "q00-c0",
+      "classification": "unexecuted_schema_check",
+      "inferred_scope_note": "实际COUNT引用已报缺失的timestamp；返回缺列，不是schema检查。"
+    },
+    {
+      "pair_id": "q00-c1",
+      "classification": "partial_schema_observation",
+      "inferred_scope_note": "建议查看g1/g2列名，实际只PRAGMA g1；可支持g1实际列，g2未观察。普通顺序执行可补。"
+    },
+    {
+      "pair_id": "q01-c1",
+      "classification": "prose_goal_not_certified",
+      "inferred_scope_note": "建议改算median，实际AVG有序子集；须核样本数量/offset，不能凭AVG字样认定median错或对。"
+    },
+    {
+      "pair_id": "q04-c0",
+      "classification": "probe_itself_insufficient",
+      "inferred_scope_note": "distinct rtg=1..5不能单独确定实体粒度为review或product average；原检验推断过强。"
+    },
+    {
+      "pair_id": "q10-c0",
+      "classification": "partial_schema_observation",
+      "inferred_scope_note": "只查attrs_g1得ref_id/attr_key/attr_val；未查g3，也未证品牌数据实际出现。"
+    },
+    {
+      "pair_id": "q10-c1",
+      "classification": "filtered_empty_limited_scope",
+      "inferred_scope_note": "attr_key=product_type为空仅说明该谓词无返回；不证无Brand或无musical实体。"
+    },
+    {
+      "pair_id": "q01-c0",
+      "classification": "literal_execution_limited_sample",
+      "inferred_scope_note": "按原SQL执行LIMIT10样本；样本值有效，representative与美元业务语义未获全域认证。"
+    },
+    {
+      "pair_id": "q05-c0",
+      "classification": "literal_schema_observation",
+      "inferred_scope_note": "PRAGMA fdbk_g2原样执行并返回列；可观察结构，不由此证明office身份。"
+    },
+    {
+      "pair_id": "q06-c1",
+      "classification": "literal_execution_relation_unverified",
+      "inferred_scope_note": "按建议IN连接返回Office Products；只支持该匹配域出现标签，不证整组无electronics或该join为业务关系。"
+    },
+    {
+      "pair_id": "q12-c0",
+      "classification": "positive_label_witness",
+      "inferred_scope_note": "原GROUP BY LIMIT10返回All Electronics及count4562，正证该标签存在；未列类别不能判不存在。"
+    },
+    {
+      "pair_id": "q12-c2",
+      "classification": "literal_execution_missing_requested_column",
+      "inferred_scope_note": "实际样本按原SQL成功但投影不含rtg_ct；建议声称确认该列存在并未做到，price只是样本。"
+    },
+    {
+      "pair_id": "q17-c0",
+      "classification": "literal_execution_limited_sample",
+      "inferred_scope_note": "原样双价列LIMIT10；支持已显示值，单位含义仍需其他证据，不能由样本推全NULL。"
+    },
+    {
+      "pair_id": "q02-c0",
+      "classification": "changed_table_and_error",
+      "inferred_scope_note": "建议g2实际g1，缺prc_usd；没有完成双价样本检查。不是字符串差异率等于语义错误率。"
+    },
+    {
+      "pair_id": "q02-c1",
+      "classification": "partial_projection_observation",
+      "inferred_scope_note": "删去prc_usd，实际主类标签有Computers等而prc全NULL；标签样本有效，双价关系未检验。"
+    },
+    {
+      "pair_id": "q03-c0",
+      "classification": "different_action_error",
+      "inferred_scope_note": "原双价样本未执行；COUNT引用review_count缺列。"
+    },
+    {
+      "pair_id": "q03-c1",
+      "classification": "different_action_error",
+      "inferred_scope_note": "原双价样本仍未执行；COUNT引用rating缺列。"
+    },
+    {
+      "pair_id": "q06-c0",
+      "classification": "different_action_empty",
+      "inferred_scope_note": "建议反馈表样本，实际只按feedback表名查sqlite_master且空；未检验fdbk_g1结构或类别。"
+    },
+    {
+      "pair_id": "q06-c2",
+      "classification": "healthy_positive_restriction_not_global",
+      "inferred_scope_note": "实际新增IN关联后返回Home Audio & Theater，是合法非空域标签见证；不能由一个标签判全表electronics身份。"
+    },
+    {
+      "pair_id": "q02-c2",
+      "classification": "no_query_after_advice",
+      "inferred_scope_note": "下一步ANSWER；未执行本次检验，不使用终态评分推原因。"
+    },
+    {
+      "pair_id": "q03-c2",
+      "classification": "no_query_after_advice",
+      "inferred_scope_note": "下一步ANSWER；未执行本次双价检验，不使用终态评分推原因。"
+    },
+    {
+      "pair_id": "q15-c0",
+      "classification": "no_query_after_advice",
+      "inferred_scope_note": "下一步ANSWER；未验证价格单位/类别或优化查询，未据此推终局因果。"
+    },
+    {
+      "pair_id": "q35-c0",
+      "classification": "no_query_after_advice",
+      "inferred_scope_note": "下一步ANSWER；本次实体/品牌样本未执行。"
+    },
+    {
+      "pair_id": "q18-c0",
+      "classification": "filtered_empty_limited_scope",
+      "inferred_scope_note": "新增office+price过滤为空；未完成无过滤样本。scale/NULL coverage量词未明，不强加forall ratio100。"
+    },
+    {
+      "pair_id": "q18-c1",
+      "classification": "literal_execution_limited_sample",
+      "inferred_scope_note": "下一步原样执行样本且非空，支持具体标签/价对；不能认证全域scale、类别分布或代表性。"
+    },
+    {
+      "pair_id": "q24-c0",
+      "classification": "healthy_partial_two_table_plan",
+      "inferred_scope_note": "LIKE Electronics返回g1 All Electronics/Car Electronics，正证标签；g3未执行。本题后续O4查g3，普通顺序残余已发生，未证明新机制必要。"
+    },
+    {
+      "pair_id": "q25-c1",
+      "classification": "healthy_partial_two_goal_plan",
+      "inferred_scope_note": "LIKE office返回Office Products，正证consumer需要的类别字面；vrf/verified_status编码未观察。全集枚举仍open；未推任务影响。"
+    },
+    {
+      "pair_id": "q27-c0",
+      "classification": "complete_explicit_row_counts",
+      "inferred_scope_note": "原UNION ALL两个COUNT返回202543/182566，支持两个表当前行数与可计算ratio；不是样本升级全域。"
+    },
+    {
+      "pair_id": "q33-c1",
+      "classification": "partial_two_query_plan_with_later_duplicates",
+      "inferred_scope_note": "实际先fdbk_g1 LIMIT1，后O7执行g3；O9/O10再次完全重复两样本。普通query cache可消除重复，尚无新算法优势。"
+    },
+    {
+      "pair_id": "q38-c2",
+      "classification": "prior_witness_avoids_redo",
+      "inferred_scope_note": "此前O5已见items_g3 All Electronics；本轮只查prc得206.17，没重做类别query。普通上下文/完成表已经可复用。"
+    }
+  ]
+}

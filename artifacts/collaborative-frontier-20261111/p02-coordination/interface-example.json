@@ -1,0 +1,48 @@
+{
+  "input": {
+    "task": "Question 19/40\n\nWhat is the average review rating given to office products that cost more than $50?\n\nYou have access to a SQLite database that contains three separate product datasets covering different categories: office products, electronics, and musical instruments. Each dataset has its own set of tables. You will need to explore the schema to determine which tables belong to which product category.\n\nYou may run up to 15 exploratory SQL queries to examine the schema and data before submitting your final answer. Note: query results are capped at 50 rows — if a query would return more, only the first 50 rows are shown. Use aggregates, LIMIT, or filters when you need to inspect larger tables.\n\nActions:\n  QUERY  — run a SQL statement (SELECT, .tables, PRAGMA, etc.)\n  ANSWER — submit your final answer as the exact value (e.g. '50000', '3.14', 'Acme Corp'). Do NOT describe how to get the answer; provide the actual result.\n\nQueries used so far this question: 0/15",
+    "advice_text": "Suggested query: SELECT ttl, main_cat, prc, prc_usd FROM items_g2 LIMIT 10; This would establish the scale, NULL coverage, and version differences between prc and prc_usd, alongside title and category fields when available. It does not assume a category filter and uses a small LIMIT to observe representative records. The result would help clarify the price representation and category distribution in the table.",
+    "advice_sql": "SELECT ttl, main_cat, prc, prc_usd FROM items_g2 LIMIT 10;",
+    "actual_sql": "SELECT ttl, main_cat, prc, prc_usd FROM items_g2 WHERE main_cat = 'office products' AND prc > 50 LIMIT 10",
+    "observation": "Query result (4/15 queries used, 11 remaining):\n\n(no results)",
+    "budget_remaining": 11,
+    "hypothesis_questions": [
+      {
+        "id": "exists_joint_nonnull",
+        "quantifier": "exists",
+        "columns": [
+          "prc",
+          "prc_usd"
+        ],
+        "predicate": "both_nonnull"
+      },
+      {
+        "id": "exists_unequal_pair",
+        "quantifier": "exists",
+        "columns": [
+          "prc",
+          "prc_usd"
+        ],
+        "predicate": "both_nonnull_and_unequal"
+      }
+    ],
+    "hypothesis_generation": "manually initialized example of constrained advice translator; not an evaluated automatic translator"
+  },
+  "output": {
+    "state": {
+      "exists_joint_nonnull": "open",
+      "exists_unequal_pair": "open",
+      "exists_office_label": "open",
+      "all_nonnull_pairs_have_scale_100": "open",
+      "complete_null_coverage": "open"
+    },
+    "selected_probe": "SELECT prc, prc_usd FROM items_g2 WHERE prc IS NOT NULL AND prc_usd IS NOT NULL AND prc <> prc_usd LIMIT 1;",
+    "potential_positive_closures": [
+      "exists_joint_nonnull",
+      "exists_unequal_pair"
+    ],
+    "probe_executed": false,
+    "selection_note": "simple candidate covering two questions with a positive witness; not expected information gain or proof of minimum cost",
+    "competitor_probe": "original advice SQL"
+  }
+}

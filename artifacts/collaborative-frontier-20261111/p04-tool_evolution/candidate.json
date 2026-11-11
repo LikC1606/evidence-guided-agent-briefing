@@ -1,0 +1,71 @@
+{
+  "id": "P04",
+  "candidate": "宿主静默动作修复与原生错误反馈怎样改变被测agent策略",
+  "mechanism": "同一自然可复位prefix比较native error、frozen silent repair、显式保守修复反馈；分离合法alias/macro、静默对象/操作替换与UNKNOWN，评估后续actor策略、task与成本。不是新canonicalization gate。",
+  "input": [
+    "raw proposal",
+    "host action",
+    "public prefix and admissible commands",
+    "resettable gamefile",
+    "explicit alias/macro semantics",
+    "task and budget"
+  ],
+  "output": [
+    "proposal-execution alignment",
+    "identity/known alias/silent repair/UNKNOWN",
+    "matched-prefix three-arm receipts",
+    "task/cost/availability/intervention measures"
+  ],
+  "nearest_delta": {
+    "CAVA": "覆盖canonical identity、等价/分离与approval drift，target为governance identity；本候选研究自然benchmark修复改变actor后续反馈与task的实证问题，未证首创。",
+    "Limbo": "已有model/harness/tool-contract factorial及retry效应；本候选处理admissible-action语义替换。",
+    "current_EGAB_guard": "早存在，修旧7例非贡献；须跨harness自然队列与下游因果影响。"
+  },
+  "baselines": [
+    "current identity guard",
+    "operator-only guard",
+    "native structured admissible actions",
+    "explicit alias/macro",
+    "ordinary native error feedback and repair",
+    "full-history same-model actor"
+  ],
+  "probe": {
+    "status": "executed CPU qualification only",
+    "file": "native-result.json",
+    "natural_selected_states": 3,
+    "unique_resets": 7,
+    "native_actions": 34,
+    "all_prefixes_exact": true,
+    "healthy_alias": "all arms identical and admissible",
+    "divergent_proposals": "both direct forms inadmissible; native no-op/error vs host action, not two legal strategies",
+    "model_calls": 0,
+    "task_continuation": false,
+    "ranking_evaluated": false
+  },
+  "falsifier": [
+    "only old seven substitutions/one harness -> case audit",
+    "identity/error feedback explains everything -> no new method",
+    "no downstream actor/task/cost effect -> no policy claim",
+    "requires private oracle state -> stop",
+    "unidentified proposal semantics -> UNKNOWN"
+  ],
+  "status": "conditional empirical direction; CPU entry feasible; no verified task gain or novelty priority",
+  "evidence_level": {
+    "E": [
+      "CAVA method/evaluation design read within scope",
+      "ContractBench method scope read",
+      "actual native replay 7resets/34actions",
+      "P05/P06 exchanges and incorporated objections"
+    ],
+    "I": [
+      "silent repair changes public feedback and can change policy trajectory",
+      "operator-only guard misses same-operator target change"
+    ],
+    "?": [
+      "prevalence beyond freeze",
+      "actor/task effects",
+      "ranking sensitivity",
+      "publication-level novelty"
+    ]
+  }
+}

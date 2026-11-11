@@ -1,0 +1,72 @@
+[
+  {
+    "id": "p01",
+    "lane": "memory",
+    "agent": "/root/r2_b07_interference",
+    "scope": "跨任务记忆更新与依赖；寻找不能被快照缓存/去重覆盖的薄弱点",
+    "directory": "p01-memory"
+  },
+  {
+    "id": "p02",
+    "lane": "coordination",
+    "agent": "/root/r2_b09_credit",
+    "scope": "协作的信息与执行断层；超越已有C3/CAR归因",
+    "directory": "p02-coordination"
+  },
+  {
+    "id": "p03",
+    "lane": "semantics",
+    "agent": "/root/r2_b10_database",
+    "scope": "任务目标到工具执行的语义断层；超越SQL lint",
+    "directory": "p03-semantics"
+  },
+  {
+    "id": "p04",
+    "lane": "tool_evolution",
+    "agent": "/root/frontier_p04",
+    "scope": "变化的工具接口、动作转换、可恢复性",
+    "directory": "p04-tool_evolution"
+  },
+  {
+    "id": "p05",
+    "lane": "information",
+    "agent": "/root/frontier_p05",
+    "scope": "部分可观测环境中的信息搜集、来源可回答性",
+    "directory": "p05-information"
+  },
+  {
+    "id": "p06",
+    "lane": "verification",
+    "agent": "/root/frontier_p06",
+    "scope": "多代理证据依赖、验证与合成错误",
+    "directory": "p06-verification"
+  },
+  {
+    "id": "p07",
+    "lane": "natural_evaluation",
+    "agent": "/root/frontier_p07",
+    "scope": "自然失败证据、强简单对照与评测可识别性",
+    "directory": "p07-natural_evaluation"
+  },
+  {
+    "id": "p08",
+    "lane": "algorithm",
+    "agent": "/root/frontier_p08",
+    "scope": "最小机制共同设计与CPU可行性原型",
+    "directory": "p08-algorithm"
+  },
+  {
+    "id": "p09",
+    "lane": "prior_art",
+    "agent": "/root/frontier_p09",
+    "scope": "最近文献反方与可辩护机制差异",
+    "directory": "p09-prior_art"
+  },
+  {
+    "id": "p10",
+    "lane": "synthesis",
+    "agent": "/root/frontier_p10",
+    "scope": "共同收敛、资源可行性与可证伪实验",
+    "directory": "p10-synthesis"
+  }
+]

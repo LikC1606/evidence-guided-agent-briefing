@@ -1,0 +1,16 @@
+{
+  "searches": [
+    {
+      "query": "multi agent relational hallucination evidence synthesis entity binding verification tool agents",
+      "reason": "查跨来源关系在合成时未受检的自然问题与最近机制"
+    },
+    {
+      "query": "LLM multi agent evidence graph verify missing relations active tool query fact verification",
+      "reason": "查是否已有关系义务定位+外部查询选择，而非泛事实核查"
+    },
+    {
+      "query": "multi hop question answering unsupported reasoning relation evidence attribution verification",
+      "reason": "查组合推理中的桥接关系证据和可执行最近方法"
+    }
+  ]
+}

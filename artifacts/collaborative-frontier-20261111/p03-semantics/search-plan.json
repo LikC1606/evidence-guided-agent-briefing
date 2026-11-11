@@ -1,0 +1,12 @@
+{
+  "searches": [
+    {
+      "query": "text-to-SQL semantic test suite database perturbation counterexamples granularity duplicate rows",
+      "reason": "检查候选单位干预是否已被数据侧SQL test suite覆盖"
+    },
+    {
+      "query": "data analysis agent unit of analysis statistical estimand semantic verification counterfactual",
+      "reason": "寻找超越SQL lint但适用工具数据分析的最近原始方法"
+    }
+  ]
+}

@@ -1,0 +1,93 @@
+{
+  "id": "P02-joint-probe-state",
+  "mechanism": {
+    "proposal": "让实际执行a′获得的可观察见证更新检验状态，而非建议发送/SQL成功即完成；再选一个公开有限模板的probe。",
+    "revision": "与P01/P03合并为资格接口；依赖标签、三值逻辑、残余query均不单独称创新。",
+    "hypothesis_generation": "受约束translator从建议明确检查槽生成有限谓词/量词；无法映射unknown。当前JSON示例人工初始化，不是自动机制验证。",
+    "transition": "存在性见证可由健康改写成立；sample未见证保持open；完整域否定另需公开覆盖证明；全称不从LIMIT升级。",
+    "selector": "以一个正面见证潜在关闭最多open谓词的简单单位成本规则；不假装已知EIG或全局最优。"
+  },
+  "input": [
+    "task",
+    "advice_text",
+    "advice_sql",
+    "actual_sql",
+    "public_observation",
+    "budget_remaining",
+    "public predicate grammar"
+  ],
+  "output": [
+    "updated_questions",
+    "witnesses",
+    "still_open",
+    "selected_probe or abstain",
+    "potential_positive_closures"
+  ],
+  "nearest_delta": {
+    "VERIMAP": "已有planner Python/NL VFs、retry和replan；本规格具体算实际query的可观察支持，但尚未证明超出planner VF。",
+    "VMAO": "已有missing-aspect新查询、结果保留；本规格不是重新申报该流程。",
+    "PLANFENCE": "已有wrapper依赖scope和版本head；本规格关注证据强度，不是版本更新gate。",
+    "semantic_cache": "P01正文确认经典probe/remainder已存在；本lane未原读。仅sample/aggregate/NL消费可能有残余，必须共同直接对照。",
+    "credit": "不同于C3/CAR归因；没有以prefix干预/terminal credit申报。"
+  },
+  "baselines": [
+    "full-information single agent",
+    "literal advice pass-through or resend",
+    "AST WHERE-diff hint",
+    "extra-filter-and-empty fixed retry rule",
+    "one LLM compare a/a′",
+    "VERIMAP-style planner VF",
+    "same-predicate semantic query cache",
+    "ordinary scope tracking"
+  ],
+  "probe": {
+    "status": "completed receipt replay only",
+    "case": "real development q18",
+    "source_hash": "8b0ab94b8f1a393456cb893329bdf67a8248c0e388b160b2fda6878dfca20e60",
+    "result": "filtered empty closes no existence question; two observed nonnull unequal pairs witness existence, not universal scale/null coverage",
+    "new_model_calls": 0,
+    "sql_executions": 0,
+    "files": [
+      "probe.py",
+      "raw-result.json",
+      "interface-example.json"
+    ],
+    "not_established": [
+      "task gain",
+      "residual probe performance",
+      "automatic H generation",
+      "natural healthy-edit queue"
+    ]
+  },
+  "falsifier": [
+    "Literal resend/fixed rule achieves same correctness and cost.",
+    "H generation requires hidden gold or correct semantics in advance.",
+    "Residual operation is fully explained by standard semantic-cache coverage/remainder with same input predicates.",
+    "Only authored fixtures show gains.",
+    "Health edits are falsely blocked."
+  ],
+  "status": "joint_spec_needs_qualification; first round ready for P04–P09; no independent algorithm novelty claim",
+  "evidence_level": {
+    "E": [
+      "natural q18 advice/actual-query mismatch and later literal resend",
+      "actual 10-row receipt with two nonnull unequal pairs",
+      "VERIMAP §2 and §3.4",
+      "VMAO §3.3",
+      "PLANFENCE §3–4 and limitations"
+    ],
+    "I": [
+      "actual observation scope can prevent unsupported completion",
+      "healthy partial evidence may save retry cost in a suitable natural queue"
+    ],
+    "?": [
+      "new mechanism versus verifier/cache",
+      "task-level benefit",
+      "natural healthy partial evidence case",
+      "fully automatic translator"
+    ]
+  },
+  "peer_revision": {
+    "p01": "Added cache/fixed-rule baselines, healthy-edit requirement; accepted absence of qualified q07 necessity case.",
+    "p03": "Merged rather than kept separate; demoted data intervention to optional backend and split observed versus universal claims."
+  }
+}

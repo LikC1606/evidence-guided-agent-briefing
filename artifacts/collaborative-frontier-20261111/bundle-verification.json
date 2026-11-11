@@ -1,0 +1,46 @@
+{
+  "scope": "Final archive structure, source-byte identity, public replay results and new navigation links; no independent task or semantic efficacy evaluation",
+  "markdown_files_checked": 8,
+  "relative_links_checked": 330,
+  "json_files_parsed": 57,
+  "jsonl_entries_parsed": 152,
+  "python_files_parsed": 9,
+  "participants": 10,
+  "all_have_two_outgoing_peers": true,
+  "recorded_peer_graph_strongly_connected": true,
+  "directed_peer_edges": 39,
+  "recorded_exchange_summaries": 152,
+  "source_byte_mismatches": [],
+  "portable_replays": 5,
+  "new_missing_links": [],
+  "pre_existing_external_link_gaps": [
+    {
+      "file": "docs/RESEARCH_STATUS.md",
+      "target": "../../egab-core-research-20261016/clbench-database-20261022/adapter-view-evidence-load-20261024/run/review.md"
+    },
+    {
+      "file": "docs/RESEARCH_STATUS.md",
+      "target": "../../egab-core-research-20261016/clbench-database-20261022/brief-v11-task-decision-fragments-20261023/review.md"
+    },
+    {
+      "file": "docs/RESEARCH_STATUS.md",
+      "target": "../../egab-core-research-20261016/clbench-database-20261022/v10-baseline-reuse-regression.log"
+    },
+    {
+      "file": "docs/RESEARCH_STATUS.md",
+      "target": "../../egab-core-research-20261016/clbench-database-20261022/v9b-regression.log"
+    },
+    {
+      "file": "docs/RESEARCH_STATUS.md",
+      "target": "../../egab-core-research-20261016/clbench-database-20261022/v9b-wheel-install.json"
+    },
+    {
+      "file": "docs/system.md",
+      "target": "../../egab-core-research-20261016/clbench-database-20261022/adapter-view-evidence-load-20261024/run/review.md"
+    },
+    {
+      "file": "docs/system.md",
+      "target": "../../egab-core-research-20261016/clbench-database-20261022/brief-v11-task-decision-fragments-20261023/review.md"
+    }
+  ]
+}

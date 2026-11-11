@@ -4,6 +4,8 @@
 
 EGAB（Evidence-Guided Agent Briefing）是配合已有主 Agent 的独立协作 Agent。它使用公开观察、资料工具和受支持的经验回答问题；主 Agent 负责规划、环境动作和最终提交。
 
+[十代理共同设计](../paper/collaborative-frontier-20261111.md)将后续研究落到证据支持强度编译和宿主静默修复的行为实证，并保留两个数据待准入的备选。[有限原型、公开回执与交叉复议](../artifacts/collaborative-frontier-20261111/README.md)存于研究归档；本轮修复了原型的作用域误判，当前生产session、工具与回复协议未接入这些候选，也没有新的任务验收成绩。
+
 [第二轮创新审计](../paper/novelty-discovery-ten-r2-20261111.md)区分模型提案、宿主执行、检索暴露和任务效果。记忆更新竞争与SQL测量问题仍是待测研究方向，当前接口没有加入相应准入器或学习器；[公开输入及CPU复算](../artifacts/novelty-ten-r2-20261111/README.md)提供检查入口。
 
 ALFWorld的[受控位置实验与14B复现](../paper/results/notice-position-replication-14b-20261111.md)已完成：同控制器下前置相对尾置分别提高63.89、55.56个百分点，但两模型前置相对无说明均p=1。14B前置仍有5/36集零环境动作；这些结果没有验证当前通用协作接口的净收益或安全性，也不作为数据库修复的验收。各冻结设置分别报告。

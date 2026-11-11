@@ -1,0 +1,75 @@
+{
+  "id": "P07",
+  "candidate": "共同方向A自然资格与跨来源绑定歧义实证；不保独立新算法",
+  "mechanism": "用实际执行观察约束可消费的存在/范围主张，容许健康改写与部分完成；对当前consumer仍缺的证据才考虑补测。自然审计先区分建议未执行、结果不足、原建议目标过强和原生已部分复用。",
+  "input": [
+    "公开任务、原建议文本/SQL",
+    "实际执行SQL、receipt_count和公开返回",
+    "后续实际consumer",
+    "明确的量词/范围和工具预算"
+  ],
+  "output": [
+    "具体已支持子命题及公开见证",
+    "未解决或范围不明的主张",
+    "同预算原样重发/顺序完成表/cache/VF的比较入口",
+    "可复算混合队列与逐案推断"
+  ],
+  "nearest_delta": {
+    "status": "no_independent_algorithm_claim",
+    "same_translator_semantic_cache": "必须给相同NL/consumer编译器；q33重复样本已可由普通query cache解决",
+    "sequential_subquery_tracking": "q24原生已完成第二子查询，不能冒领残余机制",
+    "EPC_AW_VERIMAP_VMAO": "最近方法由P02/P09核正文；本lane未读，不据转述宣称其缺失"
+  },
+  "baselines": [
+    "原样执行/重发",
+    "有限子查询完成表",
+    "同translator semantic cache",
+    "一次LLM/VF结果比较",
+    "完整历史actor",
+    "单查询联合aggregate且计相同总预算"
+  ],
+  "probe": {
+    "files": 40,
+    "consultation_pairs": 87,
+    "lexical_counts": {
+      "prose_plan_no_explicit_sql": 40,
+      "lexically_matches_one_suggested_sql": 27,
+      "different_sql_requires_semantic_review": 16,
+      "next_action_not_query": 4
+    },
+    "manual_scope_reviews": 29,
+    "manual_reviewers": 1,
+    "natural_continuations_read": 4,
+    "new_actor_continuations": 0,
+    "new_model_calls": 0,
+    "new_database_executions": 0,
+    "independent_confirmation": false,
+    "portable_replay": "audit.py --public-input public-pairs.json --output replay-result.json; cmp byte-identical"
+  },
+  "falsifier": [
+    "强简单控制同正确性/成本则不主张新算法",
+    "translator需gold或把模糊主张强加全称则不成立",
+    "只有支持项完成率而无真实任务/成本改善则贡献未完成",
+    "自然数据不足时保留实证问题而不虚报普遍发生率"
+  ],
+  "status": "natural_scope_cases_qualified; efficacy_and_method_novelty_unverified; P05_no_natural_opportunity_loss_found_in_this_lane",
+  "evidence_level": {
+    "E": [
+      "40源hash匹配、87建议/下一receipt公开配对",
+      "29对单人范围审查，覆盖不同公开表结构",
+      "q24/q25正面过滤见证、q33实际重复、q38原生部分复用",
+      "便携审计重放结果逐字节一致"
+    ],
+    "I": [
+      "存在见证不认证全表身份或全集",
+      "样本不自动认证全域scale/NULL覆盖",
+      "简单cache与顺序完成表已解释部分现象"
+    ],
+    "?": [
+      "缺证据是否造成终局失败",
+      "候选相对同预算强对照的任务收益",
+      "跨工具域自然泛化",
+      "P05行动后不可重查自然事件"
+    ]
+  }
+}

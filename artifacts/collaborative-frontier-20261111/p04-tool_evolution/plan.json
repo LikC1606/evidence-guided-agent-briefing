@@ -1,0 +1,12 @@
+{
+  "searches": [
+    {
+      "query": "LLM agent benchmark action grounding admissible action fuzzy matching evaluation wrapper semantic action correction",
+      "reason": "查领域是否已将宿主动作改写和评测混淆作为正式研究问题"
+    },
+    {
+      "query": "LLM agents translation validation action canonicalization semantic preservation task action adapter",
+      "reason": "查保留有益宏的语义动作转换验证与最近方法"
+    }
+  ]
+}

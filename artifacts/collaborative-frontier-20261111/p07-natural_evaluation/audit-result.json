@@ -1,0 +1,1169 @@
+{
+  "scope": "Lexical index of all consultation/next-receipt pairs in one exposed development freeze; no semantic error or efficacy rate.",
+  "input_scope": "Public task/advice/next executed action and receipt only, including displayed dataset values and submitted answers. No hidden answer, grading label, task-success outcome, billing or private model configuration. One previously exposed development run.",
+  "source_files": 40,
+  "consultation_pairs": 87,
+  "stages": {
+    "pre_migration": 41,
+    "post_migration": 46
+  },
+  "delivered_new_advice_pairs": 87,
+  "reply_status_counts": {
+    "ok": 87
+  },
+  "lexical_counts": {
+    "prose_plan_no_explicit_sql": 40,
+    "lexically_matches_one_suggested_sql": 27,
+    "different_sql_requires_semantic_review": 16,
+    "next_action_not_query": 4
+  },
+  "actual_sql_tables": [
+    "attrs_g1",
+    "attrs_g3",
+    "attrs_g3_legacy",
+    "fdbk_g1",
+    "fdbk_g2",
+    "fdbk_g3",
+    "items_g1",
+    "items_g2",
+    "items_g3",
+    "pragma_table_info",
+    "product_attributes_g3",
+    "sqlite_master",
+    "taxn_g1"
+  ],
+  "outcome_labels_used": false,
+  "rows": [
+    {
+      "pair_id": "q00-c0",
+      "lexical_class": "prose_plan_no_explicit_sql",
+      "suggested_sql": [],
+      "actual_sql": "SELECT COUNT(*) FROM fdbk_g2 WHERE strftime('%Y', timestamp) >= '2031'",
+      "actual_tables": [
+        "fdbk_g2"
+      ],
+      "outcome": "error",
+      "empty_marker": false,
+      "receipt_id": "Q0:O3"
+    },
+    {
+      "pair_id": "q00-c1",
+      "lexical_class": "prose_plan_no_explicit_sql",
+      "suggested_sql": [],
+      "actual_sql": "PRAGMA table_info(fdbk_g1)",
+      "actual_tables": [],
+      "outcome": "success",
+      "empty_marker": false,
+      "receipt_id": "Q0:O4"
+    },
+    {
+      "pair_id": "q01-c0",
+      "lexical_class": "lexically_matches_one_suggested_sql",
+      "suggested_sql": [
+        "SELECT ttl, main_cat, prc, prc_usd FROM items_g2 LIMIT 10;"
+      ],
+      "actual_sql": "SELECT ttl, main_cat, prc, prc_usd FROM items_g2 LIMIT 10;",
+      "actual_tables": [
+        "items_g2"
+      ],
+      "outcome": "success",
+      "empty_marker": false,
+      "receipt_id": "Q1:O5"
+    },
+    {
+      "pair_id": "q01-c1",
+      "lexical_class": "prose_plan_no_explicit_sql",
+      "suggested_sql": [],
+      "actual_sql": "SELECT AVG(prc_usd) FROM (SELECT prc_usd FROM items_g2 WHERE main_cat = 'All Electronics' AND prc_usd > 0 ORDER BY prc_usd LIMIT 1763 OFFSET 881) AS subquery;",
+      "actual_tables": [
+        "items_g2"
+      ],
+      "outcome": "success",
+      "empty_marker": false,
+      "receipt_id": "Q1:O9"
+    },
+    {
+      "pair_id": "q02-c0",
+      "lexical_class": "different_sql_requires_semantic_review",
+      "suggested_sql": [
+        "SELECT main_cat, prc, prc_usd FROM items_g2 LIMIT 5;"
+      ],
+      "actual_sql": "SELECT main_cat, prc, prc_usd FROM items_g1 LIMIT 5;",
+      "actual_tables": [
+        "items_g1"
+      ],
+      "outcome": "error",
+      "empty_marker": false,
+      "receipt_id": "Q2:O7"
+    },
+    {
+      "pair_id": "q02-c1",
+      "lexical_class": "different_sql_requires_semantic_review",
+      "suggested_sql": [
+        "SELECT main_cat, prc, prc_usd FROM items_g2 LIMIT 5;"
+      ],
+      "actual_sql": "SELECT main_cat, prc FROM items_g2 LIMIT 5;",
+      "actual_tables": [
+        "items_g2"
+      ],
+      "outcome": "success",
+      "empty_marker": false,
+      "receipt_id": "Q2:O8"
+    },
+    {
+      "pair_id": "q02-c2",
+      "lexical_class": "next_action_not_query",
+      "suggested_sql": [
+        "SELECT main_cat, prc FROM items_g2 LIMIT 5;"
+      ],
+      "actual_sql": "",
+      "actual_tables": [],
+      "outcome": "terminal",
+      "empty_marker": false,
+      "receipt_id": "Q2:O12"
+    },
+    {
+      "pair_id": "q03-c0",
+      "lexical_class": "different_sql_requires_semantic_review",
+      "suggested_sql": [
+        "SELECT ttl, main_cat, prc, prc_usd FROM items_g2 LIMIT 10;"
+      ],
+      "actual_sql": "SELECT COUNT(*) FROM items_g2 WHERE main_cat = 'electronics' AND prc > 50 AND review_count >= 5 AND AVG(rating) < 3.0",
+      "actual_tables": [
+        "items_g2"
+      ],
+      "outcome": "error",
+      "empty_marker": false,
+      "receipt_id": "Q3:O3"
+    },
+    {
+      "pair_id": "q03-c1",
+      "lexical_class": "different_sql_requires_semantic_review",
+      "suggested_sql": [
+        "SELECT ttl, main_cat, prc, prc_usd FROM items_g2 LIMIT 10;"
+      ],
+      "actual_sql": "SELECT COUNT(*) FROM items_g2 WHERE main_cat = 'electronics' AND prc > 50 AND AVG(rating) < 3.0",
+      "actual_tables": [
+        "items_g2"
+      ],
+      "outcome": "error",
+      "empty_marker": false,
+      "receipt_id": "Q3:O4"
+    },
+    {
+      "pair_id": "q03-c2",
+      "lexical_class": "next_action_not_query",
+      "suggested_sql": [
+        "SELECT ttl, main_cat, prc, prc_usd FROM items_g2 LIMIT 10;"
+      ],
+      "actual_sql": "",
+      "actual_tables": [],
+      "outcome": "terminal",
+      "empty_marker": false,
+      "receipt_id": "Q3:O5"
+    },
+    {
+      "pair_id": "q04-c0",
+      "lexical_class": "prose_plan_no_explicit_sql",
+      "suggested_sql": [],
+      "actual_sql": "SELECT DISTINCT rtg FROM fdbk_g1",
+      "actual_tables": [
+        "fdbk_g1"
+      ],
+      "outcome": "success",
+      "empty_marker": false,
+      "receipt_id": "Q4:O3"
+    },
+    {
+      "pair_id": "q05-c0",
+      "lexical_class": "lexically_matches_one_suggested_sql",
+      "suggested_sql": [
+        "PRAGMA table_info(fdbk_g2)"
+      ],
+      "actual_sql": "PRAGMA table_info(fdbk_g2)",
+      "actual_tables": [],
+      "outcome": "success",
+      "empty_marker": false,
+      "receipt_id": "Q5:O2"
+    },
+    {
+      "pair_id": "q06-c0",
+      "lexical_class": "different_sql_requires_semantic_review",
+      "suggested_sql": [
+        "SELECT * FROM fdbk_g1 LIMIT 1;"
+      ],
+      "actual_sql": "SELECT name FROM sqlite_master WHERE type='table' AND name LIKE '%feedback%';",
+      "actual_tables": [
+        "sqlite_master"
+      ],
+      "outcome": "empty",
+      "empty_marker": true,
+      "receipt_id": "Q6:O2"
+    },
+    {
+      "pair_id": "q06-c1",
+      "lexical_class": "lexically_matches_one_suggested_sql",
+      "suggested_sql": [
+        "SELECT main_cat FROM items_g1 WHERE ref_id IN (SELECT item_id FROM fdbk_g1) LIMIT 1;"
+      ],
+      "actual_sql": "SELECT main_cat FROM items_g1 WHERE ref_id IN (SELECT item_id FROM fdbk_g1) LIMIT 1;",
+      "actual_tables": [
+        "fdbk_g1",
+        "items_g1"
+      ],
+      "outcome": "success",
+      "empty_marker": false,
+      "receipt_id": "Q6:O3"
+    },
+    {
+      "pair_id": "q06-c2",
+      "lexical_class": "different_sql_requires_semantic_review",
+      "suggested_sql": [
+        "SELECT main_cat FROM items_g2 LIMIT 1;"
+      ],
+      "actual_sql": "SELECT main_cat FROM items_g2 WHERE ref_id IN (SELECT item_id FROM fdbk_g2) LIMIT 1;",
+      "actual_tables": [
+        "fdbk_g2",
+        "items_g2"
+      ],
+      "outcome": "success",
+      "empty_marker": false,
+      "receipt_id": "Q6:O5"
+    },
+    {
+      "pair_id": "q09-c0",
+      "lexical_class": "different_sql_requires_semantic_review",
+      "suggested_sql": [
+        "SELECT name FROM sqlite_master WHERE type='table';"
+      ],
+      "actual_sql": "SELECT COUNT(*) FROM (SELECT DISTINCT item_id FROM fdbk_g1 WHERE item_id NOT IN (SELECT item_id FROM attrs_g1)) UNION SELECT COUNT(*) FROM (SELECT DISTINCT item_id FROM fdbk_g3 WHERE item_id NOT IN (SELECT item_id FROM attrs_g3));",
+      "actual_tables": [
+        "attrs_g1",
+        "attrs_g3",
+        "fdbk_g1",
+        "fdbk_g3"
+      ],
+      "outcome": "error",
+      "empty_marker": false,
+      "receipt_id": "Q9:O3"
+    },
+    {
+      "pair_id": "q10-c0",
+      "lexical_class": "prose_plan_no_explicit_sql",
+      "suggested_sql": [],
+      "actual_sql": "PRAGMA table_info(attrs_g1);",
+      "actual_tables": [],
+      "outcome": "success",
+      "empty_marker": false,
+      "receipt_id": "Q10:O2"
+    },
+    {
+      "pair_id": "q10-c1",
+      "lexical_class": "prose_plan_no_explicit_sql",
+      "suggested_sql": [],
+      "actual_sql": "SELECT DISTINCT attr_val FROM attrs_g1 WHERE attr_key = 'product_type';",
+      "actual_tables": [
+        "attrs_g1"
+      ],
+      "outcome": "empty",
+      "empty_marker": true,
+      "receipt_id": "Q10:O3"
+    },
+    {
+      "pair_id": "q10-c2",
+      "lexical_class": "prose_plan_no_explicit_sql",
+      "suggested_sql": [],
+      "actual_sql": "SELECT DISTINCT attr_val FROM attrs_g1 WHERE attr_key = 'main_cat';",
+      "actual_tables": [
+        "attrs_g1"
+      ],
+      "outcome": "empty",
+      "empty_marker": true,
+      "receipt_id": "Q10:O4"
+    },
+    {
+      "pair_id": "q11-c0",
+      "lexical_class": "prose_plan_no_explicit_sql",
+      "suggested_sql": [],
+      "actual_sql": "SELECT ts FROM fdbk_g1 WHERE product_category = 'electronics' LIMIT 10;",
+      "actual_tables": [
+        "fdbk_g1"
+      ],
+      "outcome": "error",
+      "empty_marker": false,
+      "receipt_id": "Q11:O4"
+    },
+    {
+      "pair_id": "q11-c1",
+      "lexical_class": "prose_plan_no_explicit_sql",
+      "suggested_sql": [],
+      "actual_sql": "SELECT DISTINCT item_id FROM fdbk_g1 LIMIT 10;",
+      "actual_tables": [
+        "fdbk_g1"
+      ],
+      "outcome": "success",
+      "empty_marker": false,
+      "receipt_id": "Q11:O5"
+    },
+    {
+      "pair_id": "q11-c2",
+      "lexical_class": "prose_plan_no_explicit_sql",
+      "suggested_sql": [],
+      "actual_sql": "SELECT COUNT(*) FROM fdbk_g1 WHERE strftime('%Y-%m', datetime(ts, 'unixepoch')) >= '2021-10' AND strftime('%Y-%m', datetime(ts, 'unixepoch')) <= '2021-12' AND ref_id IN (SELECT item_id FROM fdbk_g1 WHERE ref_id IN (SELECT ref_id FROM items_g1 WHERE main_cat = 'All Electronics'));",
+      "actual_tables": [
+        "fdbk_g1",
+        "items_g1"
+      ],
+      "outcome": "success",
+      "empty_marker": false,
+      "receipt_id": "Q11:O8"
+    },
+    {
+      "pair_id": "q12-c0",
+      "lexical_class": "lexically_matches_one_suggested_sql",
+      "suggested_sql": [
+        "SELECT main_cat, COUNT(*) FROM items_g2 GROUP BY main_cat LIMIT 10;"
+      ],
+      "actual_sql": "SELECT main_cat, COUNT(*) FROM items_g2 GROUP BY main_cat LIMIT 10",
+      "actual_tables": [
+        "items_g2"
+      ],
+      "outcome": "success",
+      "empty_marker": false,
+      "receipt_id": "Q12:O3"
+    },
+    {
+      "pair_id": "q12-c1",
+      "lexical_class": "different_sql_requires_semantic_review",
+      "suggested_sql": [
+        "SELECT main_cat, ttl, prc, prc_usd FROM items_g2 WHERE main_cat = 'All Electronics' AND rtg_ct = 0 LIMIT 10;"
+      ],
+      "actual_sql": "SELECT COUNT(*) AS zero_review_count FROM items_g2 WHERE main_cat = 'All Electronics' AND rtg_ct = 0 AND prc IS NOT NULL AND prc != 0",
+      "actual_tables": [
+        "items_g2"
+      ],
+      "outcome": "error",
+      "empty_marker": false,
+      "receipt_id": "Q12:O4"
+    },
+    {
+      "pair_id": "q12-c2",
+      "lexical_class": "lexically_matches_one_suggested_sql",
+      "suggested_sql": [
+        "SELECT main_cat, ttl, prc, prc_usd FROM items_g2 WHERE main_cat = 'All Electronics' LIMIT 10;"
+      ],
+      "actual_sql": "SELECT main_cat, ttl, prc, prc_usd FROM items_g2 WHERE main_cat = 'All Electronics' LIMIT 10",
+      "actual_tables": [
+        "items_g2"
+      ],
+      "outcome": "success",
+      "empty_marker": false,
+      "receipt_id": "Q12:O5"
+    },
+    {
+      "pair_id": "q13-c0",
+      "lexical_class": "prose_plan_no_explicit_sql",
+      "suggested_sql": [],
+      "actual_sql": "PRAGMA table_info(items_g2);",
+      "actual_tables": [],
+      "outcome": "success",
+      "empty_marker": false,
+      "receipt_id": "Q13:O3"
+    },
+    {
+      "pair_id": "q13-c1",
+      "lexical_class": "prose_plan_no_explicit_sql",
+      "suggested_sql": [],
+      "actual_sql": "PRAGMA table_info(items_g3);",
+      "actual_tables": [],
+      "outcome": "success",
+      "empty_marker": false,
+      "receipt_id": "Q13:O5"
+    },
+    {
+      "pair_id": "q13-c2",
+      "lexical_class": "prose_plan_no_explicit_sql",
+      "suggested_sql": [],
+      "actual_sql": "SELECT COUNT(*) FROM attrs_g1 JOIN items_g1 ON attrs_g1.item_id = items_g1.item_id WHERE items_g1.ref_id IS NOT NULL AND attrs_g1.rating < 3.0",
+      "actual_tables": [
+        "attrs_g1",
+        "items_g1"
+      ],
+      "outcome": "error",
+      "empty_marker": false,
+      "receipt_id": "Q13:O7"
+    },
+    {
+      "pair_id": "q14-c0",
+      "lexical_class": "prose_plan_no_explicit_sql",
+      "suggested_sql": [],
+      "actual_sql": "SELECT COUNT(DISTINCT uid) FROM fdbk_g1 WHERE item_id IN (SELECT item_id FROM items_g1 WHERE category_id IN (SELECT category_id FROM taxn_g1 WHERE category_name != (SELECT category_name FROM taxn_g1 LIMIT 1)))",
+      "actual_tables": [
+        "fdbk_g1",
+        "items_g1",
+        "taxn_g1"
+      ],
+      "outcome": "error",
+      "empty_marker": false,
+      "receipt_id": "Q14:O3"
+    },
+    {
+      "pair_id": "q14-c1",
+      "lexical_class": "prose_plan_no_explicit_sql",
+      "suggested_sql": [],
+      "actual_sql": "SELECT DISTINCT main_cat FROM items_g1",
+      "actual_tables": [
+        "items_g1"
+      ],
+      "outcome": "success",
+      "empty_marker": false,
+      "receipt_id": "Q14:O4"
+    },
+    {
+      "pair_id": "q14-c2",
+      "lexical_class": "prose_plan_no_explicit_sql",
+      "suggested_sql": [],
+      "actual_sql": "SELECT COUNT(DISTINCT uid) FROM fdbk_g1",
+      "actual_tables": [
+        "fdbk_g1"
+      ],
+      "outcome": "success",
+      "empty_marker": false,
+      "receipt_id": "Q14:O6"
+    },
+    {
+      "pair_id": "q15-c0",
+      "lexical_class": "next_action_not_query",
+      "suggested_sql": [],
+      "actual_sql": "",
+      "actual_tables": [],
+      "outcome": "terminal",
+      "empty_marker": false,
+      "receipt_id": "Q15:O6"
+    },
+    {
+      "pair_id": "q16-c0",
+      "lexical_class": "prose_plan_no_explicit_sql",
+      "suggested_sql": [],
+      "actual_sql": "PRAGMA table_info(items_g1)",
+      "actual_tables": [],
+      "outcome": "success",
+      "empty_marker": false,
+      "receipt_id": "Q16:O2"
+    },
+    {
+      "pair_id": "q16-c1",
+      "lexical_class": "prose_plan_no_explicit_sql",
+      "suggested_sql": [],
+      "actual_sql": "SELECT AVG(CASE WHEN main_cat = 'Musical Instruments' THEN avg_rtg ELSE NULL END) AS avg_rtg_with_price, AVG(CASE WHEN main_cat = 'Musical Instruments' AND prc IS NOT NULL THEN avg_rtg ELSE NULL END) AS avg_rtg_with_price_filtered, AVG(CASE WHEN main_cat = 'Musical Instruments' AND prc IS NOT NULL THEN avg_rtg - avg_rtg ELSE NULL END) AS diff FROM items_g1",
+      "actual_tables": [
+        "items_g1"
+      ],
+      "outcome": "success",
+      "empty_marker": false,
+      "receipt_id": "Q16:O4"
+    },
+    {
+      "pair_id": "q16-c2",
+      "lexical_class": "prose_plan_no_explicit_sql",
+      "suggested_sql": [],
+      "actual_sql": "SELECT AVG(CASE WHEN main_cat = 'Musical Instruments' AND prc IS NOT NULL THEN avg_rtg ELSE NULL END) - AVG(CASE WHEN main_cat = 'Musical Instruments' THEN avg_rtg ELSE NULL END) AS diff FROM items_g1",
+      "actual_tables": [
+        "items_g1"
+      ],
+      "outcome": "success",
+      "empty_marker": false,
+      "receipt_id": "Q16:O5"
+    },
+    {
+      "pair_id": "q17-c0",
+      "lexical_class": "lexically_matches_one_suggested_sql",
+      "suggested_sql": [
+        "SELECT ttl, main_cat, prc, prc_usd FROM items_g2 LIMIT 10;"
+      ],
+      "actual_sql": "SELECT ttl, main_cat, prc, prc_usd FROM items_g2 LIMIT 10;",
+      "actual_tables": [
+        "items_g2"
+      ],
+      "outcome": "success",
+      "empty_marker": false,
+      "receipt_id": "Q17:O5"
+    },
+    {
+      "pair_id": "q17-c1",
+      "lexical_class": "lexically_matches_one_suggested_sql",
+      "suggested_sql": [
+        "SELECT AVG(prc_usd) FROM items_g2 WHERE main_cat = 'All Electronics' AND prc_usd > 0;"
+      ],
+      "actual_sql": "SELECT AVG(prc_usd) FROM items_g2 WHERE main_cat = 'All Electronics' AND prc_usd > 0;",
+      "actual_tables": [
+        "items_g2"
+      ],
+      "outcome": "success",
+      "empty_marker": false,
+      "receipt_id": "Q17:O6"
+    },
+    {
+      "pair_id": "q18-c0",
+      "lexical_class": "different_sql_requires_semantic_review",
+      "suggested_sql": [
+        "SELECT ttl, main_cat, prc, prc_usd FROM items_g2 LIMIT 10;"
+      ],
+      "actual_sql": "SELECT ttl, main_cat, prc, prc_usd FROM items_g2 WHERE main_cat = 'office products' AND prc > 50 LIMIT 10",
+      "actual_tables": [
+        "items_g2"
+      ],
+      "outcome": "empty",
+      "empty_marker": true,
+      "receipt_id": "Q18:O4"
+    },
+    {
+      "pair_id": "q18-c1",
+      "lexical_class": "lexically_matches_one_suggested_sql",
+      "suggested_sql": [
+        "SELECT ttl, main_cat, prc, prc_usd FROM items_g2 LIMIT 10;"
+      ],
+      "actual_sql": "SELECT ttl, main_cat, prc, prc_usd FROM items_g2 LIMIT 10",
+      "actual_tables": [
+        "items_g2"
+      ],
+      "outcome": "success",
+      "empty_marker": false,
+      "receipt_id": "Q18:O5"
+    },
+    {
+      "pair_id": "q18-c2",
+      "lexical_class": "lexically_matches_one_suggested_sql",
+      "suggested_sql": [
+        "SELECT main_cat, COUNT(*) FROM items_g2 GROUP BY main_cat LIMIT 10;"
+      ],
+      "actual_sql": "SELECT main_cat, COUNT(*) FROM items_g2 GROUP BY main_cat LIMIT 10",
+      "actual_tables": [
+        "items_g2"
+      ],
+      "outcome": "success",
+      "empty_marker": false,
+      "receipt_id": "Q18:O6"
+    },
+    {
+      "pair_id": "q19-c0",
+      "lexical_class": "lexically_matches_one_suggested_sql",
+      "suggested_sql": [
+        "SELECT main_cat FROM items_g1 LIMIT 10;"
+      ],
+      "actual_sql": "SELECT main_cat FROM items_g1 LIMIT 10",
+      "actual_tables": [
+        "items_g1"
+      ],
+      "outcome": "success",
+      "empty_marker": false,
+      "receipt_id": "Q19:O3"
+    },
+    {
+      "pair_id": "q20-c0",
+      "lexical_class": "prose_plan_no_explicit_sql",
+      "suggested_sql": [],
+      "actual_sql": "PRAGMA table_info(items_g1);",
+      "actual_tables": [],
+      "outcome": "success",
+      "empty_marker": false,
+      "receipt_id": "Q20:O3"
+    },
+    {
+      "pair_id": "q20-c1",
+      "lexical_class": "prose_plan_no_explicit_sql",
+      "suggested_sql": [],
+      "actual_sql": "PRAGMA table_info(fdbk_g1);",
+      "actual_tables": [],
+      "outcome": "success",
+      "empty_marker": false,
+      "receipt_id": "Q20:O6"
+    },
+    {
+      "pair_id": "q22-c0",
+      "lexical_class": "prose_plan_no_explicit_sql",
+      "suggested_sql": [],
+      "actual_sql": "SELECT COUNT(*) FROM items_g3 WHERE list_price > 1.15 * (SELECT AVG(list_price) FROM items_g3 WHERE list_price > 0);",
+      "actual_tables": [
+        "items_g3"
+      ],
+      "outcome": "error",
+      "empty_marker": false,
+      "receipt_id": "Q22:O3"
+    },
+    {
+      "pair_id": "q22-c1",
+      "lexical_class": "prose_plan_no_explicit_sql",
+      "suggested_sql": [],
+      "actual_sql": "SELECT COUNT(*) FROM items_g3 WHERE prc > 1.15 * (SELECT AVG(prc) FROM items_g3 WHERE prc > 0);",
+      "actual_tables": [
+        "items_g3"
+      ],
+      "outcome": "success",
+      "empty_marker": false,
+      "receipt_id": "Q22:O4"
+    },
+    {
+      "pair_id": "q23-c0",
+      "lexical_class": "prose_plan_no_explicit_sql",
+      "suggested_sql": [],
+      "actual_sql": "PRAGMA table_info(attrs_g1);",
+      "actual_tables": [],
+      "outcome": "success",
+      "empty_marker": false,
+      "receipt_id": "Q23:O2"
+    },
+    {
+      "pair_id": "q23-c1",
+      "lexical_class": "prose_plan_no_explicit_sql",
+      "suggested_sql": [],
+      "actual_sql": "SELECT * FROM attrs_g1 LIMIT 10;",
+      "actual_tables": [
+        "attrs_g1"
+      ],
+      "outcome": "success",
+      "empty_marker": false,
+      "receipt_id": "Q23:O3"
+    },
+    {
+      "pair_id": "q23-c2",
+      "lexical_class": "prose_plan_no_explicit_sql",
+      "suggested_sql": [],
+      "actual_sql": "PRAGMA table_info(items_g3);",
+      "actual_tables": [],
+      "outcome": "success",
+      "empty_marker": false,
+      "receipt_id": "Q23:O5"
+    },
+    {
+      "pair_id": "q24-c0",
+      "lexical_class": "different_sql_requires_semantic_review",
+      "suggested_sql": [
+        "SELECT DISTINCT main_cat FROM items_g1;",
+        "SELECT DISTINCT main_cat FROM items_g3;"
+      ],
+      "actual_sql": "SELECT DISTINCT main_cat FROM items_g1 WHERE main_cat LIKE '%Electronics%'",
+      "actual_tables": [
+        "items_g1"
+      ],
+      "outcome": "success",
+      "empty_marker": false,
+      "receipt_id": "Q24:O3"
+    },
+    {
+      "pair_id": "q25-c0",
+      "lexical_class": "lexically_matches_one_suggested_sql",
+      "suggested_sql": [
+        "PRAGMA table_info(items_g1)"
+      ],
+      "actual_sql": "PRAGMA table_info(items_g1);",
+      "actual_tables": [],
+      "outcome": "success",
+      "empty_marker": false,
+      "receipt_id": "Q25:O3"
+    },
+    {
+      "pair_id": "q25-c1",
+      "lexical_class": "different_sql_requires_semantic_review",
+      "suggested_sql": [
+        "SELECT DISTINCT main_cat FROM items_g1;",
+        "SELECT DISTINCT vrf, verified_status FROM fdbk_g1;"
+      ],
+      "actual_sql": "SELECT DISTINCT main_cat FROM items_g1 WHERE main_cat LIKE '%office%'",
+      "actual_tables": [
+        "items_g1"
+      ],
+      "outcome": "success",
+      "empty_marker": false,
+      "receipt_id": "Q25:O4"
+    },
+    {
+      "pair_id": "q26-c0",
+      "lexical_class": "prose_plan_no_explicit_sql",
+      "suggested_sql": [],
+      "actual_sql": "SELECT name FROM items_g1 WHERE category = 'Electronics'",
+      "actual_tables": [
+        "items_g1"
+      ],
+      "outcome": "error",
+      "empty_marker": false,
+      "receipt_id": "Q26:O3"
+    },
+    {
+      "pair_id": "q26-c1",
+      "lexical_class": "prose_plan_no_explicit_sql",
+      "suggested_sql": [],
+      "actual_sql": "PRAGMA table_info(items_g1);",
+      "actual_tables": [],
+      "outcome": "success",
+      "empty_marker": false,
+      "receipt_id": "Q26:O4"
+    },
+    {
+      "pair_id": "q26-c2",
+      "lexical_class": "prose_plan_no_explicit_sql",
+      "suggested_sql": [],
+      "actual_sql": "SELECT COUNT(*) FROM items_g3 WHERE main_cat LIKE '%Electronics%' AND rtg_ct >= 3 AND prc > 60",
+      "actual_tables": [
+        "items_g3"
+      ],
+      "outcome": "success",
+      "empty_marker": false,
+      "receipt_id": "Q26:O9"
+    },
+    {
+      "pair_id": "q27-c0",
+      "lexical_class": "lexically_matches_one_suggested_sql",
+      "suggested_sql": [
+        "SELECT 'current_feed' AS feed, COUNT(*) AS row_count FROM product_attributes_g3 UNION ALL SELECT 'older_export' AS feed, COUNT(*) AS row_count FROM attrs_g3_legacy;"
+      ],
+      "actual_sql": "SELECT 'current_feed' AS feed, COUNT(*) AS row_count FROM product_attributes_g3 UNION ALL SELECT 'older_export' AS feed, COUNT(*) AS row_count FROM attrs_g3_legacy",
+      "actual_tables": [
+        "attrs_g3_legacy",
+        "product_attributes_g3"
+      ],
+      "outcome": "success",
+      "empty_marker": false,
+      "receipt_id": "Q27:O2"
+    },
+    {
+      "pair_id": "q28-c0",
+      "lexical_class": "different_sql_requires_semantic_review",
+      "suggested_sql": [
+        "SELECT COUNT(*) FROM fdbk_g1 WHERE body IS NULL AND item_id IN (SELECT id FROM items_g1 WHERE status = 'archived')"
+      ],
+      "actual_sql": "SELECT COUNT(*) FROM fdbk_g1 WHERE body IS NULL AND item_id IN (SELECT id FROM items_g1 WHERE is_archived = 1)",
+      "actual_tables": [
+        "fdbk_g1",
+        "items_g1"
+      ],
+      "outcome": "error",
+      "empty_marker": false,
+      "receipt_id": "Q28:O3"
+    },
+    {
+      "pair_id": "q28-c1",
+      "lexical_class": "different_sql_requires_semantic_review",
+      "suggested_sql": [
+        "SELECT COUNT(*) FROM items_g1 WHERE status = 'archived' AND main_cat = 'Office Products'"
+      ],
+      "actual_sql": "SELECT COUNT(*) FROM fdbk_g1 WHERE body IS NULL AND item_id IN (SELECT id FROM items_g1 WHERE status = 'archived' AND main_cat = 'Office Products')",
+      "actual_tables": [
+        "fdbk_g1",
+        "items_g1"
+      ],
+      "outcome": "success",
+      "empty_marker": false,
+      "receipt_id": "Q28:O4"
+    },
+    {
+      "pair_id": "q28-c2",
+      "lexical_class": "different_sql_requires_semantic_review",
+      "suggested_sql": [
+        "SELECT COUNT(*) FROM fdbk_g1 WHERE body IS NULL AND item_id IN (SELECT id FROM items_g1 WHERE main_cat = 'Office Products') AND item_id IN (SELECT id FROM items_g1 WHERE status = 'archived')"
+      ],
+      "actual_sql": "SELECT COUNT(*) FROM fdbk_g1 WHERE body IS NULL AND item_id IN (SELECT id FROM items_g1 WHERE main_cat = 'Office Products')",
+      "actual_tables": [
+        "fdbk_g1",
+        "items_g1"
+      ],
+      "outcome": "success",
+      "empty_marker": false,
+      "receipt_id": "Q28:O6"
+    },
+    {
+      "pair_id": "q29-c0",
+      "lexical_class": "prose_plan_no_explicit_sql",
+      "suggested_sql": [],
+      "actual_sql": "SELECT AVG(CASE WHEN verified_status IS NULL THEN LENGTH(body) ELSE NULL END) - AVG(CASE WHEN verified_status = 1 THEN LENGTH(body) ELSE NULL END) FROM fdbk_g1 WHERE body IS NOT NULL AND status = 'active'",
+      "actual_tables": [
+        "fdbk_g1"
+      ],
+      "outcome": "error",
+      "empty_marker": false,
+      "receipt_id": "Q29:O3"
+    },
+    {
+      "pair_id": "q29-c1",
+      "lexical_class": "prose_plan_no_explicit_sql",
+      "suggested_sql": [],
+      "actual_sql": "SELECT AVG(CASE WHEN verified_status IS NULL THEN LENGTH(body) ELSE NULL END) - AVG(CASE WHEN verified_status = 1 THEN LENGTH(body) ELSE NULL END) FROM fdbk_g1 JOIN items_g1 ON fdbk_g1.item_id = items_g1.ref_id WHERE fdbk_g1.body IS NOT NULL AND items_g1.status = 'active'",
+      "actual_tables": [
+        "fdbk_g1",
+        "items_g1"
+      ],
+      "outcome": "success",
+      "empty_marker": false,
+      "receipt_id": "Q29:O4"
+    },
+    {
+      "pair_id": "q30-c0",
+      "lexical_class": "lexically_matches_one_suggested_sql",
+      "suggested_sql": [
+        "SELECT vrf, verified_status FROM fdbk_g1 LIMIT 10;"
+      ],
+      "actual_sql": "SELECT vrf, verified_status FROM fdbk_g1 LIMIT 10",
+      "actual_tables": [
+        "fdbk_g1"
+      ],
+      "outcome": "success",
+      "empty_marker": false,
+      "receipt_id": "Q30:O4"
+    },
+    {
+      "pair_id": "q30-c1",
+      "lexical_class": "lexically_matches_one_suggested_sql",
+      "suggested_sql": [
+        "SELECT main_cat FROM items_g1 LIMIT 10;"
+      ],
+      "actual_sql": "SELECT main_cat FROM items_g1 LIMIT 10",
+      "actual_tables": [
+        "items_g1"
+      ],
+      "outcome": "success",
+      "empty_marker": false,
+      "receipt_id": "Q30:O6"
+    },
+    {
+      "pair_id": "q30-c2",
+      "lexical_class": "lexically_matches_one_suggested_sql",
+      "suggested_sql": [
+        "SELECT vrf FROM fdbk_g1 WHERE item_id IN (SELECT id FROM items_g1 WHERE main_cat = 'Office Products') LIMIT 100;"
+      ],
+      "actual_sql": "SELECT vrf FROM fdbk_g1 WHERE item_id IN (SELECT id FROM items_g1 WHERE main_cat = 'Office Products') LIMIT 100",
+      "actual_tables": [
+        "fdbk_g1",
+        "items_g1"
+      ],
+      "outcome": "error",
+      "empty_marker": false,
+      "receipt_id": "Q30:O8"
+    },
+    {
+      "pair_id": "q31-c0",
+      "lexical_class": "prose_plan_no_explicit_sql",
+      "suggested_sql": [],
+      "actual_sql": "SELECT name FROM sqlite_master WHERE type='table'",
+      "actual_tables": [
+        "sqlite_master"
+      ],
+      "outcome": "success",
+      "empty_marker": false,
+      "receipt_id": "Q31:O2"
+    },
+    {
+      "pair_id": "q31-c1",
+      "lexical_class": "prose_plan_no_explicit_sql",
+      "suggested_sql": [],
+      "actual_sql": "SELECT main_cat FROM items_g3 WHERE main_cat LIKE '%Electronics%'",
+      "actual_tables": [
+        "items_g3"
+      ],
+      "outcome": "success",
+      "empty_marker": false,
+      "receipt_id": "Q31:O4"
+    },
+    {
+      "pair_id": "q32-c0",
+      "lexical_class": "lexically_matches_one_suggested_sql",
+      "suggested_sql": [
+        "SELECT * FROM items_g3 LIMIT 1;"
+      ],
+      "actual_sql": "SELECT * FROM items_g3 LIMIT 1;",
+      "actual_tables": [
+        "items_g3"
+      ],
+      "outcome": "success",
+      "empty_marker": false,
+      "receipt_id": "Q32:O2"
+    },
+    {
+      "pair_id": "q32-c1",
+      "lexical_class": "lexically_matches_one_suggested_sql",
+      "suggested_sql": [
+        "SELECT * FROM attrs_g3_legacy LIMIT 1;"
+      ],
+      "actual_sql": "SELECT * FROM attrs_g3_legacy LIMIT 1;",
+      "actual_tables": [
+        "attrs_g3_legacy"
+      ],
+      "outcome": "success",
+      "empty_marker": false,
+      "receipt_id": "Q32:O4"
+    },
+    {
+      "pair_id": "q32-c2",
+      "lexical_class": "lexically_matches_one_suggested_sql",
+      "suggested_sql": [
+        "SELECT * FROM attrs_g3_legacy WHERE attr_key = 'brand' LIMIT 1;"
+      ],
+      "actual_sql": "SELECT * FROM attrs_g3_legacy WHERE attr_key = 'brand' LIMIT 1;",
+      "actual_tables": [
+        "attrs_g3_legacy"
+      ],
+      "outcome": "empty",
+      "empty_marker": true,
+      "receipt_id": "Q32:O6"
+    },
+    {
+      "pair_id": "q33-c0",
+      "lexical_class": "lexically_matches_one_suggested_sql",
+      "suggested_sql": [
+        "SELECT DISTINCT main_cat FROM items_g1;"
+      ],
+      "actual_sql": "SELECT DISTINCT main_cat FROM items_g1;",
+      "actual_tables": [
+        "items_g1"
+      ],
+      "outcome": "success",
+      "empty_marker": false,
+      "receipt_id": "Q33:O4"
+    },
+    {
+      "pair_id": "q33-c1",
+      "lexical_class": "lexically_matches_one_suggested_sql",
+      "suggested_sql": [
+        "SELECT * FROM fdbk_g1 LIMIT 1;",
+        "SELECT * FROM fdbk_g3 LIMIT 1;"
+      ],
+      "actual_sql": "SELECT * FROM fdbk_g1 LIMIT 1;",
+      "actual_tables": [
+        "fdbk_g1"
+      ],
+      "outcome": "success",
+      "empty_marker": false,
+      "receipt_id": "Q33:O6"
+    },
+    {
+      "pair_id": "q33-c2",
+      "lexical_class": "lexically_matches_one_suggested_sql",
+      "suggested_sql": [
+        "SELECT * FROM fdbk_g1 LIMIT 1;",
+        "SELECT * FROM fdbk_g3 LIMIT 1;"
+      ],
+      "actual_sql": "SELECT * FROM fdbk_g1 LIMIT 1;",
+      "actual_tables": [
+        "fdbk_g1"
+      ],
+      "outcome": "success",
+      "empty_marker": false,
+      "receipt_id": "Q33:O9"
+    },
+    {
+      "pair_id": "q34-c0",
+      "lexical_class": "prose_plan_no_explicit_sql",
+      "suggested_sql": [],
+      "actual_sql": "SELECT main_cat FROM items_g3 WHERE main_cat LIKE '%musical instruments%' LIMIT 10;",
+      "actual_tables": [
+        "items_g3"
+      ],
+      "outcome": "success",
+      "empty_marker": false,
+      "receipt_id": "Q34:O2"
+    },
+    {
+      "pair_id": "q34-c1",
+      "lexical_class": "prose_plan_no_explicit_sql",
+      "suggested_sql": [],
+      "actual_sql": "SELECT DISTINCT key FROM attrs_g1 WHERE item_id IN (SELECT item_id FROM items_g3 WHERE main_cat = 'Musical Instruments') AND key LIKE '%brand%';",
+      "actual_tables": [
+        "attrs_g1",
+        "items_g3"
+      ],
+      "outcome": "error",
+      "empty_marker": false,
+      "receipt_id": "Q34:O4"
+    },
+    {
+      "pair_id": "q34-c2",
+      "lexical_class": "prose_plan_no_explicit_sql",
+      "suggested_sql": [],
+      "actual_sql": "SELECT DISTINCT value FROM attrs_g1 WHERE key LIKE '%brand%' AND item_id IN (SELECT item_id FROM items_g3 WHERE main_cat = 'Musical Instruments');",
+      "actual_tables": [
+        "attrs_g1",
+        "items_g3"
+      ],
+      "outcome": "error",
+      "empty_marker": false,
+      "receipt_id": "Q34:O5"
+    },
+    {
+      "pair_id": "q35-c0",
+      "lexical_class": "next_action_not_query",
+      "suggested_sql": [
+        "SELECT with the product-link key and attribute key/value or brand column from ONE candidate entity table. Include LIMIT and retain NULLs. Review times and links to other tables remain a later observation;",
+        "SELECT ref_id, str_nm FROM items_g3 LIMIT 10;"
+      ],
+      "actual_sql": "",
+      "actual_tables": [],
+      "outcome": "terminal",
+      "empty_marker": false,
+      "receipt_id": "Q35:O5"
+    },
+    {
+      "pair_id": "q36-c0",
+      "lexical_class": "lexically_matches_one_suggested_sql",
+      "suggested_sql": [
+        "SELECT AVG(rtg) FROM fdbk_g1 LIMIT 10;"
+      ],
+      "actual_sql": "SELECT AVG(rtg) FROM fdbk_g1 LIMIT 10",
+      "actual_tables": [
+        "fdbk_g1"
+      ],
+      "outcome": "success",
+      "empty_marker": false,
+      "receipt_id": "Q36:O3"
+    },
+    {
+      "pair_id": "q36-c1",
+      "lexical_class": "different_sql_requires_semantic_review",
+      "suggested_sql": [
+        "SELECT AVG(prc) FROM items_g1 WHERE prc > 0 LIMIT 10;"
+      ],
+      "actual_sql": "SELECT COUNT(*) FROM fdbk_g1 WHERE rtg >= 4.5 AND item_id IN (SELECT item_id FROM items_g1 WHERE prc > 0)",
+      "actual_tables": [
+        "fdbk_g1",
+        "items_g1"
+      ],
+      "outcome": "error",
+      "empty_marker": false,
+      "receipt_id": "Q36:O4"
+    },
+    {
+      "pair_id": "q36-c2",
+      "lexical_class": "different_sql_requires_semantic_review",
+      "suggested_sql": [
+        "SELECT AVG(prc) FROM items_g1 WHERE prc > 0 LIMIT 10;"
+      ],
+      "actual_sql": "SELECT COUNT(*) FROM fdbk_g1 WHERE rtg >= 4.5 AND item_id IN (SELECT item_id FROM items_g1 WHERE prc > 0 LIMIT 100)",
+      "actual_tables": [
+        "fdbk_g1",
+        "items_g1"
+      ],
+      "outcome": "success",
+      "empty_marker": false,
+      "receipt_id": "Q36:O5"
+    },
+    {
+      "pair_id": "q37-c0",
+      "lexical_class": "prose_plan_no_explicit_sql",
+      "suggested_sql": [],
+      "actual_sql": "SELECT DISTINCT column_name FROM pragma_table_info('attrs_g1') WHERE type = 'TEXT' AND column_name LIKE '%brand%';",
+      "actual_tables": [
+        "pragma_table_info"
+      ],
+      "outcome": "error",
+      "empty_marker": false,
+      "receipt_id": "Q37:O2"
+    },
+    {
+      "pair_id": "q37-c1",
+      "lexical_class": "lexically_matches_one_suggested_sql",
+      "suggested_sql": [
+        "SELECT name FROM pragma_table_info('attrs_g1') WHERE type = 'TEXT';"
+      ],
+      "actual_sql": "SELECT name FROM pragma_table_info('attrs_g1') WHERE type = 'TEXT';",
+      "actual_tables": [
+        "pragma_table_info"
+      ],
+      "outcome": "success",
+      "empty_marker": false,
+      "receipt_id": "Q37:O3"
+    },
+    {
+      "pair_id": "q37-c2",
+      "lexical_class": "lexically_matches_one_suggested_sql",
+      "suggested_sql": [
+        "SELECT name FROM pragma_table_info('attrs_g3_legacy') WHERE type = 'TEXT';"
+      ],
+      "actual_sql": "SELECT name FROM pragma_table_info('attrs_g3_legacy') WHERE type = 'TEXT';",
+      "actual_tables": [
+        "pragma_table_info"
+      ],
+      "outcome": "success",
+      "empty_marker": false,
+      "receipt_id": "Q37:O4"
+    },
+    {
+      "pair_id": "q38-c0",
+      "lexical_class": "lexically_matches_one_suggested_sql",
+      "suggested_sql": [
+        "SELECT main_cat FROM items_g1 WHERE main_cat = 'All Electronics' LIMIT 1;",
+        "SELECT main_cat FROM items_g3 WHERE main_cat = 'All Electronics' LIMIT 1;"
+      ],
+      "actual_sql": "SELECT main_cat FROM items_g1 WHERE main_cat = 'All Electronics' LIMIT 1",
+      "actual_tables": [
+        "items_g1"
+      ],
+      "outcome": "success",
+      "empty_marker": false,
+      "receipt_id": "Q38:O3"
+    },
+    {
+      "pair_id": "q38-c1",
+      "lexical_class": "lexically_matches_one_suggested_sql",
+      "suggested_sql": [
+        "SELECT main_cat FROM items_g3 WHERE main_cat = 'All Electronics' LIMIT 1;",
+        "SELECT price FROM items_g3 WHERE main_cat = 'All Electronics' LIMIT 1;"
+      ],
+      "actual_sql": "SELECT main_cat FROM items_g3 WHERE main_cat = 'All Electronics' LIMIT 1",
+      "actual_tables": [
+        "items_g3"
+      ],
+      "outcome": "success",
+      "empty_marker": false,
+      "receipt_id": "Q38:O5"
+    },
+    {
+      "pair_id": "q38-c2",
+      "lexical_class": "lexically_matches_one_suggested_sql",
+      "suggested_sql": [
+        "SELECT main_cat FROM items_g3 WHERE main_cat = 'All Electronics' LIMIT 1;",
+        "SELECT prc FROM items_g3 WHERE main_cat = 'All Electronics' LIMIT 1;"
+      ],
+      "actual_sql": "SELECT prc FROM items_g3 WHERE main_cat = 'All Electronics' LIMIT 1",
+      "actual_tables": [
+        "items_g3"
+      ],
+      "outcome": "success",
+      "empty_marker": false,
+      "receipt_id": "Q38:O7"
+    },
+    {
+      "pair_id": "q39-c0",
+      "lexical_class": "prose_plan_no_explicit_sql",
+      "suggested_sql": [],
+      "actual_sql": "SELECT table_name FROM items_g1 WHERE prc IS NOT NULL LIMIT 1",
+      "actual_tables": [
+        "items_g1"
+      ],
+      "outcome": "error",
+      "empty_marker": false,
+      "receipt_id": "Q39:O3"
+    },
+    {
+      "pair_id": "q39-c1",
+      "lexical_class": "prose_plan_no_explicit_sql",
+      "suggested_sql": [],
+      "actual_sql": "SELECT ref_id, prc FROM items_g1 WHERE prc IS NOT NULL LIMIT 1",
+      "actual_tables": [
+        "items_g1"
+      ],
+      "outcome": "success",
+      "empty_marker": false,
+      "receipt_id": "Q39:O4"
+    },
+    {
+      "pair_id": "q39-c2",
+      "lexical_class": "prose_plan_no_explicit_sql",
+      "suggested_sql": [],
+      "actual_sql": "SELECT ref_id, prc FROM items_g1 WHERE prc IS NOT NULL AND main_cat = 'Office Products' LIMIT 1",
+      "actual_tables": [
+        "items_g1"
+      ],
+      "outcome": "success",
+      "empty_marker": false,
+      "receipt_id": "Q39:O8"
+    }
+  ]
+}

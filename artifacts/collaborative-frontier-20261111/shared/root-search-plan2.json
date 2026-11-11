@@ -1,0 +1,16 @@
+{
+  "searches": [
+    {
+      "query": "LLM agents partial tool success retry idempotency uncertain execution outcomes benchmark",
+      "reason": "为P04找状态改变后回执丢失/部分成功的直接近邻"
+    },
+    {
+      "query": "multi agent evidence same source repeated corroboration provenance verification independent evidence",
+      "reason": "为P06区分普通去重与合成推断/共同来源带来的可测试机制"
+    },
+    {
+      "query": "agent memory inferred dependencies tool feedback semantic key discovery counterexample",
+      "reason": "查从工具反馈学习依赖的实际算法，给共同方案最近对照"
+    }
+  ]
+}

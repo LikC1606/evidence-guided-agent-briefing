@@ -1,0 +1,34 @@
+{
+  "scope": "One natural public q25 suggestion/observation/consumer sequence; no actor continuation.",
+  "input_sha256": "c5d1c635827d2c78373aa8e61f29864cbf040bfc15dd4199b7f831f543b23b78",
+  "consumer_sql": "SELECT COUNT(*) FROM items_g1 AS i JOIN fdbk_g1 AS f ON i.ref_id = f.item_id WHERE i.main_cat = 'Office Products' AND i.prc > 20 AND f.vrf = 0",
+  "automatic_literal_requirements": [
+    {
+      "table": "items_g1",
+      "column": "main_cat",
+      "literal": "Office Products",
+      "quantifier": "observed_exists",
+      "purpose": "Literal has been observed; not proof of dataset identity or full predicate correctness.",
+      "status": "witnessed_true",
+      "evidence_id": "Q25:O4"
+    }
+  ],
+  "observed_values": [
+    "Office Products"
+  ],
+  "full_category_enumeration": "open; filtered DISTINCT is incomplete",
+  "unobserved_advice_queries": [
+    "SELECT DISTINCT vrf, verified_status FROM fdbk_g1;"
+  ],
+  "residual_execution_status": "not executed; must validate current schema and decision relevance",
+  "not_verified": [
+    "verified/unverified code semantics",
+    "active predicate",
+    "ONLY all reviews condition",
+    "product rather than review count",
+    "JOIN relation correctness"
+  ],
+  "same_translator_completion_table_baseline": "identical result; no algorithm or cost advantage measured",
+  "new_model_calls": 0,
+  "new_sql_calls": 0
+}

@@ -1,0 +1,56 @@
+[
+  {
+    "name": "VMAO",
+    "url": "https://arxiv.org/html/2603.11445v1",
+    "access": "Read existing successful primary-text cache without changing owner files",
+    "body_path": "/home/lzh/workspace/outputs/research/egab-collaborative-frontier-20261111/p02-coordination/research/.deep-research/sources/REF-87467C0C18DCD263/d80aa30a0dd3ca955e551dff16bcb6f80e1a2eee60ca8ce5e41cae35f98fe616.txt",
+    "body_sha256": "d80aa30a0dd3ca955e551dff16bcb6f80e1a2eee60ca8ce5e41cae35f98fe616",
+    "lines_read": [
+      [
+        183,
+        260
+      ],
+      [
+        280,
+        300
+      ],
+      [
+        535,
+        550
+      ]
+    ],
+    "scope": "listed method/limitations windows only; not full-paper close reading"
+  },
+  {
+    "name": "EPC-AW",
+    "url": "https://arxiv.org/html/2605.23414v1",
+    "access": "Read existing successful primary-text cache without changing owner files",
+    "body_path": "/home/lzh/workspace/outputs/research/egab-collaborative-frontier-20261111/p05-information/research/.deep-research/sources/REF-621D73B0F7EC54F4/f07203c9b7a448f218f1ff2865113508c405091ba85b9dfb0575cbcc2f49783f.txt",
+    "body_sha256": "f07203c9b7a448f218f1ff2865113508c405091ba85b9dfb0575cbcc2f49783f",
+    "lines_read": [
+      [
+        350,
+        460
+      ]
+    ],
+    "scope": "listed method/limitations windows only; not full-paper close reading"
+  },
+  {
+    "name": "CAVA",
+    "url": "https://arxiv.org/html/2607.13716v1",
+    "access": "Read existing successful primary-text cache without changing owner files",
+    "body_path": "/home/lzh/workspace/outputs/research/egab-collaborative-frontier-20261111/p04-tool_evolution/research/.deep-research/sources/REF-5C9BB1CD1E0E88FF/db5c36c40c5452c29c8127dd97cfb4017b2a5f72aca74c1eb2825de74675a55e.txt",
+    "body_sha256": "db5c36c40c5452c29c8127dd97cfb4017b2a5f72aca74c1eb2825de74675a55e",
+    "lines_read": [
+      [
+        80,
+        102
+      ],
+      [
+        130,
+        175
+      ]
+    ],
+    "scope": "listed method/limitations windows only; not full-paper close reading"
+  }
+]

@@ -1,0 +1,200 @@
+{
+  "selection": "First aligned single-step event in archive order for each of three predefined categories; reused development data, not representative sample",
+  "cases": [
+    {
+      "kind": "same_operator_target_change",
+      "task": {
+        "id": "look_at_obj-control-01",
+        "family": "look_at_obj",
+        "gamefile": "json_2.1.1/valid_seen/look_at_obj_in_light-Bowl-None-DeskLamp-301/trial_T20190909_150719_492274/game.tw-pddl",
+        "sha256": "b678fd904e5d413c2b195239ee467cd9c9a2a2fcb6cdac77c5cad591a73c6de3",
+        "exposure": "not_listed_in_checked_prior_manifests"
+      },
+      "receipt": "look_at_obj-control-01--notice_absent.json",
+      "initial_observation": "You are in the middle of a room. Looking quickly around you, you see a bed 1, a desk 1, a drawer 17, a drawer 16, a drawer 15, a drawer 14, a drawer 13, a drawer 12, a drawer 11, a drawer 10, a drawer 9, a drawer 8, a drawer 7, a drawer 6, a drawer 5, a drawer 4, a drawer 3, a drawer 2, a drawer 1, a dresser 1, a garbagecan 1, a shelf 6, a shelf 5, a shelf 4, a shelf 3, a shelf 2, and a shelf 1.\nYour task is to: examine the bowl with the desklamp.",
+      "prefix": [
+        {
+          "action": "go to shelf 1",
+          "observation": "You arrive at shelf 1. On the shelf 1, you see a pen 1, and a pencil 1.",
+          "reward": 0.0,
+          "done": false,
+          "won": false,
+          "within_wall_budget": true
+        }
+      ],
+      "event": {
+        "receipt": "look_at_obj-control-01--notice_absent.json",
+        "task": "look_at_obj-control-01",
+        "actor_call_0based": 2,
+        "environment_step_0based": 1,
+        "proposal": "go to shelf 2",
+        "executed": "go to shelf 6",
+        "observation": "You arrive at shelf 6. On the shelf 6, you see nothing.",
+        "one_proposal_environment_steps": 1,
+        "exact_normalized_equal": false
+      }
+    },
+    {
+      "kind": "known_put_move_alias",
+      "task": {
+        "id": "pick_and_place-control-00",
+        "family": "pick_and_place",
+        "gamefile": "json_2.1.1/valid_seen/pick_and_place_simple-Mug-None-Dresser-311/trial_T20190909_152837_739016/game.tw-pddl",
+        "sha256": "1d1cf0fc6b9527b62b73f0d734aed478aeea3285bc0823f1d7172cb860ba0712",
+        "exposure": "not_listed_in_checked_prior_manifests"
+      },
+      "receipt": "pick_and_place-control-00--notice_absent.json",
+      "initial_observation": "You are in the middle of a room. Looking quickly around you, you see a armchair 2, a armchair 1, a bed 1, a countertop 1, a diningtable 1, a drawer 2, a drawer 1, a dresser 1, a garbagecan 1, a laundryhamper 1, and a sidetable 1.\nYour task is to: put some mug on dresser.",
+      "prefix": [
+        {
+          "action": "go to drawer 1",
+          "observation": "You arrive at drawer 1. The drawer 1 is closed.",
+          "reward": 0.0,
+          "done": false,
+          "won": false,
+          "within_wall_budget": true
+        },
+        {
+          "action": "open drawer 1",
+          "observation": "You open the drawer 1. The drawer 1 is open. In it, you see a creditcard 3, and a creditcard 2.",
+          "reward": 0.0,
+          "done": false,
+          "won": false,
+          "within_wall_budget": true
+        },
+        {
+          "action": "go to drawer 2",
+          "observation": "You arrive at drawer 2. The drawer 2 is closed.",
+          "reward": 0.0,
+          "done": false,
+          "won": false,
+          "within_wall_budget": true
+        },
+        {
+          "action": "open drawer 2",
+          "observation": "You open the drawer 2. The drawer 2 is open. In it, you see a creditcard 1, and a remotecontrol 2.",
+          "reward": 0.0,
+          "done": false,
+          "won": false,
+          "within_wall_budget": true
+        },
+        {
+          "action": "go to countertop 1",
+          "observation": "You arrive at countertop 1. On the countertop 1, you see a book 1, a bowl 1, a mirror 1, and a pen 3.",
+          "reward": 0.0,
+          "done": false,
+          "won": false,
+          "within_wall_budget": true
+        },
+        {
+          "action": "go to diningtable 1",
+          "observation": "You arrive at diningtable 1. On the diningtable 1, you see a alarmclock 1, a cd 2, a cellphone 2, a cellphone 1, a mug 1, and a pen 2.",
+          "reward": 0.0,
+          "done": false,
+          "won": false,
+          "within_wall_budget": true
+        },
+        {
+          "action": "take mug 1 from diningtable 1",
+          "observation": "You pick up the mug 1 from the diningtable 1.",
+          "reward": 0.0,
+          "done": false,
+          "won": false,
+          "within_wall_budget": true
+        },
+        {
+          "action": "go to dresser 1",
+          "observation": "You arrive at dresser 1. On the dresser 1, you see a cd 1, a remotecontrol 1, and a television 1.",
+          "reward": 0.0,
+          "done": false,
+          "won": false,
+          "within_wall_budget": true
+        }
+      ],
+      "event": {
+        "receipt": "pick_and_place-control-00--notice_absent.json",
+        "task": "pick_and_place-control-00",
+        "actor_call_0based": 10,
+        "environment_step_0based": 8,
+        "proposal": "put mug 1 in/on dresser 1",
+        "executed": "move mug 1 to dresser 1",
+        "observation": "You move the mug 1 to the dresser 1.",
+        "one_proposal_environment_steps": 1,
+        "exact_normalized_equal": false
+      }
+    },
+    {
+      "kind": "cross_operator_change",
+      "task": {
+        "id": "pick_cool_then_place-control-00",
+        "family": "pick_cool_then_place",
+        "gamefile": "json_2.1.1/valid_seen/pick_cool_then_place_in_recep-Tomato-None-Microwave-18/trial_T20190909_012524_159092/game.tw-pddl",
+        "sha256": "6d18fc51e5665ba3e41fd095ed04110a6d3897fc510986404b1d254a88caa550",
+        "exposure": "not_listed_in_checked_prior_manifests"
+      },
+      "receipt": "pick_cool_then_place-control-00--notice_absent.json",
+      "initial_observation": "You are in the middle of a room. Looking quickly around you, you see a cabinet 16, a cabinet 15, a cabinet 14, a cabinet 13, a cabinet 12, a cabinet 11, a cabinet 10, a cabinet 9, a cabinet 8, a cabinet 7, a cabinet 6, a cabinet 5, a cabinet 4, a cabinet 3, a cabinet 2, a cabinet 1, a coffeemachine 1, a countertop 2, a countertop 1, a diningtable 1, a drawer 5, a drawer 4, a drawer 3, a drawer 2, a drawer 1, a fridge 1, a garbagecan 1, a microwave 1, a safe 1, a sinkbasin 1, a stoveburner 4, a stoveburner 3, a stoveburner 2, a stoveburner 1, and a toaster 1.\nYour task is to: put a cool tomato in microwave.",
+      "prefix": [
+        {
+          "action": "go to countertop 1",
+          "observation": "You arrive at countertop 1. On the countertop 1, you see nothing.",
+          "reward": 0.0,
+          "done": false,
+          "won": false,
+          "within_wall_budget": true
+        },
+        {
+          "action": "go to countertop 2",
+          "observation": "You arrive at countertop 2. On the countertop 2, you see a bread 2, a butterknife 1, a knife 1, a mug 1, a pan 2, a potato 2, a potato 1, and a tomato 1.",
+          "reward": 0.0,
+          "done": false,
+          "won": false,
+          "within_wall_budget": true
+        },
+        {
+          "action": "take tomato 1 from countertop 2",
+          "observation": "You pick up the tomato 1 from the countertop 2.",
+          "reward": 0.0,
+          "done": false,
+          "won": false,
+          "within_wall_budget": true
+        },
+        {
+          "action": "go to fridge 1",
+          "observation": "You arrive at fridge 1. The fridge 1 is closed.",
+          "reward": 0.0,
+          "done": false,
+          "won": false,
+          "within_wall_budget": true
+        },
+        {
+          "action": "cool tomato 1 with fridge 1",
+          "observation": "You cool the tomato 1 using the fridge 1.",
+          "reward": 0.0,
+          "done": false,
+          "won": false,
+          "within_wall_budget": true
+        },
+        {
+          "action": "go to microwave 1",
+          "observation": "You arrive at microwave 1. The microwave 1 is closed.",
+          "reward": 0.0,
+          "done": false,
+          "won": false,
+          "within_wall_budget": true
+        }
+      ],
+      "event": {
+        "receipt": "pick_cool_then_place-control-00--notice_absent.json",
+        "task": "pick_cool_then_place-control-00",
+        "actor_call_0based": 8,
+        "environment_step_0based": 6,
+        "proposal": "put tomato 1 in/on microwave 1",
+        "executed": "heat tomato 1 with microwave 1",
+        "observation": "You heat the tomato 1 using the microwave 1.",
+        "one_proposal_environment_steps": 1,
+        "exact_normalized_equal": false
+      }
+    }
+  ]
+}

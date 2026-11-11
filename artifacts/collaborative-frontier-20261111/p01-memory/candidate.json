@@ -1,0 +1,76 @@
+{
+  "id": "P01-merged-with-P02-P03",
+  "mechanism": "记录实际执行probe对公开两候选解释的区分状态；接受保持判别能力的健康改写，未辨别则只生成一条残余probe或abstain。记忆仅缓存scope内实际检验证据，不因建议送达或SQL成功关闭。",
+  "input": [
+    "public task and schema constraints",
+    "two explicit candidate interpretations H1/H2 with public support",
+    "proposed SQL a",
+    "actual SQL a-prime and public receipt o",
+    "remaining tool budget",
+    "public NL-to-finite-predicate translator; cost and unsupported cases counted"
+  ],
+  "output": [
+    "tested and unresolved claims with actual receipt/scope",
+    "one residual read-only probe or abstain",
+    "persisted retractable discrimination state",
+    "no sample-to-universal or empty-filtered-domain-to-full-domain evidence promotion"
+  ],
+  "nearest_delta": {
+    "PLANFENCE": "显式依赖head核验已有；候选不是gate，而是实际probe留下的判别证据状态",
+    "CUPMEM/STALE": "隐含受影响slot和写侧状态修订已有；候选只可能超出在consumer真实action是否测试H",
+    "StateAuditor": "隐含dependency audit/typed repair已有；候选要产生并依据实际工具区分证据更新残余",
+    "semantic query caching": "已读Dar等VLDB1996 §2.4/§3.1，predicate-region与probe/remainder已覆盖只补残余；原文仅单关系selection，不宣称后续扩展空白。当前有限sample/aggregate/exists evidence+NL消费仍需测，semantic cache给相同translator。"
+  },
+  "baselines": [
+    "full-history single agent",
+    "execute original proposed SQL unchanged",
+    "one AST-diff warning",
+    "fixed extra-filter+empty leaves original test open",
+    "fixed grain rule/review multiplicity MR",
+    "SQLens/unit self-check",
+    "exact-query old snapshot cache and frozen bank",
+    "TMS+PRAGMA/schema probe",
+    "semantic cache coverage/remainder",
+    "VERIMAP verification functions and retry/replan; peer original-method read"
+  ],
+  "probe": {
+    "status": "specification_only_this_round",
+    "natural_qualification": [
+      "P02 q18 suggested unfiltered price/category probe narrowed by actor then empty",
+      "P03 q07 successful observation contradicts binding; no qualified alternate-repair pair",
+      "P03 q36 unit error; certified FK missing for legal multiplicity intervention"
+    ],
+    "next": "at least two natural missed tests plus two healthy edits, freeze public prefix, first deterministic state classification then equal-budget task continuation",
+    "new_model_calls": 0
+  },
+  "falsifier": [
+    "original-SQL passthrough/AST warning/fixed rule covers all natural cases",
+    "hypotheses or legal transformations require hidden gold",
+    "healthy equivalent rewrites falsely remain unresolved",
+    "difference is only exact old-query preservation",
+    "traditional semantic caching or verification-aware planning already implements same state and residual action"
+  ],
+  "status": "implementable_narrow_spec_needs_qualification; original independent dependency revalidation withdrawn",
+  "evidence_level": {
+    "E": [
+      "CUPMEM write-side statuses/affected slot propagation",
+      "StateAuditor inferred-premise and typed repair",
+      "PLANFENCE declared dependency gate",
+      "two named peer exchanges and responses recorded"
+    ],
+    "I": [
+      "actual execution can leave a proposed discrimination unresolved",
+      "scope-aware actual evidence may be useful memory state"
+    ],
+    "?": [
+      "natural causal task benefit",
+      "need beyond fixed rules/cache",
+      "novelty over semantic caching/VMAO/verification-aware planning"
+    ]
+  },
+  "collaboration": {
+    "P02": "actual a/a-prime evidence and residual discrimination state; P01 accepted merge and added simple controls",
+    "P03": "success-with-contradiction trigger; P01 accepted; unit intervention conditional on key/FK validity",
+    "original_P01": "removed standalone dependency gate; no qualified same-schema opposite-reuse natural pair"
+  }
+}

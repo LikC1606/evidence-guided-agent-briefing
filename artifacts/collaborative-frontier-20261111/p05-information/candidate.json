@@ -1,0 +1,68 @@
+{
+  "id": "P05",
+  "candidate": "取证机会随行动消失时，智能体信息策略的失效边界与低成本调度",
+  "mechanism": "公开effect契约下，在状态改变前保留足以区分候选后续动作的观测；同动作不采，可恢复证据统一计成本；优化器直接使用普通action-partition cover，不主张新算法。",
+  "input": [
+    "公开任务/receipt和候选后续动作分区",
+    "test before/after可用性与采集/恢复成本",
+    "待执行动作与总预算"
+  ],
+  "output": [
+    "before probes",
+    "action/after recovery schedule",
+    "unresolved原因",
+    "保留的receipt版本与scope"
+  ],
+  "nearest_delta": {
+    "EC2": "动作等价类取证目标已覆盖，不主张此算法新颖",
+    "POMDP_delete_effect": "公开机会契约下普通planner直接是强控制",
+    "RFC3227": "先volatile后persistent、关机前取证是已有常识",
+    "EPC_AW": "已有计划与执行结果支持关系诊断；机会失去的部署敏感性仅待测实证问题",
+    "ContractBench": "已有artifact时效/字节完整性、token expiry、version conflict/saga；普通deadline不是增量。机会不可重观测仅待测部署条件。"
+  },
+  "baselines": [
+    "read-before-write",
+    "完整snapshot",
+    "静态机会DAG",
+    "delta snapshot/事务前日志",
+    "普通action-partition cover/POMDP",
+    "同字节随机保留",
+    "预算匹配原生来源路由/验证/一次LLM"
+  ],
+  "probe": {
+    "status": "done",
+    "path": "probe.py",
+    "result": "result.json",
+    "scope": "5作者构造有限接口例，各8个可能world；不是自然agent任务",
+    "result_summary": "已按root审查修正最便宜完整快照，避免blob+窄read重复计费；保守全读DAG与优化DAG明确区分；普通action-partition cover及优化static DAG均逐例完全匹配。",
+    "natural_task_gain_verified": false,
+    "new_model_calls": 0,
+    "new_environment_calls": 0
+  },
+  "falsifier": [
+    "自然/第一方入口未显示未来重查能力确会改变，不称自然领域失败",
+    "配对三类可重查条件无可重复任务损害则停止失效假说",
+    "静态规则/普通planner解决则不立复杂算法贡献，可保留实证条件解释",
+    "候选动作集依赖gold或事后替换则规格无效",
+    "所有候选生成/恢复/存储/等待成本必须计入"
+  ],
+  "status": "retain_as_executable_empirical_direction; natural_qualification_pending; no_new_algorithm_claim",
+  "evidence_level": {
+    "E": [
+      "RFC3227 evidence volatility正文",
+      "EC2 equivalence-class test selection正文",
+      "EPC-AW plan/outcome support正文",
+      "5 finite authored probe cases运行",
+      "与P04/P06真实双向质询并回应"
+    ],
+    "I": [
+      "智能体现有信息策略可能依赖可重查能力",
+      "普通planner修补可帮助归因时序而非模型能力"
+    ],
+    "?": [
+      "自然agent事件发生率",
+      "原生任务效益和成本",
+      "跨域机制边界"
+    ]
+  }
+}

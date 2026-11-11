@@ -1,0 +1,145 @@
+{
+  "id": "P09",
+  "candidate": "四簇操作差异与共同修订",
+  "mechanism": "区分已覆盖组件、可实现增量和实际证据；A/B优先，C/D备选",
+  "input": "P01–P08提案、限定原文与自然审计反馈",
+  "output": "operation_delta_matrix; three-arm attribution protocol",
+  "nearest_delta": "不以组件相近判整个候选被覆盖；不把新标签当新算法",
+  "baselines": "each direction lists strongest simple controls",
+  "probe": "9 primary bodies/window review; no new model/SQL/environment execution",
+  "falsifier": "同translator/同budget传统后端追平则不立新算法",
+  "status": "joint_revision_complete_pending_final_panel",
+  "evidence_level": {
+    "E": [
+      "9 primary-text windows read",
+      "real P07/P08 peer exchanges"
+    ],
+    "I": [
+      "A exact compiler/strength boundary may be useful",
+      "B same-state policy empirical contribution remains meaningful"
+    ],
+    "?": [
+      "comprehensive priority",
+      "new task gains",
+      "natural data for C/D"
+    ]
+  },
+  "directions": [
+    {
+      "id": "A",
+      "mechanism": "无gold将明确建议及实际receipt编译为量词/scope义务，保留真实存在见证，仅补下游所需强度；模糊scope明确未知",
+      "input": [
+        "advice_text",
+        "actual_sql",
+        "public_schema",
+        "receipt",
+        "consumer",
+        "budget"
+      ],
+      "output": [
+        "supported_claims",
+        "scope_ambiguous",
+        "residual_diagnostic_or_query",
+        "provenance"
+      ],
+      "nearest_delta": "partial reuse已被VMAO覆盖；差值限于可执行的实际观察支持强度编译与自然机制，不声称首创",
+      "baselines": [
+        "same-translator scope checker/cache",
+        "raw plus free VF/SQLens",
+        "same compiled obligations plus free VF",
+        "combined aggregates in one SQL"
+      ],
+      "probe": "P08原型/P07自然队列正在交付；P09未执行模型对照",
+      "falsifier": [
+        "同translator普通后端同成本同正确",
+        "模板规则已解释全部自然效果",
+        "compiler需要gold或把模糊scope强译"
+      ],
+      "status": "conditional_method_or_system_direction; no_verified_novelty_or_gain"
+    },
+    {
+      "id": "B",
+      "mechanism": "同state比较native error/silent substitution/same substitution explicitly reported，测后续自由actor策略和任务效果",
+      "input": [
+        "raw_proposal",
+        "host_action",
+        "public_prefix",
+        "resettable_state"
+      ],
+      "output": [
+        "paired_actor_continuations",
+        "task_outcomes",
+        "adapter_attribution"
+      ],
+      "nearest_delta": "CAVA已覆盖动作identity；候选是自然silent repair改变策略的实证作用，不是新canonicalizer",
+      "baselines": [
+        "native admissible action",
+        "current identity and target guard",
+        "same action different feedback"
+      ],
+      "probe": "P04 7 reset/34 actions仅下一观察资格；非法direct不当合法策略",
+      "falsifier": [
+        "没有跨旧单bug自然干预",
+        "自由续跑差异不可重复"
+      ],
+      "status": "priority_empirical_direction; no_task_gain_or_rank_claim"
+    },
+    {
+      "id": "C",
+      "mechanism": "保持当前信息不变，成对改变未来证据可重查/可恢复成本/不可恢复条件",
+      "input": [
+        "public_effect_contract",
+        "resettable_tools",
+        "candidate_actions",
+        "budget"
+      ],
+      "output": [
+        "future_evidence_access",
+        "task_outcomes",
+        "cost_and_delay"
+      ],
+      "nearest_delta": "RFC/EC2/ContractBench已有volatile和时效、动作类测试；增量是既有信息策略对reobservability的实证依赖",
+      "baselines": [
+        "optimized static DAG",
+        "ordinary action-partition planner",
+        "delta/pre-write log",
+        "cheapest full snapshot"
+      ],
+      "probe": "P05 authored finite interface cases已被普通cover追平",
+      "falsifier": [
+        "无自然资格且不愿仅受控压力测试",
+        "所有条件无可复现损害",
+        "传统planner更低成本全解则不立新算法"
+      ],
+      "status": "empirical_backup; natural_data_missing"
+    },
+    {
+      "id": "D",
+      "mechanism": "测量自由合成消费但无见证的跨来源关系，冻结consumer并针对关系而非叶子重复factcheck",
+      "input": [
+        "source_records",
+        "consumer_program",
+        "public_mapping_or_FK",
+        "budget"
+      ],
+      "output": [
+        "unwitnessed_relations",
+        "verification_or_unknown",
+        "task_outcomes"
+      ],
+      "nearest_delta": "QuERy已有query-aware lazy ER；候选是自然自由合成的具体机制测量，不能把未知抽取器无限后移为新意",
+      "baselines": [
+        "qualified IDs/time/unit",
+        "independent relation check",
+        "same-slots ordinary lazy checker"
+      ],
+      "probe": "P06 5 SQLite authored cases全部被lazy强控制追平",
+      "falsifier": [
+        "无自然关系队列",
+        "same slots lazy checker同成本同正确",
+        "抽取须gold或只是一般selfcheck"
+      ],
+      "status": "conditional_empirical_backup; backend_not_novel"
+    }
+  ]
+}

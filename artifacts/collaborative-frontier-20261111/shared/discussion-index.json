@@ -1,0 +1,2079 @@
+{
+  "scope": "Index of agent-maintained send/receive summaries, not an independent tool-delivery transcript or research-quality score.",
+  "roster_participant_count": 10,
+  "participants_with_proposals": 10,
+  "participants": [
+    {
+      "id": "p01",
+      "agent": "/root/r2_b07_interference",
+      "recorded_entries": 24,
+      "outgoing_peers": [
+        "p02",
+        "p03",
+        "p04",
+        "p07",
+        "p08",
+        "p10"
+      ],
+      "incoming_peers": [
+        "p02",
+        "p03",
+        "p04",
+        "p10"
+      ],
+      "artifacts": {
+        "proposal.md": true,
+        "revision.md": true,
+        "sources.md": true,
+        "candidate.json": true
+      }
+    },
+    {
+      "id": "p02",
+      "agent": "/root/r2_b09_credit",
+      "recorded_entries": 27,
+      "outgoing_peers": [
+        "p01",
+        "p03",
+        "p07",
+        "p08",
+        "p10"
+      ],
+      "incoming_peers": [
+        "p01",
+        "p03",
+        "p07",
+        "p08",
+        "p10"
+      ],
+      "artifacts": {
+        "proposal.md": true,
+        "revision.md": true,
+        "sources.md": true,
+        "candidate.json": true
+      }
+    },
+    {
+      "id": "p03",
+      "agent": "/root/r2_b10_database",
+      "recorded_entries": 20,
+      "outgoing_peers": [
+        "p01",
+        "p02",
+        "p04",
+        "p07",
+        "p08",
+        "p10"
+      ],
+      "incoming_peers": [
+        "p01",
+        "p02",
+        "p04",
+        "p05",
+        "p07"
+      ],
+      "artifacts": {
+        "proposal.md": true,
+        "revision.md": true,
+        "sources.md": true,
+        "candidate.json": true
+      }
+    },
+    {
+      "id": "p04",
+      "agent": "/root/frontier_p04",
+      "recorded_entries": 11,
+      "outgoing_peers": [
+        "p01",
+        "p03",
+        "p05",
+        "p06"
+      ],
+      "incoming_peers": [
+        "p05",
+        "p06"
+      ],
+      "artifacts": {
+        "proposal.md": true,
+        "revision.md": true,
+        "sources.md": true,
+        "candidate.json": true
+      }
+    },
+    {
+      "id": "p05",
+      "agent": "/root/frontier_p05",
+      "recorded_entries": 14,
+      "outgoing_peers": [
+        "p03",
+        "p04",
+        "p06"
+      ],
+      "incoming_peers": [
+        "p04",
+        "p06"
+      ],
+      "artifacts": {
+        "proposal.md": true,
+        "revision.md": true,
+        "sources.md": true,
+        "candidate.json": true
+      }
+    },
+    {
+      "id": "p06",
+      "agent": "/root/frontier_p06",
+      "recorded_entries": 9,
+      "outgoing_peers": [
+        "p04",
+        "p05"
+      ],
+      "incoming_peers": [
+        "p04",
+        "p05"
+      ],
+      "artifacts": {
+        "proposal.md": true,
+        "revision.md": true,
+        "sources.md": true,
+        "candidate.json": true
+      }
+    },
+    {
+      "id": "p07",
+      "agent": "/root/frontier_p07",
+      "recorded_entries": 13,
+      "outgoing_peers": [
+        "p02",
+        "p03",
+        "p06",
+        "p08",
+        "p09"
+      ],
+      "incoming_peers": [
+        "p08",
+        "p09"
+      ],
+      "artifacts": {
+        "proposal.md": true,
+        "revision.md": true,
+        "sources.md": true,
+        "candidate.json": true
+      }
+    },
+    {
+      "id": "p08",
+      "agent": "/root/frontier_p08",
+      "recorded_entries": 14,
+      "outgoing_peers": [
+        "p02",
+        "p07",
+        "p09"
+      ],
+      "incoming_peers": [
+        "p07",
+        "p09"
+      ],
+      "artifacts": {
+        "proposal.md": true,
+        "revision.md": true,
+        "sources.md": true,
+        "candidate.json": true
+      }
+    },
+    {
+      "id": "p09",
+      "agent": "/root/frontier_p09",
+      "recorded_entries": 9,
+      "outgoing_peers": [
+        "p07",
+        "p08"
+      ],
+      "incoming_peers": [
+        "p07",
+        "p08"
+      ],
+      "artifacts": {
+        "proposal.md": true,
+        "revision.md": true,
+        "sources.md": true,
+        "candidate.json": true
+      }
+    },
+    {
+      "id": "p10",
+      "agent": "/root/frontier_p10",
+      "recorded_entries": 11,
+      "outgoing_peers": [
+        "p01",
+        "p02",
+        "p03"
+      ],
+      "incoming_peers": [
+        "p01",
+        "p02",
+        "p03"
+      ],
+      "artifacts": {
+        "proposal.md": true,
+        "revision.md": true,
+        "sources.md": true,
+        "candidate.json": true
+      }
+    }
+  ],
+  "directed_edges": [
+    {
+      "from": "p01",
+      "to": "p02",
+      "recorded_send_entries": [
+        {
+          "file": "p01-memory/messages.jsonl",
+          "line": 1,
+          "type": "proposal_and_challenge"
+        },
+        {
+          "file": "p01-memory/messages.jsonl",
+          "line": 7,
+          "type": "substantive_response"
+        },
+        {
+          "file": "p01-memory/messages.jsonl",
+          "line": 10,
+          "type": "substantive_response"
+        },
+        {
+          "file": "p01-memory/messages.jsonl",
+          "line": 13,
+          "type": "primary_source_challenge"
+        },
+        {
+          "file": "p01-memory/messages.jsonl",
+          "line": 24,
+          "type": "accepted_final_response"
+        }
+      ]
+    },
+    {
+      "from": "p01",
+      "to": "p03",
+      "recorded_send_entries": [
+        {
+          "file": "p01-memory/messages.jsonl",
+          "line": 2,
+          "type": "proposal_and_challenge"
+        },
+        {
+          "file": "p01-memory/messages.jsonl",
+          "line": 4,
+          "type": "substantive_response"
+        },
+        {
+          "file": "p01-memory/messages.jsonl",
+          "line": 8,
+          "type": "revision_response"
+        },
+        {
+          "file": "p01-memory/messages.jsonl",
+          "line": 14,
+          "type": "primary_source_challenge"
+        }
+      ]
+    },
+    {
+      "from": "p01",
+      "to": "p04",
+      "recorded_send_entries": [
+        {
+          "file": "p01-memory/messages.jsonl",
+          "line": 18,
+          "type": "final_review_response"
+        }
+      ]
+    },
+    {
+      "from": "p01",
+      "to": "p07",
+      "recorded_send_entries": [
+        {
+          "file": "p01-memory/messages.jsonl",
+          "line": 21,
+          "type": "evidence_review_response"
+        }
+      ]
+    },
+    {
+      "from": "p01",
+      "to": "p08",
+      "recorded_send_entries": [
+        {
+          "file": "p01-memory/messages.jsonl",
+          "line": 20,
+          "type": "implementation_review"
+        }
+      ]
+    },
+    {
+      "from": "p01",
+      "to": "p10",
+      "recorded_send_entries": [
+        {
+          "file": "p01-memory/messages.jsonl",
+          "line": 16,
+          "type": "final_review_initial"
+        },
+        {
+          "file": "p01-memory/messages.jsonl",
+          "line": 19,
+          "type": "substantive_final_response"
+        }
+      ]
+    },
+    {
+      "from": "p02",
+      "to": "p01",
+      "recorded_send_entries": [
+        {
+          "file": "p02-coordination/messages.jsonl",
+          "line": 3,
+          "type": "response_and_challenge_sent"
+        },
+        {
+          "file": "p02-coordination/messages.jsonl",
+          "line": 9,
+          "type": "revision_sent"
+        },
+        {
+          "file": "p02-coordination/messages.jsonl",
+          "line": 12,
+          "type": "implementation_spec_sent"
+        },
+        {
+          "file": "p02-coordination/messages.jsonl",
+          "line": 25,
+          "type": "final_revision_sent"
+        }
+      ]
+    },
+    {
+      "from": "p02",
+      "to": "p03",
+      "recorded_send_entries": [
+        {
+          "file": "p02-coordination/messages.jsonl",
+          "line": 4,
+          "type": "response_and_challenge_sent"
+        },
+        {
+          "file": "p02-coordination/messages.jsonl",
+          "line": 8,
+          "type": "evidence_and_response_sent"
+        },
+        {
+          "file": "p02-coordination/messages.jsonl",
+          "line": 11,
+          "type": "implementation_spec_sent"
+        },
+        {
+          "file": "p02-coordination/messages.jsonl",
+          "line": 16,
+          "type": "source_and_handoff_sent"
+        }
+      ]
+    },
+    {
+      "from": "p02",
+      "to": "p07",
+      "recorded_send_entries": [
+        {
+          "file": "p02-coordination/messages.jsonl",
+          "line": 23,
+          "type": "substantive_response_sent"
+        }
+      ]
+    },
+    {
+      "from": "p02",
+      "to": "p08",
+      "recorded_send_entries": [
+        {
+          "file": "p02-coordination/messages.jsonl",
+          "line": 22,
+          "type": "substantive_response_sent"
+        }
+      ]
+    },
+    {
+      "from": "p02",
+      "to": "p10",
+      "recorded_send_entries": [
+        {
+          "file": "p02-coordination/messages.jsonl",
+          "line": 21,
+          "type": "substantive_response_sent"
+        }
+      ]
+    },
+    {
+      "from": "p03",
+      "to": "p01",
+      "recorded_send_entries": [
+        {
+          "file": "p03-semantics/messages.jsonl",
+          "line": 1,
+          "type": "sent_challenge"
+        },
+        {
+          "file": "p03-semantics/messages.jsonl",
+          "line": 5,
+          "type": "sent_substantive_response"
+        },
+        {
+          "file": "p03-semantics/messages.jsonl",
+          "line": 10,
+          "type": "sent_specification"
+        }
+      ]
+    },
+    {
+      "from": "p03",
+      "to": "p02",
+      "recorded_send_entries": [
+        {
+          "file": "p03-semantics/messages.jsonl",
+          "line": 3,
+          "type": "sent_challenge"
+        },
+        {
+          "file": "p03-semantics/messages.jsonl",
+          "line": 7,
+          "type": "sent_substantive_response"
+        },
+        {
+          "file": "p03-semantics/messages.jsonl",
+          "line": 12,
+          "type": "sent_substantive_response"
+        }
+      ]
+    },
+    {
+      "from": "p03",
+      "to": "p04",
+      "recorded_send_entries": [
+        {
+          "file": "p03-semantics/messages.jsonl",
+          "line": 19,
+          "type": "sent_final_response"
+        }
+      ]
+    },
+    {
+      "from": "p03",
+      "to": "p07",
+      "recorded_send_entries": [
+        {
+          "file": "p03-semantics/messages.jsonl",
+          "line": 17,
+          "type": "sent_final_response"
+        }
+      ]
+    },
+    {
+      "from": "p03",
+      "to": "p08",
+      "recorded_send_entries": [
+        {
+          "file": "p03-semantics/messages.jsonl",
+          "line": 20,
+          "type": "sent_final_response"
+        }
+      ]
+    },
+    {
+      "from": "p03",
+      "to": "p10",
+      "recorded_send_entries": [
+        {
+          "file": "p03-semantics/messages.jsonl",
+          "line": 18,
+          "type": "sent_final_response"
+        }
+      ]
+    },
+    {
+      "from": "p04",
+      "to": "p01",
+      "recorded_send_entries": [
+        {
+          "file": "p04-tool_evolution/messages.jsonl",
+          "line": 1,
+          "type": "proposal_and_challenge"
+        }
+      ]
+    },
+    {
+      "from": "p04",
+      "to": "p03",
+      "recorded_send_entries": [
+        {
+          "file": "p04-tool_evolution/messages.jsonl",
+          "line": 2,
+          "type": "proposal_and_challenge"
+        }
+      ]
+    },
+    {
+      "from": "p04",
+      "to": "p05",
+      "recorded_send_entries": [
+        {
+          "file": "p04-tool_evolution/messages.jsonl",
+          "line": 4,
+          "type": "response_and_challenge"
+        },
+        {
+          "file": "p04-tool_evolution/messages.jsonl",
+          "line": 7,
+          "type": "response"
+        },
+        {
+          "file": "p04-tool_evolution/messages.jsonl",
+          "line": 11,
+          "type": "evidence_and_revision"
+        }
+      ]
+    },
+    {
+      "from": "p04",
+      "to": "p06",
+      "recorded_send_entries": [
+        {
+          "file": "p04-tool_evolution/messages.jsonl",
+          "line": 5,
+          "type": "proposal_and_challenge"
+        },
+        {
+          "file": "p04-tool_evolution/messages.jsonl",
+          "line": 9,
+          "type": "response_and_challenge"
+        }
+      ]
+    },
+    {
+      "from": "p05",
+      "to": "p03",
+      "recorded_send_entries": [
+        {
+          "file": "p05-information/messages.jsonl",
+          "line": 2,
+          "type": "challenge"
+        },
+        {
+          "file": "p05-information/messages.jsonl",
+          "line": 10,
+          "type": "prior_art_challenge"
+        }
+      ]
+    },
+    {
+      "from": "p05",
+      "to": "p04",
+      "recorded_send_entries": [
+        {
+          "file": "p05-information/messages.jsonl",
+          "line": 1,
+          "type": "proposal_and_challenge"
+        },
+        {
+          "file": "p05-information/messages.jsonl",
+          "line": 4,
+          "type": "response_and_critique"
+        },
+        {
+          "file": "p05-information/messages.jsonl",
+          "line": 11,
+          "type": "revision"
+        }
+      ]
+    },
+    {
+      "from": "p05",
+      "to": "p06",
+      "recorded_send_entries": [
+        {
+          "file": "p05-information/messages.jsonl",
+          "line": 5,
+          "type": "proposal_and_challenge"
+        },
+        {
+          "file": "p05-information/messages.jsonl",
+          "line": 8,
+          "type": "response_and_critique"
+        }
+      ]
+    },
+    {
+      "from": "p06",
+      "to": "p04",
+      "recorded_send_entries": [
+        {
+          "file": "p06-verification/messages.jsonl",
+          "line": 4,
+          "type": "sent_response_and_proposal"
+        },
+        {
+          "file": "p06-verification/messages.jsonl",
+          "line": 8,
+          "type": "sent_probe_findings"
+        }
+      ]
+    },
+    {
+      "from": "p06",
+      "to": "p05",
+      "recorded_send_entries": [
+        {
+          "file": "p06-verification/messages.jsonl",
+          "line": 3,
+          "type": "sent_response_and_proposal"
+        },
+        {
+          "file": "p06-verification/messages.jsonl",
+          "line": 6,
+          "type": "sent_revision"
+        },
+        {
+          "file": "p06-verification/messages.jsonl",
+          "line": 9,
+          "type": "sent_probe_findings"
+        }
+      ]
+    },
+    {
+      "from": "p07",
+      "to": "p02",
+      "recorded_send_entries": [
+        {
+          "file": "p07-natural_evaluation/messages.jsonl",
+          "line": 1,
+          "type": "challenge_sent"
+        }
+      ]
+    },
+    {
+      "from": "p07",
+      "to": "p03",
+      "recorded_send_entries": [
+        {
+          "file": "p07-natural_evaluation/messages.jsonl",
+          "line": 2,
+          "type": "challenge_sent"
+        }
+      ]
+    },
+    {
+      "from": "p07",
+      "to": "p06",
+      "recorded_send_entries": [
+        {
+          "file": "p07-natural_evaluation/messages.jsonl",
+          "line": 12,
+          "type": "natural_evidence_sent"
+        }
+      ]
+    },
+    {
+      "from": "p07",
+      "to": "p08",
+      "recorded_send_entries": [
+        {
+          "file": "p07-natural_evaluation/messages.jsonl",
+          "line": 3,
+          "type": "proposal_and_challenge_sent"
+        },
+        {
+          "file": "p07-natural_evaluation/messages.jsonl",
+          "line": 6,
+          "type": "evidence_sent"
+        },
+        {
+          "file": "p07-natural_evaluation/messages.jsonl",
+          "line": 10,
+          "type": "response_with_consumer_sent"
+        }
+      ]
+    },
+    {
+      "from": "p07",
+      "to": "p09",
+      "recorded_send_entries": [
+        {
+          "file": "p07-natural_evaluation/messages.jsonl",
+          "line": 7,
+          "type": "evidence_sent"
+        },
+        {
+          "file": "p07-natural_evaluation/messages.jsonl",
+          "line": 8,
+          "type": "response_sent"
+        }
+      ]
+    },
+    {
+      "from": "p08",
+      "to": "p02",
+      "recorded_send_entries": [
+        {
+          "file": "p08-algorithm/messages.jsonl",
+          "line": 5,
+          "type": "sent_implementation_feedback"
+        }
+      ]
+    },
+    {
+      "from": "p08",
+      "to": "p07",
+      "recorded_send_entries": [
+        {
+          "file": "p08-algorithm/messages.jsonl",
+          "line": 1,
+          "type": "sent_proposal_challenge"
+        },
+        {
+          "file": "p08-algorithm/messages.jsonl",
+          "line": 3,
+          "type": "sent_response_revision"
+        },
+        {
+          "file": "p08-algorithm/messages.jsonl",
+          "line": 9,
+          "type": "sent_consumer_request"
+        },
+        {
+          "file": "p08-algorithm/messages.jsonl",
+          "line": 11,
+          "type": "sent_result_response"
+        }
+      ]
+    },
+    {
+      "from": "p08",
+      "to": "p09",
+      "recorded_send_entries": [
+        {
+          "file": "p08-algorithm/messages.jsonl",
+          "line": 4,
+          "type": "sent_prior_art_challenge"
+        },
+        {
+          "file": "p08-algorithm/messages.jsonl",
+          "line": 7,
+          "type": "sent_revision_response"
+        },
+        {
+          "file": "p08-algorithm/messages.jsonl",
+          "line": 12,
+          "type": "sent_result_response"
+        }
+      ]
+    },
+    {
+      "from": "p09",
+      "to": "p07",
+      "recorded_send_entries": [
+        {
+          "file": "p09-prior_art/messages.jsonl",
+          "line": 3,
+          "type": "challenge_sent"
+        },
+        {
+          "file": "p09-prior_art/messages.jsonl",
+          "line": 5,
+          "type": "response_sent"
+        }
+      ]
+    },
+    {
+      "from": "p09",
+      "to": "p08",
+      "recorded_send_entries": [
+        {
+          "file": "p09-prior_art/messages.jsonl",
+          "line": 2,
+          "type": "response_sent"
+        },
+        {
+          "file": "p09-prior_art/messages.jsonl",
+          "line": 7,
+          "type": "evidence_and_response_sent"
+        },
+        {
+          "file": "p09-prior_art/messages.jsonl",
+          "line": 9,
+          "type": "final_response_sent"
+        }
+      ]
+    },
+    {
+      "from": "p10",
+      "to": "p01",
+      "recorded_send_entries": [
+        {
+          "file": "p10-synthesis/messages.jsonl",
+          "line": 1,
+          "type": "sent_challenge"
+        },
+        {
+          "file": "p10-synthesis/messages.jsonl",
+          "line": 6,
+          "type": "sent_response"
+        }
+      ]
+    },
+    {
+      "from": "p10",
+      "to": "p02",
+      "recorded_send_entries": [
+        {
+          "file": "p10-synthesis/messages.jsonl",
+          "line": 2,
+          "type": "sent_challenge"
+        },
+        {
+          "file": "p10-synthesis/messages.jsonl",
+          "line": 7,
+          "type": "sent_response"
+        }
+      ]
+    },
+    {
+      "from": "p10",
+      "to": "p03",
+      "recorded_send_entries": [
+        {
+          "file": "p10-synthesis/messages.jsonl",
+          "line": 11,
+          "type": "sent_response"
+        }
+      ]
+    }
+  ],
+  "entries": [
+    {
+      "file": "p01-memory/messages.jsonl",
+      "line": 1,
+      "from": "p01",
+      "to": "p02",
+      "type": "proposal_and_challenge",
+      "body_sha256": "ce60f2b49dce7e50658498cddecf0a991e509d40b9f479ffe83227df2f2cb118"
+    },
+    {
+      "file": "p01-memory/messages.jsonl",
+      "line": 2,
+      "from": "p01",
+      "to": "p03",
+      "type": "proposal_and_challenge",
+      "body_sha256": "4a326040e7dbb49cee425a7a55752c18dfcd039abc752e9041b7913974ea25f2"
+    },
+    {
+      "file": "p01-memory/messages.jsonl",
+      "line": 3,
+      "from": "p03",
+      "to": "p01",
+      "type": "inbox_proposal_and_challenge",
+      "body_sha256": "33e1e3ff5f09b054417f8426fb0bea06971aaf4533f62c7ac5039e905e422f2f"
+    },
+    {
+      "file": "p01-memory/messages.jsonl",
+      "line": 4,
+      "from": "p01",
+      "to": "p03",
+      "type": "substantive_response",
+      "body_sha256": "1c944106c4c354b27589fea079b80b1f587a51a0099df7a3d0f4323f79560cee"
+    },
+    {
+      "file": "p01-memory/messages.jsonl",
+      "line": 5,
+      "from": "p03",
+      "to": "p01",
+      "type": "challenge_and_counterexample",
+      "body_sha256": "ff84a94056900333be8cba63f6f20c9f604114701882588f00f9ee5212de25ab"
+    },
+    {
+      "file": "p01-memory/messages.jsonl",
+      "line": 6,
+      "from": "p02",
+      "to": "p01",
+      "type": "proposal_and_challenge",
+      "body_sha256": "1a4e73b3a22d1c8cb75f25760d8c801449977c722acf07273dc953a461eb0ebf"
+    },
+    {
+      "file": "p01-memory/messages.jsonl",
+      "line": 7,
+      "from": "p01",
+      "to": "p02",
+      "type": "substantive_response",
+      "body_sha256": "a4b17494f0e637d564a6f3575ab5d0c70cf5689d1535a7173766c51680ffe167"
+    },
+    {
+      "file": "p01-memory/messages.jsonl",
+      "line": 8,
+      "from": "p01",
+      "to": "p03",
+      "type": "revision_response",
+      "body_sha256": "655ffdf7d075377c1e3dbf17530cd886f1c410fe8d4ce256881bdf8c73b59e83"
+    },
+    {
+      "file": "p01-memory/messages.jsonl",
+      "line": 9,
+      "from": "p02",
+      "to": "p01",
+      "type": "response",
+      "body_sha256": "ab34230e9b33c5dc36328c5fe3994ce97575a9ecc4e1e5bf892b7d400a59cf21"
+    },
+    {
+      "file": "p01-memory/messages.jsonl",
+      "line": 10,
+      "from": "p01",
+      "to": "p02",
+      "type": "substantive_response",
+      "body_sha256": "6bc85953a6ec2d145db89c6de9f35994db895c23c7ae900d6147c3c362f02510"
+    },
+    {
+      "file": "p01-memory/messages.jsonl",
+      "line": 11,
+      "from": "p03",
+      "to": "p01",
+      "type": "final_peer_revision",
+      "body_sha256": "8d581ce5a9e741d5d10ddc7fad78ac4202a95e59faacdb61a93a2cc7a3f71940"
+    },
+    {
+      "file": "p01-memory/messages.jsonl",
+      "line": 12,
+      "from": "p02",
+      "to": "p01",
+      "type": "final_peer_revision",
+      "body_sha256": "ddb10a1c876c40ae7b1759a9ec475855f6136fd0fee4c1342ca63caeca8f4c7a"
+    },
+    {
+      "file": "p01-memory/messages.jsonl",
+      "line": 13,
+      "from": "p01",
+      "to": "p02",
+      "type": "primary_source_challenge",
+      "body_sha256": "a6918810901fcae3eda75dac7fae8c55967f8b41da266e86895d904ab6ff313c"
+    },
+    {
+      "file": "p01-memory/messages.jsonl",
+      "line": 14,
+      "from": "p01",
+      "to": "p03",
+      "type": "primary_source_challenge",
+      "body_sha256": "1eb1a65cfa2593e05df0af8d0c18a54648e60836eff5dbfc640c1a42e031350d"
+    },
+    {
+      "file": "p01-memory/messages.jsonl",
+      "line": 15,
+      "from": "p04",
+      "to": "p01",
+      "type": "inbox_challenge",
+      "body_sha256": "5d504cb2befe010c0b9fd2813884e9c7c77bfe944a95d60aa24bc9b507efccd3"
+    },
+    {
+      "file": "p01-memory/messages.jsonl",
+      "line": 16,
+      "from": "p01",
+      "to": "p10",
+      "type": "final_review_initial",
+      "body_sha256": "45d35d0602692197adf5dfc47e6a277f1b720abc12dfbfc60f34305a163679aa"
+    },
+    {
+      "file": "p01-memory/messages.jsonl",
+      "line": 17,
+      "from": "p10",
+      "to": "p01",
+      "type": "final_review_challenge",
+      "body_sha256": "a036f2b4b4e51158a229fbfa8b38ba0ccaa73c851d1272d3c4b889dc0565348a"
+    },
+    {
+      "file": "p01-memory/messages.jsonl",
+      "line": 18,
+      "from": "p01",
+      "to": "p04",
+      "type": "final_review_response",
+      "body_sha256": "1cb4c53db4dbb04e2e1e016617ac0ba049ca9efe2a31316668db2bcc496a049a"
+    },
+    {
+      "file": "p01-memory/messages.jsonl",
+      "line": 19,
+      "from": "p01",
+      "to": "p10",
+      "type": "substantive_final_response",
+      "body_sha256": "4aaadee61f3d9eaf7a63f25c1a65697cfd971fbe078b189d8c6ad8abb37a31d3"
+    },
+    {
+      "file": "p01-memory/messages.jsonl",
+      "line": 20,
+      "from": "p01",
+      "to": "p08",
+      "type": "implementation_review",
+      "body_sha256": "96359e1896831a2a2b7fbd1b6f7004682994b998d617fd0bfb3f2886d2acc7b8"
+    },
+    {
+      "file": "p01-memory/messages.jsonl",
+      "line": 21,
+      "from": "p01",
+      "to": "p07",
+      "type": "evidence_review_response",
+      "body_sha256": "d790d4a669e71c01f97c627d39236ad48cd3f65e37d3ef4789bc325515d85f49"
+    },
+    {
+      "file": "p01-memory/messages.jsonl",
+      "line": 22,
+      "from": "p10",
+      "to": "p01",
+      "type": "accepted_revision",
+      "body_sha256": "d075849295b0e324ac282c8a5ff92b6c87ffcb689b4c44e96b120805fedb5626"
+    },
+    {
+      "file": "p01-memory/messages.jsonl",
+      "line": 23,
+      "from": "p02",
+      "to": "p01",
+      "type": "final_peer_review",
+      "body_sha256": "2910ea19b88a533d61500e4aad8c6f528db107047f99753b6e32549b11be88e4"
+    },
+    {
+      "file": "p01-memory/messages.jsonl",
+      "line": 24,
+      "from": "p01",
+      "to": "p02",
+      "type": "accepted_final_response",
+      "body_sha256": "fe0309c58c6e30dc35576a5d6132d9b2a5cb6770c29371b9773bcdf6f97c56da"
+    },
+    {
+      "file": "p02-coordination/messages.jsonl",
+      "line": 1,
+      "from": "p01",
+      "to": "p02",
+      "type": "challenge_received",
+      "body_sha256": "790e7e0ad19d3463f25af3f71c97fd18fdf1e96caea7eecef4ca17ac4759c004"
+    },
+    {
+      "file": "p02-coordination/messages.jsonl",
+      "line": 2,
+      "from": "p03",
+      "to": "p02",
+      "type": "challenge_received",
+      "body_sha256": "6886439450862c7b002c8c6d5053bd3463c6dcb611b7c6728d6db4f7084f4014"
+    },
+    {
+      "file": "p02-coordination/messages.jsonl",
+      "line": 3,
+      "from": "p02",
+      "to": "p01",
+      "type": "response_and_challenge_sent",
+      "body_sha256": "ecb741038b7ad1887231c62d82396c847e6c6fbf6e920e1c4aee8a0138de476f"
+    },
+    {
+      "file": "p02-coordination/messages.jsonl",
+      "line": 4,
+      "from": "p02",
+      "to": "p03",
+      "type": "response_and_challenge_sent",
+      "body_sha256": "69ba629af4efeb1198daa5996049ee705e3306d8c28ec9f7aa8d10bae00b4372"
+    },
+    {
+      "file": "p02-coordination/messages.jsonl",
+      "line": 5,
+      "from": null,
+      "to": "p02",
+      "type": "evidence_received",
+      "body_sha256": "b7286a21a3f7e73481fbf0b837f68eb07e94ba53f9dc3c15fbca623b39d5101b"
+    },
+    {
+      "file": "p02-coordination/messages.jsonl",
+      "line": 6,
+      "from": "p01",
+      "to": "p02",
+      "type": "substantive_response_received",
+      "body_sha256": "927e0002ee69c107c47776f80b09f4d0cfc7db4f108e7c11c4f0711cc036e51d"
+    },
+    {
+      "file": "p02-coordination/messages.jsonl",
+      "line": 7,
+      "from": "p03",
+      "to": "p02",
+      "type": "substantive_response_received",
+      "body_sha256": "4133ff9e3ea76c7bb965c239c021f133acc36e5bbe8cfb63fa6bbcc4bdbb0671"
+    },
+    {
+      "file": "p02-coordination/messages.jsonl",
+      "line": 8,
+      "from": "p02",
+      "to": "p03",
+      "type": "evidence_and_response_sent",
+      "body_sha256": "3de8ce15b4de390acedd2ff7afc6683c7e5a77df41c8df9035b5d0f878408436"
+    },
+    {
+      "file": "p02-coordination/messages.jsonl",
+      "line": 9,
+      "from": "p02",
+      "to": "p01",
+      "type": "revision_sent",
+      "body_sha256": "6414fb619049b1cfbbb95dccf4f2f5546e904f4fc6497fb911c170146c96cee2"
+    },
+    {
+      "file": "p02-coordination/messages.jsonl",
+      "line": 10,
+      "from": "p01",
+      "to": "p02",
+      "type": "challenge_received",
+      "body_sha256": "ee25f732eac8bfd26f113906459cf1234c4be507012eb97dc6124338b118836e"
+    },
+    {
+      "file": "p02-coordination/messages.jsonl",
+      "line": 11,
+      "from": "p02",
+      "to": "p03",
+      "type": "implementation_spec_sent",
+      "body_sha256": "cbc53f7052370183e5b77bda7df5d7301998dd22270a5bd6746e80291b37f509"
+    },
+    {
+      "file": "p02-coordination/messages.jsonl",
+      "line": 12,
+      "from": "p02",
+      "to": "p01",
+      "type": "implementation_spec_sent",
+      "body_sha256": "abc5b25a5fc95b903710799358183af52d36360d4f04a82d4c185f7c9beb1e30"
+    },
+    {
+      "file": "p02-coordination/messages.jsonl",
+      "line": 13,
+      "from": "p03",
+      "to": "p02",
+      "type": "refinement_received",
+      "body_sha256": "c7df5433ac0e35272eb0c4d573d3aa2624262353fbefba568ed19c1684367fbd"
+    },
+    {
+      "file": "p02-coordination/messages.jsonl",
+      "line": 14,
+      "from": "p01",
+      "to": "p02",
+      "type": "prior_art_received_not_locally_read",
+      "body_sha256": "92fa17fb5c744949924e9426aec2bc4e252646634ebfc5a4b24d841ce3cff116"
+    },
+    {
+      "file": "p02-coordination/messages.jsonl",
+      "line": 15,
+      "from": "p02",
+      "to": null,
+      "type": "handoff_sent",
+      "body_sha256": "4f76b4f659223da2f10dee71a993493b4dd7447cdbdd635b43b6b0775ecaef34"
+    },
+    {
+      "file": "p02-coordination/messages.jsonl",
+      "line": 16,
+      "from": "p02",
+      "to": "p03",
+      "type": "source_and_handoff_sent",
+      "body_sha256": "67d8ba40dfc3c4b877ada9bbdf8304eb60a6e77ad2906fe2e0d0845cb347fb5d"
+    },
+    {
+      "file": "p02-coordination/messages.jsonl",
+      "line": 17,
+      "from": null,
+      "to": "p02",
+      "type": "final_review_request_received",
+      "body_sha256": "460d129442659b08d174cdf38377ba6117f4a8aa3f86fd44b2ecc9dfa3aae21a"
+    },
+    {
+      "file": "p02-coordination/messages.jsonl",
+      "line": 18,
+      "from": "p07",
+      "to": "p02",
+      "type": "challenge_received",
+      "body_sha256": "9a83aa145a3e9155581f63bbd78c04dab56d78219c01cd0dff58ef401642c448"
+    },
+    {
+      "file": "p02-coordination/messages.jsonl",
+      "line": 19,
+      "from": "p08",
+      "to": "p02",
+      "type": "challenge_received",
+      "body_sha256": "d2e48f01b97481bf756a375aa9cb1cf0c8030c49ceaf0948936907fdc07ed946"
+    },
+    {
+      "file": "p02-coordination/messages.jsonl",
+      "line": 20,
+      "from": "p10",
+      "to": "p02",
+      "type": "challenge_received",
+      "body_sha256": "7b074421b8622f458de8a66a8405ebb3330d62ddabe0c0e4154881e90cc9c587"
+    },
+    {
+      "file": "p02-coordination/messages.jsonl",
+      "line": 21,
+      "from": "p02",
+      "to": "p10",
+      "type": "substantive_response_sent",
+      "body_sha256": "cbf5cbecbe473b546c90763f154edb35d793547f202799849af456241c36ea29"
+    },
+    {
+      "file": "p02-coordination/messages.jsonl",
+      "line": 22,
+      "from": "p02",
+      "to": "p08",
+      "type": "substantive_response_sent",
+      "body_sha256": "a1829701f062722c04d80af484f5c930d0183dc45a768b7b4bec69cf14c8b506"
+    },
+    {
+      "file": "p02-coordination/messages.jsonl",
+      "line": 23,
+      "from": "p02",
+      "to": "p07",
+      "type": "substantive_response_sent",
+      "body_sha256": "28ff168210bf85cb596d4064afad9f2f9e2dbc7417cfd91f74d954910debda5f"
+    },
+    {
+      "file": "p02-coordination/messages.jsonl",
+      "line": 24,
+      "from": "p10",
+      "to": "p02",
+      "type": "revision_accepted_received",
+      "body_sha256": "a5397a66b3b61d9d57f8903a102bc88c3ba60d3f9f19b8e8df48de705a21aaad"
+    },
+    {
+      "file": "p02-coordination/messages.jsonl",
+      "line": 25,
+      "from": "p02",
+      "to": "p01",
+      "type": "final_revision_sent",
+      "body_sha256": "2354279a310d0f6f63a51645715572586ac6cd6e19d5943c19c3b673dbd66c05"
+    },
+    {
+      "file": "p02-coordination/messages.jsonl",
+      "line": 26,
+      "from": "p01",
+      "to": "p02",
+      "type": "revision_accepted_received",
+      "body_sha256": "3de48af7842c6ed50f9a2b39ceb16a4574b485a797d2ce517100f878d1b048e1"
+    },
+    {
+      "file": "p02-coordination/messages.jsonl",
+      "line": 27,
+      "from": "p02",
+      "to": null,
+      "type": "final_handoff_sent",
+      "body_sha256": "4ae512ba6e4e4d65ad838810ce95b09aeacc97a81507fab757887aa738c3fb43"
+    },
+    {
+      "file": "p03-semantics/messages.jsonl",
+      "line": 1,
+      "from": "p03",
+      "to": "p01",
+      "type": "sent_challenge",
+      "body_sha256": "9d96680a7a5cde28faacbc8058dca5ef0453d6f111da195d8f885c22678f7901"
+    },
+    {
+      "file": "p03-semantics/messages.jsonl",
+      "line": 2,
+      "from": "p01",
+      "to": "p03",
+      "type": "received_challenge",
+      "body_sha256": "be5371486d9974776005f4c294c0ec93ef88f9e48f6a1a192b21bdd88260e61a"
+    },
+    {
+      "file": "p03-semantics/messages.jsonl",
+      "line": 3,
+      "from": "p03",
+      "to": "p02",
+      "type": "sent_challenge",
+      "body_sha256": "b5b535c5d80b0ff311d88c923f486cde76b27fc1760dcd4c186ea17bebaa5500"
+    },
+    {
+      "file": "p03-semantics/messages.jsonl",
+      "line": 4,
+      "from": "p01",
+      "to": "p03",
+      "type": "received_response",
+      "body_sha256": "72ef45701dff6fde2a58edc14627d6483b6baf6fdc82edd158fe3b3968684858"
+    },
+    {
+      "file": "p03-semantics/messages.jsonl",
+      "line": 5,
+      "from": "p03",
+      "to": "p01",
+      "type": "sent_substantive_response",
+      "body_sha256": "c92b31a753e1a0eab2c241b732c50d3d84f0bb785e57a103ed8f7e17cab852aa"
+    },
+    {
+      "file": "p03-semantics/messages.jsonl",
+      "line": 6,
+      "from": "p02",
+      "to": "p03",
+      "type": "received_challenge",
+      "body_sha256": "14e121da528748e0cc2f7eb473170cae370351c44f801b30d25a32d30110cfdb"
+    },
+    {
+      "file": "p03-semantics/messages.jsonl",
+      "line": 7,
+      "from": "p03",
+      "to": "p02",
+      "type": "sent_substantive_response",
+      "body_sha256": "f16b9dd43e9018f97258feba8895f6ff3144591bb97d87a9ac3d73fc3f0ba635"
+    },
+    {
+      "file": "p03-semantics/messages.jsonl",
+      "line": 8,
+      "from": "p01",
+      "to": "p03",
+      "type": "received_revision",
+      "body_sha256": "b77f0f787fbdcab7aac2caf77512b04b06d1289cfa650aa8da9a76f302750164"
+    },
+    {
+      "file": "p03-semantics/messages.jsonl",
+      "line": 9,
+      "from": "p02",
+      "to": "p03",
+      "type": "received_evidence",
+      "body_sha256": "cacc879f0010b4939e76123c32d1de67499dccd2eb9b948fd94699d0df2cdb14"
+    },
+    {
+      "file": "p03-semantics/messages.jsonl",
+      "line": 10,
+      "from": "p03",
+      "to": "p01",
+      "type": "sent_specification",
+      "body_sha256": "5b7ccb9db822d922d78004131872cdd01d15e0a1056631e6cdf89f67c1c928b7"
+    },
+    {
+      "file": "p03-semantics/messages.jsonl",
+      "line": 11,
+      "from": "p02",
+      "to": "p03",
+      "type": "received_specification",
+      "body_sha256": "bfaf16f84414c16062dff62378d3c646f0989583b12386c7d20394344fe6eb9d"
+    },
+    {
+      "file": "p03-semantics/messages.jsonl",
+      "line": 12,
+      "from": "p03",
+      "to": "p02",
+      "type": "sent_substantive_response",
+      "body_sha256": "47e995fd7c461772743118aa765eabfbf3a395fd45d8bec51cfe6ea570406c09"
+    },
+    {
+      "file": "p03-semantics/messages.jsonl",
+      "line": 13,
+      "from": "p01",
+      "to": "p03",
+      "type": "received_prior_art_challenge",
+      "body_sha256": "d41265739187b5e81b8403ffc4e255d876f00dca6baeaf5ffdd5ffcceac94414"
+    },
+    {
+      "file": "p03-semantics/messages.jsonl",
+      "line": 14,
+      "from": "p04",
+      "to": "p03",
+      "type": "received_final_challenge",
+      "body_sha256": "771de250856baebcf2842167e7800bdf74c78db04ad04d6ed9e8207e284660f4"
+    },
+    {
+      "file": "p03-semantics/messages.jsonl",
+      "line": 15,
+      "from": "p05",
+      "to": "p03",
+      "type": "received_final_challenge",
+      "body_sha256": "551fef2e73c5c4df09fa21d6be77e88069eded377ce84c7d57e83255207d2c3f"
+    },
+    {
+      "file": "p03-semantics/messages.jsonl",
+      "line": 16,
+      "from": "p07",
+      "to": "p03",
+      "type": "received_final_challenge",
+      "body_sha256": "9cc4048f3b639d46861c5b183a20e7aaa32407eb8e60b07541ab8bbb171f4e68"
+    },
+    {
+      "file": "p03-semantics/messages.jsonl",
+      "line": 17,
+      "from": "p03",
+      "to": "p07",
+      "type": "sent_final_response",
+      "body_sha256": "6e4dd7da3a0ee8abfb7937cf953e60653a7d7d514cca599e02e54b831231d1c0"
+    },
+    {
+      "file": "p03-semantics/messages.jsonl",
+      "line": 18,
+      "from": "p03",
+      "to": "p10",
+      "type": "sent_final_response",
+      "body_sha256": "106997be4a6a299973546b84d15b1f155826c02d8b1218a21918bb6ddd3dedeb"
+    },
+    {
+      "file": "p03-semantics/messages.jsonl",
+      "line": 19,
+      "from": "p03",
+      "to": "p04",
+      "type": "sent_final_response",
+      "body_sha256": "e3c2068b95683f79fba2ef1fe4554ccc289589ecc2209089f5a5508268e3b70e"
+    },
+    {
+      "file": "p03-semantics/messages.jsonl",
+      "line": 20,
+      "from": "p03",
+      "to": "p08",
+      "type": "sent_final_response",
+      "body_sha256": "0351c22afb99a61c87e8ef1cd5b7d767adcd0862ac69532abc7b9a5288b1e249"
+    },
+    {
+      "file": "p04-tool_evolution/messages.jsonl",
+      "line": 1,
+      "from": "p04",
+      "to": "p01",
+      "type": "proposal_and_challenge",
+      "body_sha256": "462d208a09721b01ab2fc5b597c8bb6febbcb41491a07af7710e46b479360e0f"
+    },
+    {
+      "file": "p04-tool_evolution/messages.jsonl",
+      "line": 2,
+      "from": "p04",
+      "to": "p03",
+      "type": "proposal_and_challenge",
+      "body_sha256": "e3ea7f77459a87f39330381cecec66b05f089f6b0daf03be95f198b46a3d1f3e"
+    },
+    {
+      "file": "p04-tool_evolution/messages.jsonl",
+      "line": 3,
+      "from": "p05",
+      "to": "p04",
+      "type": "challenge",
+      "body_sha256": "75ca1e56678bc23099d9542a06310a7e728b786c249e31f6289aadc8927197a2"
+    },
+    {
+      "file": "p04-tool_evolution/messages.jsonl",
+      "line": 4,
+      "from": "p04",
+      "to": "p05",
+      "type": "response_and_challenge",
+      "body_sha256": "014154deb91346f8e09bba0fb8ea83ecfd4aad0628fc5409b6ef4b7cf039eff0"
+    },
+    {
+      "file": "p04-tool_evolution/messages.jsonl",
+      "line": 5,
+      "from": "p04",
+      "to": "p06",
+      "type": "proposal_and_challenge",
+      "body_sha256": "f82983ba9e2ec2f047dfc13b2c2c27cc2ab77b63a03518f5723dc9461ecf589a"
+    },
+    {
+      "file": "p04-tool_evolution/messages.jsonl",
+      "line": 6,
+      "from": "p05",
+      "to": "p04",
+      "type": "challenge",
+      "body_sha256": "914c7582c2388b33e8fd0ed1af122d7a90428430c41d0892c7ea74b1f93f7bae"
+    },
+    {
+      "file": "p04-tool_evolution/messages.jsonl",
+      "line": 7,
+      "from": "p04",
+      "to": "p05",
+      "type": "response",
+      "body_sha256": "ebb281beb26186c8f3f51cfd24c8ca9fe2c0212d2c6f01b255b2625cde2ab8d1"
+    },
+    {
+      "file": "p04-tool_evolution/messages.jsonl",
+      "line": 8,
+      "from": "p06",
+      "to": "p04",
+      "type": "challenge",
+      "body_sha256": "21d3050b0d83ed1bc8d5387131c3cfe7462a6a3aab50e2fb33ff6608599b7fe2"
+    },
+    {
+      "file": "p04-tool_evolution/messages.jsonl",
+      "line": 9,
+      "from": "p04",
+      "to": "p06",
+      "type": "response_and_challenge",
+      "body_sha256": "eb907a34c980f20b9743eed9aa31dd509947d7ab2774cac9bc47cca2d1fc1957"
+    },
+    {
+      "file": "p04-tool_evolution/messages.jsonl",
+      "line": 10,
+      "from": "p06",
+      "to": "p04",
+      "type": "challenge",
+      "body_sha256": "516bcc2f049c3d4584355a842f7b3d9fd84484c76dde1a896302c263b624fcef"
+    },
+    {
+      "file": "p04-tool_evolution/messages.jsonl",
+      "line": 11,
+      "from": "p04",
+      "to": "p05",
+      "type": "evidence_and_revision",
+      "body_sha256": "6c8db42d23ccfd55dc03cff2327b74bd0aee5a8de580aef284a8c9f78ac95c95"
+    },
+    {
+      "file": "p05-information/messages.jsonl",
+      "line": 1,
+      "from": "p05",
+      "to": "p04",
+      "type": "proposal_and_challenge",
+      "body_sha256": "eeb7d31dbdef279bb20b7b333b0dda5c11a933e9ca967698a54a9572a2a74ce7"
+    },
+    {
+      "file": "p05-information/messages.jsonl",
+      "line": 2,
+      "from": "p05",
+      "to": "p03",
+      "type": "challenge",
+      "body_sha256": "74fe95af9ca48ff944a2d193f687456902cd4e729d45f2e5a545c9e26e2ff2d5"
+    },
+    {
+      "file": "p05-information/messages.jsonl",
+      "line": 3,
+      "from": "p04",
+      "to": "p05",
+      "type": "critique",
+      "body_sha256": "ae04be19ea47568438a15f163466d147cb90cc5d3a29c5513059e34548eb4627"
+    },
+    {
+      "file": "p05-information/messages.jsonl",
+      "line": 4,
+      "from": "p05",
+      "to": "p04",
+      "type": "response_and_critique",
+      "body_sha256": "b52c3e9ecd5076105214dfeb25df504a4f8bd922dd0712133f2617bcc9769594"
+    },
+    {
+      "file": "p05-information/messages.jsonl",
+      "line": 5,
+      "from": "p05",
+      "to": "p06",
+      "type": "proposal_and_challenge",
+      "body_sha256": "d8e2c0b00f8a32debf3aef4a50f799bd83b8fc74f435ef17ca1db9604639ae0c"
+    },
+    {
+      "file": "p05-information/messages.jsonl",
+      "line": 6,
+      "from": "p04",
+      "to": "p05",
+      "type": "response",
+      "body_sha256": "1f3d6506cb033aabd9aab506649c0d9f542130042bbd848ea645146c2f512d63"
+    },
+    {
+      "file": "p05-information/messages.jsonl",
+      "line": 7,
+      "from": "p06",
+      "to": "p05",
+      "type": "critique",
+      "body_sha256": "cd3a6a05348a9705ca56af891205e3fb2c1b6f9d0d46fd626182bf481d5e099b"
+    },
+    {
+      "file": "p05-information/messages.jsonl",
+      "line": 8,
+      "from": "p05",
+      "to": "p06",
+      "type": "response_and_critique",
+      "body_sha256": "02a8c8ea4f27b35cf01a3bdd7d554bbd9f5df3466410fddd8124588a6fa6284c"
+    },
+    {
+      "file": "p05-information/messages.jsonl",
+      "line": 9,
+      "from": "p06",
+      "to": "p05",
+      "type": "response",
+      "body_sha256": "8ec46c855f63dbdde045de4de29668e4178e09e753b45648fb261d1fb5eb0fa8"
+    },
+    {
+      "file": "p05-information/messages.jsonl",
+      "line": 10,
+      "from": "p05",
+      "to": "p03",
+      "type": "prior_art_challenge",
+      "body_sha256": "1e38933a28fd05918b2bba4eb72f0bd8cdcbd6779e6a248e84a29e106b4fd68a"
+    },
+    {
+      "file": "p05-information/messages.jsonl",
+      "line": 11,
+      "from": "p05",
+      "to": "p04",
+      "type": "revision",
+      "body_sha256": "321b28034924810486ca9682d5767869e3ec80e26bdde3bf3e1b666df36eb650"
+    },
+    {
+      "file": "p05-information/messages.jsonl",
+      "line": 12,
+      "from": "p06",
+      "to": "p05",
+      "type": "revision",
+      "body_sha256": "d0ae775706696e510d2cabec086cfe3b8417b6ccf4db00099522ccc83a6a1423"
+    },
+    {
+      "file": "p05-information/messages.jsonl",
+      "line": 13,
+      "from": "p04",
+      "to": "p05",
+      "type": "prior_art_challenge",
+      "body_sha256": "3c5ab71cddba932e6e75ab3c1d8c7862c9c3a5146b1ca8f7a61743ab649ccfa6"
+    },
+    {
+      "file": "p05-information/messages.jsonl",
+      "line": 14,
+      "from": null,
+      "to": "p05",
+      "type": "baseline_correction",
+      "body_sha256": "1b00028b1016c9febc6e2ef774edd8ffef62113da5524879f697f91a0a198818"
+    },
+    {
+      "file": "p06-verification/messages.jsonl",
+      "line": 1,
+      "from": "p05",
+      "to": "p06",
+      "type": "received_challenge_and_seed",
+      "body_sha256": "5bca196023f0035cff988d47640ab18a150cad9be252f0937b34fe8905f80885"
+    },
+    {
+      "file": "p06-verification/messages.jsonl",
+      "line": 2,
+      "from": "p04",
+      "to": "p06",
+      "type": "received_challenge_and_seed",
+      "body_sha256": "17c5f2552e9ca7c8577ec4e54192c18d76e7fc498460afe21928065402035f55"
+    },
+    {
+      "file": "p06-verification/messages.jsonl",
+      "line": 3,
+      "from": "p06",
+      "to": "p05",
+      "type": "sent_response_and_proposal",
+      "body_sha256": "0da1be20af287148d7e21aacc44cb669736de6f687915828b1e8a82486e41efa"
+    },
+    {
+      "file": "p06-verification/messages.jsonl",
+      "line": 4,
+      "from": "p06",
+      "to": "p04",
+      "type": "sent_response_and_proposal",
+      "body_sha256": "1b5daad5bafb4e594bde2fc16ba2384c97df81e2edacc8af682700a8569f6e91"
+    },
+    {
+      "file": "p06-verification/messages.jsonl",
+      "line": 5,
+      "from": "p05",
+      "to": "p06",
+      "type": "received_response",
+      "body_sha256": "b7ee1a7bd96b17426f51d7de251f5e198512367202d2c25f4d7738f660242180"
+    },
+    {
+      "file": "p06-verification/messages.jsonl",
+      "line": 6,
+      "from": "p06",
+      "to": "p05",
+      "type": "sent_revision",
+      "body_sha256": "817df9bf5aaa1f0f768ea108fdd6db4460d3b213711f399e1470f3456bcb919f"
+    },
+    {
+      "file": "p06-verification/messages.jsonl",
+      "line": 7,
+      "from": "p04",
+      "to": "p06",
+      "type": "received_response",
+      "body_sha256": "3099483f677f7503f4d3c5b59d101ef6a5808572ac4fa934268b2c3a480ea324"
+    },
+    {
+      "file": "p06-verification/messages.jsonl",
+      "line": 8,
+      "from": "p06",
+      "to": "p04",
+      "type": "sent_probe_findings",
+      "body_sha256": "fae88a8ed55ded20690d25b9e749aae0cfa58f508cf87880669ebd5323d44c17"
+    },
+    {
+      "file": "p06-verification/messages.jsonl",
+      "line": 9,
+      "from": "p06",
+      "to": "p05",
+      "type": "sent_probe_findings",
+      "body_sha256": "56e38a2236389fc90dc203bf300797b7771f4de7607f3aaa0ffc76f20e9c2a0d"
+    },
+    {
+      "file": "p07-natural_evaluation/messages.jsonl",
+      "line": 1,
+      "from": "p07",
+      "to": "p02",
+      "type": "challenge_sent",
+      "body_sha256": "d818a797610423d15408add0d6f9d2f9934f7cfcf03517c3751ed14708046695"
+    },
+    {
+      "file": "p07-natural_evaluation/messages.jsonl",
+      "line": 2,
+      "from": "p07",
+      "to": "p03",
+      "type": "challenge_sent",
+      "body_sha256": "28c05cf7911287d26405be7ed6927ef957e36d0022de2f84d70942f3221ddfe5"
+    },
+    {
+      "file": "p07-natural_evaluation/messages.jsonl",
+      "line": 3,
+      "from": "p07",
+      "to": "p08",
+      "type": "proposal_and_challenge_sent",
+      "body_sha256": "982c9b093974ff0d35105329e05af8ff848f675bb0ae869a6d412d76611c34d9"
+    },
+    {
+      "file": "p07-natural_evaluation/messages.jsonl",
+      "line": 4,
+      "from": "p08",
+      "to": "p07",
+      "type": "challenge_received",
+      "body_sha256": "acbb6eec16cd15d347c5fa6026ed6ebed6b0857cda4d416f5621bf7eb708f053"
+    },
+    {
+      "file": "p07-natural_evaluation/messages.jsonl",
+      "line": 5,
+      "from": "p09",
+      "to": "p07",
+      "type": "challenge_received",
+      "body_sha256": "83bea8f9e4d8ada70d3767ba52f1abdc9b91b470318f94bf42376934c642767a"
+    },
+    {
+      "file": "p07-natural_evaluation/messages.jsonl",
+      "line": 6,
+      "from": "p07",
+      "to": "p08",
+      "type": "evidence_sent",
+      "body_sha256": "869d30cb29c3aa9d6cf1984bb941b10048d67ca01ceab1a3610b7da90c652633"
+    },
+    {
+      "file": "p07-natural_evaluation/messages.jsonl",
+      "line": 7,
+      "from": "p07",
+      "to": "p09",
+      "type": "evidence_sent",
+      "body_sha256": "db9897ab8199f97e3295f0e742814599543878d6d6b8bd4e987a2b7b2020cf02"
+    },
+    {
+      "file": "p07-natural_evaluation/messages.jsonl",
+      "line": 8,
+      "from": "p07",
+      "to": "p09",
+      "type": "response_sent",
+      "body_sha256": "49a07441d346182f0a365d648d7a7e61b7badbf01de4ff2adf14bf357f5beaec"
+    },
+    {
+      "file": "p07-natural_evaluation/messages.jsonl",
+      "line": 9,
+      "from": "p08",
+      "to": "p07",
+      "type": "challenge_received",
+      "body_sha256": "9a629c46006e2c2bcb5ba6d52a908edbe042561069bac0fa6913b31d0a99c660"
+    },
+    {
+      "file": "p07-natural_evaluation/messages.jsonl",
+      "line": 10,
+      "from": "p07",
+      "to": "p08",
+      "type": "response_with_consumer_sent",
+      "body_sha256": "1a36541e258a0b28defd25b30a7fb69b3e684fa33198d66f34e693875ba394f8"
+    },
+    {
+      "file": "p07-natural_evaluation/messages.jsonl",
+      "line": 11,
+      "from": "p09",
+      "to": "p07",
+      "type": "response_received",
+      "body_sha256": "0d8e212a0c447267aca0d32c49d44c9dd40f844a31b4292902b2c681f58341e2"
+    },
+    {
+      "file": "p07-natural_evaluation/messages.jsonl",
+      "line": 12,
+      "from": "p07",
+      "to": "p06",
+      "type": "natural_evidence_sent",
+      "body_sha256": "0bd621fd913a43b6c3c7cfccfedac4e3b52d3c90a6019296013597e4e527be4d"
+    },
+    {
+      "file": "p07-natural_evaluation/messages.jsonl",
+      "line": 13,
+      "from": "p08",
+      "to": "p07",
+      "type": "response_received",
+      "body_sha256": "a686edd998032cc5e948310b56b06076b39bf1ae5b78dfb803038d69ba7bb22f"
+    },
+    {
+      "file": "p08-algorithm/messages.jsonl",
+      "line": 1,
+      "from": "p08",
+      "to": "p07",
+      "type": "sent_proposal_challenge",
+      "body_sha256": "89b0c6fb297124dfb72b2f1af889a2f504e38ee0697a247044a53bb74655bcd1"
+    },
+    {
+      "file": "p08-algorithm/messages.jsonl",
+      "line": 2,
+      "from": "p07",
+      "to": "p08",
+      "type": "received_challenge",
+      "body_sha256": "adba3bd9d181ca9ffb9f44904635de4a2c755757b3cf051390378e0214a81bdf"
+    },
+    {
+      "file": "p08-algorithm/messages.jsonl",
+      "line": 3,
+      "from": "p08",
+      "to": "p07",
+      "type": "sent_response_revision",
+      "body_sha256": "ee47a06a3dfaa8a05a717dc2f9e6db99fae09afa1d0ebd356b0eb3292e4b7ddc"
+    },
+    {
+      "file": "p08-algorithm/messages.jsonl",
+      "line": 4,
+      "from": "p08",
+      "to": "p09",
+      "type": "sent_prior_art_challenge",
+      "body_sha256": "48d94eb49e836885f03d2ea6f37ed0f413ce8cd6f3289d225a86bf1503a2b48f"
+    },
+    {
+      "file": "p08-algorithm/messages.jsonl",
+      "line": 5,
+      "from": "p08",
+      "to": "p02",
+      "type": "sent_implementation_feedback",
+      "body_sha256": "c3d5a19b85147a2bcfbff02cb0a78488f7cf3aba7d3b7d0e887a6f5f24cfcd24"
+    },
+    {
+      "file": "p08-algorithm/messages.jsonl",
+      "line": 6,
+      "from": "p09",
+      "to": "p08",
+      "type": "received_prior_art_response",
+      "body_sha256": "04b619d5c3d17d0d53c86c6f467fea2957a98e090ca03c7ab623fa5eeb7b1824"
+    },
+    {
+      "file": "p08-algorithm/messages.jsonl",
+      "line": 7,
+      "from": "p08",
+      "to": "p09",
+      "type": "sent_revision_response",
+      "body_sha256": "6eb551b3194fe74fae4cfcf357db66499c42f0e55e7ea7e816a84d5f3e2d6278"
+    },
+    {
+      "file": "p08-algorithm/messages.jsonl",
+      "line": 8,
+      "from": "p07",
+      "to": "p08",
+      "type": "received_natural_counterexample",
+      "body_sha256": "9a9f25e24648858b0cb1a1bb6a4201ac15f811665e8c73d601cb485c14110eec"
+    },
+    {
+      "file": "p08-algorithm/messages.jsonl",
+      "line": 9,
+      "from": "p08",
+      "to": "p07",
+      "type": "sent_consumer_request",
+      "body_sha256": "cc0c141484a8a46ea7db99cd4e3b8a33a167fec640e22df1aba8a417c9309d93"
+    },
+    {
+      "file": "p08-algorithm/messages.jsonl",
+      "line": 10,
+      "from": "p07",
+      "to": "p08",
+      "type": "received_consumer_evidence",
+      "body_sha256": "bcdb5efdf3861772d1ca35d2d9deeb22e28db1a93c09f8519b47c517822cb20b"
+    },
+    {
+      "file": "p08-algorithm/messages.jsonl",
+      "line": 11,
+      "from": "p08",
+      "to": "p07",
+      "type": "sent_result_response",
+      "body_sha256": "5b94c2378abe47f880c2f8cd406b8131d3d3f2a99236ab1c9b0e637f2400d5e2"
+    },
+    {
+      "file": "p08-algorithm/messages.jsonl",
+      "line": 12,
+      "from": "p08",
+      "to": "p09",
+      "type": "sent_result_response",
+      "body_sha256": "961e814510fdd76bbf4b7e2a1cc00f7d56e3fcf2942994de0e19eb054c03c2a6"
+    },
+    {
+      "file": "p08-algorithm/messages.jsonl",
+      "line": 13,
+      "from": null,
+      "to": "p08",
+      "type": "received_scope_review",
+      "body_sha256": "ff82e56b4610accaf759dca8d31f9ba2c6b1e578afddc01da238722619b711af"
+    },
+    {
+      "file": "p08-algorithm/messages.jsonl",
+      "line": 14,
+      "from": "p08",
+      "to": null,
+      "type": "sent_fix_response",
+      "body_sha256": "3be1af5d5bfb3222d67178de1b829ff17a0d974ac5c96c4853d88a1ff2e48729"
+    },
+    {
+      "file": "p09-prior_art/messages.jsonl",
+      "line": 1,
+      "from": "p08",
+      "to": "p09",
+      "type": "challenge_received",
+      "body_sha256": "b39c3dc3609574c7a82c4465669aa67e5d159e57c9d0f15511a05bc00fe5f8b4"
+    },
+    {
+      "file": "p09-prior_art/messages.jsonl",
+      "line": 2,
+      "from": "p09",
+      "to": "p08",
+      "type": "response_sent",
+      "body_sha256": "63ba10205ee0b5758a3e000b1184eee2172e1b1b32a5ec27faeba017d5c74fa7"
+    },
+    {
+      "file": "p09-prior_art/messages.jsonl",
+      "line": 3,
+      "from": "p09",
+      "to": "p07",
+      "type": "challenge_sent",
+      "body_sha256": "996f2230f79e5f6369b4a4f3dc24fac2626ed12d4a8643b85f01fc0a61c91250"
+    },
+    {
+      "file": "p09-prior_art/messages.jsonl",
+      "line": 4,
+      "from": "p07",
+      "to": "p09",
+      "type": "evidence_received",
+      "body_sha256": "3a0727da5cc0edd2989251e9ba7acf690f9a687f50136cbfb7f5fc779951e5dd"
+    },
+    {
+      "file": "p09-prior_art/messages.jsonl",
+      "line": 5,
+      "from": "p09",
+      "to": "p07",
+      "type": "response_sent",
+      "body_sha256": "836243a5ae66f179a0511cff2aa7d8e694fa45ac9310459cc0bf1b8e1e6a4273"
+    },
+    {
+      "file": "p09-prior_art/messages.jsonl",
+      "line": 6,
+      "from": "p08",
+      "to": "p09",
+      "type": "response_received",
+      "body_sha256": "7a91279b21be90953034cb75fc65996c5f208cf92b87afc415ebfc7500a9bddc"
+    },
+    {
+      "file": "p09-prior_art/messages.jsonl",
+      "line": 7,
+      "from": "p09",
+      "to": "p08",
+      "type": "evidence_and_response_sent",
+      "body_sha256": "3bf137d9f5a43112dfe7ab6b7882efb759b852bfe4826ae0909b769cfeb3b7dd"
+    },
+    {
+      "file": "p09-prior_art/messages.jsonl",
+      "line": 8,
+      "from": "p08",
+      "to": "p09",
+      "type": "implementation_update_received",
+      "body_sha256": "88d0d998e5c19b0d9e8cc75536cd1af218bf9c13e5e8d9110d12efd3f97a78e7"
+    },
+    {
+      "file": "p09-prior_art/messages.jsonl",
+      "line": 9,
+      "from": "p09",
+      "to": "p08",
+      "type": "final_response_sent",
+      "body_sha256": "9ad1a2cf430c5dd2b1f707905f95531b708f9a4396a161d3bc43661bbb059133"
+    },
+    {
+      "file": "p10-synthesis/messages.jsonl",
+      "line": 1,
+      "from": "p10",
+      "to": "p01",
+      "type": "sent_challenge",
+      "body_sha256": "56e1426751265b3cf76cc82b5b1788b385381dcffd51f8c2c0431fc0c2ca34fb"
+    },
+    {
+      "file": "p10-synthesis/messages.jsonl",
+      "line": 2,
+      "from": "p10",
+      "to": "p02",
+      "type": "sent_challenge",
+      "body_sha256": "d8deadac46495692702cfb620d51edb65fecb53ea6fbbaa9be6e5a2563723589"
+    },
+    {
+      "file": "p10-synthesis/messages.jsonl",
+      "line": 3,
+      "from": "p01",
+      "to": "p10",
+      "type": "received_review",
+      "body_sha256": "cc666b00998d4b5e0cba6029e8cf0194e2c74a953d767b2cc413163fa182d94b"
+    },
+    {
+      "file": "p10-synthesis/messages.jsonl",
+      "line": 4,
+      "from": "p01",
+      "to": "p10",
+      "type": "received_specific_reply",
+      "body_sha256": "340740ba2fc47ea6576d4fc780f7ac4ddc4298c905d0a7f3a29d6b4f494d2bd1"
+    },
+    {
+      "file": "p10-synthesis/messages.jsonl",
+      "line": 5,
+      "from": "p02",
+      "to": "p10",
+      "type": "received_specific_reply",
+      "body_sha256": "334ee2dea00a5ff27291dfc5deeeb2ecbc9f699e29d059afcf7086bd984376e2"
+    },
+    {
+      "file": "p10-synthesis/messages.jsonl",
+      "line": 6,
+      "from": "p10",
+      "to": "p01",
+      "type": "sent_response",
+      "body_sha256": "b70bc70974e36a87c3706e75639ea3a30fcbd649d1eecefaf385405403d66f2f"
+    },
+    {
+      "file": "p10-synthesis/messages.jsonl",
+      "line": 7,
+      "from": "p10",
+      "to": "p02",
+      "type": "sent_response",
+      "body_sha256": "eac5b6a2c1be5b9dd22a6367d9aeb8caef6311b49242f248688b9a9951974502"
+    },
+    {
+      "file": "p10-synthesis/messages.jsonl",
+      "line": 8,
+      "from": null,
+      "to": "p10",
+      "type": "received_boundary_correction",
+      "body_sha256": "a50a563af8b7f3ce19ea3b260fd0c2865e32e2a282934a248f724d2e013da8af"
+    },
+    {
+      "file": "p10-synthesis/messages.jsonl",
+      "line": 9,
+      "from": "p10",
+      "to": null,
+      "type": "sent_response",
+      "body_sha256": "a9a1c0ecd7aa6f9a359a37c4bd6ec2af5e7018978e558083d07095cd22520d8d"
+    },
+    {
+      "file": "p10-synthesis/messages.jsonl",
+      "line": 10,
+      "from": "p03",
+      "to": "p10",
+      "type": "received_final_challenge",
+      "body_sha256": "f7ac672a17402c68a253f7361ad3221350c8513eaf378ed8cb3f819a7d428505"
+    },
+    {
+      "file": "p10-synthesis/messages.jsonl",
+      "line": 11,
+      "from": "p10",
+      "to": "p03",
+      "type": "sent_response",
+      "body_sha256": "07b21a4e27b5cf13f9a260b290784c86d6b5543e09722cecf12c848b0b87f1e8"
+    }
+  ]
+}

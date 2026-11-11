@@ -10,6 +10,14 @@ records the later 13-target ScienceWorld batch and ALFWorld/database development
 campaigns. Those later systems and datasets are separate from the compact
 experience arm in this manuscript; their scores are not pooled.
 
+The [collaborative ten-agent design](collaborative-frontier-20261111.md) retains
+evidence-strength compilation as a conditional method direction and silent
+host repair as a natural empirical question. Peer challenges, early-proposer
+revisions, 87 public advice/execution pairs and bounded CPU prototypes are
+preserved in the [discussion and evidence archive](../artifacts/collaborative-frontier-20261111/README.md).
+These research specifications establish no new full-task gain; several finite
+backends are covered by ordinary cache, planning or lazy-key controls.
+
 The [second ten-agent screen](novelty-discovery-ten-r2-20261111.md) identifies
 data for testing memory-update interference and a narrower SQL measurement
 failure question. Neither establishes a new method or task gain. It also

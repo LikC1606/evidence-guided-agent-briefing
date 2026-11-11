@@ -1,0 +1,20 @@
+{
+  "searches": [
+    {
+      "query": "LLM agents stale evidence multi agent shared state provenance validation dependency",
+      "reason": "找已有动态证据/跨代理有效性机制及其具体失效条件"
+    },
+    {
+      "query": "language agent tool execution semantic intent action grounding monitor transformation repair",
+      "reason": "找模型提案到宿主执行转换的直接方法和未覆盖边界"
+    },
+    {
+      "query": "LLM agent memory update non interference query preservation consolidation externalities",
+      "reason": "找记忆更新跨查询外部性以及近邻现有保证"
+    },
+    {
+      "query": "LLM agent active information gathering source affordance inaccessible evidence uncertainty",
+      "reason": "找问题与当前可回答来源联选的实现而非研究倡议"
+    }
+  ]
+}

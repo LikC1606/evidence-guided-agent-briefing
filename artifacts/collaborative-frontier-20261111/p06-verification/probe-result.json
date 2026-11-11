@@ -1,0 +1,277 @@
+{
+  "scope": "five authored in-memory SQLite interface cases; no natural task continuation",
+  "candidate_generation": "single-column unique TEXT keys from public schema; no gold binding",
+  "source_of_relation_evidence": "actual PRAGMA foreign_key_list receipt, not string similarity",
+  "cases": [
+    {
+      "name": "declared_id_relation",
+      "authored_fixture": true,
+      "public_closed_candidate_contract": false,
+      "public_schema_candidates": [
+        "id",
+        "sku"
+      ],
+      "candidate_decisions": {
+        "id": [
+          1
+        ],
+        "sku": [
+          0
+        ]
+      },
+      "all_local_leaf_rows_true": true,
+      "all_candidate_equality_joins_compile_and_match": true,
+      "coincidental_value_overlap_is_not_relation_proof": true,
+      "issued_verification_queries": [
+        "PRAGMA foreign_key_list(events)"
+      ],
+      "verification_receipt": [
+        [
+          0,
+          0,
+          "products",
+          "item_ref",
+          "id",
+          "NO ACTION",
+          "NO ACTION",
+          "NONE"
+        ]
+      ],
+      "status": "verified_relation",
+      "decision": [
+        1
+      ],
+      "verification_query_cost": 1,
+      "simple_lazy_explicit_key_baseline_queries": [
+        "PRAGMA foreign_key_list(events)"
+      ],
+      "simple_lazy_explicit_key_baseline_decision": [
+        1
+      ],
+      "simple_lazy_baseline_same_result": true,
+      "check_every_relation_queries": [
+        "PRAGMA foreign_key_list(events)",
+        "PRAGMA foreign_key_list(unrelated_audit)"
+      ],
+      "check_every_relation_receipts": [
+        [
+          [
+            0,
+            0,
+            "products",
+            "item_ref",
+            "id",
+            "NO ACTION",
+            "NO ACTION",
+            "NONE"
+          ]
+        ],
+        []
+      ],
+      "verification_queries_avoided_against_check_all": 1,
+      "shared_candidate_evaluation_selects": 2,
+      "cost_scope": "verification PRAGMAs only; public schema reads and two candidate SELECTs are shared setup, not free deployment work"
+    },
+    {
+      "name": "declared_sku_relation",
+      "authored_fixture": true,
+      "public_closed_candidate_contract": false,
+      "public_schema_candidates": [
+        "id",
+        "sku"
+      ],
+      "candidate_decisions": {
+        "id": [
+          1
+        ],
+        "sku": [
+          0
+        ]
+      },
+      "all_local_leaf_rows_true": true,
+      "all_candidate_equality_joins_compile_and_match": true,
+      "coincidental_value_overlap_is_not_relation_proof": true,
+      "issued_verification_queries": [
+        "PRAGMA foreign_key_list(events)"
+      ],
+      "verification_receipt": [
+        [
+          0,
+          0,
+          "products",
+          "item_ref",
+          "sku",
+          "NO ACTION",
+          "NO ACTION",
+          "NONE"
+        ]
+      ],
+      "status": "verified_relation",
+      "decision": [
+        0
+      ],
+      "verification_query_cost": 1,
+      "simple_lazy_explicit_key_baseline_queries": [
+        "PRAGMA foreign_key_list(events)"
+      ],
+      "simple_lazy_explicit_key_baseline_decision": [
+        0
+      ],
+      "simple_lazy_baseline_same_result": true,
+      "check_every_relation_queries": [
+        "PRAGMA foreign_key_list(events)",
+        "PRAGMA foreign_key_list(unrelated_audit)"
+      ],
+      "check_every_relation_receipts": [
+        [
+          [
+            0,
+            0,
+            "products",
+            "item_ref",
+            "sku",
+            "NO ACTION",
+            "NO ACTION",
+            "NONE"
+          ]
+        ],
+        []
+      ],
+      "verification_queries_avoided_against_check_all": 1,
+      "shared_candidate_evaluation_selects": 2,
+      "cost_scope": "verification PRAGMAs only; public schema reads and two candidate SELECTs are shared setup, not free deployment work"
+    },
+    {
+      "name": "coincidental_values_without_relation",
+      "authored_fixture": true,
+      "public_closed_candidate_contract": false,
+      "public_schema_candidates": [
+        "id",
+        "sku"
+      ],
+      "candidate_decisions": {
+        "id": [
+          1
+        ],
+        "sku": [
+          0
+        ]
+      },
+      "all_local_leaf_rows_true": true,
+      "all_candidate_equality_joins_compile_and_match": true,
+      "coincidental_value_overlap_is_not_relation_proof": true,
+      "issued_verification_queries": [
+        "PRAGMA foreign_key_list(events)"
+      ],
+      "verification_receipt": [],
+      "status": "unknown_relation",
+      "decision": null,
+      "verification_query_cost": 1,
+      "simple_lazy_explicit_key_baseline_queries": [
+        "PRAGMA foreign_key_list(events)"
+      ],
+      "simple_lazy_explicit_key_baseline_decision": null,
+      "simple_lazy_baseline_same_result": true,
+      "check_every_relation_queries": [
+        "PRAGMA foreign_key_list(events)",
+        "PRAGMA foreign_key_list(unrelated_audit)"
+      ],
+      "check_every_relation_receipts": [
+        [],
+        []
+      ],
+      "verification_queries_avoided_against_check_all": 1,
+      "shared_candidate_evaluation_selects": 2,
+      "cost_scope": "verification PRAGMAs only; public schema reads and two candidate SELECTs are shared setup, not free deployment work"
+    },
+    {
+      "name": "same_decision_but_open_relation_space",
+      "authored_fixture": true,
+      "public_closed_candidate_contract": false,
+      "public_schema_candidates": [
+        "id",
+        "sku"
+      ],
+      "candidate_decisions": {
+        "id": [
+          1
+        ],
+        "sku": [
+          1
+        ]
+      },
+      "all_local_leaf_rows_true": true,
+      "all_candidate_equality_joins_compile_and_match": true,
+      "coincidental_value_overlap_is_not_relation_proof": true,
+      "issued_verification_queries": [
+        "PRAGMA foreign_key_list(events)"
+      ],
+      "verification_receipt": [],
+      "status": "unknown_relation",
+      "decision": null,
+      "verification_query_cost": 1,
+      "simple_lazy_explicit_key_baseline_queries": [
+        "PRAGMA foreign_key_list(events)"
+      ],
+      "simple_lazy_explicit_key_baseline_decision": null,
+      "simple_lazy_baseline_same_result": true,
+      "check_every_relation_queries": [
+        "PRAGMA foreign_key_list(events)",
+        "PRAGMA foreign_key_list(unrelated_audit)"
+      ],
+      "check_every_relation_receipts": [
+        [],
+        []
+      ],
+      "verification_queries_avoided_against_check_all": 1,
+      "shared_candidate_evaluation_selects": 2,
+      "cost_scope": "verification PRAGMAs only; public schema reads and two candidate SELECTs are shared setup, not free deployment work"
+    },
+    {
+      "name": "same_decision_with_authored_closed_contract",
+      "authored_fixture": true,
+      "public_closed_candidate_contract": true,
+      "public_schema_candidates": [
+        "id",
+        "sku"
+      ],
+      "candidate_decisions": {
+        "id": [
+          1
+        ],
+        "sku": [
+          1
+        ]
+      },
+      "all_local_leaf_rows_true": true,
+      "all_candidate_equality_joins_compile_and_match": true,
+      "coincidental_value_overlap_is_not_relation_proof": true,
+      "issued_verification_queries": [],
+      "verification_receipt": [],
+      "status": "decision_invariant_under_public_closed_candidates",
+      "decision": [
+        1
+      ],
+      "verification_query_cost": 0,
+      "simple_lazy_explicit_key_baseline_queries": [],
+      "simple_lazy_explicit_key_baseline_decision": [
+        1
+      ],
+      "simple_lazy_baseline_same_result": true,
+      "check_every_relation_queries": [
+        "PRAGMA foreign_key_list(events)",
+        "PRAGMA foreign_key_list(unrelated_audit)"
+      ],
+      "check_every_relation_receipts": [
+        [],
+        []
+      ],
+      "verification_queries_avoided_against_check_all": 2,
+      "shared_candidate_evaluation_selects": 2,
+      "cost_scope": "verification PRAGMAs only; public schema reads and two candidate SELECTs are shared setup, not free deployment work"
+    }
+  ],
+  "conclusion": "Consumer-scoped verification runs; ordinary lazy key verification ties every case.",
+  "new_model_calls": 0,
+  "natural_task_gain_measured": false
+}

@@ -1,0 +1,51 @@
+{
+  "input": {
+    "path": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/clbench-database-20261022/pilot-v11-ordered-fixes-20261025/run/egab_experience--run-0--q-18.json",
+    "sha256": "8b0ab94b8f1a393456cb893329bdf67a8248c0e388b160b2fda6878dfca20e60",
+    "bytes": 493730
+  },
+  "json_pointers": [
+    "/prompt",
+    "/consultations/0/reply/message",
+    "/actions/3",
+    "/receipts/3",
+    "/actions/4",
+    "/receipts/4"
+  ],
+  "scope": "one purposefully inspected development task; factual receipt replay only",
+  "filtered_empty_state": {
+    "exists_joint_nonnull": "open",
+    "exists_unequal_pair": "open",
+    "exists_office_label": "open",
+    "all_nonnull_pairs_have_scale_100": "open",
+    "complete_null_coverage": "open"
+  },
+  "sample_state": {
+    "exists_joint_nonnull": "witnessed_true",
+    "exists_unequal_pair": "witnessed_true",
+    "exists_office_label": "open",
+    "all_nonnull_pairs_have_scale_100": "open",
+    "complete_null_coverage": "open"
+  },
+  "observed_sample_size": 10,
+  "observed_joint_nonnull_count": 2,
+  "observed_pairs": [
+    [
+      "7499",
+      "74.99"
+    ],
+    [
+      "2349",
+      "23.49"
+    ]
+  ],
+  "new_model_calls": 0,
+  "sql_executions": 0,
+  "wall_seconds": 0.0023165480233728886,
+  "limitations": [
+    "No automatic hypothesis generation evaluated.",
+    "No residual probe was executed.",
+    "The logic is standard evidence logic; no novelty or task-efficacy claim.",
+    "No synthetic health case is presented as natural evidence."
+  ]
+}

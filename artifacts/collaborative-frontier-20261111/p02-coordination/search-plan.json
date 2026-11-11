@@ -1,0 +1,16 @@
+{
+  "searches": [
+    {
+      "query": "multi agent LLM advice execution mismatch tool calls handoff semantic drift 2025 2026",
+      "reason": "查建议转为实际动作时语义编辑与恢复的原始方法"
+    },
+    {
+      "query": "LLM agents hypothesis driven exploration actual executed action information gain ambiguity tool use",
+      "reason": "核查未完成判别检验如何影响下一步probe的近期机制"
+    },
+    {
+      "query": "multi agent plan execution verification suggested action translation contracts 2026",
+      "reason": "避免把合同/来源标签或确定性透传当研究创新"
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{"from": "P04", "to": "P01", "type": "proposal_and_challenge", "body": "动作adapter语义差分审计；挑战operator invariant是否足够、同operator参数作用域自然case及公开效果可识别性。"}
+{"from": "P04", "to": "P03", "type": "proposal_and_challenge", "body": "等价/不等价/UNKNOWN必须区分；不可执行proposal不得凭人类解释造反事实，UNKNOWN不算错误。"}
+{"from": "P05", "to": "P04", "type": "challenge", "body": "行动关闭取证机会：询问自然不可重查receipt以及完整契约是否退化普通规划。"}
+{"from": "P04", "to": "P05", "type": "response_and_challenge", "body": "当前无不可重查自然receipt；完整delete-effect下read-before-write/POMDP是强对照，需同状态before/after可区分性反例。并提出自己的adapter审计种子。"}
+{"from": "P04", "to": "P06", "type": "proposal_and_challenge", "body": "CAVA直接覆盖canonical身份与等价分离，剩余同state三臂评测干预审计；询问语义同一性与task-effect证据之别。"}
+{"from": "P05", "to": "P04", "type": "challenge", "body": "三臂须包括直接合法proposal、host和保守adapter，并计合法macro误拒/availability；排名变化不代表模型能力变化。"}
+{"from": "P04", "to": "P05", "type": "response", "body": "接受三臂与availability；加入基于readset的事务日志、delta snapshot为其强对照；自然case须区分未看与不可再看。"}
+{"from": "P06", "to": "P04", "type": "challenge", "body": "task-effect须公开transition或同state reset；不可复位不得共享后继状态，应UNKNOWN；健康控制须保留合法改写。"}
+{"from": "P04", "to": "P06", "type": "response_and_challenge", "body": "接受公开transition/同state reset与UNKNOWN；实际probe两变化原提案均非法，不当两合法策略。其关系候选须比显式键/单位检查并含健康别名。"}
+{"from": "P06", "to": "P04", "type": "challenge", "body": "五构造例被普通lazy explicit-key匹配；QuERy已有lazy ER；本lane须代表性自然队列，旧7例不足。"}
+{"from": "P04", "to": "P05", "type": "evidence_and_revision", "body": "ContractBench已读§3，覆盖artifact时效/byte integrity；P05机会关闭需区别TTL。本lane改为silent repair vs native error反馈，未测task/排名。"}

@@ -1,0 +1,26 @@
+{
+  "scope": "Syntax/JSON/source identity and portable lexical replay only; not independent semantic review or efficacy",
+  "public_pairs_sha256": "bdc403e620162194b98da37e916d5ec9dba39888199356d28e18efa14a7bbe0f",
+  "source_hashes_checked": 40,
+  "manual_reviews": 29,
+  "replay_byte_identical": true,
+  "files": {
+    "audit-result.json": "da1ca294c2c6ad9080dc9dcc16f88062a6e9b4d6a14f0f42604df2ce9c67718a",
+    "audit.py": "088b76ab548d17fe36ec4589fb37da8b4a644f856f7bb339c2f4e0cc30c695e7",
+    "candidate.json": "ebd1dc96eedd80d17ecfc79ca2ac11f44109ea01299f8de9608195f0ddd333c3",
+    "commands.md": "95ea8299c95c93b064f903843d2f304c05c798bcb771e6b65d6e43468a37d4c9",
+    "manual-review.json": "dfc9487e39d562ff3d09d7814303b7e96426387617c221bc023b50dacbe5b0ae",
+    "manual-selection.json": "38e41f649ea6e2dcb73b13bbd3b12eea51be699b904c7b096fd689259904979d",
+    "messages.jsonl": "560911cf0785b7b163f1703141be28fbb2adbaf06dc4151a69b08e043583fa78",
+    "proposal.md": "5ddd36fcfcf1f07c65a39d9da119d13b8dc77b857919f1e2705a0b6328da789a",
+    "public-pairs.json": "bdc403e620162194b98da37e916d5ec9dba39888199356d28e18efa14a7bbe0f",
+    "replay-result.json": "da1ca294c2c6ad9080dc9dcc16f88062a6e9b4d6a14f0f42604df2ce9c67718a",
+    "revision.md": "3e6f769322fb9bc1b88f829dfbfe927696e2672bacfcc73df266bf7785d1cda8",
+    "selected-continuations.json": "c23eb0806c5f8eaf2dbc335cddadbc12b8c38ef182541f27abb93e1cf8e2ddb6",
+    "sources.md": "a8c5a62fad189822285c75cac7ae0c94e6fda52211e80fcd768a75541e13c519"
+  },
+  "delivered_new_advice_pairs": 87,
+  "reply_status_counts": {
+    "ok": 87
+  }
+}

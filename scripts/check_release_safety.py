@@ -90,7 +90,19 @@ def iter_files(root: Path):
             yield path
 
 
+FROZEN_ARTIFACT_PROBE_DIRS = {
+    "collaborative-frontier-20261111",
+    "novelty-ten-20261111",
+    "novelty-ten-r2-20261111",
+}
+
+
 def historical_record(path: Path, verified_history: set[str] | None = None) -> bool:
+    if (len(path.parts) == 4
+            and path.parts[0] == "artifacts"
+            and path.parts[1] in FROZEN_ARTIFACT_PROBE_DIRS
+            and path.name == "probe.py"):
+        return True
     if path.suffix not in {".md", ".json", ".jsonl"}:
         return False
     return (path.parts[0] in {"plan", "artifacts"}

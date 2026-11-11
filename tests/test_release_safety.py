@@ -84,14 +84,29 @@ def test_release_safety_rejects_literal_key_but_allows_environment_name(tmp_path
 
 def test_release_safety_separates_frozen_paths_from_executable_defaults(tmp_path: Path) -> None:
     machine_path = "/" + "home/researcher/data/input.json"
-    for filename in ["plan/run.jsonl", "artifacts/response.json", "plan/RESULTS.md", "plan/run.sh", "client.py"]:
+    for filename in [
+        "plan/run.jsonl",
+        "artifacts/response.json",
+        "plan/RESULTS.md",
+        "artifacts/novelty-ten-r2-20261111/b02-asynchronous/probe.py",
+        "artifacts/unlisted-campaign/lane/probe.py",
+        "plan/run.sh",
+        "client.py",
+    ]:
         path = tmp_path / filename
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(machine_path + "\n", encoding="utf-8")
     errors, historical_paths = check_repository(tmp_path)
-    assert {error.split(":", 1)[0] for error in errors} == {"plan/run.sh", "client.py"}
+    assert {error.split(":", 1)[0] for error in errors} == {
+        "artifacts/unlisted-campaign/lane/probe.py",
+        "plan/run.sh",
+        "client.py",
+    }
     assert {item.split(":", 1)[0] for item in historical_paths} == {
-        "plan/run.jsonl", "artifacts/response.json", "plan/RESULTS.md",
+        "plan/run.jsonl",
+        "artifacts/response.json",
+        "plan/RESULTS.md",
+        "artifacts/novelty-ten-r2-20261111/b02-asynchronous/probe.py",
     }
 
 

@@ -10,6 +10,13 @@ records the later 13-target ScienceWorld batch and ALFWorld/database development
 campaigns. Those later systems and datasets are separate from the compact
 experience arm in this manuscript; their scores are not pooled.
 
+The [second ten-agent screen](novelty-discovery-ten-r2-20261111.md) identifies
+data for testing memory-update interference and a narrower SQL measurement
+failure question. Neither establishes a new method or task gain. It also
+corrects attribution in three cooling cases where placement proposals were
+executed as heating. [Reports and portable CPU replays](../artifacts/novelty-ten-r2-20261111/README.md)
+preserve the evidence and the limits of these observations.
+
 The [ten-agent discovery screen](novelty-discovery-ten-20261111.md) retains two
 conditional mechanism candidates: counterexample-driven scope refinement and
 joint question/source selection. An online evidence-dependency study remains a

@@ -1,0 +1,16 @@
+[
+  {
+    "ref": "REF-B6E35C2DECE7D5C8",
+    "body_path": "/home/lzh/workspace/outputs/research/egab-discovery-ten-r2-20261111/b06-weak-verifiers/.deep-research/sources/REF-B6E35C2DECE7D5C8/a22483c1ed0a6802e9709d5337e72cd92f8006804ce3807f588d8ea56167446f.txt",
+    "body_sha256": "a22483c1ed0a6802e9709d5337e72cd92f8006804ce3807f588d8ea56167446f",
+    "metadata_path": "/home/lzh/workspace/outputs/research/egab-discovery-ten-r2-20261111/b06-weak-verifiers/.deep-research/sources/REF-B6E35C2DECE7D5C8/a22483c1ed0a6802e9709d5337e72cd92f8006804ce3807f588d8ea56167446f.json",
+    "access": "Existing public-paper cache; direct online fetch in B10 timed out; actual body sections independently read in B10."
+  },
+  {
+    "ref": "REF-EAB3BE3AADB12980",
+    "body_path": "/home/lzh/workspace/outputs/research/egab-discovery-ten-r2-20261111/b06-weak-verifiers/.deep-research/sources/REF-EAB3BE3AADB12980/a5ce1352d8078d6c7b4af456336ec782a3d6327ca4e123060d9ff6cc75241715.txt",
+    "body_sha256": "a5ce1352d8078d6c7b4af456336ec782a3d6327ca4e123060d9ff6cc75241715",
+    "metadata_path": "/home/lzh/workspace/outputs/research/egab-discovery-ten-r2-20261111/b06-weak-verifiers/.deep-research/sources/REF-EAB3BE3AADB12980/a5ce1352d8078d6c7b4af456336ec782a3d6327ca4e123060d9ff6cc75241715.json",
+    "access": "Existing public-paper cache; direct online fetch in B10 timed out; actual body sections independently read in B10."
+  }
+]

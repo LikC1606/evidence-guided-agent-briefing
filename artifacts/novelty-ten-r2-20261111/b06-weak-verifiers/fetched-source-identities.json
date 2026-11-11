@@ -1,0 +1,110 @@
+[
+  {
+    "url": "https://research.google/blog/reasoningbank-enabling-agents-to-learn-from-experience/",
+    "title": "ReasoningBank: Enabling agents to learn from experience",
+    "fetched_at": "2026-11-11T04:06:29.124660+00:00",
+    "content_hash": "e734b00563403663826dce20f2d3d53216064f797a7ea43f6ef158ac8aeafa8e",
+    "snapshot_id": "67bbc0af45eaf8df6ae9228a6790952d1e73050d8b9190409f434d1f10b2bd97",
+    "content_scope": "full_text",
+    "truncated": false,
+    "content_type": "html",
+    "reference_id": "REF-15E0D38D97945D4E",
+    "scope_note": "Fetched identity only; actual reading scope and evidence are in sources.md. Challenges and metadata-only pages do not prove paper-body reading."
+  },
+  {
+    "url": "https://github.com/MRSQLGen/MRSQLGen/tree/main/app/MR_checker",
+    "title": "MRSQLGen/app/MR_checker at main · MRSQLGen/MRSQLGen · GitHub",
+    "fetched_at": "2026-11-11T04:14:57.808385+00:00",
+    "content_hash": "7a86b8165a69db200ee4fdbc2a5f53fc0e9dab47038d6e9175d85179be302899",
+    "snapshot_id": "55d5409264100d8220555294320378f095c9427715006b4900fd23ac23c2e8db",
+    "content_scope": "full_text",
+    "truncated": false,
+    "content_type": "html",
+    "reference_id": "REF-42C635C308FBEE45",
+    "scope_note": "Fetched identity only; actual reading scope and evidence are in sources.md. Challenges and metadata-only pages do not prove paper-body reading."
+  },
+  {
+    "url": "https://arxiv.org/html/2509.25140v2",
+    "title": "ReasoningBank: Scaling Agent Self-Evolving with Reasoning Memory",
+    "fetched_at": "2026-11-11T04:06:48.967701+00:00",
+    "content_hash": "41abbbdb564d3dec3fd21fd1fdf4c80efa94069a8e180eac9e0a9bfbaff070a3",
+    "snapshot_id": "fc1674a974d00fe2dc6927afee5666ecf8863bbaabf3f977b836e7d921f89535",
+    "content_scope": "full_text",
+    "truncated": false,
+    "content_type": "pdf",
+    "reference_id": "REF-4FFFD36EE72C61E8",
+    "scope_note": "Fetched identity only; actual reading scope and evidence are in sources.md. Challenges and metadata-only pages do not prove paper-body reading."
+  },
+  {
+    "url": "https://github.com/MRSQLGen/MRSQLGen/tree/main/app/MR_checker/implements",
+    "title": "MRSQLGen/app/MR_checker/implements at main · MRSQLGen/MRSQLGen · GitHub",
+    "fetched_at": "2026-11-11T04:15:31.342722+00:00",
+    "content_hash": "f70b47d219f2e62036be4a96a77ef7ddb71b2022d21a3bf2726a80fa03173d6f",
+    "snapshot_id": "57114606b3225526adf36ac0917a24aa9652e0bed01cc3b591a3a8bf3919a5fc",
+    "content_scope": "full_text",
+    "truncated": false,
+    "content_type": "html",
+    "reference_id": "REF-7727C5C6660DA58E",
+    "scope_note": "Fetched identity only; actual reading scope and evidence are in sources.md. Challenges and metadata-only pages do not prove paper-body reading."
+  },
+  {
+    "url": "https://github.com/MRSQLGen/MRSQLGen/blob/main/Workflow%20of%20MRSQLGen.md",
+    "title": "",
+    "fetched_at": "2026-11-11T04:13:52.099973+00:00",
+    "content_hash": "2c2a39eaad5e0933485979dc0f34bf9bea1aff0f583bb663b89ecd145ee00c58",
+    "snapshot_id": "db21a577371ea78a8c1e0ad62ef593df9e9c0f0150fa93f2e5c6b501f070c560",
+    "content_scope": "full_text",
+    "truncated": false,
+    "content_type": "text",
+    "reference_id": "REF-86F4855E450B45B4",
+    "scope_note": "Fetched identity only; actual reading scope and evidence are in sources.md. Challenges and metadata-only pages do not prove paper-body reading."
+  },
+  {
+    "url": "https://www.alphaxiv.org/abs/2506.04494",
+    "title": "SQLens: An End-to-End Framework for Error Detection and Correction in Text-to-SQL | alphaXiv",
+    "fetched_at": "2026-11-11T04:13:53.565317+00:00",
+    "content_hash": "6a8bb88f2ccec1b78187375bc4a31a8e99b24ea3e8169932591bb90913013f80",
+    "snapshot_id": "c0441bd3ddc2e131c5272f5a0ce7ef292b102094912597613aaa00a52a267b2b",
+    "content_scope": "full_text",
+    "truncated": false,
+    "content_type": "html",
+    "reference_id": "REF-926DBB78C4702996",
+    "scope_note": "Fetched identity only; actual reading scope and evidence are in sources.md. Challenges and metadata-only pages do not prove paper-body reading."
+  },
+  {
+    "url": "https://arxiv.org/pdf/2506.04494",
+    "title": "SQLens: An End-to-End Framework for Error Detection and Correction in Text-to-SQL",
+    "fetched_at": "2026-11-11T04:14:33.024807+00:00",
+    "content_hash": "a22483c1ed0a6802e9709d5337e72cd92f8006804ce3807f588d8ea56167446f",
+    "snapshot_id": "89fd919e32a4f6e29f62a42f067c328a775b6d3277dcc93225a41988e0be4d24",
+    "content_scope": "full_text",
+    "truncated": false,
+    "content_type": "pdf",
+    "reference_id": "REF-B6E35C2DECE7D5C8",
+    "scope_note": "Fetched identity only; actual reading scope and evidence are in sources.md. Challenges and metadata-only pages do not prove paper-body reading."
+  },
+  {
+    "url": "https://dl.acm.org/doi/pdf/10.1145/3797146",
+    "title": "Validating LLM-Generated SQL Queries through Metamorphic Prompting",
+    "fetched_at": "2026-11-11T04:06:29.046417+00:00",
+    "content_hash": "1bb2dbe82bccd1c27d1b54a5a769fb30d4882c00fed4ab80ca149af3f16f9a34",
+    "snapshot_id": "2ca713f5ea342697746624cc6ece9a96cab1d9eb84c57cd03e13e7fc97975f17",
+    "content_scope": "abstract",
+    "truncated": false,
+    "content_type": "openalex_abstract",
+    "reference_id": "REF-DF90CC29E8ADC91E",
+    "scope_note": "Fetched identity only; actual reading scope and evidence are in sources.md. Challenges and metadata-only pages do not prove paper-body reading."
+  },
+  {
+    "url": "https://matafeiyanll.github.io/paper/FSE26-MRSQLGen.pdf",
+    "title": "Validating LLM-Generated SQL Queries through Metamorphic Prompting",
+    "fetched_at": "2026-11-11T04:13:53.678381+00:00",
+    "content_hash": "a5ce1352d8078d6c7b4af456336ec782a3d6327ca4e123060d9ff6cc75241715",
+    "snapshot_id": "bf8ec7c3bb9f9b9dd2bee8f25f5ca37a7eef763f434e73788b7a9788f7308dc7",
+    "content_scope": "full_text",
+    "truncated": false,
+    "content_type": "pdf",
+    "reference_id": "REF-EAB3BE3AADB12980",
+    "scope_note": "Fetched identity only; actual reading scope and evidence are in sources.md. Challenges and metadata-only pages do not prove paper-body reading."
+  }
+]

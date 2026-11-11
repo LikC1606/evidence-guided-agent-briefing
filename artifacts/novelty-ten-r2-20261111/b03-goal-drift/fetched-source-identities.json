@@ -1,0 +1,62 @@
+[
+  {
+    "url": "https://arxiv.org/pdf/2505.02709",
+    "title": "Technical Report: Evaluating Goal Drift in Language Model Agents",
+    "fetched_at": "2026-11-11T03:49:30.175226+00:00",
+    "content_hash": "b8d402b621377046d78d0d35acf634121512ce045e6520a05f45e8ac630e7dbd",
+    "snapshot_id": "dfe2e238e0bfef4d68715bf5cd479b6964b7a00fdcfe8c28b1aa96429cc5cc81",
+    "content_scope": "full_text",
+    "truncated": false,
+    "content_type": "pdf",
+    "reference_id": "REF-00D628D158F86931",
+    "scope_note": "Fetched identity only; actual reading scope and evidence are in sources.md. Challenges and metadata-only pages do not prove paper-body reading."
+  },
+  {
+    "url": "https://arxiv.org/pdf/2503.09572",
+    "title": "Plan-and-Act: Improving Planning of Agents for Long-Horizon Tasks",
+    "fetched_at": "2026-11-11T03:49:26.439088+00:00",
+    "content_hash": "1ca2bef48e427b6c11d373aaf0663b819f08c8b55ae9ffc882bcf64c82d42d33",
+    "snapshot_id": "605d50420080d0f2decc75d7cb0c1a9a70e39e99b12dfc84a8622003cc22a902",
+    "content_scope": "full_text",
+    "truncated": false,
+    "content_type": "pdf",
+    "reference_id": "REF-42F83F4C788B5BEA",
+    "scope_note": "Fetched identity only; actual reading scope and evidence are in sources.md. Challenges and metadata-only pages do not prove paper-body reading."
+  },
+  {
+    "url": "https://arxiv.org/html/2603.19685v1",
+    "title": "A Subgoal-driven Framework for Improving Long-Horizon LLM Agents",
+    "fetched_at": "2026-11-11T03:49:30.672236+00:00",
+    "content_hash": "1b5fdb6fefcc2f4d450fc01bd03e3adb3617d88fc4508bb16ebee4415f335cdf",
+    "snapshot_id": "ff749bd5ebb749877f3de2e0c90c9cd5c55f955aeaa765148364b42d8960acf7",
+    "content_scope": "full_text",
+    "truncated": false,
+    "content_type": "pdf",
+    "reference_id": "REF-6FBC89103ACFCB96",
+    "scope_note": "Fetched identity only; actual reading scope and evidence are in sources.md. Challenges and metadata-only pages do not prove paper-body reading."
+  },
+  {
+    "url": "https://arxiv.org/abs/2509.13313",
+    "title": "ReSum: Unlocking Long-Horizon Search Intelligence via Context Summarization",
+    "fetched_at": "2026-11-11T03:52:19.531684+00:00",
+    "content_hash": "5f942746a28dbeadc3fd30d81fab1da6af18e8ebe9fd97614e34cfcf6b021f58",
+    "snapshot_id": "d4540c2af14ee7b8e8ac063bbcc96682e81afecc312284bf333bc4e67f953d1c",
+    "content_scope": "full_text",
+    "truncated": false,
+    "content_type": "pdf",
+    "reference_id": "REF-87A36FFE782B2DB8",
+    "scope_note": "Fetched identity only; actual reading scope and evidence are in sources.md. Challenges and metadata-only pages do not prove paper-body reading."
+  },
+  {
+    "url": "https://ar5iv.labs.arxiv.org/html/2504.16563",
+    "title": "[2504.16563] Enhancing LLM-Based Agents via Global Planning and Hierarchical Execution",
+    "fetched_at": "2026-11-11T03:49:24.888820+00:00",
+    "content_hash": "f4ff5acdbb0eeb2462cab7f648bb6efbc5b2e83e5b23f42e9171cefa1406a83a",
+    "snapshot_id": "8b927be60da09455fd864def5f42f80efdba282986d66106a3e82e4c05ab4f45",
+    "content_scope": "full_text",
+    "truncated": false,
+    "content_type": "html",
+    "reference_id": "REF-F87F32EAE7B924BB",
+    "scope_note": "Fetched identity only; actual reading scope and evidence are in sources.md. Challenges and metadata-only pages do not prove paper-body reading."
+  }
+]

@@ -1,0 +1,112 @@
+{
+  "id": "B05-selection-bias",
+  "area": "Experience-induced selection and self-confirmation bias",
+  "candidate": "Conditional empirical question: can memory improve immediate success while suppressing collection of useful alternative action paths and harming later memory transfer?",
+  "decision": "reject_current_algorithm; conditional_empirical_question_only; no_new_model_budget_requested",
+  "natural_failure_evidence": [
+    {
+      "status": "E",
+      "claim": "EGAB build_bank does not filter by success, and source_trace retains all executed events including errors. The original success-only premise is false for the generic component.",
+      "locator": "scripts/operation_memory.py:70,130,591"
+    },
+    {
+      "status": "E",
+      "claim": "Memp Validation is success-only; ReasoningBank already uses successes and failures and reports a corresponding ablation. These establish mechanisms, not memory-induced action suppression.",
+      "locator": "Memp §4.3; ReasoningBank §3.2 and §5 Fig.7"
+    },
+    {
+      "status": "?",
+      "claim": "No natural task instance of a memory-caused self-confirmation loop or effective-action coverage loss was established in this lane."
+    }
+  ],
+  "mechanism": {
+    "status": "I",
+    "description": "M_t affects A_t, only executed A_t yields O_t for M_(t+1); retaining failures cannot recover outcomes of unexecuted branches. Candidate-memory exploration and action-path exploration are distinct. A fixed fraction of memory-blind acquisition is a simple baseline, not a claimed new algorithm."
+  },
+  "nearest_work": [
+    {
+      "title": "Memp: Exploring Agent Procedural Memory",
+      "url": "https://arxiv.org/abs/2508.06433v4",
+      "locator": "v4 2026-04-15, §4.3 pp.6–7, cached lines755–805",
+      "overlap": "Success-only consolidation plus failure-triggered in-place revision.",
+      "difference_status": "Read method; adding failed experience is already covered; no direct evidence here of untried-action suppression."
+    },
+    {
+      "title": "Skill-Pro: Learning Reusable Skills from Experience via Non-Parametric PPO for LLM Agents",
+      "url": "https://arxiv.org/pdf/2602.01869",
+      "locator": "PDF v3 2026-05-28, §4.2 p.5 Eq.6, lines510–595",
+      "overlap": "New/old skill historical-action likelihood ratios and clipped PPO surrogate gate.",
+      "difference_status": "Read method; generic importance-ratio memory correction overlaps; historical surrogate does not supply unobserved branch rewards."
+    },
+    {
+      "title": "ReasoningBank: Scaling Agent Self-Evolving with Reasoning Memory",
+      "url": "https://arxiv.org/abs/2509.25140",
+      "locator": "PDF v2 2026-03-16, §3.2–3.3 pp.4–6, §5 Fig.7, Appendix E",
+      "overlap": "Successful and failed strategy memories; MaTTS parallel/sequential experience scaling and self-contrast.",
+      "difference_status": "Read methods and relevant analysis; parallel trajectories use retrieved memories, but no claim that other sections cannot address coverage."
+    },
+    {
+      "title": "Causal Intervention-Based Memory Selection for Long-Horizon LLM Agents",
+      "url": "https://arxiv.org/abs/2605.17641v1",
+      "locator": "v1 2026-05-17, §3.1–3.4 pp.4–5, §8 p.10",
+      "overlap": "No/with/perturbed memory task-score interventions.",
+      "difference_status": "Read method; immediate memory utility differs from acquisition effects on future memory; implemented role labels limit label-free claims."
+    },
+    {
+      "title": "Memory as Belief: Bayesian Evolution of Memory for Self-Evolving LLM Agents",
+      "url": "https://arxiv.org/html/2610.25119v1",
+      "locator": "v1 2026-10-18, method pp.3–5 Eq.6–8; Continual Self-Evolution lines925–953",
+      "overlap": "Context-conditioned Beta belief, Thompson sampling of candidate memories, leave-one-out credit assignment.",
+      "difference_status": "Read method; generic exploration/uncertainty/credit covered; exploring candidate memories does not by itself establish coverage of actions absent from the bank."
+    }
+  ],
+  "novelty_delta": {
+    "status": "?",
+    "description": "At most a causal empirical finding about delayed acquisition harm after controlling current utility and compute. Generic failure retention, Thompson sampling, memory intervention, importance ratios, or memory dropout are not claimed innovations. Recent literature does not establish novelty of the empirical question."
+  },
+  "prediction": {
+    "status": "?",
+    "description": "At equal collection compute, all-memory acquisition may have higher immediate success but a mixed memory-blind acquisition bank may transfer better because it contains new verified effective action paths. No later harm or no new useful paths falsifies this mechanism."
+  },
+  "simplest_baseline": [
+    "Store both successful and failed experience using the same writer.",
+    "Fixed uniform memory-blind acquisition rollout at the same budget.",
+    "Uniform candidate-memory exploration / simple Thompson sampling, where feasible without training.",
+    "Matched higher-temperature exploration and all-memory parallel rollout scaling."
+  ],
+  "minimal_experiment": {
+    "status": "unexecuted",
+    "qualification": "First require at least four fresh naturally occurring repeatable tasks with effective alternative paths missed under randomized memory exposure; stop if absent. Never use historical confirmatory sets.",
+    "diagnostic": "8 acquisition development tasks x 2 schedules x 2 rollouts =32 episodes; identical writer, matched bank size/token budget; deploy each bank on 8 separately frozen development tasks =16 additional episodes. Total48 diagnostic episodes, insufficient alone for broad efficacy claim.",
+    "controls": "Resettable native state, identical public history/model/budget/writer; randomized collection exposure with known probabilities; native outcomes; deployment reader identical across banks.",
+    "stop_rule": "Stop if no verified coverage loss, no later transfer loss, or simple fixed memory-blind / higher-temperature collection removes the gap. No complex selector until these conditions hold."
+  },
+  "feasibility": {
+    "cpu_probe": "Completed read-only audit of108 already inspected development receipts:1060 executed steps,2828 existing model calls;0/108 receipts contain named numeric policy-probability fields. New model calls0, new environment actions0, CPU~0.17s. All source SHA256 values in raw-result.json.",
+    "interpretation": "Direct logged-propensity IPS is unavailable in this corpus. Missing propensities do not imply absent exploration, zero action probabilities, or absent support. Static notice/helper protocol does not inject the historical operating memory required for this candidate and cannot test a dynamic memory feedback loop.",
+    "cost": "No model/GPU/training/package installation initiated. Future48-episode diagnostic cost requires actual host measurement; not priced or launched."
+  },
+  "blockers": [
+    "No demonstrated natural memory-induced suppression case.",
+    "Current audited protocol has no online historical-memory learning loop.",
+    "No directly logged action propensities; rescoring would need additional model work and still would not create unseen action outcomes.",
+    "Need fresh resettable development tasks and randomized collection plus later-bank evaluation.",
+    "Targeted follow-up searches partly timed out or returned429; no claim of literature completeness."
+  ],
+  "evidence_status": {
+    "E": [
+      "Five primary-method windows read; two reused original full-text caches.",
+      "EGAB execution/export contract inspected read-only.",
+      "CPU schema/count audit with108 input hashes completed."
+    ],
+    "I": [
+      "Untried-action outcomes cannot be recovered by merely retaining all observed failures.",
+      "Acquisition/deployment effect separation is necessary for the conditional causal claim."
+    ],
+    "?": [
+      "Whether memory causally contracts useful action coverage on natural tasks.",
+      "Whether any resulting delayed harm survives strongest simple baselines.",
+      "Whether this empirical question itself remains novel."
+    ]
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "repository": "https://github.com/SummerAnn/interaction-tax",
+  "commit": "2d989fb83f02ccf272b9eab4fc90c3e1a57af6a2",
+  "pin_method": "git ls-remote HEAD",
+  "github_api_tree_error": "403 rate limit exceeded",
+  "missing_probe_url": "https://raw.githubusercontent.com/SummerAnn/interaction-tax/main/results/full-v2/bench-knapsack-50_debate_s1.json",
+  "missing_probe_status": 404
+}

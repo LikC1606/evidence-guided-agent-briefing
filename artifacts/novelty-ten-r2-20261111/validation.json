@@ -1,0 +1,14 @@
+{
+  "status": "passed",
+  "date": "2026-11-11",
+  "json_files_parsed": 52,
+  "python_files_parsed": 15,
+  "candidate_schema_validated": 10,
+  "packaged_cpu_replays": 3,
+  "replay_outputs_byte_identical": true,
+  "public_bank_projections_checked_against_originals": 40,
+  "sql_public_receipts_checked_against_originals": 12,
+  "local_navigation_links_checked": 70,
+  "new_benchmark_model_calls": 0,
+  "scope": "Research archive and introduced navigation; no runtime implementation change or full-system test claim."
+}

@@ -1,0 +1,40 @@
+{
+  "scope": "Source-derived schema, zero rows, compilation only; no task performance.",
+  "input_sha256": "1bdc3d78287033f11ce9fa9293e4fe0822f2fc679692c1cc424e5ce818112fd3",
+  "sqlite_version": "3.45.1",
+  "cases": [
+    {
+      "receipt_index_0based": 3,
+      "original_sql": "SELECT COUNT(*) FROM fdbk_g1 WHERE rtg >= 4.5 AND item_id IN (SELECT item_id FROM items_g1 WHERE prc > 0)",
+      "correlated_subquery": true,
+      "qualified_inner_error": "no such column: items_g1.item_id"
+    },
+    {
+      "receipt_index_0based": 4,
+      "original_sql": "SELECT COUNT(*) FROM fdbk_g1 WHERE rtg >= 4.5 AND item_id IN (SELECT item_id FROM items_g1 WHERE prc > 0 LIMIT 100)",
+      "correlated_subquery": true,
+      "qualified_inner_error": "no such column: items_g1.item_id"
+    },
+    {
+      "receipt_index_0based": 10,
+      "original_sql": "SELECT CAST(SUM(CASE WHEN rtg >= 4.5 THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(*) FROM fdbk_g1 WHERE rtg >= 0 AND item_id IN (SELECT item_id FROM items_g1 WHERE prc > 0)",
+      "correlated_subquery": true,
+      "qualified_inner_error": "no such column: items_g1.item_id"
+    },
+    {
+      "receipt_index_0based": 11,
+      "original_sql": "SELECT CAST(SUM(CASE WHEN rtg >= 4.5 THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(*) FROM fdbk_g1 WHERE rtg >= 4.5 AND item_id IN (SELECT item_id FROM items_g1 WHERE prc > 0 LIMIT 100)",
+      "correlated_subquery": true,
+      "qualified_inner_error": "no such column: items_g1.item_id"
+    }
+  ],
+  "correlated_cases": 4,
+  "qualified_missing_column_cases": 4,
+  "new_model_calls": 0,
+  "production_database_calls": 0,
+  "limits": [
+    "Implicit correlation already exists before the first timeout.",
+    "The original statement is not a correct-query reference.",
+    "Adding positive LIMIT inside this correlated constant projection is not shown to change its meaning."
+  ]
+}

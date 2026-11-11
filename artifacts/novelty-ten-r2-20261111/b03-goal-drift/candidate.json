@@ -1,0 +1,91 @@
+{
+  "id": "B03-goal-drift",
+  "area": "长程任务目标恢复与失败归因",
+  "candidate": "将模型原始提案与宿主实际执行分开，先复核目标漂移归因，再检验忠实执行和普通进度记录后的剩余恢复失败。",
+  "decision": "保留窄实证审计；拒绝当前“目标记录＋重规划”新方法主张。后续行为惯性仅为待测假说。",
+  "natural_failure_evidence": {
+    "status": "E",
+    "receipt_count": 36,
+    "actor_prompts_with_full_original_goal": "710/710",
+    "environment_steps": 541,
+    "text_changed_steps_not_semantic_error_count": 65,
+    "episodes_with_text_changes_not_drift_rate": "30/36",
+    "placement_proposal_executed_as_heat": 7,
+    "affected_cool_tasks": 3,
+    "upstream_complete_receipts": 18,
+    "reconstructed_receipts": 18,
+    "upstream_verified_events": 341,
+    "example": "control-00 upstream i9模型提案put tomato 1 in/on microwave 1，实际heat；i12模型仍明确要求冷却后放置。公开PDDL HeatObject删除isCool。",
+    "database_limit": "q07/q03仅public-review.md，原始JSON未随归档保留，本轮没有原始prompt/动作验证。"
+  },
+  "mechanism": {
+    "established": "冻结宿主允许fuzzy canonicalization/fallback把提案换成其它操作，并将执行act写入续写历史；最早冷却状态破坏来自宿主替换。",
+    "hypothesis": "错误执行历史是否使后续模型行为惯性加剧、以及显式提案/执行反馈能否改善恢复均未验证。",
+    "prior_internal_overlap": "revision6已针对旧轮次替换加动作一致性检查；本notice研究固定revision5，不把旧工程机制当新算法。"
+  },
+  "nearest_work": [
+    {
+      "title": "GoalAct: Enhancing LLM-Based Agents via Global Planning and Hierarchical Execution",
+      "url": "https://ar5iv.labs.arxiv.org/html/2504.16563",
+      "locator": "§3.1; body124–301",
+      "overlap": "原题/工具/历史持续更新全局计划",
+      "difference_status": "普通目标刷新已碰撞；本轮只新增特定执行归因数据"
+    },
+    {
+      "title": "Plan-and-Act: Improving Planning of Agents for Long-Horizon Tasks",
+      "url": "https://arxiv.org/pdf/2503.09572",
+      "locator": "§3.1–3.3; body285–362",
+      "overlap": "每步重规划并用更新计划保留发现",
+      "difference_status": "全局目标与进度记录不能独立主张新意"
+    },
+    {
+      "title": "A Subgoal-driven Framework for Improving Long-Horizon LLM Agents",
+      "url": "https://arxiv.org/html/2603.19685v1",
+      "locator": "§5.1–5.2; body490–620",
+      "overlap": "反看历史、动态子目标检查和推进",
+      "difference_status": "自动子目标本身已覆盖；生成子目标也不是原题等价硬门"
+    },
+    {
+      "title": "Technical Report: Evaluating Goal Drift in Language Model Agents",
+      "url": "https://arxiv.org/pdf/2505.02709",
+      "locator": "§4.2,§5.1–5.3; body660–1020",
+      "overlap": "强化目标提示下的切换漂移及历史模式假说",
+      "difference_status": "该假说已有且作者多项结果不显著；本轮不声称新认知机制"
+    },
+    {
+      "title": "ReSum: Unlocking Long-Horizon Search Intelligence via Context Summarization",
+      "url": "https://arxiv.org/abs/2509.13313",
+      "locator": "§3.1; body198–248",
+      "overlap": "保留原题与证据摘要、重置工作历史",
+      "difference_status": "摘要后恢复不能独立主张新意；本候选要求保留执行因果证据"
+    }
+  ],
+  "novelty_delta": "新增可复算事实是当前36份回执的提案→执行对齐，以及3个冷却案例不能直接作为模型目标遗忘证据。不是首次发现canonicalization，不是已验证新算法，论文价值需跨公开执行器扩展。",
+  "prediction": "排除静默跨操作替换后，冷却后加热不能再无条件计为模型遗忘；任务成功率与后续重复改善未知。更强的旧策略撤回优于普通重规划预测尚无支持。",
+  "simplest_baseline": "同模型native-chat给完整原题、完整公开历史、普通进度/子目标记录、合理动作说明。先跑此基线；另比较忠实执行/显式动作错误反馈，不弱化prompt。",
+  "minimal_experiment": {
+    "first_control": "已冻结3个首次替换前真实完整prompt于native-chat-cases.json；尚未运行。原日志输入合计6415token，预计3模型调用，各≤100输出。",
+    "then": "同模型同预算比较原解释器与忠实执行，再比较是否显式展示原提案+实际执行。",
+    "history_edit_constraint": "保留全部执行动作/反馈/因果顺序；仅干预已撤回且未执行的计划文字；长度匹配无关删除、普通重规划、等额调用作控制。",
+    "stop_rule": "普通完整原题+进度基线已解决，收益仅删真实证据或增计算，或只复现revision6已有工程行为，则停止新方法主张。"
+  },
+  "feasibility": {
+    "cpu_probe": "已完成，约0.03秒",
+    "new_model_calls": 0,
+    "gpu_calls": 0,
+    "simulator_runs": 0,
+    "main_repository": "只读",
+    "scope": "只写本lane，已有开发数据，不是确认集"
+  },
+  "blockers": [
+    "完整原题+普通进度native-chat对照未运行；因此无恢复增益",
+    "q07/q03原始轨迹归档缺失",
+    "仅单个执行器、相关任务、一次greedy运行，不能外推独立泛化",
+    "后来直接heat是否被错误历史诱发不可从当前日志识别"
+  ],
+  "evidence_status": {
+    "E": "原始提案/执行/观察、完整原题存在、冻结代码、公开PDDL语义、5篇论文指定正文窗口",
+    "I": "最早目标条件破坏由执行替换引起，执行trace不能直接推出模型遗忘",
+    "?": "策略历史惯性因果、自动恢复净收益、跨执行器/任务泛化"
+  }
+}

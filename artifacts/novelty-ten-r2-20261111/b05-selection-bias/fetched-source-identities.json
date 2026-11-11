@@ -1,0 +1,50 @@
+[
+  {
+    "url": "https://arxiv.org/abs/2509.25140",
+    "title": "ReasoningBank: Scaling Agent Self-Evolving with Reasoning Memory",
+    "fetched_at": "2026-11-11T04:00:40.909820+00:00",
+    "content_hash": "41abbbdb564d3dec3fd21fd1fdf4c80efa94069a8e180eac9e0a9bfbaff070a3",
+    "snapshot_id": "7115813e160c7e7a26eb4eb20fe47d1dc4e0ff46bc8ce710ce99aabcd9c00164",
+    "content_scope": "full_text",
+    "truncated": false,
+    "content_type": "pdf",
+    "reference_id": "REF-24293FD5820F4591",
+    "scope_note": "Fetched identity only; actual reading scope and evidence are in sources.md. Challenges and metadata-only pages do not prove paper-body reading."
+  },
+  {
+    "url": "https://openreview.net/forum?id=jL7fwchScm",
+    "title": "Verifying your browser | OpenReview",
+    "fetched_at": "2026-11-11T03:59:44.618090+00:00",
+    "content_hash": "60e52907ffcdf1bf0bde6b6f01247ef399947a8b6f085c3bf6a4e1b787cc19ab",
+    "snapshot_id": "36ca7e3ce95bd85cfa2a41d4db682b910a7e6357acb0cd24101da967d5f2e5c5",
+    "content_scope": "full_text",
+    "truncated": false,
+    "content_type": "html",
+    "reference_id": "REF-52ACC975A657CF6C",
+    "scope_note": "Fetched identity only; actual reading scope and evidence are in sources.md. Challenges and metadata-only pages do not prove paper-body reading."
+  },
+  {
+    "url": "https://arxiv.org/html/2610.25119v1",
+    "title": "Memory as Belief: Bayesian Evolution of Memory for Self-Evolving LLM Agents",
+    "fetched_at": "2026-11-11T03:59:44.380102+00:00",
+    "content_hash": "b9d7f17a4714f0245604a5cc6162d277263ea151d6845d62a0cdd2c9738c8dde",
+    "snapshot_id": "62dd7a3ba8c7b85d69d211e1266e0fd0cbe62ae42a997a15cb3883a75907dbfa",
+    "content_scope": "full_text",
+    "truncated": false,
+    "content_type": "pdf",
+    "reference_id": "REF-6983EB97A4E6B2C7",
+    "scope_note": "Fetched identity only; actual reading scope and evidence are in sources.md. Challenges and metadata-only pages do not prove paper-body reading."
+  },
+  {
+    "url": "https://arxiv.org/abs/2605.17641v1",
+    "title": "Causal Intervention-Based Memory Selection for Long-Horizon LLM Agents",
+    "fetched_at": "2026-11-11T03:59:44.428783+00:00",
+    "content_hash": "ff0115b43d0e49c4f7fe1d79049dadfe02167b7dff8bd077c4d4f1a5cdb8319c",
+    "snapshot_id": "1538e47821b1f5b0659f1139079967c9c32e9b7d4680cb54952fef245584e657",
+    "content_scope": "full_text",
+    "truncated": false,
+    "content_type": "pdf",
+    "reference_id": "REF-C72DFD6BDFAB1FC7",
+    "scope_note": "Fetched identity only; actual reading scope and evidence are in sources.md. Challenges and metadata-only pages do not prove paper-body reading."
+  }
+]

@@ -1,0 +1,108 @@
+{
+  "id": "B01",
+  "area": "negative evidence / search completion",
+  "candidate": "从跨任务经验区分可恢复的搜索漏检和指定范围内的真实否定；仅保留为实证审计问题",
+  "decision": "reject_standalone_algorithm_keep_low_priority_empirical_question",
+  "natural_failure_evidence": [
+    {
+      "status": "E",
+      "source": "https://arxiv.org/html/2601.05503v1",
+      "locator": "§5.2–5.4, limitations",
+      "finding": "搜索损害部分不可回答查询的拒答，明确负面文档有帮助；数据来自基准筛选，不是部署日志"
+    },
+    {
+      "status": "E",
+      "source": "/home/lzh/workspace/projects/agents/research/egab/artifacts/notice-position-control-20261110/alfworld-notice-control-20261110-v3/run/pick_and_place-control-04--notice_absent.json",
+      "sha256": "48038af9be42eb1cc1420012a401cf66fb0392c5c34b105f8050933c67cefecb",
+      "locator": "initial_observation; trace actions 1–27",
+      "finding": "27次动作检查drawer1–14未见pencil，重访drawer3；未覆盖drawer15/16等，且没有声明pencil不存在"
+    },
+    {
+      "status": "E-report",
+      "source": "/home/lzh/workspace/projects/agents/research/egab/docs/database-experience-benchmark.md",
+      "locator": "q27完整v11及v6c q36段落",
+      "finding": "文档报告猜测过滤/Join下NULL/0被用于错误答案；本轮未读对应原始JSON"
+    }
+  ],
+  "mechanism": "未实现：保留目标谓词、实际查询范围和后来合法恢复结果，学习下一搜索恢复决策证据的价值。范围/去重已足够时直接停止研究主张。",
+  "nearest_work": [
+    {
+      "title": "CaRT: Teaching LLM Agents to Know When They Know Enough",
+      "url": "https://arxiv.org/html/2510.08517v1",
+      "locator": "§3–4.1",
+      "overlap": "反事实轨迹与理由学习信息获取终止，按下游成功/成本取舍",
+      "difference_status": "广义候选已覆盖；过程漏检迁移切片未证实新颖或有效"
+    },
+    {
+      "title": "RIVO: Lightweight Adaptive Rerouting for Deep Research Agents",
+      "url": "https://arxiv.org/abs/2610.15910v2",
+      "locator": "§3–4.3",
+      "overlap": "STOP/VERIFY/REROUTE/CONTINUE与训练后下游效用控制",
+      "difference_status": "不能重提一般搜索控制；负证据范围的具体比较未运行"
+    },
+    {
+      "title": "Over-Searching in Search-Augmented Large Language Models",
+      "url": "https://arxiv.org/html/2601.05503v1",
+      "locator": "§5.2–5.4; limitations",
+      "overlap": "负面文档、不可回答性、搜索和拒答权衡",
+      "difference_status": "其负面文档不同于空结果；这一区分本身不构成创新"
+    },
+    {
+      "title": "Sufficient Context: A New Lens on Retrieval Augmented Generation Systems",
+      "url": "https://arxiv.org/abs/2411.06037v3",
+      "locator": "§3.1–3.2; §5.1; limitations",
+      "overlap": "上下文充分性及与置信结合的拒答",
+      "difference_status": "与过程可靠性有概念差异；迭代检索是该文future work，整体增量未知"
+    },
+    {
+      "title": "Honest Lying: Understanding Memory Confabulation in Reflexive Agents",
+      "url": "https://arxiv.org/pdf/2605.29463v2",
+      "locator": "abstract; §4.2–4.4 beginning",
+      "overlap": "错误经验持续强化及位置混淆",
+      "difference_status": "间接动机，非负证据闭合的直接方法实验"
+    }
+  ],
+  "novelty_delta": "没有得到可成立的独立算法增量。最窄剩余对象是控制上下文充分性和未命中次数后，检索过程经验是否跨任务改善恢复/否定决策。经典闭世界与覆盖率不主张新。",
+  "prediction": {
+    "status": "?",
+    "claim": "相同未命中数和充分性下，经验学到的过程可恢复性改善错误否定、正确完成和总成本，且不靠过度拒答。"
+  },
+  "simplest_baseline": [
+    "原生chat+完整证据+空结果不等于反证+去重",
+    "已知有限空间穷举；SQL放宽猜测过滤并核对Join/粒度",
+    "固定预算或无新增证据阈值并允许未知",
+    "充分性+置信拒答"
+  ],
+  "minimal_experiment": {
+    "phase1": "先确认普通自然轨迹中明确错误否定及可合法恢复证据；q04不贴错误否定标签。",
+    "phase2": "有足够样本才冻结任务/过程分离的配对测试，先比较简单策略，真否定来自闭合范围或明确反证。",
+    "outcomes": [
+      "错误否定",
+      "正确完成",
+      "未决率",
+      "误继续",
+      "误拒答",
+      "总费用"
+    ],
+    "stop_rule": "简单放宽/去重/范围核验匹配，或自然错误否定不足，或收益仅来自人工删事实。"
+  },
+  "feasibility": {
+    "literature": "已读5篇相关原始正文，5条发现查询，一次实质pivot",
+    "new_model_calls": 0,
+    "gpu_calls": 0,
+    "environment_actions": 0,
+    "cpu_probe": "未做；构造反例不改变决策，现有单例仅作直接阅读。"
+  },
+  "blockers": [
+    "缺足够可验证自然错误否定与合法恢复反事实",
+    "SQL原始回执本轮不可得",
+    "尚未超过现有范围记录及简单查询恢复",
+    "没有检索过程迁移的新颖性与收益证据"
+  ],
+  "evidence_status": {
+    "direct": "论文相关章节；单个7B absent receipt",
+    "report_only": "本地q27/q36文档叙述",
+    "inference": "可能的过程可靠性实证切片",
+    "untested": "所有候选任务收益、跨任务迁移、创新增量"
+  }
+}

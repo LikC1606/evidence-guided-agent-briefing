@@ -1,0 +1,1053 @@
+{
+  "scope": "Second ten-agent discovery screen, completed 2026-11-11; no new task gain established.",
+  "starting_commit": "56a1520c7eda794183cff96802fb30a6f712adc0",
+  "scouts": 10,
+  "max_concurrent_children": 3,
+  "new_benchmark_model_calls": 0,
+  "training_runs": 0,
+  "root_priority": [
+    {
+      "lane": "b07",
+      "decision": "First causal feasibility screen; exposure competition measured, task harm untested."
+    },
+    {
+      "lane": "b10",
+      "decision": "Secondary empirical qualification; binding and measurement defects measured, timeout causality untested."
+    },
+    {
+      "lane": "b03",
+      "decision": "Attribution correction only; prior host-rewrite mechanism and fix already existed."
+    }
+  ],
+  "items": [
+    {
+      "lane": "b01",
+      "directory": "b01-negative-evidence",
+      "candidate": {
+        "id": "B01",
+        "area": "negative evidence / search completion",
+        "candidate": "从跨任务经验区分可恢复的搜索漏检和指定范围内的真实否定；仅保留为实证审计问题",
+        "decision": "reject_standalone_algorithm_keep_low_priority_empirical_question",
+        "natural_failure_evidence": [
+          {
+            "status": "E",
+            "source": "https://arxiv.org/html/2601.05503v1",
+            "locator": "§5.2–5.4, limitations",
+            "finding": "搜索损害部分不可回答查询的拒答，明确负面文档有帮助；数据来自基准筛选，不是部署日志"
+          },
+          {
+            "status": "E",
+            "source": "/home/lzh/workspace/projects/agents/research/egab/artifacts/notice-position-control-20261110/alfworld-notice-control-20261110-v3/run/pick_and_place-control-04--notice_absent.json",
+            "sha256": "48038af9be42eb1cc1420012a401cf66fb0392c5c34b105f8050933c67cefecb",
+            "locator": "initial_observation; trace actions 1–27",
+            "finding": "27次动作检查drawer1–14未见pencil，重访drawer3；未覆盖drawer15/16等，且没有声明pencil不存在"
+          },
+          {
+            "status": "E-report",
+            "source": "/home/lzh/workspace/projects/agents/research/egab/docs/database-experience-benchmark.md",
+            "locator": "q27完整v11及v6c q36段落",
+            "finding": "文档报告猜测过滤/Join下NULL/0被用于错误答案；本轮未读对应原始JSON"
+          }
+        ],
+        "mechanism": "未实现：保留目标谓词、实际查询范围和后来合法恢复结果，学习下一搜索恢复决策证据的价值。范围/去重已足够时直接停止研究主张。",
+        "nearest_work": [
+          {
+            "title": "CaRT: Teaching LLM Agents to Know When They Know Enough",
+            "url": "https://arxiv.org/html/2510.08517v1",
+            "locator": "§3–4.1",
+            "overlap": "反事实轨迹与理由学习信息获取终止，按下游成功/成本取舍",
+            "difference_status": "广义候选已覆盖；过程漏检迁移切片未证实新颖或有效"
+          },
+          {
+            "title": "RIVO: Lightweight Adaptive Rerouting for Deep Research Agents",
+            "url": "https://arxiv.org/abs/2610.15910v2",
+            "locator": "§3–4.3",
+            "overlap": "STOP/VERIFY/REROUTE/CONTINUE与训练后下游效用控制",
+            "difference_status": "不能重提一般搜索控制；负证据范围的具体比较未运行"
+          },
+          {
+            "title": "Over-Searching in Search-Augmented Large Language Models",
+            "url": "https://arxiv.org/html/2601.05503v1",
+            "locator": "§5.2–5.4; limitations",
+            "overlap": "负面文档、不可回答性、搜索和拒答权衡",
+            "difference_status": "其负面文档不同于空结果；这一区分本身不构成创新"
+          },
+          {
+            "title": "Sufficient Context: A New Lens on Retrieval Augmented Generation Systems",
+            "url": "https://arxiv.org/abs/2411.06037v3",
+            "locator": "§3.1–3.2; §5.1; limitations",
+            "overlap": "上下文充分性及与置信结合的拒答",
+            "difference_status": "与过程可靠性有概念差异；迭代检索是该文future work，整体增量未知"
+          },
+          {
+            "title": "Honest Lying: Understanding Memory Confabulation in Reflexive Agents",
+            "url": "https://arxiv.org/pdf/2605.29463v2",
+            "locator": "abstract; §4.2–4.4 beginning",
+            "overlap": "错误经验持续强化及位置混淆",
+            "difference_status": "间接动机，非负证据闭合的直接方法实验"
+          }
+        ],
+        "novelty_delta": "没有得到可成立的独立算法增量。最窄剩余对象是控制上下文充分性和未命中次数后，检索过程经验是否跨任务改善恢复/否定决策。经典闭世界与覆盖率不主张新。",
+        "prediction": {
+          "status": "?",
+          "claim": "相同未命中数和充分性下，经验学到的过程可恢复性改善错误否定、正确完成和总成本，且不靠过度拒答。"
+        },
+        "simplest_baseline": [
+          "原生chat+完整证据+空结果不等于反证+去重",
+          "已知有限空间穷举；SQL放宽猜测过滤并核对Join/粒度",
+          "固定预算或无新增证据阈值并允许未知",
+          "充分性+置信拒答"
+        ],
+        "minimal_experiment": {
+          "phase1": "先确认普通自然轨迹中明确错误否定及可合法恢复证据；q04不贴错误否定标签。",
+          "phase2": "有足够样本才冻结任务/过程分离的配对测试，先比较简单策略，真否定来自闭合范围或明确反证。",
+          "outcomes": [
+            "错误否定",
+            "正确完成",
+            "未决率",
+            "误继续",
+            "误拒答",
+            "总费用"
+          ],
+          "stop_rule": "简单放宽/去重/范围核验匹配，或自然错误否定不足，或收益仅来自人工删事实。"
+        },
+        "feasibility": {
+          "literature": "已读5篇相关原始正文，5条发现查询，一次实质pivot",
+          "new_model_calls": 0,
+          "gpu_calls": 0,
+          "environment_actions": 0,
+          "cpu_probe": "未做；构造反例不改变决策，现有单例仅作直接阅读。"
+        },
+        "blockers": [
+          "缺足够可验证自然错误否定与合法恢复反事实",
+          "SQL原始回执本轮不可得",
+          "尚未超过现有范围记录及简单查询恢复",
+          "没有检索过程迁移的新颖性与收益证据"
+        ],
+        "evidence_status": {
+          "direct": "论文相关章节；单个7B absent receipt",
+          "report_only": "本地q27/q36文档叙述",
+          "inference": "可能的过程可靠性实证切片",
+          "untested": "所有候选任务收益、跨任务迁移、创新增量"
+        }
+      }
+    },
+    {
+      "lane": "b02",
+      "directory": "b02-asynchronous",
+      "candidate": {
+        "id": "B02",
+        "area": "异步 helper 协作与晚到建议",
+        "candidate": "事实仍真但原决策已过去时，晚到建议中的反例/验证信息是否仍改善后续决策；先做条件性实证筛选",
+        "decision": "reject_broad_method__conditional_low_priority_empirical_pivot",
+        "natural_failure_evidence": {
+          "E": [
+            "HANDRAISER v2 §3.1: prompt-based early interruption can reduce current-turn cost but increase later rounds or lower task performance.",
+            "Speculative Interaction Agents v2 §3.2 explicitly handles tool plans invalidated by later user/environment input.",
+            "Existing EGAB logs: 216 receipts, 411 main_request events, 2042 actor observations, zero actor observations while a helper request was pending."
+          ],
+          "limits": "These establish adjacent protocol issues and absence of eligible local asynchronous traces; none establishes useful late helper residual information in natural tasks."
+        },
+        "mechanism": "First compare complete late result plus complete current history with ordinary state/condition reevaluation at the next action boundary. Only if natural cases survive this baseline, test extracting counterevidence or verification information relevant to still-open decisions. No selector or scheduler implemented.",
+        "nearest_work": [
+          {
+            "title": "The Era of Agentic Organization: Learning to Organize with Language Models",
+            "url": "https://arxiv.org/pdf/2510.26658",
+            "locator": "v1, §2.1–2.4; §4.1",
+            "overlap": "Organizer continues after Fork and obtains worker outputs through learned Join; fixed pool; critical-path latency.",
+            "difference_status": "External environment progress and still-valid late advice residual utility are untested differences, not established novelty."
+          },
+          {
+            "title": "Learning to Interrupt in Language-based Multi-agent Communication",
+            "url": "https://arxiv.org/pdf/2604.06452",
+            "locator": "v2, §2.1–3.3",
+            "overlap": "Learns listener interruption from expected downstream performance and full-conversation generated-token cost.",
+            "difference_status": "Concurrent actor progress differs from listening to message chunks; outcome-based cancellation itself is already covered."
+          },
+          {
+            "title": "Speculative Interaction Agents: Building Real-Time Agents with Asynchronous I/O and Speculative Tool Calling",
+            "url": "https://arxiv.org/abs/2605.13360v2",
+            "locator": "v2, §3.1–3.2; §5.2–5.4",
+            "overlap": "Interrupt to inject arriving information; edit/remove tool calls; discard invalid results; cascade cancellations; ongoing reasoning.",
+            "difference_status": "Reusing still-valid counterevidence after an original action decision has passed remains a hypothetical narrow empirical object."
+          },
+          {
+            "title": "Asynchronous LLM Function Calling",
+            "url": "https://arxiv.org/abs/2412.07017",
+            "locator": "v1, §3.1–3.2",
+            "overlap": "Nonblocking calls, interrupts, traps and queued result delivery outside critical syntax sections.",
+            "difference_status": "Semantic usefulness beyond runtime delivery is a possible question; queue and boundary mechanisms have no claimed novelty."
+          }
+        ],
+        "novelty_delta": "No demonstrated algorithmic novelty. Conditional causal study: distinguish stale premises from still-correct advice whose action opportunity passed, and test whether later counterevidence has value beyond ordinary history-aware reevaluation and critical-path explanations.",
+        "prediction": "In qualifying natural asynchronous tasks, a nontrivial subset of still-valid late advice retains counterevidence relevant to subsequent actions; its task benefit survives complete-history/current-state reevaluation and equal total cost. Currently unsupported.",
+        "simplest_baseline": "Complete late reply + full current public history + ordinary current-state/condition reevaluation, queued to next action boundary; synchronous wait, arrival-immediate delivery, discard and same-information single actor with equal extra thinking budget.",
+        "minimal_experiment": {
+          "eligibility": "Acquire replayable real asynchronous action/result traces from at least two public task families; freeze 24–40 fresh tasks for screening, separate task/seed/timepoint dependence.",
+          "comparison": "Freeze helper reply at request state; compare synchronous, 1/3-action delay, natural arrival and next-action-boundary schedules under same tools/evidence access and total budget. Compare discard vs full late reply and ordinary reevaluation before adding any extraction mechanism.",
+          "cost": "Count all actor/helper input/output tokens, work before cancellation, judge/rewrite calls, tool calls, prefill/restarts, measured wall clock and concurrency; critical path only explanatory.",
+          "stop_rule": "Stop without natural eligible traces, without still-valid-but-decision-passed cases, when ordinary reevaluation/boundary delivery eliminates loss, or when only latency improves without a full-cost/quality frontier gain.",
+          "pass_rule": "Paired benefit beyond simple equal-information/equal-budget baselines with same direction on held-out task family; then predefine a powered confirmatory study."
+        },
+        "feasibility": {
+          "implemented": "Read-only stdlib event eligibility audit only; no scheduler, extraction model or task rollout.",
+          "local_probe": "probe.py and raw-result.json: 216 inputs with SHA256, 411 requests, 0 actor observations in flight, 82 request_limit replies without new requests; ~0.19 s CPU.",
+          "new_model_calls": 0,
+          "new_gpu_calls": 0,
+          "historical_helper_model_calls_audited": 599
+        },
+        "blockers": [
+          "Current EGAB consultation path is synchronous; no natural delayed-result actor continuation is recorded.",
+          "No validated natural case of reusable residual counterevidence after a decision passed.",
+          "The strongest full-history/current-state/boundary baseline may remove the entire proposed need.",
+          "Simulated timestamp shifts on existing logs cannot identify counterfactual task success."
+        ],
+        "evidence_status": {
+          "E": "Four original methods read at reported sections; local sync path and event non-overlap directly checked.",
+          "I": "Broad asynchronous helper/cancellation novelty is unsupported and local logs are ineligible for a causal delay study.",
+          "?": "Residual late-advice utility, any improvement over plain reevaluation, and task/full-cost benefit.",
+          "debugging": "Initial probe read request_id from the wrong nesting; invalid initial output preserved separately and corrected against actual event schema."
+        }
+      }
+    },
+    {
+      "lane": "b03",
+      "directory": "b03-goal-drift",
+      "candidate": {
+        "id": "B03-goal-drift",
+        "area": "长程任务目标恢复与失败归因",
+        "candidate": "将模型原始提案与宿主实际执行分开，先复核目标漂移归因，再检验忠实执行和普通进度记录后的剩余恢复失败。",
+        "decision": "保留窄实证审计；拒绝当前“目标记录＋重规划”新方法主张。后续行为惯性仅为待测假说。",
+        "natural_failure_evidence": {
+          "status": "E",
+          "receipt_count": 36,
+          "actor_prompts_with_full_original_goal": "710/710",
+          "environment_steps": 541,
+          "text_changed_steps_not_semantic_error_count": 65,
+          "episodes_with_text_changes_not_drift_rate": "30/36",
+          "placement_proposal_executed_as_heat": 7,
+          "affected_cool_tasks": 3,
+          "upstream_complete_receipts": 18,
+          "reconstructed_receipts": 18,
+          "upstream_verified_events": 341,
+          "example": "control-00 upstream i9模型提案put tomato 1 in/on microwave 1，实际heat；i12模型仍明确要求冷却后放置。公开PDDL HeatObject删除isCool。",
+          "database_limit": "q07/q03仅public-review.md，原始JSON未随归档保留，本轮没有原始prompt/动作验证。"
+        },
+        "mechanism": {
+          "established": "冻结宿主允许fuzzy canonicalization/fallback把提案换成其它操作，并将执行act写入续写历史；最早冷却状态破坏来自宿主替换。",
+          "hypothesis": "错误执行历史是否使后续模型行为惯性加剧、以及显式提案/执行反馈能否改善恢复均未验证。",
+          "prior_internal_overlap": "revision6已针对旧轮次替换加动作一致性检查；本notice研究固定revision5，不把旧工程机制当新算法。"
+        },
+        "nearest_work": [
+          {
+            "title": "GoalAct: Enhancing LLM-Based Agents via Global Planning and Hierarchical Execution",
+            "url": "https://ar5iv.labs.arxiv.org/html/2504.16563",
+            "locator": "§3.1; body124–301",
+            "overlap": "原题/工具/历史持续更新全局计划",
+            "difference_status": "普通目标刷新已碰撞；本轮只新增特定执行归因数据"
+          },
+          {
+            "title": "Plan-and-Act: Improving Planning of Agents for Long-Horizon Tasks",
+            "url": "https://arxiv.org/pdf/2503.09572",
+            "locator": "§3.1–3.3; body285–362",
+            "overlap": "每步重规划并用更新计划保留发现",
+            "difference_status": "全局目标与进度记录不能独立主张新意"
+          },
+          {
+            "title": "A Subgoal-driven Framework for Improving Long-Horizon LLM Agents",
+            "url": "https://arxiv.org/html/2603.19685v1",
+            "locator": "§5.1–5.2; body490–620",
+            "overlap": "反看历史、动态子目标检查和推进",
+            "difference_status": "自动子目标本身已覆盖；生成子目标也不是原题等价硬门"
+          },
+          {
+            "title": "Technical Report: Evaluating Goal Drift in Language Model Agents",
+            "url": "https://arxiv.org/pdf/2505.02709",
+            "locator": "§4.2,§5.1–5.3; body660–1020",
+            "overlap": "强化目标提示下的切换漂移及历史模式假说",
+            "difference_status": "该假说已有且作者多项结果不显著；本轮不声称新认知机制"
+          },
+          {
+            "title": "ReSum: Unlocking Long-Horizon Search Intelligence via Context Summarization",
+            "url": "https://arxiv.org/abs/2509.13313",
+            "locator": "§3.1; body198–248",
+            "overlap": "保留原题与证据摘要、重置工作历史",
+            "difference_status": "摘要后恢复不能独立主张新意；本候选要求保留执行因果证据"
+          }
+        ],
+        "novelty_delta": "新增可复算事实是当前36份回执的提案→执行对齐，以及3个冷却案例不能直接作为模型目标遗忘证据。不是首次发现canonicalization，不是已验证新算法，论文价值需跨公开执行器扩展。",
+        "prediction": "排除静默跨操作替换后，冷却后加热不能再无条件计为模型遗忘；任务成功率与后续重复改善未知。更强的旧策略撤回优于普通重规划预测尚无支持。",
+        "simplest_baseline": "同模型native-chat给完整原题、完整公开历史、普通进度/子目标记录、合理动作说明。先跑此基线；另比较忠实执行/显式动作错误反馈，不弱化prompt。",
+        "minimal_experiment": {
+          "first_control": "已冻结3个首次替换前真实完整prompt于native-chat-cases.json；尚未运行。原日志输入合计6415token，预计3模型调用，各≤100输出。",
+          "then": "同模型同预算比较原解释器与忠实执行，再比较是否显式展示原提案+实际执行。",
+          "history_edit_constraint": "保留全部执行动作/反馈/因果顺序；仅干预已撤回且未执行的计划文字；长度匹配无关删除、普通重规划、等额调用作控制。",
+          "stop_rule": "普通完整原题+进度基线已解决，收益仅删真实证据或增计算，或只复现revision6已有工程行为，则停止新方法主张。"
+        },
+        "feasibility": {
+          "cpu_probe": "已完成，约0.03秒",
+          "new_model_calls": 0,
+          "gpu_calls": 0,
+          "simulator_runs": 0,
+          "main_repository": "只读",
+          "scope": "只写本lane，已有开发数据，不是确认集"
+        },
+        "blockers": [
+          "完整原题+普通进度native-chat对照未运行；因此无恢复增益",
+          "q07/q03原始轨迹归档缺失",
+          "仅单个执行器、相关任务、一次greedy运行，不能外推独立泛化",
+          "后来直接heat是否被错误历史诱发不可从当前日志识别"
+        ],
+        "evidence_status": {
+          "E": "原始提案/执行/观察、完整原题存在、冻结代码、公开PDDL语义、5篇论文指定正文窗口",
+          "I": "最早目标条件破坏由执行替换引起，执行trace不能直接推出模型遗忘",
+          "?": "策略历史惯性因果、自动恢复净收益、跨执行器/任务泛化"
+        }
+      }
+    },
+    {
+      "lane": "b04",
+      "directory": "b04-complementarity",
+      "candidate": {
+        "id": "B04",
+        "area": "same-information same-model reasoning complementarity",
+        "candidate": "固定actor自然错误上的同模型净修复，能否超过等实际计算量的多样采样/自查并迁移？",
+        "decision": "low / conditional empirical revisit; no validated method contribution; do not train now",
+        "natural_failure_evidence": {
+          "E": [
+            "Peacemaker同模型正分歧塌缩；DCR不能等同全部正确改错",
+            "SCoRe基础模型52.6%→41.4%，I→C4.6%、C→I15.8%",
+            "公开12run探针：同模型MAgICoRe四run六次后续候选均劣于初始，历史best保留避免终局dev退化"
+          ],
+          "limits": "便捷取样，无固定actor跨协议反事实，缺reviewer原文，不归因helper损害"
+        },
+        "mechanism": {
+          "hypothesis": "可靠定位actor没能定位的局部错误，才可能产生超出同预算自查的净修复",
+          "implemented": false,
+          "collision": "纠错奖励、保留分歧、影响他人的训练均已有直接方法；未设计新奖励"
+        },
+        "nearest_work": [
+          {
+            "title": "The Interaction Tax: When Communication Erases Diversity in Multi-Agent Teams",
+            "url": "https://arxiv.org/html/2608.23541v1",
+            "locator": "§3–5 pp2–4",
+            "overlap": "独立提案、完整方案交流塌缩、错误可定位性、强单agent基线",
+            "difference_status": "fixed-prefix identification not established in read scope; new finding untested"
+          },
+          {
+            "title": "Peacemaker or Troublemaker: How Sycophancy Shapes Multi-Agent Debate",
+            "url": "https://arxiv.org/abs/2509.23055v1",
+            "locator": "§3–5.1 Table1",
+            "overlap": "DCR/NAR、同模型分歧塌缩与persona平衡",
+            "difference_status": "retain-disagreement mechanism already covered"
+          },
+          {
+            "title": "Training Language Models to Self-Correct via Reinforcement Learning",
+            "url": "https://arxiv.org/abs/2409.12917",
+            "locator": "§4–5.2 Table1",
+            "overlap": "在线纠错、解耦尝试、r2-r1奖励与改坏惩罚",
+            "difference_status": "targeted rescue objective already covered; must compare trained self-refiner"
+          },
+          {
+            "title": "MAPoRL: Multi-Agent Post-Co-Training for Collaborative Large Language Models with Reinforcement Learning",
+            "url": "https://arxiv.org/html/2502.18439v1",
+            "locator": "§4.1–4.3 §5.4 Tables1–4",
+            "overlap": "共训练、纠错与影响别人奖励、错误但有用的意见",
+            "difference_status": "directional rescue and useful partial error already covered"
+          },
+          {
+            "title": "Complementary RL: Towards Efficient Experience-Driven Agent Learning",
+            "url": "https://arxiv.org/abs/2603.17621v2",
+            "locator": "§2.2–2.3 pp3–4",
+            "overlap": "按actor最终成败训练extractor并共同演化，guided/free分组",
+            "difference_status": "different across-episode information setting; coevolution is not new"
+          }
+        ],
+        "novelty_delta": "尚未建立。只有固定actor、同信息、实际成本和同训练控制后得到可复现规律或解决已测局限，才可构成增量；标准控制不是贡献。",
+        "prediction": "在预定义自然错误族中，helper须提高错误→正确减去正确→错误的净收益，且超过等实际计算量采样、自查及native chat；否则不支持独立协作机制。",
+        "simplest_baseline": [
+          "same model native-chat helper with identical information",
+          "actual-compute matched diverse sampling with same selector",
+          "self-refine with identical training data/update/feedback budget"
+        ],
+        "minimal_experiment": "新自然轨迹12可重放前缀含失败与本来正确动作，四臂×三重复=144次续跑；先测无训练互补上界，完整存helper原文和成本；按任务族拆分，不消费保留/确认集。",
+        "feasibility": {
+          "cpu_probe": "12公开run，零模型调用，见raw-result.json",
+          "actual_token_totals": {
+            "magicore": 63253,
+            "self-refine": 27890,
+            "best-of-n": 42276
+          },
+          "model_calls_new": 0,
+          "gpu_seconds": 0,
+          "paid_inference_cost": 0
+        },
+        "blockers": [
+          "无固定actor条件的完整helper批评文本与同compute反事实续跑",
+          "公开日志中间候选只有dev分数",
+          "同seed不保证共同actor首次输出或独立任务",
+          "新颖性未建立；不可把定向救错重新命名",
+          "RECON两轮检索未取得确切来源，不能声称不存在"
+        ],
+        "evidence_status": {
+          "E": "5篇最近邻原始正文局部+固定公开commit的12保存结果与源码",
+          "I": "错误定位可能决定同模型净修复",
+          "?": "可学习且可迁移的协作残余收益；EGAB实际成功率提升"
+        }
+      }
+    },
+    {
+      "lane": "b05",
+      "directory": "b05-selection-bias",
+      "candidate": {
+        "id": "B05-selection-bias",
+        "area": "Experience-induced selection and self-confirmation bias",
+        "candidate": "Conditional empirical question: can memory improve immediate success while suppressing collection of useful alternative action paths and harming later memory transfer?",
+        "decision": "reject_current_algorithm; conditional_empirical_question_only; no_new_model_budget_requested",
+        "natural_failure_evidence": [
+          {
+            "status": "E",
+            "claim": "EGAB build_bank does not filter by success, and source_trace retains all executed events including errors. The original success-only premise is false for the generic component.",
+            "locator": "scripts/operation_memory.py:70,130,591"
+          },
+          {
+            "status": "E",
+            "claim": "Memp Validation is success-only; ReasoningBank already uses successes and failures and reports a corresponding ablation. These establish mechanisms, not memory-induced action suppression.",
+            "locator": "Memp §4.3; ReasoningBank §3.2 and §5 Fig.7"
+          },
+          {
+            "status": "?",
+            "claim": "No natural task instance of a memory-caused self-confirmation loop or effective-action coverage loss was established in this lane."
+          }
+        ],
+        "mechanism": {
+          "status": "I",
+          "description": "M_t affects A_t, only executed A_t yields O_t for M_(t+1); retaining failures cannot recover outcomes of unexecuted branches. Candidate-memory exploration and action-path exploration are distinct. A fixed fraction of memory-blind acquisition is a simple baseline, not a claimed new algorithm."
+        },
+        "nearest_work": [
+          {
+            "title": "Memp: Exploring Agent Procedural Memory",
+            "url": "https://arxiv.org/abs/2508.06433v4",
+            "locator": "v4 2026-04-15, §4.3 pp.6–7, cached lines755–805",
+            "overlap": "Success-only consolidation plus failure-triggered in-place revision.",
+            "difference_status": "Read method; adding failed experience is already covered; no direct evidence here of untried-action suppression."
+          },
+          {
+            "title": "Skill-Pro: Learning Reusable Skills from Experience via Non-Parametric PPO for LLM Agents",
+            "url": "https://arxiv.org/pdf/2602.01869",
+            "locator": "PDF v3 2026-05-28, §4.2 p.5 Eq.6, lines510–595",
+            "overlap": "New/old skill historical-action likelihood ratios and clipped PPO surrogate gate.",
+            "difference_status": "Read method; generic importance-ratio memory correction overlaps; historical surrogate does not supply unobserved branch rewards."
+          },
+          {
+            "title": "ReasoningBank: Scaling Agent Self-Evolving with Reasoning Memory",
+            "url": "https://arxiv.org/abs/2509.25140",
+            "locator": "PDF v2 2026-03-16, §3.2–3.3 pp.4–6, §5 Fig.7, Appendix E",
+            "overlap": "Successful and failed strategy memories; MaTTS parallel/sequential experience scaling and self-contrast.",
+            "difference_status": "Read methods and relevant analysis; parallel trajectories use retrieved memories, but no claim that other sections cannot address coverage."
+          },
+          {
+            "title": "Causal Intervention-Based Memory Selection for Long-Horizon LLM Agents",
+            "url": "https://arxiv.org/abs/2605.17641v1",
+            "locator": "v1 2026-05-17, §3.1–3.4 pp.4–5, §8 p.10",
+            "overlap": "No/with/perturbed memory task-score interventions.",
+            "difference_status": "Read method; immediate memory utility differs from acquisition effects on future memory; implemented role labels limit label-free claims."
+          },
+          {
+            "title": "Memory as Belief: Bayesian Evolution of Memory for Self-Evolving LLM Agents",
+            "url": "https://arxiv.org/html/2610.25119v1",
+            "locator": "v1 2026-10-18, method pp.3–5 Eq.6–8; Continual Self-Evolution lines925–953",
+            "overlap": "Context-conditioned Beta belief, Thompson sampling of candidate memories, leave-one-out credit assignment.",
+            "difference_status": "Read method; generic exploration/uncertainty/credit covered; exploring candidate memories does not by itself establish coverage of actions absent from the bank."
+          }
+        ],
+        "novelty_delta": {
+          "status": "?",
+          "description": "At most a causal empirical finding about delayed acquisition harm after controlling current utility and compute. Generic failure retention, Thompson sampling, memory intervention, importance ratios, or memory dropout are not claimed innovations. Recent literature does not establish novelty of the empirical question."
+        },
+        "prediction": {
+          "status": "?",
+          "description": "At equal collection compute, all-memory acquisition may have higher immediate success but a mixed memory-blind acquisition bank may transfer better because it contains new verified effective action paths. No later harm or no new useful paths falsifies this mechanism."
+        },
+        "simplest_baseline": [
+          "Store both successful and failed experience using the same writer.",
+          "Fixed uniform memory-blind acquisition rollout at the same budget.",
+          "Uniform candidate-memory exploration / simple Thompson sampling, where feasible without training.",
+          "Matched higher-temperature exploration and all-memory parallel rollout scaling."
+        ],
+        "minimal_experiment": {
+          "status": "unexecuted",
+          "qualification": "First require at least four fresh naturally occurring repeatable tasks with effective alternative paths missed under randomized memory exposure; stop if absent. Never use historical confirmatory sets.",
+          "diagnostic": "8 acquisition development tasks x 2 schedules x 2 rollouts =32 episodes; identical writer, matched bank size/token budget; deploy each bank on 8 separately frozen development tasks =16 additional episodes. Total48 diagnostic episodes, insufficient alone for broad efficacy claim.",
+          "controls": "Resettable native state, identical public history/model/budget/writer; randomized collection exposure with known probabilities; native outcomes; deployment reader identical across banks.",
+          "stop_rule": "Stop if no verified coverage loss, no later transfer loss, or simple fixed memory-blind / higher-temperature collection removes the gap. No complex selector until these conditions hold."
+        },
+        "feasibility": {
+          "cpu_probe": "Completed read-only audit of108 already inspected development receipts:1060 executed steps,2828 existing model calls;0/108 receipts contain named numeric policy-probability fields. New model calls0, new environment actions0, CPU~0.17s. All source SHA256 values in raw-result.json.",
+          "interpretation": "Direct logged-propensity IPS is unavailable in this corpus. Missing propensities do not imply absent exploration, zero action probabilities, or absent support. Static notice/helper protocol does not inject the historical operating memory required for this candidate and cannot test a dynamic memory feedback loop.",
+          "cost": "No model/GPU/training/package installation initiated. Future48-episode diagnostic cost requires actual host measurement; not priced or launched."
+        },
+        "blockers": [
+          "No demonstrated natural memory-induced suppression case.",
+          "Current audited protocol has no online historical-memory learning loop.",
+          "No directly logged action propensities; rescoring would need additional model work and still would not create unseen action outcomes.",
+          "Need fresh resettable development tasks and randomized collection plus later-bank evaluation.",
+          "Targeted follow-up searches partly timed out or returned429; no claim of literature completeness."
+        ],
+        "evidence_status": {
+          "E": [
+            "Five primary-method windows read; two reused original full-text caches.",
+            "EGAB execution/export contract inspected read-only.",
+            "CPU schema/count audit with108 input hashes completed."
+          ],
+          "I": [
+            "Untried-action outcomes cannot be recovered by merely retaining all observed failures.",
+            "Acquisition/deployment effect separation is necessary for the conditional causal claim."
+          ],
+          "?": [
+            "Whether memory causally contracts useful action coverage on natural tasks.",
+            "Whether any resulting delayed harm survives strongest simple baselines.",
+            "Whether this empirical question itself remains novel."
+          ]
+        }
+      }
+    },
+    {
+      "lane": "b06",
+      "directory": "b06-weak-verifiers",
+      "candidate": {
+        "id": "B06",
+        "area": "弱结果验证、经验质量、SQL metamorphic validation",
+        "candidate": "MRSQLGen式经验验证中，区分原SQL错、变形SQL错与无有效关系；窄改进及错误归因实证",
+        "decision": "reject_broad_claim__low_conditional_targeted_improvement",
+        "natural_failure_evidence": [
+          {
+            "status": "E",
+            "source": "MRSQLGen §8.2",
+            "evidence": "100个随机失败案例的作者分析：关系检索错引发FN，辅助LLM变形查询引入新错误引发FP；无分项计数。"
+          },
+          {
+            "status": "E",
+            "source": "SQLens §3.3–3.4 / Appendix C",
+            "evidence": "多源信号相关性、健康误改、空谓词和未记录PK/FK的假阳性已有直接处理和讨论。"
+          },
+          {
+            "status": "E",
+            "source": "raw-result.json",
+            "evidence": "公开源码的3个作者构造zero-effective API输入全部返回未检出；仅接口边界，不是自然频率或认证错误。"
+          }
+        ],
+        "mechanism": "先报告有效关系覆盖和UNKNOWN；先用parser/schema/bag-set-order/NULL/COUNT/空结果规则排除普通不适用，再研究原/变形错误归因。该研究机制未实现，零有效处理为普通工程修正。",
+        "nearest_work": [
+          {
+            "title": "ReasoningBank: Scaling Agent Self-Evolving with Reasoning Memory",
+            "url": "https://arxiv.org/html/2509.25140v2",
+            "locator": "§3.1–3.3; p.11 Fig.8",
+            "overlap": "无gold轨迹自评、经验抽取、多轨迹对比、随机标签噪声分析",
+            "difference_status": "家族集中误验vs独立翻转仅待测实证边界，非已证新算法"
+          },
+          {
+            "title": "Validating LLM-Generated SQL Queries through Metamorphic Prompting",
+            "url": "https://matafeiyanll.github.io/paper/FSE26-MRSQLGen.pdf",
+            "locator": "§5.3, §6, §8.2; pp.14–15,19",
+            "overlap": "26条targeted MR、HKB、执行关系、80%违反阈值；明确auxiliary-query FP",
+            "difference_status": "可测试错误归因/有效覆盖改善，但自然效果和最强简单对照增量均未知"
+          },
+          {
+            "title": "SQLens: An End-to-End Framework for Error Detection and Correction in Text-to-SQL",
+            "url": "https://arxiv.org/pdf/2506.04494",
+            "locator": "§3.3–3.4; §4.1–4.2; Appendix C; PDF v1",
+            "overlap": "信号准确率/相关性、保留原查询审计、Nbreak/净收益、schema与空结果假阳性",
+            "difference_status": "禁止把健康控制和聚合改名作为创新；特定变形验证失效须新增证据"
+          }
+        ],
+        "novelty_delta": "没有成立的独立算法增量。低优先级余量是自然SQL关系验证中的错误归因与跨库有效覆盖/成本实证；不同于A02泛作用域修订。",
+        "prediction": [
+          "若auxiliary错误是自然FP的重要来源，显式归因在相同有效覆盖下降低健康误拒。",
+          "在未见数据库减少错误经验入库及错误复用，任务净收益超过zero-effective修正和普通SQL语义检查。",
+          "等总体judge准确率/预算下，家族集中误验比独立随机翻转更伤经验迁移；未测。"
+        ],
+        "simplest_baseline": [
+          "原MRSQLGen + zero-effective UNKNOWN和有效覆盖报告。",
+          "同上 + parser/schema/bag-set-order/NULL/COUNT/空结果关系适用检查。",
+          "SQLens式信号聚合及保留原查询Auditor，同模型同公开信息同总预算。",
+          "同token预算直接对称审查原SQL/变形SQL，不建关系学习器。"
+        ],
+        "minimal_experiment": {
+          "stage0": "取得完整自然原/变形SQL、问题、schema、执行结果和离线标签；数据库隔离冻结至少20失败组+20健康组，先跑简单对照。",
+          "stage1": "只在简单对照仍留下自然可归因缺口时比较；报检测、健康误拒、UNKNOWN、有效覆盖和全部成本。",
+          "stage2": "跨数据库独立经验构建/复用，原生episode成功和错误经验复用率；运行时不可见gold。",
+          "stop_rule": "缺自然原始数据、普通parser/NULL/COUNT/zero-effective已解、只靠更多调用/弃难例/oracle关系标签即停止算法主张。"
+        },
+        "feasibility": {
+          "cpu_probe": "已完成，6个作者构造APIcase，3个zero-effective均未检出；0模型/GPU，约0.018秒进程内墙钟。",
+          "data": "公开论文/少量源码可用；完整自然双边归因队列未取得。",
+          "budget": "本轮不申请模型或GPU预算；先数据准入。"
+        },
+        "blockers": [
+          "无完整自然MR失败/健康队列与双边错误标签。",
+          "无证明超过普通关系适用性检查的自然失败。",
+          "未审完整公开调用链，False仅能解释为未检出，不能称已认证通过。",
+          "公开main未取得commit SHA，已用文件SHA256固定身份。"
+        ],
+        "evidence_status": {
+          "direct": "3篇原始方法相关正文；4份公开源码；实际SQLite接口probe。",
+          "inference": "关系失败可能误归原经验；随机噪声稳健不推出家族系统误验稳健。",
+          "untested": "自然FP/FN改善、跨数据库经验迁移和任务净收益、窄方向优先权。",
+          "limits": "本lane对q03/q07只读报告未核验raw，外部输出存在native-run JSON，不声称原数据不存在；不使用host put/move→heat作目标遗忘；无确认集读取。"
+        }
+      }
+    },
+    {
+      "lane": "b07",
+      "directory": "b07-bank-interference",
+      "candidate": {
+        "id": "B07",
+        "area": "memory-bank update externalities",
+        "candidate": "对新记忆写入后其他旧查询的检索暴露变化做定向回放准入",
+        "decision": "NEEDS_EVIDENCE",
+        "natural_failure_evidence": {
+          "status": "retrieval_exposure_qualification_only",
+          "source": "one authorized 40-question development run pilot-v11-ordered-fixes-20261025",
+          "updates": 29,
+          "old_query_update_pairs": 269,
+          "changed_exposure_sets": 65,
+          "lost_unchanged_current_fact_pairs": 58,
+          "capacity_retirement_loss_pairs": 0,
+          "task_harm_verified": false,
+          "new_fact_global_semantics_verified": false,
+          "snapshot_reconstruction": "39/39 native initial snapshots exact; stage transition excluded"
+        },
+        "mechanism": "先比较新旧bank下旧公开查询的实际检索交付；只对受影响前缀运行匹配预算的continuation，按旧损失与新收益决定写入准入/冻结。尚未实现selector或证明收益。",
+        "nearest_work": [
+          {
+            "title": "ReasoningBank: Scaling Agent Self-Evolving with Reasoning Memory",
+            "url": "https://arxiv.org/html/2509.25140v1",
+            "locator": "§3.2; A.2 lines1584–1597; E",
+            "overlap": "持续经验追加、top-k检索、失败经验",
+            "difference_status": "原文明确未prune；候选关注其他旧query实际损害，尚未证明"
+          },
+          {
+            "title": "Mem0: Building Production-Ready AI Agents with Scalable Long-Term Memory",
+            "url": "https://arxiv.org/pdf/2504.19413",
+            "locator": "v1 §2.1 pp3–4; Appendix B Algorithm1",
+            "overlap": "ADD/UPDATE/DELETE/NOOP、相似旧记忆、去重/冲突处理",
+            "difference_status": "本轮只证实局部语义更新机制；不能宣称其整体系统没有长期保护"
+          },
+          {
+            "title": "Retain or Consolidate? Budget-Dependent Operator Selection for Language Agent Memory",
+            "url": "https://arxiv.org/html/2607.17545v2",
+            "locator": "formalization lines280–285; OAS lines487–594",
+            "overlap": "utility学习、held-out harm校准、retain fallback",
+            "difference_status": "明确将repeated updates排除在当前guarantee外；候选针对persistent跨query间接影响"
+          },
+          {
+            "title": "Learning What to Remember: Observability-Safe Memory Retention via Constrained Optimization for Long-Horizon Language Agents",
+            "url": "https://arxiv.org/html/2606.10616",
+            "locator": "returned v6; §3.1–3.4; Remark EC.1 lines1800–1816",
+            "overlap": "长期cache容量、遗忘、延迟miss/reacquisition/stale成本、submodular coverage、学习evidence utility",
+            "difference_status": "候选关注stored但未surfaced的有效信息；不声称其忽略长期影响"
+          },
+          {
+            "title": "TRUSTMEM: Learning Trustworthy Memory Consolidation for LLM Agents with Long-Term Memory",
+            "url": "https://arxiv.org/html/2606.25161",
+            "locator": "returned v1 §3.2 lines264–272; task reward lines285–287; verifier appendix1155–1180",
+            "overlap": "transition-level preservation/faithfulness学习，结合终态task reward",
+            "difference_status": "compact touched/retrieved transition verifier不直接等于全旧query检索效应；这是推断非作者失败结论"
+          }
+        ],
+        "novelty_delta": "宽泛安全更新/遗忘/缓存选择均已有先例。仅保留“正确且未删除旧内容的写入也可能经检索竞争损害其他旧任务”的可复现经验现象与低成本准入改进；缺task harm，不能宣称已创新。",
+        "prediction": "相同容量与总预算，定向回放准入比简单utility门槛减少旧任务回退且保留更多新任务收益；成本低于全旧任务回放。未测试。",
+        "simplest_baseline": [
+          "冻结旧bank并共同计新任务收益",
+          "相同48条/8000字符的原生bank与更小固定容量",
+          "完全/语义去重",
+          "简单单条utility阈值/LRU",
+          "OSL-MR Mixed-Score或OAS伤害门槛",
+          "查询重排/每类名额",
+          "BM25场景冻结IDF与avgdl；此typed probe无IDF",
+          "按原query缓存旧snapshot；保住原query暴露本身没有方法新颖性"
+        ],
+        "minimal_experiment": "最多4个自然更新各2个受影响旧query，固定actor公开前缀；旧bank/newbank/简单去重utility/容量控制4臂、至多32次continuation作资格；原生task成功及总成本。未找到至少2例可重现的正确写入引发旧task失败则停；简单基线消除全部现象也停。 原query缓存快照是必备控制；通过资格后仍须在新的相关query/真实continuation上检验，允许新信息优于被挤旧fact。",
+        "feasibility": {
+          "cpu_probe": "done, 2.02s, no new model/GPU/API",
+          "frozen_native_retriever": true,
+          "inputs_hashed": true,
+          "data_independence": "one run, correlated updates and queries",
+          "models_requested": false,
+          "public_replay_inputs": {
+            "path": "public-replay-inputs.json",
+            "sha256": "f7a6c30d57dd24dbc44a6ce37973232ba87f496c426d8242af6a42e1e8f251cd",
+            "fields": [
+              "question_index",
+              "question_id",
+              "stage",
+              "prompt",
+              "bank_after",
+              "initial_experience_snapshot"
+            ]
+          }
+        },
+        "blockers": [
+          "无已证task harm",
+          "未核验新facts全局语义与源任务成功",
+          "未比较简单策略task效果",
+          "需选择可复位actor前缀",
+          "优先权/许可/权威查重未完成"
+        ],
+        "evidence_status": {
+          "E": [
+            "five primary method bodies read within recorded scope",
+            "39/39 initial snapshot exact reconstruction",
+            "65/269 set exposures changed;58/269 lose unchanged current facts"
+          ],
+          "I": [
+            "局部transition correctness不保证跨query检索效应",
+            "stored coverage与surfaced证据可能不同"
+          ],
+          "?": [
+            "自然旧task退化",
+            "新写入方法净收益",
+            "相对简单baseline独立贡献"
+          ]
+        }
+      }
+    },
+    {
+      "lane": "b08",
+      "directory": "b08-internalization",
+      "candidate": {
+        "id": "B08-internalization-retraction",
+        "area": "经验内化与在线检索；稳定性和生命周期成本",
+        "candidate": "只保留经验明确撤回后的恢复非对称性筛查：混合LoRA整体关闭/回滚是否损失仍有效技能，从而改变静态环境下的内化成本交叉点。",
+        "decision": "conditional_empirical_screen_only_low_priority; reject_generic_distillation_selector",
+        "natural_failure_evidence": [
+          {
+            "status": "E",
+            "source": "ComplementaryRL 2603.17621v2 §2.3 / Fig.9b",
+            "finding": "全guided依赖及按guided成功轨迹增加去上下文NTP自蒸馏后晚期collapse已有直接报告。"
+          },
+          {
+            "status": "E",
+            "source": "MDSKILL 2611.05313v1 §3",
+            "finding": "普通forward技能蒸馏监督不可靠，损害skill-view与skill-free分支；最终方法已有稳定门控和多向蒸馏。"
+          },
+          {
+            "status": "E",
+            "source": "Meta-TTL 2604.00830v4 §4 / Appendix E",
+            "finding": "相同8B主干、K=3稀疏奖励回合下参数更新方法跨游戏不稳定；主方法冻结权重并改prompt。"
+          },
+          {
+            "status": "E",
+            "source": "StateAuditor 2608.01619v1 intro / §4.6 / Limitations",
+            "finding": "外部状态更新后仍有旧依赖；599合成样本训练4B auditor未匹敌强auditor，困难生命周期集无增益。"
+          },
+          {
+            "status": "?",
+            "finding": "没有本轮直接证据证明经验撤回后的行为adapter参数残留、关闭/回滚连带遗忘或净成本劣势。"
+          }
+        ],
+        "mechanism": "待测推断：外部经验可删除/替换；单一adapter共同内化的多个技能若只有部分失效，整体关闭可能同时撤掉仍有效能力。按有效期分组可能减少连带损失，但adapter off+检索可能已经足够。",
+        "nearest_work": [
+          {
+            "title": "Complementary RL: Towards Efficient Experience-Driven Agent Learning",
+            "url": "https://arxiv.org/abs/2603.17621v2",
+            "locator": "§2.3 lines327–364; Fig.9b/self-distillation lines900–991",
+            "overlap": "共同演化、guided/free防依赖、去经验自蒸馏、训练collapse",
+            "difference_status": "E已覆盖通用内化；?未测部署后经验撤回，不宣称全文无此实验"
+          },
+          {
+            "title": "MDSKILL: Learning to Internalize Skill Memory through Multi-View Distillation for Efficient Dynamic Agent Self-Evolution",
+            "url": "https://arxiv.org/html/2611.05313",
+            "locator": "v1 §3; §4.2; teacher-student grouping Eq8; Appendix B.2/B.3",
+            "overlap": "动态价值时衰、Beta可靠性/优势、Thompson检索、成败/knowledge-gain gate、多向稳定蒸馏",
+            "difference_status": "E直接碰撞稳定门控；I降外部价值不自动撤销权重行为；?撤回差别待测"
+          },
+          {
+            "title": "Sample-Efficient Learning from Agent Experience",
+            "url": "https://arxiv.org/pdf/2607.21051",
+            "locator": "v1 §3; §4.7–4.10; Fig3",
+            "overlap": "无额外环境样本的一步经验蒸馏、continual积累、OOD、教师生成成本",
+            "difference_status": "E已有内化和积累；?积累不等于旧技能失效恢复；成本对照为full-history ICL"
+          },
+          {
+            "title": "Meta-TTL: Meta-Learning Self-Improvement Policies for Language Agents",
+            "url": "https://arxiv.org/pdf/2604.00830",
+            "locator": "v4 §3.2 lines228–266; parameter-based TTL comparison lines779–796; Appendix E",
+            "overlap": "提示与权重两条更新轴、learned adaptation、Online SFT/GRPO/Reptile-LoRA对照",
+            "difference_status": "E强提示更新基线已有；?本候选撤回非对称未被这些已读段落验证"
+          },
+          {
+            "title": "When Memory Updates but Behavior Does Not: Repairing Implicit Stale Dependencies in Personalized Agent Responses",
+            "url": "https://arxiv.org/abs/2608.01619",
+            "locator": "v1 intro; §4.6; measured overhead; Limitations",
+            "overlap": "更新可见仍沿用旧状态、状态到输出修复、小auditor失败与调用成本",
+            "difference_status": "E提供需求边界；其adapter是文本重写模块，非PEFT；?无训练行为policy撤回结果"
+          },
+          {
+            "title": "Counterfactual Distillation: Internalizing Reflective Experience into LLM Agent",
+            "url": "https://arxiv.org/html/2603.16843v2",
+            "locator": "v2 §3.1–3.2 lines264–350; §4.3; Limitations",
+            "overlap": "反思诱导动作去经验蒸馏、成功rehearsal防遗忘、环境reset/replay",
+            "difference_status": "E训练期环境rollback不等于更新后模型参数rollback；?选择性撤回仍未测"
+          }
+        ],
+        "novelty_delta": "仅经验研究的候选差别：静态等质性能下识别经验撤回后累计恢复成本和仍有效技能保留率；不是新gate/评分器/共同演化算法。模块化adapter/模型编辑先例尚未充分排除，不能宣称创新成立。",
+        "prediction": "? 变更前质量、经验量与调用预算相匹配时，部分经验失效后，必须整体关闭的混合adapter对仍有效技能的损失随独立共内化技能数增加；按有效期分组可能改善。但若adapter off/rollback+短检索无显著保留损失，则预测失败并停止。",
+        "simplest_baseline": "冻结base+短经验检索；删除/替换失效记忆；独立adapter off+检索；回滚最近有效checkpoint+检索。必须对比这些才有资格讨论分组adapter。",
+        "minimal_experiment": {
+          "data": "先找到公开可回放真实工具/环境两个版本的一条实际行为变更及至少两条仍有效技能；当前未交付此数据。",
+          "qualification": "无adapter短检索必须先证明源经验净任务增益，否则停止。",
+          "arms": [
+            "短经验检索",
+            "混合LoRA",
+            "按有效期分组LoRA",
+            "变更后保持adapter+同新证据",
+            "adapter off+同新证据检索",
+            "checkpoint rollback+检索",
+            "限额重训"
+          ],
+          "primary_metrics": [
+            "变更后累计真实执行错误",
+            "恢复调用/训练资源",
+            "仍有效技能保留率",
+            "完整生命周期成本与相同质量下的比较"
+          ],
+          "stop_rule": "adapter关闭/回滚+检索支配分组方案，或无超出外部检索的撤回残留/连带遗忘，即停止算法主张；只有fixture效应则不报自然部署收益。"
+        },
+        "feasibility": {
+          "completed": "六篇原始正文局部核验；初始3条查询+一次3查询实质pivot；廉价CPU论文成本输入审计完成。",
+          "probe": "probe.py/raw-result.json；只从EPD Fig3抽比值和61.7M corpus计算近似生成数据量，0模型调用/0训练/0任务集读取。",
+          "numeric_roi_identifiable": false,
+          "cost_condition_inference": "N*s > F + m*R + L；各变量为同一任务/服务栈实际测量，不预填训练速度或价格。",
+          "not_authorized_or_run": "未新增模型/GPU/训练/安装；EGAB未改动；无confirmatory/reserved数据消费。"
+        },
+        "blockers": [
+          "真实自然技能变更和可复现回放数据未获得",
+          "源经验是否有净任务增益需先资格验证",
+          "没有本任务adapter训练/推理/恢复成本或残留测量",
+          "短检索对照成本未知，full-history ICL不能替代",
+          "模块化持续学习/模型编辑先例未充分核验",
+          "本轮限定为文献与廉价CPU筛查，未运行训练；后续实验需先冻结计划并由root集中排程，当前不建议启动"
+        ],
+        "evidence_status": {
+          "E": "直接原文证明普通内化碰撞、若干训练失效和报告数据量",
+          "I": "生命周期记账条件、外部记忆时衰不自动等于参数撤回",
+          "?": "参数撤回残留、连带遗忘、新分组的增益、真实成本交叉点和研究新颖性"
+        }
+      }
+    },
+    {
+      "lane": "b09",
+      "directory": "b09-credit",
+      "candidate": {
+        "id": "B09-credit",
+        "area": "delayed sparse feedback; contribution attribution for one collaboration message",
+        "candidate": "同一actor前缀下，对具体helper建议执行策略匹配的反事实续跑；再考虑有限预算归因可信度。",
+        "decision": "reject",
+        "natural_failure_evidence": [
+          {
+            "status": "E",
+            "case": "development q27",
+            "finding": "Helper完整SQL紧随其后被执行成功；native success=true，reward=0.8667。该日志没有对应无建议反事实。"
+          },
+          {
+            "status": "E",
+            "case": "development q18",
+            "finding": "reply-000001与reply-000002重复同一SQL，均指向后续单次Q18:O5；native success=false。单轨迹无法拆分两次建议贡献。"
+          },
+          {
+            "status": "I",
+            "finding": "采用顺序、query success和terminal outcome不是单条消息净收益；这里不估计因果效果。"
+          }
+        ],
+        "mechanism": {
+          "initial": "共享终局奖励改为单条建议的actual-return反事实差。",
+          "substantive_pivot": "同prefix替换消息并自由重跑下游，继而检查非自适应预算假设下的区间/自适应分配。",
+          "disposition": "同prefix自由续跑由C3v4直接覆盖；分布/区间/预算受限交互由CAR覆盖。没有自然重复数据证明普通C3+区间失败。"
+        },
+        "nearest_work": [
+          {
+            "title": "The Trace Is the State: Exact Credit Assignment for LLM Agent Teams",
+            "url": "https://arxiv.org/html/2603.06859v4",
+            "locator": "§2.1–2.4 Eq.1–4; Proposition 2; §3, pp.3–6",
+            "overlap": "固定同prefix、采样消息替代、下游自由重跑、真实终局reward、peer LOO和可靠性。",
+            "difference_status": "direct_collision; no supported algorithmic delta"
+          },
+          {
+            "title": "Counterfactual Credit Policy Optimization for Multi-Agent Collaboration",
+            "url": "https://arxiv.org/html/2603.21563v1",
+            "locator": "§4–4.1 Eq.1–6, pp.4–5",
+            "overlap": "agent removal/solo continuation与actual reward difference。",
+            "difference_status": "C3局部消息优势不同于agent presence；该区别已由C3实现"
+          },
+          {
+            "title": "Memory as Belief: Bayesian Evolution of Memory for Self-Evolving LLM Agents",
+            "url": "https://arxiv.org/html/2610.25119v1",
+            "locator": "Eq.8–9, pp.4–5",
+            "overlap": "逐memory actual-utility leave-one-out。",
+            "difference_status": "将memory改称advice不足；本lane复用B05原始正文快照"
+          },
+          {
+            "title": "Causal Intervention-Based Memory Selection for Long-Horizon LLM Agents",
+            "url": "https://arxiv.org/abs/2605.17641v1",
+            "locator": "§3.2–3.4, pp.4–5",
+            "overlap": "no/with/perturbed memory与utility/stability；使用role labels。",
+            "difference_status": "因果/稳定性标签不构成新机制；本lane复用B05原始正文快照"
+          },
+          {
+            "title": "Causal Agent Replay: Counterfactual Attribution for LLM-Agent Failures",
+            "url": "https://arxiv.org/abs/2606.08275",
+            "locator": "actual v1; §2–4, §5 and §7, pp.2–5",
+            "overlap": "run-forward、置信区间、point-of-commitment与预算受限MC Shapley。",
+            "difference_status": "pivot重叠；direct-effect/真实副作用工具仍是论文明确限制，不冒充已解决"
+          },
+          {
+            "title": "Counterfactual Multi-Agent Policy Gradients",
+            "url": "https://arxiv.org/abs/1705.08926",
+            "locator": "actual v3; §4 Eq.4, p.4",
+            "overlap": "difference reward与centralized-critic counterfactual baseline。",
+            "difference_status": "历史先例；不等同LLM真实下游续跑"
+          }
+        ],
+        "novelty_delta": "本轮没有支持的新机制增量；真实重复建议歧义是数据事实，但C3/CAR已提供相应干预框架。",
+        "prediction": {
+          "status": "untested_not_recommended_for_immediate_run",
+          "falsifiable": "若未来存在自然重复续跑证据，任何新机制须在同token预算下比C3+普通区间降低独立参考的信用符号错误率，并保持区间覆盖。",
+          "current_result": "没有进行此比较，没有效能或净任务增益结论。"
+        },
+        "simplest_baseline": "C3v4同prefix on-policy替代与真实续跑+普通置信区间；记忆场景加BEAM Eq.8；agent-presence场景加CCPO。",
+        "minimal_experiment": {
+          "status": "not_run; not a budget request",
+          "design": "仅在已有自然重复数据暴露稳定误归因后：12开发prefix×4替代×4续跑，另16次独立续跑参考，共960续跑episode。冻结policy/工具快照/记忆/奖励，不复用参考样本。",
+          "stop_rule": "无非零可复现信用，或普通C3+区间解释误判，或只在自造fixture上有效，则停止。"
+        },
+        "feasibility": {
+          "cpu_probe": "completed; 3 selected development questions, one existing run",
+          "new_model_calls": 0,
+          "new_gpu_seconds": 0,
+          "new_paid_api_cost_usd": 0,
+          "sql_executions": 0,
+          "implementation": "only lane-local probe; repository read-only"
+        },
+        "blockers": [
+          "没有独立反事实续跑或自然重复信用参考。",
+          "静态日志不保证外部环境/所有隐藏状态可恢复。",
+          "没有可区分于C3/CAR和普通序贯统计基线的新预测。"
+        ],
+        "evidence_status": {
+          "primary_methods": "5 recent methods read in listed windows plus COMA/MAPoRL historical overlaps",
+          "actual_data": "three purposefully selected development questions with helper text/actions/receipts/events and hashed inputs",
+          "not_established": [
+            "causal helper contribution",
+            "net task gain",
+            "novel adaptive credit algorithm",
+            "runtime replay fidelity"
+          ],
+          "boundary": "no reserved/confirmatory data; no new models/GPU/training/install/production SQL"
+        }
+      }
+    },
+    {
+      "lane": "b10",
+      "directory": "b10-database-discovery",
+      "candidate": {
+        "id": "B10",
+        "area": "database SQL agents / timeout recovery / measurement correctness",
+        "candidate": "超时恢复是否把已有错测量转成可执行数值，并在比例恢复中引入新分母污染：真实repair轨迹的配对经验研究",
+        "decision": "conditional_empirical_pivot; reject_generic_new_semantic_repair_algorithm; medium_low_priority",
+        "natural_failure_evidence": {
+          "status": "E",
+          "case": "q36 ordered-fixes development record, Q36:O3-O12",
+          "facts": [
+            "产品平均评分目标被review行rtg统计替代，发生在第一次timeout之前",
+            "helper把AVG(rtg)...LIMIT10误述为前10值平均，并以此确认字段语义",
+            "O4 timeout后O5内层LIMIT100恢复执行；原SQL已有外层item_id捕获",
+            "O11比例timeout后O12把WHERE rtg>=0改成rtg>=4.5，使同阈值CASE比例在非空结果上必然100%"
+          ],
+          "scope_limit": "一条自然开发轨迹存在性；不含隐藏评分/答案，不支持发生率或timeout因果"
+        },
+        "mechanism": "显式执行失败与原任务测量错误是两回事：优化可以保持初始错语义，修复可进一步污染分母。字段捕获由源schema空库EXPLAIN确认；本例LIMIT100并未抽样产品，不误称其造成语义漂移。",
+        "nearest_work": [
+          {
+            "title": "SQLens: An End-to-End Framework for Error Detection and Correction in Text-to-SQL",
+            "url": "https://arxiv.org/pdf/2506.04494",
+            "locator": "v1 §3.1–3.4, Appendix B and start of Table7 pp.4–6,14–16",
+            "overlap": "DB/LLM语义信号、子查询错误、NL审计及原/改SQL比较",
+            "difference_status": "经验干预差值未验证；不主张泛语义修复新颖"
+          },
+          {
+            "title": "Validating LLM-Generated SQL Queries through Metamorphic Prompting",
+            "url": "https://matafeiyanll.github.io/paper/FSE26-MRSQLGen.pdf",
+            "locator": "FSE2026 §5.3–6 pp.14–15",
+            "overlap": "26规则、逻辑分解、限制显式化、跨结果关系",
+            "difference_status": "不保留通用MR方案，只作近邻基线"
+          },
+          {
+            "title": "Building SQL Equivalence Proofs from Query Rewrite Rules",
+            "url": "https://arxiv.org/html/2610.30100v1",
+            "locator": "§2.2–3.5 and §4.1 pp.2–4",
+            "overlap": "schema验证、语义保持rewrite、约束侧条件、UNKNOWN",
+            "difference_status": "原错SQL与其优化SQL相等不等于符合NL；该边界已知，剩余贡献须是新经验发现"
+          },
+          {
+            "title": "SWE-SQL: Illuminating LLM Pathways to Solve User SQL Issues in Real-World Applications",
+            "url": "https://arxiv.org/html/2506.18951v2",
+            "locator": "§2–5 pp.3–6",
+            "overlap": "真实issue复现、保持用户意图、SQL-ACT交互修复与测试",
+            "difference_status": "本轮未检查公开原始轨迹；外部机制发生率仍未知"
+          }
+        ],
+        "novelty_delta": "仅保留可验证经验假说：性能失败反馈改变执行状态和目标测量正确性的关系。当前未证明创新；静态binding/比例lint和普通NL自检可能已足够。",
+        "prediction": "相同前缀/任务/总token与QUERY预算下，timeout反馈比真实结果反馈更易产生消除显式错误但引入或保留目标测量偏差的转移；必须分开初始缺陷和新增错误。",
+        "simplest_baseline": [
+          "完全限定列并按词法scope解析，报警意外外层捕获",
+          "确定性检查WHERE是否蕴含比例CASE条件、解释聚合后LIMIT",
+          "一次预算匹配的原NL统计单位/eligible总体/分母自检",
+          "SQLens作为直接方法近邻；EquiTrace不能认证初始NL意图"
+        ],
+        "minimal_experiment": {
+          "qualification": "先审至少20个公开开发repair轨迹，至少2个schema/来源；按实际timeout前缀冻结，包含未成功恢复轨迹；若不足5个独立目标测量偏差，停止专向研究。",
+          "causal_pilot": "资格通过才选12个新开发任务，2次×2种反馈=48条续跑；固定前缀/token/15 QUERY和工具延迟；真实结果反馈vs匹配延迟timeout反馈；加入静态lint、自检、SQLens强对照。",
+          "stop_rules": [
+            "timeout未增加静默目标测量偏差则撤回因果主张",
+            "静态对照已解决则不造复杂方法",
+            "仅同一题同家族错误则降为案例报告"
+          ],
+          "this_turn": "仅四条已暴露日志审计与空schema EXPLAIN；未运行拟议模型实验"
+        },
+        "feasibility": {
+          "current_cost": "stdlib约0.02秒；无模型/GPU/生产SQL/安装",
+          "available": "原始prompt、公开query/observations、helper原话与schema已冻结",
+          "next_cost": "独立公开repair轨迹与任务意图人工标注是先决；48条预算匹配续跑由root另行判断，不在本lane运行"
+        },
+        "blockers": [
+          "仅q36一条timeout自然机制；q03/q07不同attempt不能当独立确认集",
+          "缺外部独立原始repair轨迹与公平timeout干预",
+          "普通lint可能完全处理当前错误，复杂新算法无资格",
+          "原SQLite引擎版本未记录；离线绑定使用3.45.1，未复算原DB结果或性能"
+        ],
+        "evidence_status": {
+          "E": [
+            "4个输入身份及公开QUERY统计",
+            "q36完整交互与helper原话",
+            "4/4原SQL相关子查询，4/4限定内层列编译报错",
+            "4篇原始方法指定正文段落"
+          ],
+          "I": [
+            "产品单位与review单位不符",
+            "原查询内层外捕获把关联退化为存在性",
+            "本例正LIMIT保持常量投影的存在性而非抽样",
+            "O12非空结果结构性100%"
+          ],
+          "?": [
+            "timeout因果效应",
+            "外部发生率",
+            "最强静态对照后剩余增益",
+            "可替代EGAB主线的论文价值"
+          ]
+        }
+      }
+    }
+  ]
+}

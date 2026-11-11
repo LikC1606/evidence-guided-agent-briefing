@@ -1,0 +1,93 @@
+{
+  "kind": "primary-paper-input-identifiability-audit",
+  "not_measured": [
+    "adapter training",
+    "model inference",
+    "task efficacy",
+    "real lifecycle ROI"
+  ],
+  "sources": [
+    {
+      "name": "experience-primary",
+      "citation_url": "https://arxiv.org/pdf/2607.21051",
+      "snapshot_id": "d9c95fa5e88fed8e5c5d60f80492a82ffd18407bbe413738236729753df52468",
+      "sha256": "502b360880d9d0c2e411da579264a10b068b8a6b555c9e7e74bdc42e25792fd8",
+      "bytes": 160493
+    },
+    {
+      "name": "complementary",
+      "citation_url": "https://arxiv.org/abs/2603.17621v2",
+      "snapshot_id": "589eb5bd84d488c67b6b59f0256ef87c50ac73ab7afc931e72f1acd40430508f",
+      "sha256": "31f88f846cb1650eafbc0031802f65aa747aee08f73e6a22a5854c5c95b43084",
+      "bytes": 85494
+    },
+    {
+      "name": "mdskill",
+      "citation_url": "https://arxiv.org/html/2611.05313",
+      "snapshot_id": "4cb35f5d45762b260387ea36804ee69835a14f551a881253b5af918815b71f39",
+      "sha256": "1b1c33fb5be0e1a77cca422b0bf453a4b7a3c2711c2e1af4f25a2bd7b2790ca5",
+      "bytes": 65263
+    },
+    {
+      "name": "metattl-primary",
+      "citation_url": "https://arxiv.org/pdf/2604.00830",
+      "snapshot_id": "3c7a72f28aa9baa1ce6d0488d92dd8e951bf2de2bac54dc603e53d94e056836d",
+      "sha256": "dfb262c36fcaedb4c55f261c8bbb5d9929d198c164084a15b1d1f82670fe0409",
+      "bytes": 100993
+    },
+    {
+      "name": "stale",
+      "citation_url": "https://arxiv.org/abs/2608.01619",
+      "snapshot_id": "0d92e5f3abf25df558c4c65bdb1624ed09f323cc4aa69d0339d58f6dee987d81",
+      "sha256": "8c3a1581651103ffd4e99207a601b199e3359b7b570f638daa2102d09a87ccb9",
+      "bytes": 46075
+    },
+    {
+      "name": "counterfactual",
+      "citation_url": "https://arxiv.org/html/2603.16843v2",
+      "snapshot_id": "fd9dc75fea25fd65c179939192096e43ea8e20f03f1f3320de213a45ffd22d28",
+      "sha256": "edf28660e24bf907a3a70a2ae6a015b4a3bf4463aa389c2be03a41195c559ba3",
+      "bytes": 107237
+    }
+  ],
+  "reported": {
+    "experience_corpus_tokens": 61700000,
+    "teacher_generated_to_experience_token_ratios": [
+      0.17,
+      0.35,
+      0.87,
+      1.39,
+      2.79
+    ],
+    "locator": "Experience Distillation §4.10 / Fig.3, lines 729–766",
+    "teacher_generated_data_status": "Reported data volume; not total teacher input+output FLOPs or billed tokens",
+    "online_comparator": "Full task-specific experience ICL, not compact memory retrieval"
+  },
+  "inference": {
+    "teacher_generated_data_tokens_approx": [
+      10489000,
+      21595000,
+      53679000,
+      85763000,
+      172143000
+    ],
+    "formula": "61.7e6 * reported_ratio; approximate because corpus and ratios are rounded",
+    "not_a_cost_estimate": true
+  },
+  "lifecycle_inputs": {
+    "teacher_generation_total_cost": null,
+    "training_and_validation_cost": null,
+    "compact_retrieval_per_use_cost": null,
+    "adapter_serving_per_use_cost": null,
+    "measured_quality_difference_value_per_use": null,
+    "real_invalidation_rate": null,
+    "post_invalidation_repair_cost": null,
+    "adapter_rollback_retained_skill_loss": null
+  },
+  "numeric_break_even_identifiable": false,
+  "decision": "Cannot justify adapter deployment or ROI with these reported token volumes alone.",
+  "task_or_reserved_data_read": false,
+  "model_calls": 0,
+  "training_runs": 0,
+  "elapsed_cpu_probe_wall_seconds": 0.0015657991170883179
+}

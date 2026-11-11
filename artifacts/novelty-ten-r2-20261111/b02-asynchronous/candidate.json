@@ -1,0 +1,74 @@
+{
+  "id": "B02",
+  "area": "异步 helper 协作与晚到建议",
+  "candidate": "事实仍真但原决策已过去时，晚到建议中的反例/验证信息是否仍改善后续决策；先做条件性实证筛选",
+  "decision": "reject_broad_method__conditional_low_priority_empirical_pivot",
+  "natural_failure_evidence": {
+    "E": [
+      "HANDRAISER v2 §3.1: prompt-based early interruption can reduce current-turn cost but increase later rounds or lower task performance.",
+      "Speculative Interaction Agents v2 §3.2 explicitly handles tool plans invalidated by later user/environment input.",
+      "Existing EGAB logs: 216 receipts, 411 main_request events, 2042 actor observations, zero actor observations while a helper request was pending."
+    ],
+    "limits": "These establish adjacent protocol issues and absence of eligible local asynchronous traces; none establishes useful late helper residual information in natural tasks."
+  },
+  "mechanism": "First compare complete late result plus complete current history with ordinary state/condition reevaluation at the next action boundary. Only if natural cases survive this baseline, test extracting counterevidence or verification information relevant to still-open decisions. No selector or scheduler implemented.",
+  "nearest_work": [
+    {
+      "title": "The Era of Agentic Organization: Learning to Organize with Language Models",
+      "url": "https://arxiv.org/pdf/2510.26658",
+      "locator": "v1, §2.1–2.4; §4.1",
+      "overlap": "Organizer continues after Fork and obtains worker outputs through learned Join; fixed pool; critical-path latency.",
+      "difference_status": "External environment progress and still-valid late advice residual utility are untested differences, not established novelty."
+    },
+    {
+      "title": "Learning to Interrupt in Language-based Multi-agent Communication",
+      "url": "https://arxiv.org/pdf/2604.06452",
+      "locator": "v2, §2.1–3.3",
+      "overlap": "Learns listener interruption from expected downstream performance and full-conversation generated-token cost.",
+      "difference_status": "Concurrent actor progress differs from listening to message chunks; outcome-based cancellation itself is already covered."
+    },
+    {
+      "title": "Speculative Interaction Agents: Building Real-Time Agents with Asynchronous I/O and Speculative Tool Calling",
+      "url": "https://arxiv.org/abs/2605.13360v2",
+      "locator": "v2, §3.1–3.2; §5.2–5.4",
+      "overlap": "Interrupt to inject arriving information; edit/remove tool calls; discard invalid results; cascade cancellations; ongoing reasoning.",
+      "difference_status": "Reusing still-valid counterevidence after an original action decision has passed remains a hypothetical narrow empirical object."
+    },
+    {
+      "title": "Asynchronous LLM Function Calling",
+      "url": "https://arxiv.org/abs/2412.07017",
+      "locator": "v1, §3.1–3.2",
+      "overlap": "Nonblocking calls, interrupts, traps and queued result delivery outside critical syntax sections.",
+      "difference_status": "Semantic usefulness beyond runtime delivery is a possible question; queue and boundary mechanisms have no claimed novelty."
+    }
+  ],
+  "novelty_delta": "No demonstrated algorithmic novelty. Conditional causal study: distinguish stale premises from still-correct advice whose action opportunity passed, and test whether later counterevidence has value beyond ordinary history-aware reevaluation and critical-path explanations.",
+  "prediction": "In qualifying natural asynchronous tasks, a nontrivial subset of still-valid late advice retains counterevidence relevant to subsequent actions; its task benefit survives complete-history/current-state reevaluation and equal total cost. Currently unsupported.",
+  "simplest_baseline": "Complete late reply + full current public history + ordinary current-state/condition reevaluation, queued to next action boundary; synchronous wait, arrival-immediate delivery, discard and same-information single actor with equal extra thinking budget.",
+  "minimal_experiment": {
+    "eligibility": "Acquire replayable real asynchronous action/result traces from at least two public task families; freeze 24–40 fresh tasks for screening, separate task/seed/timepoint dependence.",
+    "comparison": "Freeze helper reply at request state; compare synchronous, 1/3-action delay, natural arrival and next-action-boundary schedules under same tools/evidence access and total budget. Compare discard vs full late reply and ordinary reevaluation before adding any extraction mechanism.",
+    "cost": "Count all actor/helper input/output tokens, work before cancellation, judge/rewrite calls, tool calls, prefill/restarts, measured wall clock and concurrency; critical path only explanatory.",
+    "stop_rule": "Stop without natural eligible traces, without still-valid-but-decision-passed cases, when ordinary reevaluation/boundary delivery eliminates loss, or when only latency improves without a full-cost/quality frontier gain.",
+    "pass_rule": "Paired benefit beyond simple equal-information/equal-budget baselines with same direction on held-out task family; then predefine a powered confirmatory study."
+  },
+  "feasibility": {
+    "implemented": "Read-only stdlib event eligibility audit only; no scheduler, extraction model or task rollout.",
+    "local_probe": "probe.py and raw-result.json: 216 inputs with SHA256, 411 requests, 0 actor observations in flight, 82 request_limit replies without new requests; ~0.19 s CPU.",
+    "new_model_calls": 0,
+    "new_gpu_calls": 0,
+    "historical_helper_model_calls_audited": 599
+  },
+  "blockers": [
+    "Current EGAB consultation path is synchronous; no natural delayed-result actor continuation is recorded.",
+    "No validated natural case of reusable residual counterevidence after a decision passed.",
+    "The strongest full-history/current-state/boundary baseline may remove the entire proposed need.",
+    "Simulated timestamp shifts on existing logs cannot identify counterfactual task success."
+  ],
+  "evidence_status": {
+    "E": "Four original methods read at reported sections; local sync path and event non-overlap directly checked.",
+    "I": "Broad asynchronous helper/cancellation novelty is unsupported and local logs are ineligible for a causal delay study.",
+    "?": "Residual late-advice utility, any improvement over plain reevaluation, and task/full-cost benefit.",
+    "debugging": "Initial probe read request_id from the wrong nesting; invalid initial output preserved separately and corrected against actual event schema."
+  }
+}

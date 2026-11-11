@@ -1,0 +1,110 @@
+[
+  {
+    "url": "https://arxiv.org/pdf/2604.00830",
+    "title": "Meta-TTL: Meta-Learning Self-Improvement Policies for Language Agents",
+    "fetched_at": "2026-11-11T04:18:35.405560+00:00",
+    "content_hash": "dfb262c36fcaedb4c55f261c8bbb5d9929d198c164084a15b1d1f82670fe0409",
+    "snapshot_id": "3c7a72f28aa9baa1ce6d0488d92dd8e951bf2de2bac54dc603e53d94e056836d",
+    "content_scope": "full_text",
+    "truncated": false,
+    "content_type": "pdf",
+    "reference_id": "REF-06F86949DF53BFB5",
+    "scope_note": "Fetched identity only; actual reading scope and evidence are in sources.md. Challenges and metadata-only pages do not prove paper-body reading."
+  },
+  {
+    "url": "https://arxiv.org/html/2603.16843v2",
+    "title": "Counterfactual Distillation: Internalizing Reflective Experience into LLM Agent",
+    "fetched_at": "2026-11-11T04:20:16.151913+00:00",
+    "content_hash": "edf28660e24bf907a3a70a2ae6a015b4a3bf4463aa389c2be03a41195c559ba3",
+    "snapshot_id": "fd9dc75fea25fd65c179939192096e43ea8e20f03f1f3320de213a45ffd22d28",
+    "content_scope": "full_text",
+    "truncated": false,
+    "content_type": "pdf",
+    "reference_id": "REF-16C72BB09D31B3E3",
+    "scope_note": "Fetched identity only; actual reading scope and evidence are in sources.md. Challenges and metadata-only pages do not prove paper-body reading."
+  },
+  {
+    "url": "https://doi.org/10.48550/arxiv.2605.19447",
+    "title": "What and When to Distill: Selective Hindsight Distillation for Multi-Turn Agents",
+    "fetched_at": "2026-11-11T04:20:16.229475+00:00",
+    "content_hash": "996f61455be8fc9839511d50e2930fe798c2355508d6d8ad0c73486d1a316967",
+    "snapshot_id": "0d6f59105876f788114c0c952f728f3e87f2126b096e8c1c1f127fc522d85390",
+    "content_scope": "abstract",
+    "truncated": false,
+    "content_type": "openalex_abstract",
+    "reference_id": "REF-17038EC12D1039DB",
+    "scope_note": "Fetched identity only; actual reading scope and evidence are in sources.md. Challenges and metadata-only pages do not prove paper-body reading."
+  },
+  {
+    "url": "https://arxiv.org/pdf/2607.21051",
+    "title": "Sample-Efficient Learning from Agent Experience",
+    "fetched_at": "2026-11-11T04:18:35.094903+00:00",
+    "content_hash": "502b360880d9d0c2e411da579264a10b068b8a6b555c9e7e74bdc42e25792fd8",
+    "snapshot_id": "d9c95fa5e88fed8e5c5d60f80492a82ffd18407bbe413738236729753df52468",
+    "content_scope": "full_text",
+    "truncated": false,
+    "content_type": "pdf",
+    "reference_id": "REF-60EE1D892A3D6885",
+    "scope_note": "Fetched identity only; actual reading scope and evidence are in sources.md. Challenges and metadata-only pages do not prove paper-body reading."
+  },
+  {
+    "url": "https://arxiv.org/abs/2603.17621v2",
+    "title": "Complementary RL: Towards Efficient Experience-Driven Agent Learning",
+    "fetched_at": "2026-11-11T04:17:50.284291+00:00",
+    "content_hash": "31f88f846cb1650eafbc0031802f65aa747aee08f73e6a22a5854c5c95b43084",
+    "snapshot_id": "589eb5bd84d488c67b6b59f0256ef87c50ac73ab7afc931e72f1acd40430508f",
+    "content_scope": "full_text",
+    "truncated": false,
+    "content_type": "pdf",
+    "reference_id": "REF-62B5923E3BA4D3B5",
+    "scope_note": "Fetched identity only; actual reading scope and evidence are in sources.md. Challenges and metadata-only pages do not prove paper-body reading."
+  },
+  {
+    "url": "https://arxiv.org/abs/2608.01619",
+    "title": "When Memory Updates but Behavior Does Not: Repairing Implicit Stale Dependencies in Personalized Agent Responses",
+    "fetched_at": "2026-11-11T04:17:49.067265+00:00",
+    "content_hash": "8c3a1581651103ffd4e99207a601b199e3359b7b570f638daa2102d09a87ccb9",
+    "snapshot_id": "0d92e5f3abf25df558c4c65bdb1624ed09f323cc4aa69d0339d58f6dee987d81",
+    "content_scope": "full_text",
+    "truncated": false,
+    "content_type": "pdf",
+    "reference_id": "REF-6D3FF2012E9BD8C8",
+    "scope_note": "Fetched identity only; actual reading scope and evidence are in sources.md. Challenges and metadata-only pages do not prove paper-body reading."
+  },
+  {
+    "url": "https://doi.org/10.48550/arxiv.2604.00830",
+    "title": "Meta-TTL: Meta-Learning Self-Improvement Policies for Language Agents",
+    "fetched_at": "2026-11-11T04:17:48.602336+00:00",
+    "content_hash": "93d25bf3ccb1ae505ccee1f8747062232a7b0cae1519a5a7d0e0f584ef324eaa",
+    "snapshot_id": "c9843b45500f538980157a3d849afb05d474e5c99946091a05bf80d7c22afc9d",
+    "content_scope": "abstract",
+    "truncated": false,
+    "content_type": "openalex_abstract",
+    "reference_id": "REF-6F2E3E11618E3029",
+    "scope_note": "Fetched identity only; actual reading scope and evidence are in sources.md. Challenges and metadata-only pages do not prove paper-body reading."
+  },
+  {
+    "url": "https://arxiv.org/html/2611.05313",
+    "title": "MDSKILL: Learning to Internalize Skill Memory through Multi-View Distillation for Efficient Dynamic Agent Self-Evolution",
+    "fetched_at": "2026-11-11T04:17:49.549899+00:00",
+    "content_hash": "1b1c33fb5be0e1a77cca422b0bf453a4b7a3c2711c2e1af4f25a2bd7b2790ca5",
+    "snapshot_id": "4cb35f5d45762b260387ea36804ee69835a14f551a881253b5af918815b71f39",
+    "content_scope": "full_text",
+    "truncated": false,
+    "content_type": "pdf",
+    "reference_id": "REF-F39D2133675224A8",
+    "scope_note": "Fetched identity only; actual reading scope and evidence are in sources.md. Challenges and metadata-only pages do not prove paper-body reading."
+  },
+  {
+    "url": "https://www.alphaxiv.org/abs/2607.21051",
+    "title": "Sample-Efficient Learning from Agent Experience | alphaXiv",
+    "fetched_at": "2026-11-11T04:17:48.663787+00:00",
+    "content_hash": "be42a06a3a82b545f14e201ee3d964e2ce5cc390cd339b92243f96ae8c483488",
+    "snapshot_id": "e61ef1a2d85a408250c48abd2cab48c7d0778c691237a23db943f36950f2994b",
+    "content_scope": "full_text",
+    "truncated": false,
+    "content_type": "html",
+    "reference_id": "REF-F50BF36675B7C7EF",
+    "scope_note": "Fetched identity only; actual reading scope and evidence are in sources.md. Challenges and metadata-only pages do not prove paper-body reading."
+  }
+]

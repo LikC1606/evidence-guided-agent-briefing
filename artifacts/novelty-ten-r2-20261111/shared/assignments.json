@@ -1,0 +1,55 @@
+{
+  "scope": "Second ten-agent independent discovery round after 56a1520; no forced novelty",
+  "lanes": [
+    {
+      "id": "b01",
+      "directory": "b01-negative-evidence",
+      "area": "Search failures, negative evidence and coverage: when not finding a fact justifies changing action, beyond treating missing information as false"
+    },
+    {
+      "id": "b02",
+      "directory": "b02-asynchronous",
+      "area": "Asynchronous helper collaboration: useful work while advice is in flight, latency and cancellation economics, beyond stale-state checks"
+    },
+    {
+      "id": "b03",
+      "directory": "b03-goal-drift",
+      "area": "Long-horizon objective preservation: local obstacle solving changes the original task, recover goal constraints without a hand-written checklist"
+    },
+    {
+      "id": "b04",
+      "directory": "b04-complementarity",
+      "area": "Demonstrated capability complementarity: same-information experts that add useful reasoning under fixed total compute, beyond a generic whether-to-ask gate"
+    },
+    {
+      "id": "b05",
+      "directory": "b05-selection-bias",
+      "area": "Experience-induced selection and self-confirmation: collecting only executed/successful actions biases later memory, beyond generic confidence and reliability"
+    },
+    {
+      "id": "b06",
+      "directory": "b06-weak-verifiers",
+      "area": "Experience validation without a strong outcome verifier: metamorphic relations, internal controls and observable invariants, beyond lexical citations or generic critics"
+    },
+    {
+      "id": "b07",
+      "directory": "b07-bank-interference",
+      "area": "Memory-bank updates with cross-task externalities: a locally good addition harms previously solved tasks via retrieval/prompt interference, beyond pairwise action conflict"
+    },
+    {
+      "id": "b08",
+      "directory": "b08-internalization",
+      "area": "When to internalize experience into a small policy or adapter versus retrieve it online; concrete stability/cost tradeoffs beyond generic distillation"
+    },
+    {
+      "id": "b09",
+      "directory": "b09-credit",
+      "area": "Delayed sparse feedback and credit to individual collaboration episodes: which advice caused useful progress, beyond action utility gates or source-trace compression"
+    },
+    {
+      "id": "b10",
+      "directory": "b10-database-discovery",
+      "area": "Domain-grounded open scout: find a concrete database/tool-agent research problem from real EGAB SQL mistakes and measurement reuse; may replace the current paper question"
+    }
+  ]
+}

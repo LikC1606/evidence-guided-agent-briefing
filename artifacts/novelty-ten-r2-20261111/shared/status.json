@@ -1,0 +1,77 @@
+{
+  "scope": "Second ten-agent independent discovery round after 56a1520; no forced novelty",
+  "max_concurrent_children": 3,
+  "lanes": [
+    {
+      "id": "b01",
+      "directory": "b01-negative-evidence",
+      "area": "Search failures, negative evidence and coverage: when not finding a fact justifies changing action, beyond treating missing information as false",
+      "state": "complete",
+      "agent": "r2_b01_negative"
+    },
+    {
+      "id": "b02",
+      "directory": "b02-asynchronous",
+      "area": "Asynchronous helper collaboration: useful work while advice is in flight, latency and cancellation economics, beyond stale-state checks",
+      "state": "complete",
+      "agent": "r2_b02_async"
+    },
+    {
+      "id": "b03",
+      "directory": "b03-goal-drift",
+      "area": "Long-horizon objective preservation: local obstacle solving changes the original task, recover goal constraints without a hand-written checklist",
+      "state": "complete",
+      "agent": "r2_b03_goal"
+    },
+    {
+      "id": "b04",
+      "directory": "b04-complementarity",
+      "area": "Demonstrated capability complementarity: same-information experts that add useful reasoning under fixed total compute, beyond a generic whether-to-ask gate",
+      "state": "complete",
+      "agent": "r2_b04_complement"
+    },
+    {
+      "id": "b05",
+      "directory": "b05-selection-bias",
+      "area": "Experience-induced selection and self-confirmation: collecting only executed/successful actions biases later memory, beyond generic confidence and reliability",
+      "state": "complete",
+      "agent": "r2_b05_selection"
+    },
+    {
+      "id": "b06",
+      "directory": "b06-weak-verifiers",
+      "area": "Experience validation without a strong outcome verifier: metamorphic relations, internal controls and observable invariants, beyond lexical citations or generic critics",
+      "state": "complete",
+      "agent": "r2_b06_weak"
+    },
+    {
+      "id": "b07",
+      "directory": "b07-bank-interference",
+      "area": "Memory-bank updates with cross-task externalities: a locally good addition harms previously solved tasks via retrieval/prompt interference, beyond pairwise action conflict",
+      "state": "complete",
+      "agent": "r2_b07_interference"
+    },
+    {
+      "id": "b08",
+      "directory": "b08-internalization",
+      "area": "When to internalize experience into a small policy or adapter versus retrieve it online; concrete stability/cost tradeoffs beyond generic distillation",
+      "state": "complete",
+      "agent": "r2_b08_internalize"
+    },
+    {
+      "id": "b09",
+      "directory": "b09-credit",
+      "area": "Delayed sparse feedback and credit to individual collaboration episodes: which advice caused useful progress, beyond action utility gates or source-trace compression",
+      "state": "complete",
+      "agent": "r2_b09_credit"
+    },
+    {
+      "id": "b10",
+      "directory": "b10-database-discovery",
+      "area": "Domain-grounded open scout: find a concrete database/tool-agent research problem from real EGAB SQL mistakes and measurement reuse; may replace the current paper question",
+      "state": "complete",
+      "agent": "r2_b10_database"
+    }
+  ],
+  "updated_at_unix": 1794371837.9778807
+}

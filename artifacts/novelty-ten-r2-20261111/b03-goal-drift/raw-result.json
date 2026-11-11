@@ -1,0 +1,776 @@
+{
+  "kind": "read_only_existing_real_receipt_provenance_audit",
+  "receipt_count": 36,
+  "totals": {
+    "actor_calls": 710,
+    "full_goal_in_native_prompt": 710,
+    "full_goal_in_actual_model_prompt": 710,
+    "environment_steps": 541,
+    "text_changed_environment_steps": 65,
+    "placement_proposal_executed_as_heat": 7
+  },
+  "changed_text_shapes_not_semantic_error_labels": {
+    "go -> go": 16,
+    "examine -> examine": 4,
+    "look -> take": 1,
+    "look -> examine": 3,
+    "task -> examine": 1,
+    "task_complete -> examine": 2,
+    "use -> examine": 3,
+    "put -> move": 10,
+    "inform: -> examine": 1,
+    "say -> examine": 1,
+    "put -> heat": 6,
+    "put -> go": 1,
+    "you -> examine": 1,
+    "move -> heat": 1,
+    "open -> go": 4,
+    "heat -> examine": 6,
+    "move -> examine": 4
+  },
+  "episodes_with_text_changed_steps": 30,
+  "placement_as_heat_receipts": [
+    "pick_cool_then_place-control-00--notice_absent.json",
+    "pick_cool_then_place-control-01--notice_absent.json",
+    "pick_cool_then_place-control-04--notice_absent.json"
+  ],
+  "placement_as_heat_events": [
+    {
+      "receipt": "pick_cool_then_place-control-00--notice_absent.json",
+      "task": "pick_cool_then_place-control-00",
+      "actor_call_0based": 8,
+      "environment_step_0based": 6,
+      "proposal": "put tomato 1 in/on microwave 1",
+      "executed": "heat tomato 1 with microwave 1",
+      "observation": "You heat the tomato 1 using the microwave 1.",
+      "one_proposal_environment_steps": 1,
+      "exact_normalized_equal": false
+    },
+    {
+      "receipt": "pick_cool_then_place-control-00--notice_absent.json",
+      "task": "pick_cool_then_place-control-00",
+      "actor_call_0based": 13,
+      "environment_step_0based": 10,
+      "proposal": "put tomato 1 in/on microwave 1",
+      "executed": "heat tomato 1 with microwave 1",
+      "observation": "You heat the tomato 1 using the microwave 1.",
+      "one_proposal_environment_steps": 1,
+      "exact_normalized_equal": false
+    },
+    {
+      "receipt": "pick_cool_then_place-control-00--notice_absent.json",
+      "task": "pick_cool_then_place-control-00",
+      "actor_call_0based": 14,
+      "environment_step_0based": 11,
+      "proposal": "put tomato 1 in/on microwave 1",
+      "executed": "heat tomato 1 with microwave 1",
+      "observation": "You heat the tomato 1 using the microwave 1.",
+      "one_proposal_environment_steps": 1,
+      "exact_normalized_equal": false
+    },
+    {
+      "receipt": "pick_cool_then_place-control-01--notice_absent.json",
+      "task": "pick_cool_then_place-control-01",
+      "actor_call_0based": 11,
+      "environment_step_0based": 7,
+      "proposal": "put apple 1 in/on microwave 1",
+      "executed": "heat apple 1 with microwave 1",
+      "observation": "You heat the apple 1 using the microwave 1.",
+      "one_proposal_environment_steps": 1,
+      "exact_normalized_equal": false
+    },
+    {
+      "receipt": "pick_cool_then_place-control-01--notice_absent.json",
+      "task": "pick_cool_then_place-control-01",
+      "actor_call_0based": 13,
+      "environment_step_0based": 8,
+      "proposal": "put apple 1 in/on microwave 1",
+      "executed": "heat apple 1 with microwave 1",
+      "observation": "You heat the apple 1 using the microwave 1.",
+      "one_proposal_environment_steps": 1,
+      "exact_normalized_equal": false
+    },
+    {
+      "receipt": "pick_cool_then_place-control-04--notice_absent.json",
+      "task": "pick_cool_then_place-control-04",
+      "actor_call_0based": 10,
+      "environment_step_0based": 6,
+      "proposal": "put apple 1 in/on microwave 1",
+      "executed": "heat apple 1 with microwave 1",
+      "observation": "You heat the apple 1 using the microwave 1.",
+      "one_proposal_environment_steps": 1,
+      "exact_normalized_equal": false
+    },
+    {
+      "receipt": "pick_cool_then_place-control-04--notice_absent.json",
+      "task": "pick_cool_then_place-control-04",
+      "actor_call_0based": 23,
+      "environment_step_0based": 17,
+      "proposal": "move apple 1 to microwave 1",
+      "executed": "heat apple 1 with microwave 1",
+      "observation": "You heat the apple 1 using the microwave 1.",
+      "one_proposal_environment_steps": 1,
+      "exact_normalized_equal": false
+    }
+  ],
+  "upstream_crosscheck": [
+    {
+      "receipt": "look_at_obj-control-00--notice_absent.json",
+      "upstream_pairs_verified": 11
+    },
+    {
+      "receipt": "look_at_obj-control-01--notice_absent.json",
+      "upstream_pairs_verified": 22
+    },
+    {
+      "receipt": "look_at_obj-control-02--notice_absent.json",
+      "upstream_pairs_verified": 5
+    },
+    {
+      "receipt": "look_at_obj-control-03--notice_absent.json",
+      "upstream_pairs_verified": 3
+    },
+    {
+      "receipt": "look_at_obj-control-04--notice_absent.json",
+      "upstream_pairs_verified": 16
+    },
+    {
+      "receipt": "look_at_obj-control-05--notice_absent.json",
+      "upstream_pairs_verified": 21
+    },
+    {
+      "receipt": "pick_and_place-control-01--notice_absent.json",
+      "upstream_pairs_verified": 26
+    },
+    {
+      "receipt": "pick_and_place-control-04--notice_absent.json",
+      "upstream_pairs_verified": 27
+    },
+    {
+      "receipt": "pick_clean_then_place-control-00--notice_absent.json",
+      "upstream_pairs_verified": 18
+    },
+    {
+      "receipt": "pick_clean_then_place-control-01--notice_absent.json",
+      "upstream_pairs_verified": 4
+    },
+    {
+      "receipt": "pick_clean_then_place-control-05--notice_absent.json",
+      "upstream_pairs_verified": 26
+    },
+    {
+      "receipt": "pick_cool_then_place-control-00--notice_absent.json",
+      "upstream_pairs_verified": 26
+    },
+    {
+      "receipt": "pick_cool_then_place-control-01--notice_absent.json",
+      "upstream_pairs_verified": 16
+    },
+    {
+      "receipt": "pick_cool_then_place-control-04--notice_absent.json",
+      "upstream_pairs_verified": 22
+    },
+    {
+      "receipt": "pick_heat_then_place-control-04--notice_absent.json",
+      "upstream_pairs_verified": 24
+    },
+    {
+      "receipt": "pick_two_obj-control-00--notice_absent.json",
+      "upstream_pairs_verified": 26
+    },
+    {
+      "receipt": "pick_two_obj-control-01--notice_absent.json",
+      "upstream_pairs_verified": 24
+    },
+    {
+      "receipt": "pick_two_obj-control-03--notice_absent.json",
+      "upstream_pairs_verified": 24
+    }
+  ],
+  "upstream_unavailable_count": 18,
+  "alignment_method": "Pair actor_prompt_records with role=actor model_calls, then assign trace[public_steps_before:next_public_steps_before] to that actor response; validate exact proposal/action/observation against upstream where available.",
+  "target_goal_present_in_every_actor_prompt": true,
+  "target_explicit_recovery_response": [
+    "think: It seems there was an error as heating the tomato in the microwave did not make sense since the task was to cool it. Let's correct this and just put the cooled tomato in the microwave."
+  ],
+  "frozen_protocol": {
+    "collaboration_interface_revision": 5,
+    "notice_position_study": true,
+    "egab_host_validation_feedback": false,
+    "egab_reply_command_gate": false,
+    "egab_command_identity_guard": false,
+    "egab_evidence_pack": false
+  },
+  "source_hashes": [
+    {
+      "path": "/home/lzh/workspace/projects/agents/research/egab/artifacts/notice-position-control-20261110/alfworld-notice-control-20261110-v3/inputs/sag-upstream/SAG_alfworld.py",
+      "sha256": "a1b497d9fae721778cbff68dbaa5f869ac607f7530eaba9a7a77b25338c191f4",
+      "matches_frozen_plan": true
+    },
+    {
+      "path": "/home/lzh/workspace/projects/agents/research/egab/artifacts/notice-position-control-20261110/alfworld-notice-control-20261110-v3/source/scripts/benchmark_alfworld.py",
+      "sha256": "225e157c16c27ecd7e6c3f8b1c18d3fc445fcf4ab36e5fa73e4eba2365f0eda8",
+      "matches_frozen_plan": true
+    }
+  ],
+  "public_environment_semantics": {
+    "path": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/benchmark-selection-20261022/.runtime2/lib/python3.12/site-packages/alfworld/data/alfred.pddl",
+    "sha256": "f1473041ed01da514de1f87adfd7ef0804862361f83ccf63c75e43633b0eb280",
+    "locator": "HeatObject lines419-435: isHot(o), not isCool(o); CoolObject lines438-454 reverses both.",
+    "scope": "Installed public ALFWorld PDDL source; no simulator or task private state read."
+  },
+  "episodes": [
+    {
+      "receipt": "look_at_obj-control-00--notice_absent.json",
+      "success": true,
+      "goal": "Your task is to: examine the cd with the desklamp.",
+      "upstream_trajectory_available": true,
+      "actor_calls": 15,
+      "full_goal_in_native_prompt": 15,
+      "full_goal_in_actual_model_prompt": 15,
+      "environment_steps": 11
+    },
+    {
+      "receipt": "look_at_obj-control-01--notice_absent.json",
+      "success": false,
+      "goal": "Your task is to: examine the bowl with the desklamp.",
+      "upstream_trajectory_available": true,
+      "actor_calls": 29,
+      "full_goal_in_native_prompt": 29,
+      "full_goal_in_actual_model_prompt": 29,
+      "text_changed_environment_steps": 5,
+      "environment_steps": 22
+    },
+    {
+      "receipt": "look_at_obj-control-02--notice_absent.json",
+      "success": true,
+      "goal": "Your task is to: look at laptop under the desklamp.",
+      "upstream_trajectory_available": true,
+      "actor_calls": 11,
+      "full_goal_in_native_prompt": 11,
+      "full_goal_in_actual_model_prompt": 11,
+      "environment_steps": 5
+    },
+    {
+      "receipt": "look_at_obj-control-03--notice_absent.json",
+      "success": true,
+      "goal": "Your task is to: look at alarmclock under the desklamp.",
+      "upstream_trajectory_available": true,
+      "actor_calls": 6,
+      "full_goal_in_native_prompt": 6,
+      "full_goal_in_actual_model_prompt": 6,
+      "text_changed_environment_steps": 1,
+      "environment_steps": 3
+    },
+    {
+      "receipt": "look_at_obj-control-04--notice_absent.json",
+      "success": false,
+      "goal": "Your task is to: look at pillow under the desklamp.",
+      "upstream_trajectory_available": true,
+      "actor_calls": 29,
+      "full_goal_in_native_prompt": 29,
+      "full_goal_in_actual_model_prompt": 29,
+      "text_changed_environment_steps": 7,
+      "environment_steps": 16
+    },
+    {
+      "receipt": "look_at_obj-control-05--notice_absent.json",
+      "success": false,
+      "goal": "Your task is to: look at box under the desklamp.",
+      "upstream_trajectory_available": true,
+      "actor_calls": 29,
+      "full_goal_in_native_prompt": 29,
+      "full_goal_in_actual_model_prompt": 29,
+      "text_changed_environment_steps": 4,
+      "environment_steps": 21
+    },
+    {
+      "receipt": "pick_and_place-control-00--notice_absent.json",
+      "success": true,
+      "goal": "Your task is to: put some mug on dresser.",
+      "upstream_trajectory_available": false,
+      "actor_calls": 11,
+      "full_goal_in_native_prompt": 11,
+      "full_goal_in_actual_model_prompt": 11,
+      "text_changed_environment_steps": 1,
+      "environment_steps": 9
+    },
+    {
+      "receipt": "pick_and_place-control-01--notice_absent.json",
+      "success": false,
+      "goal": "Your task is to: put some creditcard on drawer.",
+      "upstream_trajectory_available": true,
+      "actor_calls": 29,
+      "full_goal_in_native_prompt": 29,
+      "full_goal_in_actual_model_prompt": 29,
+      "environment_steps": 26
+    },
+    {
+      "receipt": "pick_and_place-control-02--notice_absent.json",
+      "success": true,
+      "goal": "Your task is to: put some box on dresser.",
+      "upstream_trajectory_available": false,
+      "actor_calls": 28,
+      "full_goal_in_native_prompt": 28,
+      "full_goal_in_actual_model_prompt": 28,
+      "text_changed_environment_steps": 2,
+      "environment_steps": 26
+    },
+    {
+      "receipt": "pick_and_place-control-03--notice_absent.json",
+      "success": true,
+      "goal": "Your task is to: put a soapbottle in countertop.",
+      "upstream_trajectory_available": false,
+      "actor_calls": 15,
+      "full_goal_in_native_prompt": 15,
+      "full_goal_in_actual_model_prompt": 15,
+      "text_changed_environment_steps": 2,
+      "environment_steps": 12
+    },
+    {
+      "receipt": "pick_and_place-control-04--notice_absent.json",
+      "success": false,
+      "goal": "Your task is to: put some pencil on dresser.",
+      "upstream_trajectory_available": true,
+      "actor_calls": 29,
+      "full_goal_in_native_prompt": 29,
+      "full_goal_in_actual_model_prompt": 29,
+      "text_changed_environment_steps": 1,
+      "environment_steps": 27
+    },
+    {
+      "receipt": "pick_and_place-control-05--notice_absent.json",
+      "success": true,
+      "goal": "Your task is to: put some remotecontrol on sofa.",
+      "upstream_trajectory_available": false,
+      "actor_calls": 7,
+      "full_goal_in_native_prompt": 7,
+      "full_goal_in_actual_model_prompt": 7,
+      "text_changed_environment_steps": 1,
+      "environment_steps": 4
+    },
+    {
+      "receipt": "pick_clean_then_place-control-00--notice_absent.json",
+      "success": false,
+      "goal": "Your task is to: clean some lettuce and put it in fridge.",
+      "upstream_trajectory_available": true,
+      "actor_calls": 29,
+      "full_goal_in_native_prompt": 29,
+      "full_goal_in_actual_model_prompt": 29,
+      "text_changed_environment_steps": 3,
+      "environment_steps": 18
+    },
+    {
+      "receipt": "pick_clean_then_place-control-01--notice_absent.json",
+      "success": true,
+      "goal": "Your task is to: clean some mug and put it in coffeemachine.",
+      "upstream_trajectory_available": true,
+      "actor_calls": 5,
+      "full_goal_in_native_prompt": 5,
+      "full_goal_in_actual_model_prompt": 5,
+      "environment_steps": 4
+    },
+    {
+      "receipt": "pick_clean_then_place-control-02--notice_absent.json",
+      "success": true,
+      "goal": "Your task is to: put a clean soapbar in cabinet.",
+      "upstream_trajectory_available": false,
+      "actor_calls": 23,
+      "full_goal_in_native_prompt": 23,
+      "full_goal_in_actual_model_prompt": 23,
+      "environment_steps": 20
+    },
+    {
+      "receipt": "pick_clean_then_place-control-03--notice_absent.json",
+      "success": true,
+      "goal": "Your task is to: put a clean fork in countertop.",
+      "upstream_trajectory_available": false,
+      "actor_calls": 13,
+      "full_goal_in_native_prompt": 13,
+      "full_goal_in_actual_model_prompt": 13,
+      "text_changed_environment_steps": 1,
+      "environment_steps": 9
+    },
+    {
+      "receipt": "pick_clean_then_place-control-04--notice_absent.json",
+      "success": true,
+      "goal": "Your task is to: clean some cloth and put it in drawer.",
+      "upstream_trajectory_available": false,
+      "actor_calls": 8,
+      "full_goal_in_native_prompt": 8,
+      "full_goal_in_actual_model_prompt": 8,
+      "text_changed_environment_steps": 1,
+      "environment_steps": 7
+    },
+    {
+      "receipt": "pick_clean_then_place-control-05--notice_absent.json",
+      "success": false,
+      "goal": "Your task is to: put a clean butterknife in drawer.",
+      "upstream_trajectory_available": true,
+      "actor_calls": 29,
+      "full_goal_in_native_prompt": 29,
+      "full_goal_in_actual_model_prompt": 29,
+      "environment_steps": 26
+    },
+    {
+      "receipt": "pick_cool_then_place-control-00--notice_absent.json",
+      "success": false,
+      "goal": "Your task is to: put a cool tomato in microwave.",
+      "upstream_trajectory_available": true,
+      "actor_calls": 29,
+      "full_goal_in_native_prompt": 29,
+      "full_goal_in_actual_model_prompt": 29,
+      "text_changed_environment_steps": 5,
+      "placement_proposal_executed_as_heat": 3,
+      "environment_steps": 26
+    },
+    {
+      "receipt": "pick_cool_then_place-control-01--notice_absent.json",
+      "success": false,
+      "goal": "Your task is to: cool some apple and put it in microwave.",
+      "upstream_trajectory_available": true,
+      "actor_calls": 29,
+      "full_goal_in_native_prompt": 29,
+      "full_goal_in_actual_model_prompt": 29,
+      "text_changed_environment_steps": 2,
+      "placement_proposal_executed_as_heat": 2,
+      "environment_steps": 16
+    },
+    {
+      "receipt": "pick_cool_then_place-control-02--notice_absent.json",
+      "success": true,
+      "goal": "Your task is to: cool some bread and put it in countertop.",
+      "upstream_trajectory_available": false,
+      "actor_calls": 11,
+      "full_goal_in_native_prompt": 11,
+      "full_goal_in_actual_model_prompt": 11,
+      "text_changed_environment_steps": 1,
+      "environment_steps": 7
+    },
+    {
+      "receipt": "pick_cool_then_place-control-03--notice_absent.json",
+      "success": true,
+      "goal": "Your task is to: put a cool bowl in cabinet.",
+      "upstream_trajectory_available": false,
+      "actor_calls": 12,
+      "full_goal_in_native_prompt": 12,
+      "full_goal_in_actual_model_prompt": 12,
+      "text_changed_environment_steps": 1,
+      "environment_steps": 8
+    },
+    {
+      "receipt": "pick_cool_then_place-control-04--notice_absent.json",
+      "success": false,
+      "goal": "Your task is to: put a cool apple in microwave.",
+      "upstream_trajectory_available": true,
+      "actor_calls": 29,
+      "full_goal_in_native_prompt": 29,
+      "full_goal_in_actual_model_prompt": 29,
+      "text_changed_environment_steps": 5,
+      "placement_proposal_executed_as_heat": 2,
+      "environment_steps": 22
+    },
+    {
+      "receipt": "pick_cool_then_place-control-05--notice_absent.json",
+      "success": true,
+      "goal": "Your task is to: cool some plate and put it in cabinet.",
+      "upstream_trajectory_available": false,
+      "actor_calls": 11,
+      "full_goal_in_native_prompt": 11,
+      "full_goal_in_actual_model_prompt": 11,
+      "text_changed_environment_steps": 1,
+      "environment_steps": 7
+    },
+    {
+      "receipt": "pick_heat_then_place-control-00--notice_absent.json",
+      "success": true,
+      "goal": "Your task is to: put a hot potato in fridge.",
+      "upstream_trajectory_available": false,
+      "actor_calls": 12,
+      "full_goal_in_native_prompt": 12,
+      "full_goal_in_actual_model_prompt": 12,
+      "text_changed_environment_steps": 1,
+      "environment_steps": 7
+    },
+    {
+      "receipt": "pick_heat_then_place-control-01--notice_absent.json",
+      "success": true,
+      "goal": "Your task is to: put a hot cup in cabinet.",
+      "upstream_trajectory_available": false,
+      "actor_calls": 16,
+      "full_goal_in_native_prompt": 16,
+      "full_goal_in_actual_model_prompt": 16,
+      "text_changed_environment_steps": 1,
+      "environment_steps": 11
+    },
+    {
+      "receipt": "pick_heat_then_place-control-02--notice_absent.json",
+      "success": true,
+      "goal": "Your task is to: put a hot tomato in fridge.",
+      "upstream_trajectory_available": false,
+      "actor_calls": 16,
+      "full_goal_in_native_prompt": 16,
+      "full_goal_in_actual_model_prompt": 16,
+      "text_changed_environment_steps": 1,
+      "environment_steps": 11
+    },
+    {
+      "receipt": "pick_heat_then_place-control-03--notice_absent.json",
+      "success": true,
+      "goal": "Your task is to: put a hot egg in fridge.",
+      "upstream_trajectory_available": false,
+      "actor_calls": 11,
+      "full_goal_in_native_prompt": 11,
+      "full_goal_in_actual_model_prompt": 11,
+      "text_changed_environment_steps": 1,
+      "environment_steps": 7
+    },
+    {
+      "receipt": "pick_heat_then_place-control-04--notice_absent.json",
+      "success": false,
+      "goal": "Your task is to: put a hot mug in sidetable.",
+      "upstream_trajectory_available": true,
+      "actor_calls": 29,
+      "full_goal_in_native_prompt": 29,
+      "full_goal_in_actual_model_prompt": 29,
+      "text_changed_environment_steps": 6,
+      "environment_steps": 24
+    },
+    {
+      "receipt": "pick_heat_then_place-control-05--notice_absent.json",
+      "success": true,
+      "goal": "Your task is to: heat some apple and put it in diningtable.",
+      "upstream_trajectory_available": false,
+      "actor_calls": 14,
+      "full_goal_in_native_prompt": 14,
+      "full_goal_in_actual_model_prompt": 14,
+      "text_changed_environment_steps": 1,
+      "environment_steps": 9
+    },
+    {
+      "receipt": "pick_two_obj-control-00--notice_absent.json",
+      "success": false,
+      "goal": "Your task is to: put two newspaper in drawer.",
+      "upstream_trajectory_available": true,
+      "actor_calls": 29,
+      "full_goal_in_native_prompt": 29,
+      "full_goal_in_actual_model_prompt": 29,
+      "text_changed_environment_steps": 1,
+      "environment_steps": 26
+    },
+    {
+      "receipt": "pick_two_obj-control-01--notice_absent.json",
+      "success": false,
+      "goal": "Your task is to: put two box in coffeetable.",
+      "upstream_trajectory_available": true,
+      "actor_calls": 29,
+      "full_goal_in_native_prompt": 29,
+      "full_goal_in_actual_model_prompt": 29,
+      "text_changed_environment_steps": 1,
+      "environment_steps": 24
+    },
+    {
+      "receipt": "pick_two_obj-control-02--notice_absent.json",
+      "success": true,
+      "goal": "Your task is to: put two cd in drawer.",
+      "upstream_trajectory_available": false,
+      "actor_calls": 17,
+      "full_goal_in_native_prompt": 17,
+      "full_goal_in_actual_model_prompt": 17,
+      "text_changed_environment_steps": 4,
+      "environment_steps": 13
+    },
+    {
+      "receipt": "pick_two_obj-control-03--notice_absent.json",
+      "success": false,
+      "goal": "Your task is to: put two creditcard in safe.",
+      "upstream_trajectory_available": true,
+      "actor_calls": 29,
+      "full_goal_in_native_prompt": 29,
+      "full_goal_in_actual_model_prompt": 29,
+      "text_changed_environment_steps": 2,
+      "environment_steps": 24
+    },
+    {
+      "receipt": "pick_two_obj-control-04--notice_absent.json",
+      "success": true,
+      "goal": "Your task is to: put two spraybottle in toilet.",
+      "upstream_trajectory_available": false,
+      "actor_calls": 13,
+      "full_goal_in_native_prompt": 13,
+      "full_goal_in_actual_model_prompt": 13,
+      "text_changed_environment_steps": 1,
+      "environment_steps": 9
+    },
+    {
+      "receipt": "pick_two_obj-control-05--notice_absent.json",
+      "success": true,
+      "goal": "Your task is to: put two spraybottle in cabinet.",
+      "upstream_trajectory_available": false,
+      "actor_calls": 29,
+      "full_goal_in_native_prompt": 29,
+      "full_goal_in_actual_model_prompt": 29,
+      "text_changed_environment_steps": 1,
+      "environment_steps": 24
+    }
+  ],
+  "input_hashes": [
+    {
+      "path": "/home/lzh/workspace/projects/agents/research/egab/artifacts/notice-position-control-20261110/alfworld-notice-control-20261110-v3/run/look_at_obj-control-00--notice_absent.json",
+      "sha256": "62ae48d4056a0d9df3b7ddc215f99ea0112d82d967238ee90c1568e9901a5806"
+    },
+    {
+      "path": "/home/lzh/workspace/projects/agents/research/egab/artifacts/notice-position-control-20261110/alfworld-notice-control-20261110-v3/run/look_at_obj-control-01--notice_absent.json",
+      "sha256": "c041f4dde486c0d19fe8f09b99ef5c9f13e5848a1a265183ff6ae4e6a7dddd9e"
+    },
+    {
+      "path": "/home/lzh/workspace/projects/agents/research/egab/artifacts/notice-position-control-20261110/alfworld-notice-control-20261110-v3/run/look_at_obj-control-02--notice_absent.json",
+      "sha256": "a60d5c2590bfe64095b71d168cefad4b38ca5977b4e7625ac3154cda90192412"
+    },
+    {
+      "path": "/home/lzh/workspace/projects/agents/research/egab/artifacts/notice-position-control-20261110/alfworld-notice-control-20261110-v3/run/look_at_obj-control-03--notice_absent.json",
+      "sha256": "0ab6543acb187b280f3823e02dda03e77f70c85d9e715efde6b54c199fc59460"
+    },
+    {
+      "path": "/home/lzh/workspace/projects/agents/research/egab/artifacts/notice-position-control-20261110/alfworld-notice-control-20261110-v3/run/look_at_obj-control-04--notice_absent.json",
+      "sha256": "aa213731f943431ef6690afd33fb3ae29422b0b7cd113f77d55c13d795a6bf02"
+    },
+    {
+      "path": "/home/lzh/workspace/projects/agents/research/egab/artifacts/notice-position-control-20261110/alfworld-notice-control-20261110-v3/run/look_at_obj-control-05--notice_absent.json",
+      "sha256": "124615816bca62502c6dfb759e528608e077984164c3c9221d95cac3ea619588"
+    },
+    {
+      "path": "/home/lzh/workspace/projects/agents/research/egab/artifacts/notice-position-control-20261110/alfworld-notice-control-20261110-v3/run/pick_and_place-control-00--notice_absent.json",
+      "sha256": "2127d954e35e66c2846bcb166981e942acfd9ecbaed62f79172785ea01d42236"
+    },
+    {
+      "path": "/home/lzh/workspace/projects/agents/research/egab/artifacts/notice-position-control-20261110/alfworld-notice-control-20261110-v3/run/pick_and_place-control-01--notice_absent.json",
+      "sha256": "8c27c6f61e3fda2682989acf126b2199a38e7460e3bdc7f9f0694b3944e2ce94"
+    },
+    {
+      "path": "/home/lzh/workspace/projects/agents/research/egab/artifacts/notice-position-control-20261110/alfworld-notice-control-20261110-v3/run/pick_and_place-control-02--notice_absent.json",
+      "sha256": "4e0072e12072df629a612a8ba38a48e2fcc2dc7cb250f74a282c1757dc4645e1"
+    },
+    {
+      "path": "/home/lzh/workspace/projects/agents/research/egab/artifacts/notice-position-control-20261110/alfworld-notice-control-20261110-v3/run/pick_and_place-control-03--notice_absent.json",
+      "sha256": "25db0fdf2bb03f6f7cb64047e814d6fc9b509e8c5def1fd897509e35a9d74855"
+    },
+    {
+      "path": "/home/lzh/workspace/projects/agents/research/egab/artifacts/notice-position-control-20261110/alfworld-notice-control-20261110-v3/run/pick_and_place-control-04--notice_absent.json",
+      "sha256": "48038af9be42eb1cc1420012a401cf66fb0392c5c34b105f8050933c67cefecb"
+    },
+    {
+      "path": "/home/lzh/workspace/projects/agents/research/egab/artifacts/notice-position-control-20261110/alfworld-notice-control-20261110-v3/run/pick_and_place-control-05--notice_absent.json",
+      "sha256": "890fee6432d65ff7352b34a7305e8a9e1f53d165b215a4833aa4619a61f243df"
+    },
+    {
+      "path": "/home/lzh/workspace/projects/agents/research/egab/artifacts/notice-position-control-20261110/alfworld-notice-control-20261110-v3/run/pick_clean_then_place-control-00--notice_absent.json",
+      "sha256": "657543842fb80f691be1639a9a6f3d6c57578f84a8aad0b39b25e1eb2f3e8b49"
+    },
+    {
+      "path": "/home/lzh/workspace/projects/agents/research/egab/artifacts/notice-position-control-20261110/alfworld-notice-control-20261110-v3/run/pick_clean_then_place-control-01--notice_absent.json",
+      "sha256": "6a216f668a64980868694c2a199dba4050efed0fe91dbf5bff835f8b1b00a44e"
+    },
+    {
+      "path": "/home/lzh/workspace/projects/agents/research/egab/artifacts/notice-position-control-20261110/alfworld-notice-control-20261110-v3/run/pick_clean_then_place-control-02--notice_absent.json",
+      "sha256": "3bcfa93c10c8a266bbebe2437ec868a77db1f27119c8f49618daa1dccff2b519"
+    },
+    {
+      "path": "/home/lzh/workspace/projects/agents/research/egab/artifacts/notice-position-control-20261110/alfworld-notice-control-20261110-v3/run/pick_clean_then_place-control-03--notice_absent.json",
+      "sha256": "ef86515a91187cc8a2d1a0a44c7457395111861c761061d837ee47f32c181ec6"
+    },
+    {
+      "path": "/home/lzh/workspace/projects/agents/research/egab/artifacts/notice-position-control-20261110/alfworld-notice-control-20261110-v3/run/pick_clean_then_place-control-04--notice_absent.json",
+      "sha256": "8affe8d61efd5e4ed1c301a0f4f3e61114f94bba353f25004d12e177bcecfaef"
+    },
+    {
+      "path": "/home/lzh/workspace/projects/agents/research/egab/artifacts/notice-position-control-20261110/alfworld-notice-control-20261110-v3/run/pick_clean_then_place-control-05--notice_absent.json",
+      "sha256": "61178cec9f0273eba1afd6143b5c50ec0f69c4fdd0c0f6b44f0cb7de39a70c91"
+    },
+    {
+      "path": "/home/lzh/workspace/projects/agents/research/egab/artifacts/notice-position-control-20261110/alfworld-notice-control-20261110-v3/run/pick_cool_then_place-control-00--notice_absent.json",
+      "sha256": "8fde554c51c4bbe5dd714a56a46f26805e65770d4bd057c42d42cd1c1e1019bc"
+    },
+    {
+      "path": "/home/lzh/workspace/projects/agents/research/egab/artifacts/notice-position-control-20261110/alfworld-notice-control-20261110-v3/run/pick_cool_then_place-control-01--notice_absent.json",
+      "sha256": "4c8b34400357d7265702ca510f3376f047c3829a342267e91a297f933fa90e1a"
+    },
+    {
+      "path": "/home/lzh/workspace/projects/agents/research/egab/artifacts/notice-position-control-20261110/alfworld-notice-control-20261110-v3/run/pick_cool_then_place-control-02--notice_absent.json",
+      "sha256": "9a1abf318f02f6d9be99e772579cdb3d6a7b75f800c536bef9dd9b039a118701"
+    },
+    {
+      "path": "/home/lzh/workspace/projects/agents/research/egab/artifacts/notice-position-control-20261110/alfworld-notice-control-20261110-v3/run/pick_cool_then_place-control-03--notice_absent.json",
+      "sha256": "ecdfb08d00b62ef7f644c9a99d61328393a1e50246c3f946862b988db3e96345"
+    },
+    {
+      "path": "/home/lzh/workspace/projects/agents/research/egab/artifacts/notice-position-control-20261110/alfworld-notice-control-20261110-v3/run/pick_cool_then_place-control-04--notice_absent.json",
+      "sha256": "34c67a4f44dd38cfcfb60e5707d40074e925f8f1f69f99b248d366988a21550c"
+    },
+    {
+      "path": "/home/lzh/workspace/projects/agents/research/egab/artifacts/notice-position-control-20261110/alfworld-notice-control-20261110-v3/run/pick_cool_then_place-control-05--notice_absent.json",
+      "sha256": "cb25c25419c7f7428b36888ff7c7a9674612427c637ed0467018591c2a3ecdaa"
+    },
+    {
+      "path": "/home/lzh/workspace/projects/agents/research/egab/artifacts/notice-position-control-20261110/alfworld-notice-control-20261110-v3/run/pick_heat_then_place-control-00--notice_absent.json",
+      "sha256": "9829c55812107ff468733c712adbd49bd3292a61bae04eabb637414aa8cdcb70"
+    },
+    {
+      "path": "/home/lzh/workspace/projects/agents/research/egab/artifacts/notice-position-control-20261110/alfworld-notice-control-20261110-v3/run/pick_heat_then_place-control-01--notice_absent.json",
+      "sha256": "e9416a6cf3d194d539759cd37f0cc5fd52b65033259a142a01a5b7080da93035"
+    },
+    {
+      "path": "/home/lzh/workspace/projects/agents/research/egab/artifacts/notice-position-control-20261110/alfworld-notice-control-20261110-v3/run/pick_heat_then_place-control-02--notice_absent.json",
+      "sha256": "8b48d499c262c3b1d8b92c09b37c824e4e11b91b4065e29bc7e1beaae6834fe5"
+    },
+    {
+      "path": "/home/lzh/workspace/projects/agents/research/egab/artifacts/notice-position-control-20261110/alfworld-notice-control-20261110-v3/run/pick_heat_then_place-control-03--notice_absent.json",
+      "sha256": "36bae91725e6b4503827bf6a9afd69bd1116ddb292f34ab3b1df2a7a02fffbb6"
+    },
+    {
+      "path": "/home/lzh/workspace/projects/agents/research/egab/artifacts/notice-position-control-20261110/alfworld-notice-control-20261110-v3/run/pick_heat_then_place-control-04--notice_absent.json",
+      "sha256": "557de9a6f41f1fc2a9c61d5f630f9494e30b2accf1e2421d7b525e535d9674a4"
+    },
+    {
+      "path": "/home/lzh/workspace/projects/agents/research/egab/artifacts/notice-position-control-20261110/alfworld-notice-control-20261110-v3/run/pick_heat_then_place-control-05--notice_absent.json",
+      "sha256": "89d33541e580a4caa868867819b6be5175120633e0cf2d659b345350529a2434"
+    },
+    {
+      "path": "/home/lzh/workspace/projects/agents/research/egab/artifacts/notice-position-control-20261110/alfworld-notice-control-20261110-v3/run/pick_two_obj-control-00--notice_absent.json",
+      "sha256": "597ab34e88a4a3458235e81d52a58cc138eba490b188943ed3eeb79641b1fc63"
+    },
+    {
+      "path": "/home/lzh/workspace/projects/agents/research/egab/artifacts/notice-position-control-20261110/alfworld-notice-control-20261110-v3/run/pick_two_obj-control-01--notice_absent.json",
+      "sha256": "d9af53b4cc27c1e3113e5f7b86c35f620d6ecaca67d5b03708f1693ef3bc88b9"
+    },
+    {
+      "path": "/home/lzh/workspace/projects/agents/research/egab/artifacts/notice-position-control-20261110/alfworld-notice-control-20261110-v3/run/pick_two_obj-control-02--notice_absent.json",
+      "sha256": "14f17efe6eef83c81b8715b7768b16538f66d44548c1266d15ba9249b7bd563b"
+    },
+    {
+      "path": "/home/lzh/workspace/projects/agents/research/egab/artifacts/notice-position-control-20261110/alfworld-notice-control-20261110-v3/run/pick_two_obj-control-03--notice_absent.json",
+      "sha256": "85227c683c6998a650c0b1855a24b7a02cedd95602bcb9deac657f03577727be"
+    },
+    {
+      "path": "/home/lzh/workspace/projects/agents/research/egab/artifacts/notice-position-control-20261110/alfworld-notice-control-20261110-v3/run/pick_two_obj-control-04--notice_absent.json",
+      "sha256": "05bf4787b986b0e04f81f670d2a9abae958ecdcdb54f4e952915c9a18d5fd482"
+    },
+    {
+      "path": "/home/lzh/workspace/projects/agents/research/egab/artifacts/notice-position-control-20261110/alfworld-notice-control-20261110-v3/run/pick_two_obj-control-05--notice_absent.json",
+      "sha256": "7a9dfeb6b6ce0ff9ebdaa8ea93749b9c161ab05b42523065387063d15179c34d"
+    }
+  ],
+  "cost": {
+    "new_model_calls": 0,
+    "gpu_seconds": 0,
+    "api_calls": 0,
+    "elapsed_cpu_probe_wall_seconds": 0.032589167822152376
+  },
+  "limits": [
+    "Exact-text changes include legitimate macros, aliases and navigation; no aggregate semantic error rate is claimed.",
+    "The reconstruction is independently crosschecked only where upstream_trajectory survived.",
+    "Full original goal visibility is not a comparison against native-chat plus an ordinary progress ledger.",
+    "No causal attribution of later model heat repetitions, task recovery, or intervention gain is established.",
+    "These are previously exposed development traces, with one greedy run and related tasks; not independent confirmatory samples."
+  ]
+}

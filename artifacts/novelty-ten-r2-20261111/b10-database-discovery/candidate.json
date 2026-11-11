@@ -1,0 +1,97 @@
+{
+  "id": "B10",
+  "area": "database SQL agents / timeout recovery / measurement correctness",
+  "candidate": "超时恢复是否把已有错测量转成可执行数值，并在比例恢复中引入新分母污染：真实repair轨迹的配对经验研究",
+  "decision": "conditional_empirical_pivot; reject_generic_new_semantic_repair_algorithm; medium_low_priority",
+  "natural_failure_evidence": {
+    "status": "E",
+    "case": "q36 ordered-fixes development record, Q36:O3-O12",
+    "facts": [
+      "产品平均评分目标被review行rtg统计替代，发生在第一次timeout之前",
+      "helper把AVG(rtg)...LIMIT10误述为前10值平均，并以此确认字段语义",
+      "O4 timeout后O5内层LIMIT100恢复执行；原SQL已有外层item_id捕获",
+      "O11比例timeout后O12把WHERE rtg>=0改成rtg>=4.5，使同阈值CASE比例在非空结果上必然100%"
+    ],
+    "scope_limit": "一条自然开发轨迹存在性；不含隐藏评分/答案，不支持发生率或timeout因果"
+  },
+  "mechanism": "显式执行失败与原任务测量错误是两回事：优化可以保持初始错语义，修复可进一步污染分母。字段捕获由源schema空库EXPLAIN确认；本例LIMIT100并未抽样产品，不误称其造成语义漂移。",
+  "nearest_work": [
+    {
+      "title": "SQLens: An End-to-End Framework for Error Detection and Correction in Text-to-SQL",
+      "url": "https://arxiv.org/pdf/2506.04494",
+      "locator": "v1 §3.1–3.4, Appendix B and start of Table7 pp.4–6,14–16",
+      "overlap": "DB/LLM语义信号、子查询错误、NL审计及原/改SQL比较",
+      "difference_status": "经验干预差值未验证；不主张泛语义修复新颖"
+    },
+    {
+      "title": "Validating LLM-Generated SQL Queries through Metamorphic Prompting",
+      "url": "https://matafeiyanll.github.io/paper/FSE26-MRSQLGen.pdf",
+      "locator": "FSE2026 §5.3–6 pp.14–15",
+      "overlap": "26规则、逻辑分解、限制显式化、跨结果关系",
+      "difference_status": "不保留通用MR方案，只作近邻基线"
+    },
+    {
+      "title": "Building SQL Equivalence Proofs from Query Rewrite Rules",
+      "url": "https://arxiv.org/html/2610.30100v1",
+      "locator": "§2.2–3.5 and §4.1 pp.2–4",
+      "overlap": "schema验证、语义保持rewrite、约束侧条件、UNKNOWN",
+      "difference_status": "原错SQL与其优化SQL相等不等于符合NL；该边界已知，剩余贡献须是新经验发现"
+    },
+    {
+      "title": "SWE-SQL: Illuminating LLM Pathways to Solve User SQL Issues in Real-World Applications",
+      "url": "https://arxiv.org/html/2506.18951v2",
+      "locator": "§2–5 pp.3–6",
+      "overlap": "真实issue复现、保持用户意图、SQL-ACT交互修复与测试",
+      "difference_status": "本轮未检查公开原始轨迹；外部机制发生率仍未知"
+    }
+  ],
+  "novelty_delta": "仅保留可验证经验假说：性能失败反馈改变执行状态和目标测量正确性的关系。当前未证明创新；静态binding/比例lint和普通NL自检可能已足够。",
+  "prediction": "相同前缀/任务/总token与QUERY预算下，timeout反馈比真实结果反馈更易产生消除显式错误但引入或保留目标测量偏差的转移；必须分开初始缺陷和新增错误。",
+  "simplest_baseline": [
+    "完全限定列并按词法scope解析，报警意外外层捕获",
+    "确定性检查WHERE是否蕴含比例CASE条件、解释聚合后LIMIT",
+    "一次预算匹配的原NL统计单位/eligible总体/分母自检",
+    "SQLens作为直接方法近邻；EquiTrace不能认证初始NL意图"
+  ],
+  "minimal_experiment": {
+    "qualification": "先审至少20个公开开发repair轨迹，至少2个schema/来源；按实际timeout前缀冻结，包含未成功恢复轨迹；若不足5个独立目标测量偏差，停止专向研究。",
+    "causal_pilot": "资格通过才选12个新开发任务，2次×2种反馈=48条续跑；固定前缀/token/15 QUERY和工具延迟；真实结果反馈vs匹配延迟timeout反馈；加入静态lint、自检、SQLens强对照。",
+    "stop_rules": [
+      "timeout未增加静默目标测量偏差则撤回因果主张",
+      "静态对照已解决则不造复杂方法",
+      "仅同一题同家族错误则降为案例报告"
+    ],
+    "this_turn": "仅四条已暴露日志审计与空schema EXPLAIN；未运行拟议模型实验"
+  },
+  "feasibility": {
+    "current_cost": "stdlib约0.02秒；无模型/GPU/生产SQL/安装",
+    "available": "原始prompt、公开query/observations、helper原话与schema已冻结",
+    "next_cost": "独立公开repair轨迹与任务意图人工标注是先决；48条预算匹配续跑由root另行判断，不在本lane运行"
+  },
+  "blockers": [
+    "仅q36一条timeout自然机制；q03/q07不同attempt不能当独立确认集",
+    "缺外部独立原始repair轨迹与公平timeout干预",
+    "普通lint可能完全处理当前错误，复杂新算法无资格",
+    "原SQLite引擎版本未记录；离线绑定使用3.45.1，未复算原DB结果或性能"
+  ],
+  "evidence_status": {
+    "E": [
+      "4个输入身份及公开QUERY统计",
+      "q36完整交互与helper原话",
+      "4/4原SQL相关子查询，4/4限定内层列编译报错",
+      "4篇原始方法指定正文段落"
+    ],
+    "I": [
+      "产品单位与review单位不符",
+      "原查询内层外捕获把关联退化为存在性",
+      "本例正LIMIT保持常量投影的存在性而非抽样",
+      "O12非空结果结构性100%"
+    ],
+    "?": [
+      "timeout因果效应",
+      "外部发生率",
+      "最强静态对照后剩余增益",
+      "可替代EGAB主线的论文价值"
+    ]
+  }
+}

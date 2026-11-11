@@ -1,0 +1,89 @@
+{
+  "elapsed_seconds": 3.8266576887108386,
+  "files": [
+    {
+      "url": "https://raw.githubusercontent.com/SummerAnn/interaction-tax/2d989fb83f02ccf272b9eab4fc90c3e1a57af6a2/results/full-v2/bench-circle-packing-n20_magicore_s1.json",
+      "path": "public-results/bench-circle-packing-n20_magicore_s1.json",
+      "sha256": "c2e1d4be58bee0a3c1abd9e5945d4e89b014e2f4fa59237a8fe8e3737abbba2d",
+      "bytes": 9328,
+      "status": "ok"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/SummerAnn/interaction-tax/2d989fb83f02ccf272b9eab4fc90c3e1a57af6a2/results/full-v2/bench-circle-packing-n20_magicore_s2.json",
+      "path": "public-results/bench-circle-packing-n20_magicore_s2.json",
+      "sha256": "93cf2ffdaec2713b9b9a9a4c277483db6794c908519232060a394cb6e8b3c815",
+      "bytes": 9312,
+      "status": "ok"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/SummerAnn/interaction-tax/2d989fb83f02ccf272b9eab4fc90c3e1a57af6a2/results/full-v2/bench-circle-packing-n20_self-refine_s1.json",
+      "path": "public-results/bench-circle-packing-n20_self-refine_s1.json",
+      "sha256": "eceb19164cb7433c988c87467672440b9d2f7d377796df17db95f10999a3b642",
+      "bytes": 14473,
+      "status": "ok"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/SummerAnn/interaction-tax/2d989fb83f02ccf272b9eab4fc90c3e1a57af6a2/results/full-v2/bench-circle-packing-n20_self-refine_s2.json",
+      "path": "public-results/bench-circle-packing-n20_self-refine_s2.json",
+      "sha256": "e43fbde2853f229e2caa9abd05f5e3d4c15fc27d22a63796092cc225771a4577",
+      "bytes": 13353,
+      "status": "ok"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/SummerAnn/interaction-tax/2d989fb83f02ccf272b9eab4fc90c3e1a57af6a2/results/full-v2/bench-circle-packing-n20_best-of-n_s1.json",
+      "path": "public-results/bench-circle-packing-n20_best-of-n_s1.json",
+      "sha256": "0a540e6920e4a041fdee1a8e2ec52ee18b7a5443ccefd3f81f40e252d11cd773",
+      "bytes": 20478,
+      "status": "ok"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/SummerAnn/interaction-tax/2d989fb83f02ccf272b9eab4fc90c3e1a57af6a2/results/full-v2/bench-circle-packing-n20_best-of-n_s2.json",
+      "path": "public-results/bench-circle-packing-n20_best-of-n_s2.json",
+      "sha256": "f44ab3efc5b0ea2c25674f4fac61991a6bddd92f4652644ba781232eb9cfaa95",
+      "bytes": 20232,
+      "status": "ok"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/SummerAnn/interaction-tax/2d989fb83f02ccf272b9eab4fc90c3e1a57af6a2/results/full-v2/bench-difference-bases_magicore_s1.json",
+      "path": "public-results/bench-difference-bases_magicore_s1.json",
+      "sha256": "4f60fb3609c70527d0f6a50832f5043e794663d3403efa8e5a823cb609f6c7f1",
+      "bytes": 20980,
+      "status": "ok"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/SummerAnn/interaction-tax/2d989fb83f02ccf272b9eab4fc90c3e1a57af6a2/results/full-v2/bench-difference-bases_magicore_s2.json",
+      "path": "public-results/bench-difference-bases_magicore_s2.json",
+      "sha256": "9d773186d42e890d259231d537f83e778ac8534f4bd95246106b0d4d7bbf984c",
+      "bytes": 9768,
+      "status": "ok"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/SummerAnn/interaction-tax/2d989fb83f02ccf272b9eab4fc90c3e1a57af6a2/results/full-v2/bench-difference-bases_self-refine_s1.json",
+      "path": "public-results/bench-difference-bases_self-refine_s1.json",
+      "sha256": "1f8f612584a4b27d2f218cc13b076939719c94201ec2272c1d53e6e331b2ebc3",
+      "bytes": 13793,
+      "status": "ok"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/SummerAnn/interaction-tax/2d989fb83f02ccf272b9eab4fc90c3e1a57af6a2/results/full-v2/bench-difference-bases_self-refine_s2.json",
+      "path": "public-results/bench-difference-bases_self-refine_s2.json",
+      "sha256": "4e6935adeb3834d31d02de0948994c3b0359ae595a648064d023d82cdbfa99da",
+      "bytes": 6054,
+      "status": "ok"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/SummerAnn/interaction-tax/2d989fb83f02ccf272b9eab4fc90c3e1a57af6a2/results/full-v2/bench-difference-bases_best-of-n_s1.json",
+      "path": "public-results/bench-difference-bases_best-of-n_s1.json",
+      "sha256": "a47ac11716bb8d52bfefae539d70aa9791ab72db556bfc8ac16fc23a2fd1eed8",
+      "bytes": 24255,
+      "status": "ok"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/SummerAnn/interaction-tax/2d989fb83f02ccf272b9eab4fc90c3e1a57af6a2/results/full-v2/bench-difference-bases_best-of-n_s2.json",
+      "path": "public-results/bench-difference-bases_best-of-n_s2.json",
+      "sha256": "b9ee08db9c52f8bfbce46d39354ed394219228a0515c051a77a906c4649490ef",
+      "bytes": 23664,
+      "status": "ok"
+    }
+  ]
+}

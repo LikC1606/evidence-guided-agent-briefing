@@ -1,0 +1,29 @@
+{
+  "scope": "12 public convenience runs, final dev only, no causal helper attribution",
+  "commit": "2d989fb83f02ccf272b9eab4fc90c3e1a57af6a2",
+  "groups": {
+    "magicore": {
+      "runs": 4,
+      "tokens": 63253,
+      "subsequent_worse": 6,
+      "subsequent_better": 0,
+      "final_dev_below_initial": 0
+    },
+    "self-refine": {
+      "runs": 4,
+      "tokens": 27890,
+      "subsequent_worse": 5,
+      "subsequent_better": 4,
+      "final_dev_below_initial": 0
+    },
+    "best-of-n": {
+      "runs": 4,
+      "tokens": 42276,
+      "subsequent_worse": 15,
+      "subsequent_better": 0,
+      "final_dev_below_initial": 0
+    }
+  },
+  "input_hashes_verified": 12,
+  "new_model_calls": 0
+}

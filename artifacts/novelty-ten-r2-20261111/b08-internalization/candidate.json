@@ -1,0 +1,41 @@
+{
+  "id": "B08-internalization-retraction",
+  "area": "经验内化与在线检索；稳定性和生命周期成本",
+  "candidate": "只保留经验明确撤回后的恢复非对称性筛查：混合LoRA整体关闭/回滚是否损失仍有效技能，从而改变静态环境下的内化成本交叉点。",
+  "decision": "conditional_empirical_screen_only_low_priority; reject_generic_distillation_selector",
+  "natural_failure_evidence": [
+    {"status": "E", "source": "ComplementaryRL 2603.17621v2 §2.3 / Fig.9b", "finding": "全guided依赖及按guided成功轨迹增加去上下文NTP自蒸馏后晚期collapse已有直接报告。"},
+    {"status": "E", "source": "MDSKILL 2611.05313v1 §3", "finding": "普通forward技能蒸馏监督不可靠，损害skill-view与skill-free分支；最终方法已有稳定门控和多向蒸馏。"},
+    {"status": "E", "source": "Meta-TTL 2604.00830v4 §4 / Appendix E", "finding": "相同8B主干、K=3稀疏奖励回合下参数更新方法跨游戏不稳定；主方法冻结权重并改prompt。"},
+    {"status": "E", "source": "StateAuditor 2608.01619v1 intro / §4.6 / Limitations", "finding": "外部状态更新后仍有旧依赖；599合成样本训练4B auditor未匹敌强auditor，困难生命周期集无增益。"},
+    {"status": "?", "finding": "没有本轮直接证据证明经验撤回后的行为adapter参数残留、关闭/回滚连带遗忘或净成本劣势。"}
+  ],
+  "mechanism": "待测推断：外部经验可删除/替换；单一adapter共同内化的多个技能若只有部分失效，整体关闭可能同时撤掉仍有效能力。按有效期分组可能减少连带损失，但adapter off+检索可能已经足够。",
+  "nearest_work": [
+    {"title": "Complementary RL: Towards Efficient Experience-Driven Agent Learning", "url": "https://arxiv.org/abs/2603.17621v2", "locator": "§2.3 lines327–364; Fig.9b/self-distillation lines900–991", "overlap": "共同演化、guided/free防依赖、去经验自蒸馏、训练collapse", "difference_status": "E已覆盖通用内化；?未测部署后经验撤回，不宣称全文无此实验"},
+    {"title": "MDSKILL: Learning to Internalize Skill Memory through Multi-View Distillation for Efficient Dynamic Agent Self-Evolution", "url": "https://arxiv.org/html/2611.05313", "locator": "v1 §3; §4.2; teacher-student grouping Eq8; Appendix B.2/B.3", "overlap": "动态价值时衰、Beta可靠性/优势、Thompson检索、成败/knowledge-gain gate、多向稳定蒸馏", "difference_status": "E直接碰撞稳定门控；I降外部价值不自动撤销权重行为；?撤回差别待测"},
+    {"title": "Sample-Efficient Learning from Agent Experience", "url": "https://arxiv.org/pdf/2607.21051", "locator": "v1 §3; §4.7–4.10; Fig3", "overlap": "无额外环境样本的一步经验蒸馏、continual积累、OOD、教师生成成本", "difference_status": "E已有内化和积累；?积累不等于旧技能失效恢复；成本对照为full-history ICL"},
+    {"title": "Meta-TTL: Meta-Learning Self-Improvement Policies for Language Agents", "url": "https://arxiv.org/pdf/2604.00830", "locator": "v4 §3.2 lines228–266; parameter-based TTL comparison lines779–796; Appendix E", "overlap": "提示与权重两条更新轴、learned adaptation、Online SFT/GRPO/Reptile-LoRA对照", "difference_status": "E强提示更新基线已有；?本候选撤回非对称未被这些已读段落验证"},
+    {"title": "When Memory Updates but Behavior Does Not: Repairing Implicit Stale Dependencies in Personalized Agent Responses", "url": "https://arxiv.org/abs/2608.01619", "locator": "v1 intro; §4.6; measured overhead; Limitations", "overlap": "更新可见仍沿用旧状态、状态到输出修复、小auditor失败与调用成本", "difference_status": "E提供需求边界；其adapter是文本重写模块，非PEFT；?无训练行为policy撤回结果"},
+    {"title": "Counterfactual Distillation: Internalizing Reflective Experience into LLM Agent", "url": "https://arxiv.org/html/2603.16843v2", "locator": "v2 §3.1–3.2 lines264–350; §4.3; Limitations", "overlap": "反思诱导动作去经验蒸馏、成功rehearsal防遗忘、环境reset/replay", "difference_status": "E训练期环境rollback不等于更新后模型参数rollback；?选择性撤回仍未测"}
+  ],
+  "novelty_delta": "仅经验研究的候选差别：静态等质性能下识别经验撤回后累计恢复成本和仍有效技能保留率；不是新gate/评分器/共同演化算法。模块化adapter/模型编辑先例尚未充分排除，不能宣称创新成立。",
+  "prediction": "? 变更前质量、经验量与调用预算相匹配时，部分经验失效后，必须整体关闭的混合adapter对仍有效技能的损失随独立共内化技能数增加；按有效期分组可能改善。但若adapter off/rollback+短检索无显著保留损失，则预测失败并停止。",
+  "simplest_baseline": "冻结base+短经验检索；删除/替换失效记忆；独立adapter off+检索；回滚最近有效checkpoint+检索。必须对比这些才有资格讨论分组adapter。",
+  "minimal_experiment": {
+    "data": "先找到公开可回放真实工具/环境两个版本的一条实际行为变更及至少两条仍有效技能；当前未交付此数据。",
+    "qualification": "无adapter短检索必须先证明源经验净任务增益，否则停止。",
+    "arms": ["短经验检索", "混合LoRA", "按有效期分组LoRA", "变更后保持adapter+同新证据", "adapter off+同新证据检索", "checkpoint rollback+检索", "限额重训"],
+    "primary_metrics": ["变更后累计真实执行错误", "恢复调用/训练资源", "仍有效技能保留率", "完整生命周期成本与相同质量下的比较"],
+    "stop_rule": "adapter关闭/回滚+检索支配分组方案，或无超出外部检索的撤回残留/连带遗忘，即停止算法主张；只有fixture效应则不报自然部署收益。"
+  },
+  "feasibility": {
+    "completed": "六篇原始正文局部核验；初始3条查询+一次3查询实质pivot；廉价CPU论文成本输入审计完成。",
+    "probe": "probe.py/raw-result.json；只从EPD Fig3抽比值和61.7M corpus计算近似生成数据量，0模型调用/0训练/0任务集读取。",
+    "numeric_roi_identifiable": false,
+    "cost_condition_inference": "N*s > F + m*R + L；各变量为同一任务/服务栈实际测量，不预填训练速度或价格。",
+    "not_authorized_or_run": "未新增模型/GPU/训练/安装；EGAB未改动；无confirmatory/reserved数据消费。"
+  },
+  "blockers": ["真实自然技能变更和可复现回放数据未获得", "源经验是否有净任务增益需先资格验证", "没有本任务adapter训练/推理/恢复成本或残留测量", "短检索对照成本未知，full-history ICL不能替代", "模块化持续学习/模型编辑先例未充分核验", "本轮限定为文献与廉价CPU筛查，未运行训练；后续实验需先冻结计划并由root集中排程，当前不建议启动"],
+  "evidence_status": {"E": "直接原文证明普通内化碰撞、若干训练失效和报告数据量", "I": "生命周期记账条件、外部记忆时衰不自动等于参数撤回", "?": "参数撤回残留、连带遗忘、新分组的增益、真实成本交叉点和研究新颖性"}
+}

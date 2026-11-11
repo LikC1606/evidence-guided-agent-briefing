@@ -1,0 +1,107 @@
+{
+  "id": "B09-credit",
+  "area": "delayed sparse feedback; contribution attribution for one collaboration message",
+  "candidate": "同一actor前缀下，对具体helper建议执行策略匹配的反事实续跑；再考虑有限预算归因可信度。",
+  "decision": "reject",
+  "natural_failure_evidence": [
+    {
+      "status": "E",
+      "case": "development q27",
+      "finding": "Helper完整SQL紧随其后被执行成功；native success=true，reward=0.8667。该日志没有对应无建议反事实。"
+    },
+    {
+      "status": "E",
+      "case": "development q18",
+      "finding": "reply-000001与reply-000002重复同一SQL，均指向后续单次Q18:O5；native success=false。单轨迹无法拆分两次建议贡献。"
+    },
+    {
+      "status": "I",
+      "finding": "采用顺序、query success和terminal outcome不是单条消息净收益；这里不估计因果效果。"
+    }
+  ],
+  "mechanism": {
+    "initial": "共享终局奖励改为单条建议的actual-return反事实差。",
+    "substantive_pivot": "同prefix替换消息并自由重跑下游，继而检查非自适应预算假设下的区间/自适应分配。",
+    "disposition": "同prefix自由续跑由C3v4直接覆盖；分布/区间/预算受限交互由CAR覆盖。没有自然重复数据证明普通C3+区间失败。"
+  },
+  "nearest_work": [
+    {
+      "title": "The Trace Is the State: Exact Credit Assignment for LLM Agent Teams",
+      "url": "https://arxiv.org/html/2603.06859v4",
+      "locator": "§2.1–2.4 Eq.1–4; Proposition 2; §3, pp.3–6",
+      "overlap": "固定同prefix、采样消息替代、下游自由重跑、真实终局reward、peer LOO和可靠性。",
+      "difference_status": "direct_collision; no supported algorithmic delta"
+    },
+    {
+      "title": "Counterfactual Credit Policy Optimization for Multi-Agent Collaboration",
+      "url": "https://arxiv.org/html/2603.21563v1",
+      "locator": "§4–4.1 Eq.1–6, pp.4–5",
+      "overlap": "agent removal/solo continuation与actual reward difference。",
+      "difference_status": "C3局部消息优势不同于agent presence；该区别已由C3实现"
+    },
+    {
+      "title": "Memory as Belief: Bayesian Evolution of Memory for Self-Evolving LLM Agents",
+      "url": "https://arxiv.org/html/2610.25119v1",
+      "locator": "Eq.8–9, pp.4–5",
+      "overlap": "逐memory actual-utility leave-one-out。",
+      "difference_status": "将memory改称advice不足；本lane复用B05原始正文快照"
+    },
+    {
+      "title": "Causal Intervention-Based Memory Selection for Long-Horizon LLM Agents",
+      "url": "https://arxiv.org/abs/2605.17641v1",
+      "locator": "§3.2–3.4, pp.4–5",
+      "overlap": "no/with/perturbed memory与utility/stability；使用role labels。",
+      "difference_status": "因果/稳定性标签不构成新机制；本lane复用B05原始正文快照"
+    },
+    {
+      "title": "Causal Agent Replay: Counterfactual Attribution for LLM-Agent Failures",
+      "url": "https://arxiv.org/abs/2606.08275",
+      "locator": "actual v1; §2–4, §5 and §7, pp.2–5",
+      "overlap": "run-forward、置信区间、point-of-commitment与预算受限MC Shapley。",
+      "difference_status": "pivot重叠；direct-effect/真实副作用工具仍是论文明确限制，不冒充已解决"
+    },
+    {
+      "title": "Counterfactual Multi-Agent Policy Gradients",
+      "url": "https://arxiv.org/abs/1705.08926",
+      "locator": "actual v3; §4 Eq.4, p.4",
+      "overlap": "difference reward与centralized-critic counterfactual baseline。",
+      "difference_status": "历史先例；不等同LLM真实下游续跑"
+    }
+  ],
+  "novelty_delta": "本轮没有支持的新机制增量；真实重复建议歧义是数据事实，但C3/CAR已提供相应干预框架。",
+  "prediction": {
+    "status": "untested_not_recommended_for_immediate_run",
+    "falsifiable": "若未来存在自然重复续跑证据，任何新机制须在同token预算下比C3+普通区间降低独立参考的信用符号错误率，并保持区间覆盖。",
+    "current_result": "没有进行此比较，没有效能或净任务增益结论。"
+  },
+  "simplest_baseline": "C3v4同prefix on-policy替代与真实续跑+普通置信区间；记忆场景加BEAM Eq.8；agent-presence场景加CCPO。",
+  "minimal_experiment": {
+    "status": "not_run; not a budget request",
+    "design": "仅在已有自然重复数据暴露稳定误归因后：12开发prefix×4替代×4续跑，另16次独立续跑参考，共960续跑episode。冻结policy/工具快照/记忆/奖励，不复用参考样本。",
+    "stop_rule": "无非零可复现信用，或普通C3+区间解释误判，或只在自造fixture上有效，则停止。"
+  },
+  "feasibility": {
+    "cpu_probe": "completed; 3 selected development questions, one existing run",
+    "new_model_calls": 0,
+    "new_gpu_seconds": 0,
+    "new_paid_api_cost_usd": 0,
+    "sql_executions": 0,
+    "implementation": "only lane-local probe; repository read-only"
+  },
+  "blockers": [
+    "没有独立反事实续跑或自然重复信用参考。",
+    "静态日志不保证外部环境/所有隐藏状态可恢复。",
+    "没有可区分于C3/CAR和普通序贯统计基线的新预测。"
+  ],
+  "evidence_status": {
+    "primary_methods": "5 recent methods read in listed windows plus COMA/MAPoRL historical overlaps",
+    "actual_data": "three purposefully selected development questions with helper text/actions/receipts/events and hashed inputs",
+    "not_established": [
+      "causal helper contribution",
+      "net task gain",
+      "novel adaptive credit algorithm",
+      "runtime replay fidelity"
+    ],
+    "boundary": "no reserved/confirmatory data; no new models/GPU/training/install/production SQL"
+  }
+}

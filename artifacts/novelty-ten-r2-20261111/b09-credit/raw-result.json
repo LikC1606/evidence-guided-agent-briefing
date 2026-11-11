@@ -1,0 +1,238 @@
+{
+  "purpose": "adoption and causal-identifiability screen, not efficacy or causal estimation",
+  "selection": "three purposefully inspected development questions; non-random, one run",
+  "inputs": [
+    {
+      "path": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/clbench-database-20261022/pilot-v11-ordered-fixes-20261025/run/egab_experience--run-0--result.json",
+      "sha256": "a9bd5e37d20c62cdce984a1c93d3d2c93d9aeaca639e4734c9967d368a2a97f3",
+      "bytes": 243882
+    },
+    {
+      "path": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/clbench-database-20261022/pilot-v11-ordered-fixes-20261025/run/egab_experience--run-0--q-10.json",
+      "sha256": "d04e73521c134cdfcb2d55f2797d27c3a56d16dc2d58f10eb4d2088e98531985",
+      "bytes": 423833
+    },
+    {
+      "path": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/clbench-database-20261022/pilot-v11-ordered-fixes-20261025/run/egab_experience--run-0--q-18.json",
+      "sha256": "8b0ab94b8f1a393456cb893329bdf67a8248c0e388b160b2fda6878dfca20e60",
+      "bytes": 493730
+    },
+    {
+      "path": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/clbench-database-20261022/pilot-v11-ordered-fixes-20261025/run/egab_experience--run-0--q-27.json",
+      "sha256": "ad291cc2ff3e506a17bf962bd46c5effb77557cc4f46e560bff260263f2fe5b3",
+      "bytes": 349565
+    }
+  ],
+  "questions": [
+    {
+      "question_index": 10,
+      "question_id": "17",
+      "consultation_count": 3,
+      "executed_action_count": 16,
+      "receipt_outcomes": {
+        "success": 2,
+        "empty": 13,
+        "terminal": 1
+      },
+      "native_outcome": {
+        "instance_id": "17",
+        "instance_index": 10,
+        "success": false,
+        "reward": 0.0
+      },
+      "terminal_feedback_observed_by_actor": [
+        "Terminal feedback withheld."
+      ],
+      "recorded_historical_run_cost": {
+        "model_calls": 20,
+        "by_role": {
+          "actor": 17,
+          "helper": 3
+        },
+        "tokens": {
+          "prompt_tokens": 39812,
+          "completion_tokens": 637,
+          "total_tokens": 40449
+        },
+        "usage_complete": true,
+        "generation_seconds": 12.709595633670688,
+        "external_model_api_cost_usd": 0,
+        "gpu_cost_usd": null
+      },
+      "explicit_sql_suggestions": [],
+      "repeated_suggestions": [],
+      "counterfactual_replays_executed_by_this_probe": 0
+    },
+    {
+      "question_index": 18,
+      "question_id": "2",
+      "consultation_count": 3,
+      "executed_action_count": 8,
+      "receipt_outcomes": {
+        "success": 5,
+        "error": 1,
+        "empty": 1,
+        "terminal": 1
+      },
+      "native_outcome": {
+        "instance_id": "2",
+        "instance_index": 18,
+        "success": false,
+        "reward": 0.0
+      },
+      "terminal_feedback_observed_by_actor": [
+        "Terminal feedback withheld."
+      ],
+      "recorded_historical_run_cost": {
+        "model_calls": 11,
+        "by_role": {
+          "actor": 8,
+          "helper": 3
+        },
+        "tokens": {
+          "prompt_tokens": 36010,
+          "completion_tokens": 603,
+          "total_tokens": 36613
+        },
+        "usage_complete": true,
+        "generation_seconds": 14.966427090810612,
+        "external_model_api_cost_usd": 0,
+        "gpu_cost_usd": null
+      },
+      "explicit_sql_suggestions": [
+        {
+          "reply_id": "reply-000001",
+          "reply_event_sequence": 17,
+          "suggested_sql": "SELECT ttl, main_cat, prc, prc_usd FROM items_g2 LIMIT 10;",
+          "next_executed_action": {
+            "action": "QUERY",
+            "content": "SELECT ttl, main_cat, prc, prc_usd FROM items_g2 WHERE main_cat = 'office products' AND prc > 50 LIMIT 10"
+          },
+          "next_action_exact_match": false,
+          "later_exact_matches": [
+            {
+              "event_sequence": 29,
+              "receipt_id": "Q18:O5",
+              "outcome": "success"
+            }
+          ]
+        },
+        {
+          "reply_id": "reply-000002",
+          "reply_event_sequence": 28,
+          "suggested_sql": "SELECT ttl, main_cat, prc, prc_usd FROM items_g2 LIMIT 10;",
+          "next_executed_action": {
+            "action": "QUERY",
+            "content": "SELECT ttl, main_cat, prc, prc_usd FROM items_g2 LIMIT 10"
+          },
+          "next_action_exact_match": true,
+          "later_exact_matches": [
+            {
+              "event_sequence": 29,
+              "receipt_id": "Q18:O5",
+              "outcome": "success"
+            }
+          ]
+        },
+        {
+          "reply_id": "reply-000003",
+          "reply_event_sequence": 39,
+          "suggested_sql": "SELECT main_cat, COUNT(*) FROM items_g2 GROUP BY main_cat LIMIT 10;",
+          "next_executed_action": {
+            "action": "QUERY",
+            "content": "SELECT main_cat, COUNT(*) FROM items_g2 GROUP BY main_cat LIMIT 10"
+          },
+          "next_action_exact_match": true,
+          "later_exact_matches": [
+            {
+              "event_sequence": 40,
+              "receipt_id": "Q18:O6",
+              "outcome": "success"
+            }
+          ]
+        }
+      ],
+      "repeated_suggestions": [
+        {
+          "sql": "SELECT ttl, main_cat, prc, prc_usd FROM items_g2 LIMIT 10",
+          "reply_ids": [
+            "reply-000001",
+            "reply-000002"
+          ]
+        }
+      ],
+      "counterfactual_replays_executed_by_this_probe": 0
+    },
+    {
+      "question_index": 27,
+      "question_id": "110",
+      "consultation_count": 1,
+      "executed_action_count": 3,
+      "receipt_outcomes": {
+        "empty": 1,
+        "success": 1,
+        "terminal": 1
+      },
+      "native_outcome": {
+        "instance_id": "110",
+        "instance_index": 27,
+        "success": true,
+        "reward": 0.8667
+      },
+      "terminal_feedback_observed_by_actor": [
+        "Terminal feedback withheld."
+      ],
+      "recorded_historical_run_cost": {
+        "model_calls": 4,
+        "by_role": {
+          "actor": 3,
+          "helper": 1
+        },
+        "tokens": {
+          "prompt_tokens": 8525,
+          "completion_tokens": 172,
+          "total_tokens": 8697
+        },
+        "usage_complete": true,
+        "generation_seconds": 4.150350593030453,
+        "external_model_api_cost_usd": 0,
+        "gpu_cost_usd": null
+      },
+      "explicit_sql_suggestions": [
+        {
+          "reply_id": "reply-000001",
+          "reply_event_sequence": 13,
+          "suggested_sql": "SELECT 'current_feed' AS feed, COUNT(*) AS row_count FROM product_attributes_g3 UNION ALL SELECT 'older_export' AS feed, COUNT(*) AS row_count FROM attrs_g3_legacy;",
+          "next_executed_action": {
+            "action": "QUERY",
+            "content": "SELECT 'current_feed' AS feed, COUNT(*) AS row_count FROM product_attributes_g3 UNION ALL SELECT 'older_export' AS feed, COUNT(*) AS row_count FROM attrs_g3_legacy"
+          },
+          "next_action_exact_match": true,
+          "later_exact_matches": [
+            {
+              "event_sequence": 14,
+              "receipt_id": "Q27:O2",
+              "outcome": "success"
+            }
+          ]
+        }
+      ],
+      "repeated_suggestions": [],
+      "counterfactual_replays_executed_by_this_probe": 0
+    }
+  ],
+  "cost": {
+    "probe_wall_seconds": 0.006509187165647745,
+    "new_model_calls": 0,
+    "new_gpu_seconds": 0,
+    "new_paid_api_cost_usd": 0,
+    "sql_executions": 0
+  },
+  "limitations": [
+    "String matches describe exposure and subsequent execution, not causation.",
+    "Repeated identical advice cannot be allocated to the first versus later message from this one continuation.",
+    "Native final outcome is evaluator-side; terminal feedback was withheld from the actor.",
+    "No randomized message substitution, repeated continuation, propensity, or counterfactual reward is supplied by this probe.",
+    "The three questions are not independent repeated draws of a shared prefix and cannot estimate a credit variance."
+  ]
+}

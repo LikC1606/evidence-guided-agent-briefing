@@ -21,6 +21,13 @@ p = 1 in each); 14B front had five zero-action episodes. These results concern
 interface behavior, are reported separately, and do not change this manuscript's
 ScienceWorld negative decisions.
 
+Research audit, 2026-11-11: the [second ten-agent discovery screen](novelty-discovery-ten-r2-20261111.md)
+distinguishes actor proposals from host execution in exposed ALFWorld cooling
+cases and records conditional memory-update and SQL-measurement research
+questions. The audits and CPU probes establish no new recovery method or
+full-task benefit; their separate evidence does not change the study scope or
+decisions below.
+
 ## 1. Introduction
 
 Tool-using agents often encounter related tasks repeatedly. A previous

@@ -1,0 +1,57 @@
+[
+  {
+    "title": "Memp: Exploring Agent Procedural Memory",
+    "url": "https://arxiv.org/abs/2508.06433v4",
+    "resolved_url": "https://arxiv.org/pdf/2508.06433v4",
+    "content_hash": "c8bbe9e4b1006769a95857ac70b9c5e3ecae5467e1bee3f3c045752f17126f48",
+    "snapshot_id": "daa352a6366d28737e062f38c09ede9098d2e67ee30669c43f8fcc194f659b7f",
+    "fetched_at": "2026-11-10T18:58:59.627186+00:00",
+    "body_path": "/home/lzh/workspace/outputs/research/egab-discovery-ten-20261111/a10-open-frontier/.deep-research/sources/REF-B1A180D6E7199EE4/c8bbe9e4b1006769a95857ac70b9c5e3ecae5467e1bee3f3c045752f17126f48.txt",
+    "content_scope": "full_text",
+    "truncated": false
+  },
+  {
+    "title": "Skill-Pro: Learning Reusable Skills from Experience via Non-Parametric PPO for LLM Agents",
+    "url": "https://arxiv.org/pdf/2602.01869",
+    "resolved_url": "https://arxiv.org/pdf/2602.01869",
+    "content_hash": "39ff37deab76ab83caec2ee2bec4338f3f08a4929c3976453b3eeb87fd8dc253",
+    "snapshot_id": "519b2729a0fee0e8c0a0f460061af4341b48419824e35f9df9dfb51b4d82a74e",
+    "fetched_at": "2026-11-10T18:59:03.336394+00:00",
+    "body_path": "/home/lzh/workspace/outputs/research/egab-discovery-ten-20261111/a10-open-frontier/.deep-research/sources/REF-04479C407549929B/39ff37deab76ab83caec2ee2bec4338f3f08a4929c3976453b3eeb87fd8dc253.txt",
+    "content_scope": "full_text",
+    "truncated": false
+  },
+  {
+    "title": "Memory as Belief: Bayesian Evolution of Memory for Self-Evolving LLM Agents",
+    "url": "https://arxiv.org/html/2610.25119v1",
+    "resolved_url": "https://arxiv.org/pdf/2610.25119v1",
+    "content_hash": "b9d7f17a4714f0245604a5cc6162d277263ea151d6845d62a0cdd2c9738c8dde",
+    "snapshot_id": "62dd7a3ba8c7b85d69d211e1266e0fd0cbe62ae42a997a15cb3883a75907dbfa",
+    "fetched_at": "2026-11-11T03:59:44.380102+00:00",
+    "body_path": "/home/lzh/workspace/outputs/research/egab-discovery-ten-r2-20261111/b05-selection-bias/.deep-research/sources/REF-6983EB97A4E6B2C7/b9d7f17a4714f0245604a5cc6162d277263ea151d6845d62a0cdd2c9738c8dde.txt",
+    "content_scope": "full_text",
+    "truncated": false
+  },
+  {
+    "title": "Causal Intervention-Based Memory Selection for Long-Horizon LLM Agents",
+    "url": "https://arxiv.org/abs/2605.17641v1",
+    "resolved_url": "https://arxiv.org/pdf/2605.17641v1",
+    "content_hash": "ff0115b43d0e49c4f7fe1d79049dadfe02167b7dff8bd077c4d4f1a5cdb8319c",
+    "snapshot_id": "1538e47821b1f5b0659f1139079967c9c32e9b7d4680cb54952fef245584e657",
+    "fetched_at": "2026-11-11T03:59:44.428783+00:00",
+    "body_path": "/home/lzh/workspace/outputs/research/egab-discovery-ten-r2-20261111/b05-selection-bias/.deep-research/sources/REF-C72DFD6BDFAB1FC7/ff0115b43d0e49c4f7fe1d79049dadfe02167b7dff8bd077c4d4f1a5cdb8319c.txt",
+    "content_scope": "full_text",
+    "truncated": false
+  },
+  {
+    "title": "ReasoningBank: Scaling Agent Self-Evolving with Reasoning Memory",
+    "url": "https://arxiv.org/abs/2509.25140",
+    "resolved_url": "https://arxiv.org/pdf/2509.25140",
+    "content_hash": "41abbbdb564d3dec3fd21fd1fdf4c80efa94069a8e180eac9e0a9bfbaff070a3",
+    "snapshot_id": "7115813e160c7e7a26eb4eb20fe47d1dc4e0ff46bc8ce710ce99aabcd9c00164",
+    "fetched_at": "2026-11-11T04:00:40.909820+00:00",
+    "body_path": "/home/lzh/workspace/outputs/research/egab-discovery-ten-r2-20261111/b05-selection-bias/.deep-research/sources/REF-24293FD5820F4591/41abbbdb564d3dec3fd21fd1fdf4c80efa94069a8e180eac9e0a9bfbaff070a3.txt",
+    "content_scope": "full_text",
+    "truncated": false
+  }
+]

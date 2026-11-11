@@ -1,0 +1,11 @@
+{
+  "url": "https://raw.githubusercontent.com/alfworld/alfworld/master/alfworld/data/alfred.pddl",
+  "remote_sha256": "f1473041ed01da514de1f87adfd7ef0804862361f83ccf63c75e43633b0eb280",
+  "local_installed_version": "alfworld 0.4.2",
+  "local_sha256": "f1473041ed01da514de1f87adfd7ef0804862361f83ccf63c75e43633b0eb280",
+  "byte_identical_to_installed": true,
+  "version_limit": "master URL is mutable; package version and full-file SHA256 identify read content; no commit claim",
+  "actual_read_scope": "HeatObject and CoolObject lines419-455",
+  "excerpt": "419:  (:action HeatObject\n420:     :parameters (?a - agent ?l - location ?r - receptacle ?o - object)\n421:     :precondition (and\n422:             (heatable ?o)\n423:             (or\n424:                 (receptacleType ?r MicrowaveType)\n425:             )\n426:             (atLocation ?a ?l)\n427:             (receptacleAtLocation ?r ?l)\n428:             (holds ?a ?o)\n429:             )\n430:     :effect (and\n431:                 (increase (total-cost) 5)\n432:                 (isHot ?o)\n433:                 (not (isCool ?o))\n434:             )\n435:  )\n436: \n437: ;; agent cools some object\n438:  (:action CoolObject\n439:     :parameters (?a - agent ?l - location ?r - receptacle ?o - object)\n440:     :precondition (and\n441:             (coolable ?o)\n442:             (or\n443:                 (receptacleType ?r FridgeType)\n444:             )\n445:             (atLocation ?a ?l)\n446:             (receptacleAtLocation ?r ?l)\n447:             (holds ?a ?o)\n448:             )\n449:     :effect (and\n450:                 (increase (total-cost) 5)\n451:                 (isCool ?o)\n452:                 (not (isHot ?o))\n453:             )\n454:  )\n455: ",
+  "failed_discovery": "GitHub commits API returned403 rate limit; switched once to raw public source"
+}

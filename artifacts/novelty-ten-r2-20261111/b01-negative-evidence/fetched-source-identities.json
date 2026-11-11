@@ -1,0 +1,62 @@
+[
+  {
+    "url": "https://arxiv.org/pdf/2605.29463v2",
+    "title": "Honest Lying: Understanding Memory Confabulation in Reflexive Agents",
+    "fetched_at": "2026-11-11T03:48:26.502493+00:00",
+    "content_hash": "63be794eadf8961ced33f1179f26d2ac355549930d9af7b4c8bbc0d9b4f30708",
+    "snapshot_id": "309ecea19188bf1437d29f8fa70f554f76ebf5566ceb453b52a213a3de5c178d",
+    "content_scope": "full_text",
+    "truncated": false,
+    "content_type": "pdf",
+    "reference_id": "REF-3A4F6D2EDE11629D",
+    "scope_note": "Fetched identity only; actual reading scope and evidence are in sources.md. Challenges and metadata-only pages do not prove paper-body reading."
+  },
+  {
+    "url": "https://arxiv.org/html/2510.08517v1",
+    "title": "CaRT: Teaching LLM Agents to Know When They Know Enough",
+    "fetched_at": "2026-11-11T03:50:25.879815+00:00",
+    "content_hash": "ad6d947908d74df2a6dfb6a7093aa02d360ae7afd0c669ac76dd5b29e3764a13",
+    "snapshot_id": "5655783914e320fe816af1e206d4dcd4615b656783a4652bff6977351872b683",
+    "content_scope": "full_text",
+    "truncated": false,
+    "content_type": "pdf",
+    "reference_id": "REF-53D214D38E2142A7",
+    "scope_note": "Fetched identity only; actual reading scope and evidence are in sources.md. Challenges and metadata-only pages do not prove paper-body reading."
+  },
+  {
+    "url": "https://arxiv.org/abs/2411.06037v3",
+    "title": "",
+    "fetched_at": "2026-11-11T03:50:26.378998+00:00",
+    "content_hash": "a2d0ca491e86fd572592509e56fe939aaca24ff36597179bd237e4004c679b55",
+    "snapshot_id": "f9f8d049ed9f7f8bedeeeaa6555d3a8ddf150d9e9360b267701a59255f0457f9",
+    "content_scope": "full_text",
+    "truncated": false,
+    "content_type": "pdf",
+    "reference_id": "REF-CC4DCC1399B9803F",
+    "scope_note": "Fetched identity only; actual reading scope and evidence are in sources.md. Challenges and metadata-only pages do not prove paper-body reading."
+  },
+  {
+    "url": "https://arxiv.org/html/2601.05503v1",
+    "title": "Over-Searching in Search-Augmented Large Language Models",
+    "fetched_at": "2026-11-11T03:48:30.813141+00:00",
+    "content_hash": "8cc40d982de427da8c695ccffeb41b69a1342515e295bb117a9e3902841d6190",
+    "snapshot_id": "2a01eaef668c5e8e8f658e2b73da56fd7be1ba41778ba8b500dd23b6d7f9b42d",
+    "content_scope": "full_text",
+    "truncated": false,
+    "content_type": "pdf",
+    "reference_id": "REF-EDCF9F4F069DD8A8",
+    "scope_note": "Fetched identity only; actual reading scope and evidence are in sources.md. Challenges and metadata-only pages do not prove paper-body reading."
+  },
+  {
+    "url": "https://arxiv.org/abs/2610.15910v2",
+    "title": "RIVO: Lightweight Adaptive Rerouting for Deep Research Agents",
+    "fetched_at": "2026-11-11T03:48:28.302796+00:00",
+    "content_hash": "8b30b76639db8c8202ff1c8291b1aa4997d48d5cc09d44074ba3024f6ecd6079",
+    "snapshot_id": "34cc85c07044095d8c932e622b7613fc4ea4d77dcbbaefe871e8b329be74add3",
+    "content_scope": "full_text",
+    "truncated": false,
+    "content_type": "pdf",
+    "reference_id": "REF-F1E9A6A98E133AD4",
+    "scope_note": "Fetched identity only; actual reading scope and evidence are in sources.md. Challenges and metadata-only pages do not prove paper-body reading."
+  }
+]

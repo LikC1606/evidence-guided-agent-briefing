@@ -1,0 +1,62 @@
+[
+  {
+    "url": "https://arxiv.org/html/2603.06859v4",
+    "title": "The Trace Is the State: Exact Credit Assignment for LLM Agent Teams",
+    "fetched_at": "2026-11-11T04:28:53.711896+00:00",
+    "content_hash": "707692a2d4b12bede7f84a38f1c408ab399cba084e14cebf5eb83fed56ed34f4",
+    "snapshot_id": "3f0e314794b84528bc4455a05ba209306e33b0a74e8bfd4a5862f1b25b1c177f",
+    "content_scope": "full_text",
+    "truncated": false,
+    "content_type": "pdf",
+    "reference_id": "REF-076FC7DA71B4AA7B",
+    "scope_note": "Fetched identity only; actual reading scope and evidence are in sources.md. Challenges and metadata-only pages do not prove paper-body reading."
+  },
+  {
+    "url": "https://www.alphaxiv.org/abs/2603.06859v1",
+    "title": "Contextual Counterfactual Credit Assignment for Multi-Agent Reinforcement Learning in LLM Collaboration | alphaXiv",
+    "fetched_at": "2026-11-11T04:28:38.985444+00:00",
+    "content_hash": "1803512e91bdbdf35fa832412140ba47da97cd530f35298d7e5f938a85466ea9",
+    "snapshot_id": "65af601a792324366b364b404077c4ef3c21115f59468005b871d9c376ac3d7b",
+    "content_scope": "full_text",
+    "truncated": false,
+    "content_type": "html",
+    "reference_id": "REF-29D315BE5D894CED",
+    "scope_note": "Fetched identity only; actual reading scope and evidence are in sources.md. Challenges and metadata-only pages do not prove paper-body reading."
+  },
+  {
+    "url": "https://arxiv.org/abs/1705.08926",
+    "title": "Counterfactual Multi-Agent Policy Gradients",
+    "fetched_at": "2026-11-11T04:28:38.901829+00:00",
+    "content_hash": "7f255fa3e888ec377693faefae9695bb27220e95cdacab991b8a0c26ff6b3c47",
+    "snapshot_id": "988d5a2dbc0efcd33196f15023370942e2aeafc70313eaf4d87151e53ba79fe1",
+    "content_scope": "full_text",
+    "truncated": false,
+    "content_type": "pdf",
+    "reference_id": "REF-DB0F42A8584DDC7E",
+    "scope_note": "Fetched identity only; actual reading scope and evidence are in sources.md. Challenges and metadata-only pages do not prove paper-body reading."
+  },
+  {
+    "url": "https://arxiv.org/abs/2606.08275",
+    "title": "Causal Agent Replay: Counterfactual Attribution for LLM-Agent Failures",
+    "fetched_at": "2026-11-11T04:30:24.151318+00:00",
+    "content_hash": "6a43fb4acd6b3e367d24162675305cb83fb32335899558a224c8c7b83cd1bb37",
+    "snapshot_id": "eb101e41ad1ccbe1c934c7b06525083c5cb1c0da1e076a09b6e55af274090a87",
+    "content_scope": "full_text",
+    "truncated": false,
+    "content_type": "pdf",
+    "reference_id": "REF-E28A8B2DB2D1EDE6",
+    "scope_note": "Fetched identity only; actual reading scope and evidence are in sources.md. Challenges and metadata-only pages do not prove paper-body reading."
+  },
+  {
+    "url": "https://arxiv.org/html/2603.21563v1",
+    "title": "Counterfactual Credit Policy Optimization for Multi-Agent Collaboration",
+    "fetched_at": "2026-11-11T04:28:39.264516+00:00",
+    "content_hash": "283c947d936e178efb1e4bf0e2937933d20ae5ad7014ea00c21909df4de6d67e",
+    "snapshot_id": "76af01e7e32dda079d90291a5e9e843a30ae882e2a78a79355afe9d603e5bf95",
+    "content_scope": "full_text",
+    "truncated": false,
+    "content_type": "pdf",
+    "reference_id": "REF-FD60CA9435D593EC",
+    "scope_note": "Fetched identity only; actual reading scope and evidence are in sources.md. Challenges and metadata-only pages do not prove paper-body reading."
+  }
+]

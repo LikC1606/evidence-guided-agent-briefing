@@ -1,0 +1,62 @@
+[
+  {
+    "url": "https://arxiv.org/abs/2605.13360v2",
+    "title": "Speculative Interaction Agents: Building Real-Time Agents with Asynchronous I/O and Speculative Tool Calling",
+    "fetched_at": "2026-11-11T03:49:54.141496+00:00",
+    "content_hash": "dade575c4da47907765a5fce2b313defb0cdddbdcbccf48e24d0ef36b11218d9",
+    "snapshot_id": "30a0cd6c4d00713e8ba516961b4e30f91ed8853ad21ab82e9e06af34b3aa7559",
+    "content_scope": "full_text",
+    "truncated": false,
+    "content_type": "pdf",
+    "reference_id": "REF-042591BE81F87337",
+    "scope_note": "Fetched identity only; actual reading scope and evidence are in sources.md. Challenges and metadata-only pages do not prove paper-body reading."
+  },
+  {
+    "url": "https://openreview.net/pdf?id=B7yFidWcay",
+    "title": "Verifying your browser | OpenReview",
+    "fetched_at": "2026-11-11T03:49:54.462619+00:00",
+    "content_hash": "ab386203e522f6c624ddd0b7b79091913a8b157012185fdbdf918bbffb2e812b",
+    "snapshot_id": "65b4c8a026a1353b5a49365fe0016481704d056a280593c2ba1c745fd2179199",
+    "content_scope": "full_text",
+    "truncated": false,
+    "content_type": "html",
+    "reference_id": "REF-34599E534B7F71BB",
+    "scope_note": "Fetched identity only; actual reading scope and evidence are in sources.md. Challenges and metadata-only pages do not prove paper-body reading."
+  },
+  {
+    "url": "https://arxiv.org/pdf/2510.26658",
+    "title": "The Era of Agentic Organization: Learning to Organize with Language Models",
+    "fetched_at": "2026-11-11T03:48:37.616021+00:00",
+    "content_hash": "b4b5f70a0cb57a13c6added67a8902c87a906f9ebbfa0c439f0ae53faa496167",
+    "snapshot_id": "143913b82acf0e7786f95c856e713628d14bc883da6e6c274e6e112764f1c6cb",
+    "content_scope": "full_text",
+    "truncated": false,
+    "content_type": "pdf",
+    "reference_id": "REF-66399D962F9251AD",
+    "scope_note": "Fetched identity only; actual reading scope and evidence are in sources.md. Challenges and metadata-only pages do not prove paper-body reading."
+  },
+  {
+    "url": "https://arxiv.org/abs/2412.07017",
+    "title": "Asynchronous LLM Function Calling",
+    "fetched_at": "2026-11-11T03:52:33.360042+00:00",
+    "content_hash": "1f44b7c70cbd37d272a50e24b3f2a59934ebeabd74f82aa32fa38402135c146b",
+    "snapshot_id": "5388a24268230a4e4b0baaa0819f6621e90e5cd2f85252f3aa56921adc49cfc2",
+    "content_scope": "full_text",
+    "truncated": false,
+    "content_type": "pdf",
+    "reference_id": "REF-BAD11E3FABE67C03",
+    "scope_note": "Fetched identity only; actual reading scope and evidence are in sources.md. Challenges and metadata-only pages do not prove paper-body reading."
+  },
+  {
+    "url": "https://arxiv.org/pdf/2604.06452",
+    "title": "Learning to Interrupt in Language-based Multi-agent Communication",
+    "fetched_at": "2026-11-11T03:48:37.132837+00:00",
+    "content_hash": "e3e354ba4ac7d66dc540a35fb105a4eb8a488a8a4e65d7d71e65bd6cf8b721f2",
+    "snapshot_id": "cfc91dc7baad7055c7ad1bbca8cf465d34416cfea9ca212d709da1e03b326b33",
+    "content_scope": "full_text",
+    "truncated": false,
+    "content_type": "pdf",
+    "reference_id": "REF-CF801959A137D047",
+    "scope_note": "Fetched identity only; actual reading scope and evidence are in sources.md. Challenges and metadata-only pages do not prove paper-body reading."
+  }
+]

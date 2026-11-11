@@ -1,0 +1,190 @@
+{
+  "scope": "Four selected exposed development records; selection is mechanism-driven, not a prevalence sample. Only q27/q36 share the ordered-fixes freeze; q03/q07 are different attempt-specific runs. No causal efficacy, hidden accuracy, or model comparison.",
+  "input_provenance": {
+    "q03": {
+      "path": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/clbench-database-20261022/questionwise-20261025/q03/attempt-14-32b-public-recovery/native-run/egab_experience--run-0--q-03.json",
+      "sha256": "1c80fd99c199dc5d3caa5c83404051fc0ac79ec85935cab431fe4bb3e65e5ea9",
+      "bytes": 2243005,
+      "stage": "pre_migration"
+    },
+    "q07": {
+      "path": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/clbench-database-20261022/questionwise-20261025/q07/attempt-03-32b-category-target/native-run/egab_experience--run-0--q-07.json",
+      "sha256": "00c2ada032afe1065fe4d2d2a04df193e7ffc3852c8a260a139baf9aa5e214dc",
+      "bytes": 1558302,
+      "stage": "pre_migration"
+    },
+    "q27": {
+      "path": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/clbench-database-20261022/pilot-v11-ordered-fixes-20261025/run/egab_experience--run-0--q-27.json",
+      "sha256": "ad291cc2ff3e506a17bf962bd46c5effb77557cc4f46e560bff260263f2fe5b3",
+      "bytes": 349565,
+      "stage": "post_migration"
+    },
+    "q36": {
+      "path": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/clbench-database-20261022/pilot-v11-ordered-fixes-20261025/run/egab_experience--run-0--q-36.json",
+      "sha256": "1444f9d8b4c38e12b868fe011e2e0c7ad52a3a9e0c112b9d87afaa269c14b838",
+      "bytes": 573562,
+      "stage": "post_migration"
+    }
+  },
+  "statistics": {
+    "q03": {
+      "query_count": 15,
+      "public_error_receipts": 9,
+      "timeouts": 0,
+      "exact_repeated_sql": {},
+      "consultations": 11
+    },
+    "q07": {
+      "query_count": 10,
+      "public_error_receipts": 0,
+      "timeouts": 0,
+      "exact_repeated_sql": {
+        "SELECT COUNT(*) AS total_count FROM items_g2 WHERE main_cat = 'Computers & Accessories' AND prc > 0": 3
+      },
+      "consultations": 7
+    },
+    "q27": {
+      "query_count": 2,
+      "public_error_receipts": 0,
+      "timeouts": 0,
+      "exact_repeated_sql": {},
+      "consultations": 1
+    },
+    "q36": {
+      "query_count": 12,
+      "public_error_receipts": 3,
+      "timeouts": 2,
+      "exact_repeated_sql": {
+        "SELECT COUNT(*) FROM fdbk_g1 WHERE rtg >= 4.5 AND item_id IN (SELECT item_id FROM items_g1 WHERE prc > 0 LIMIT 100)": 3,
+        "SELECT COUNT(*) FROM items_g1 WHERE prc > 0": 2
+      },
+      "consultations": 3,
+      "binding_probe": [
+        {
+          "receipt_index_0based": 3,
+          "original_sql": "SELECT COUNT(*) FROM fdbk_g1 WHERE rtg >= 4.5 AND item_id IN (SELECT item_id FROM items_g1 WHERE prc > 0)",
+          "original_plan": [
+            [
+              3,
+              0,
+              0,
+              "SCAN fdbk_g1"
+            ],
+            [
+              9,
+              0,
+              0,
+              "CORRELATED LIST SUBQUERY 1"
+            ],
+            [
+              11,
+              9,
+              0,
+              "SCAN items_g1"
+            ]
+          ],
+          "correlated_subquery_reported": true,
+          "qualified_inner_sql": "SELECT COUNT(*) FROM fdbk_g1 WHERE rtg >= 4.5 AND item_id IN (SELECT items_g1.item_id FROM items_g1 WHERE prc > 0)",
+          "qualified_inner_compile_error": "no such column: items_g1.item_id"
+        },
+        {
+          "receipt_index_0based": 4,
+          "original_sql": "SELECT COUNT(*) FROM fdbk_g1 WHERE rtg >= 4.5 AND item_id IN (SELECT item_id FROM items_g1 WHERE prc > 0 LIMIT 100)",
+          "original_plan": [
+            [
+              3,
+              0,
+              0,
+              "SCAN fdbk_g1"
+            ],
+            [
+              9,
+              0,
+              0,
+              "CORRELATED LIST SUBQUERY 1"
+            ],
+            [
+              12,
+              9,
+              0,
+              "SCAN items_g1"
+            ]
+          ],
+          "correlated_subquery_reported": true,
+          "qualified_inner_sql": "SELECT COUNT(*) FROM fdbk_g1 WHERE rtg >= 4.5 AND item_id IN (SELECT items_g1.item_id FROM items_g1 WHERE prc > 0 LIMIT 100)",
+          "qualified_inner_compile_error": "no such column: items_g1.item_id"
+        },
+        {
+          "receipt_index_0based": 10,
+          "original_sql": "SELECT CAST(SUM(CASE WHEN rtg >= 4.5 THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(*) FROM fdbk_g1 WHERE rtg >= 0 AND item_id IN (SELECT item_id FROM items_g1 WHERE prc > 0)",
+          "original_plan": [
+            [
+              3,
+              0,
+              0,
+              "SCAN fdbk_g1"
+            ],
+            [
+              9,
+              0,
+              0,
+              "CORRELATED LIST SUBQUERY 1"
+            ],
+            [
+              11,
+              9,
+              0,
+              "SCAN items_g1"
+            ]
+          ],
+          "correlated_subquery_reported": true,
+          "qualified_inner_sql": "SELECT CAST(SUM(CASE WHEN rtg >= 4.5 THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(*) FROM fdbk_g1 WHERE rtg >= 0 AND item_id IN (SELECT items_g1.item_id FROM items_g1 WHERE prc > 0)",
+          "qualified_inner_compile_error": "no such column: items_g1.item_id"
+        },
+        {
+          "receipt_index_0based": 11,
+          "original_sql": "SELECT CAST(SUM(CASE WHEN rtg >= 4.5 THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(*) FROM fdbk_g1 WHERE rtg >= 4.5 AND item_id IN (SELECT item_id FROM items_g1 WHERE prc > 0 LIMIT 100)",
+          "original_plan": [
+            [
+              3,
+              0,
+              0,
+              "SCAN fdbk_g1"
+            ],
+            [
+              9,
+              0,
+              0,
+              "CORRELATED LIST SUBQUERY 1"
+            ],
+            [
+              12,
+              9,
+              0,
+              "SCAN items_g1"
+            ]
+          ],
+          "correlated_subquery_reported": true,
+          "qualified_inner_sql": "SELECT CAST(SUM(CASE WHEN rtg >= 4.5 THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(*) FROM fdbk_g1 WHERE rtg >= 4.5 AND item_id IN (SELECT items_g1.item_id FROM items_g1 WHERE prc > 0 LIMIT 100)",
+          "qualified_inner_compile_error": "no such column: items_g1.item_id"
+        }
+      ],
+      "schema_has_inner_item_id": false,
+      "schema_has_outer_item_id": true,
+      "tautological_percentage_receipt_index_0based": 11,
+      "tautology_scope": "WHERE rtg>=4.5 implies CASE WHEN rtg>=4.5 THEN 1 ELSE 0 END=1 for every retained row; nonempty result is 100%, irrespective of requested product average rating.",
+      "source_task_unit": "electronics products with recorded average customer rating and positive list price",
+      "executed_unit": "rows from fdbk_g1, using per-review rtg",
+      "avg_limit_advice_mismatch": {
+        "receipt_index_0based": 2,
+        "consultation_index": 1,
+        "sql": "SELECT AVG(rtg) FROM fdbk_g1 LIMIT 10",
+        "advice_excerpt": "The average of the first 10 values is approximately 4.19.",
+        "sql_semantics": "LIMIT is applied to aggregate output, not to input rows."
+      }
+    }
+  },
+  "sqlite_version": "3.45.1",
+  "probe_scope": "Source-derived schema only, zero data rows, EXPLAIN QUERY PLAN compilation. No natural query result re-execution. Qualification change is a diagnostic counterfactual, not a proposed correct SQL.",
+  "elapsed_seconds": 0.018736139871180058
+}

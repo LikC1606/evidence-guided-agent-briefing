@@ -1,0 +1,28 @@
+{
+  "date_utc": "2026-11-11",
+  "branch": "main",
+  "commit_sha": null,
+  "commit_limitation": "GitHub tree API returned 403 rate limit; identity pinned by exact file SHA256, not a claimed paper-experiment revision.",
+  "sources": [
+    {
+      "file": "mr_bug_detector.py",
+      "url": "https://raw.githubusercontent.com/MRSQLGen/MRSQLGen/main/app/bug_detector.py",
+      "sha256": "63b7ac89cebc8d8719f5cef4b0756a843d07bedbfbe3de7d435ffe0f78fe840d"
+    },
+    {
+      "file": "mr_checker_factory.py",
+      "url": "https://raw.githubusercontent.com/MRSQLGen/MRSQLGen/main/app/MR_checker/MRChecker_factory.py",
+      "sha256": "f5b24a4bfb37fd20cc73bc98b137bb8c869bf809ef1cfe5c9d5eb5398c45dcb3"
+    },
+    {
+      "file": "mr_basic_checker.py",
+      "url": "https://raw.githubusercontent.com/MRSQLGen/MRSQLGen/main/app/MR_checker/implements/basic_MRChecker.py",
+      "sha256": "92ef1e338dc15c989a24e44b843440bc7d20ac17298bb7a32db468bd82c5d573"
+    },
+    {
+      "file": "mr_checker_interface.py",
+      "url": "https://raw.githubusercontent.com/MRSQLGen/MRSQLGen/main/app/MR_checker/interfaces/MRChecker.py",
+      "sha256": "f27643f58e24d8b3ec424f800a10933b9d4866ea5faac243458f9f8cf93b7f8b"
+    }
+  ]
+}

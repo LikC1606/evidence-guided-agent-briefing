@@ -1,0 +1,98 @@
+[
+  {
+    "url": "https://arxiv.org/html/2608.23541v1",
+    "title": "The Interaction Tax: When Communication Erases Diversity in Multi-Agent Teams",
+    "fetched_at": "2026-11-11T03:56:14.745648+00:00",
+    "content_hash": "f82be5c554cac20f70d753b17f0ab0694df969f6c6a598b80b714c0ad273c377",
+    "snapshot_id": "e19c5c2d25e0517757d790b9571adea6774b7be8f4b6e3db98df4567228206b3",
+    "content_scope": "full_text",
+    "truncated": false,
+    "content_type": "pdf",
+    "reference_id": "REF-31BB9DC2E4AC89F6",
+    "scope_note": "Fetched identity only; actual reading scope and evidence are in sources.md. Challenges and metadata-only pages do not prove paper-body reading."
+  },
+  {
+    "url": "https://doi.org/10.48448/g956-a504",
+    "title": "MAPoRL: Multi-Agent Post-Co-Training for Collaborative Large Language Models with Reinforcement Learning",
+    "fetched_at": "2026-11-11T04:00:08.219392+00:00",
+    "content_hash": "35275b26ec3200f7a201214ded63681682cf184fb5bc1147392b405e2dce9453",
+    "snapshot_id": "de94385bfab5a12e2b351e493deb598f506f6ffcf272c70ebd1a3c784aabcdad",
+    "content_scope": "abstract",
+    "truncated": false,
+    "content_type": "openalex_abstract",
+    "reference_id": "REF-34EAABCE71E546C3",
+    "scope_note": "Fetched identity only; actual reading scope and evidence are in sources.md. Challenges and metadata-only pages do not prove paper-body reading."
+  },
+  {
+    "url": "https://arxiv.org/abs/2603.17621v2",
+    "title": "Complementary RL: Towards Efficient Experience-Driven Agent Learning",
+    "fetched_at": "2026-11-11T03:56:44.188193+00:00",
+    "content_hash": "31f88f846cb1650eafbc0031802f65aa747aee08f73e6a22a5854c5c95b43084",
+    "snapshot_id": "589eb5bd84d488c67b6b59f0256ef87c50ac73ab7afc931e72f1acd40430508f",
+    "content_scope": "full_text",
+    "truncated": false,
+    "content_type": "pdf",
+    "reference_id": "REF-62B5923E3BA4D3B5",
+    "scope_note": "Fetched identity only; actual reading scope and evidence are in sources.md. Challenges and metadata-only pages do not prove paper-body reading."
+  },
+  {
+    "url": "https://arxiv.org/html/2502.18439v1",
+    "title": "",
+    "fetched_at": "2026-11-11T04:01:31.167711+00:00",
+    "content_hash": "ea241177b040883c69c05af24d38871a4f2cc6c0d5bd2eadfb4ec9e57071692e",
+    "snapshot_id": "54bf00652c96ad3c7b12a34a40c60018409c61708a4ef77ed5526afde56b5082",
+    "content_scope": "full_text",
+    "truncated": false,
+    "content_type": "pdf",
+    "reference_id": "REF-6D4F81C187BAAC1A",
+    "scope_note": "Fetched identity only; actual reading scope and evidence are in sources.md. Challenges and metadata-only pages do not prove paper-body reading."
+  },
+  {
+    "url": "https://arxiv.org/abs/2509.23055v1",
+    "title": "Peacemaker or Troublemaker: How Sycophancy Shapes Multi-Agent Debate",
+    "fetched_at": "2026-11-11T03:56:14.835858+00:00",
+    "content_hash": "c650c3d34e8566173daec55db83a785ebacf2ad2dc4ddf5fdd4949580031e943",
+    "snapshot_id": "72a69d07ca320d96c5407200e7e11f30ab98a7b4aa977dd4e85d9818c9b3ab1a",
+    "content_scope": "full_text",
+    "truncated": false,
+    "content_type": "pdf",
+    "reference_id": "REF-78B1F2250E6C4678",
+    "scope_note": "Fetched identity only; actual reading scope and evidence are in sources.md. Challenges and metadata-only pages do not prove paper-body reading."
+  },
+  {
+    "url": "https://github.com/SummerAnn/interaction-tax",
+    "title": "GitHub README: SummerAnn/interaction-tax",
+    "fetched_at": "2026-11-11T03:57:42.932711+00:00",
+    "content_hash": "98e066bd5936b524c9d8c1612297370994e2ca9ecf86dd93eeb1b2da2c0ef9c5",
+    "snapshot_id": "9aa6c6cfaa7296248506904b4808eb3662acb231e61b9a033653004383e9b60d",
+    "content_scope": "readme",
+    "truncated": false,
+    "content_type": "github_readme",
+    "reference_id": "REF-7EE403FFEE3823D5",
+    "scope_note": "Fetched identity only; actual reading scope and evidence are in sources.md. Challenges and metadata-only pages do not prove paper-body reading."
+  },
+  {
+    "url": "https://arxiv.org/abs/2409.12917",
+    "title": "",
+    "fetched_at": "2026-11-11T03:57:43.205310+00:00",
+    "content_hash": "de55fede209f87e95393ffef757675ae942ea6db8752b6c635ee64a6d0e011cc",
+    "snapshot_id": "bc8f1241414826d1881574b28922d8fd23118b674cd470747932f0aca6b8968f",
+    "content_scope": "full_text",
+    "truncated": false,
+    "content_type": "pdf",
+    "reference_id": "REF-8B89F21A7140CF50",
+    "scope_note": "Fetched identity only; actual reading scope and evidence are in sources.md. Challenges and metadata-only pages do not prove paper-body reading."
+  },
+  {
+    "url": "https://arxiv.org/html/2602.14160v1",
+    "title": "Process-Supervised Multi-Agent Reinforcement Learning for Reliable Clinical Reasoning",
+    "fetched_at": "2026-11-11T03:57:54.450414+00:00",
+    "content_hash": "3a5e429f523aa9f11fe594ad65d20997481861ca73055f30a4314e26dbc208ec",
+    "snapshot_id": "4ccbd3176e48a701fb819ec5c7a777b772d1ff44e1df1084ed16ffb7b9fc796e",
+    "content_scope": "full_text",
+    "truncated": false,
+    "content_type": "pdf",
+    "reference_id": "REF-D795EA60C12A7ED6",
+    "scope_note": "Fetched identity only; actual reading scope and evidence are in sources.md. Challenges and metadata-only pages do not prove paper-body reading."
+  }
+]

@@ -4,6 +4,8 @@
 
 EGAB（Evidence-Guided Agent Briefing）是配合已有主 Agent 的独立协作 Agent。它使用公开观察、资料工具和受支持的经验回答问题；主 Agent 负责规划、环境动作和最终提交。
 
+[第二轮创新审计](../paper/novelty-discovery-ten-r2-20261111.md)区分模型提案、宿主执行、检索暴露和任务效果。记忆更新竞争与SQL测量问题仍是待测研究方向，当前接口没有加入相应准入器或学习器；[公开输入及CPU复算](../artifacts/novelty-ten-r2-20261111/README.md)提供检查入口。
+
 ALFWorld的[受控位置实验与14B复现](../paper/results/notice-position-replication-14b-20261111.md)已完成：同控制器下前置相对尾置分别提高63.89、55.56个百分点，但两模型前置相对无说明均p=1。14B前置仍有5/36集零环境动作；这些结果没有验证当前通用协作接口的净收益或安全性，也不作为数据库修复的验收。各冻结设置分别报告。
 
 当前工作树增加动作前可选建议 `brief()`，检索使用原始结构化字段，helper 可见本题已知属性、执行尝试和剩余预算。数据库新冻结默认 protocol 11，不给 actor 添加 ASK_EGAB 入口提示。较早完整v11测试使用原7B actor、14B helper、brief模式，baseline复用历史结果；baseline、无经验EGAB、保留经验EGAB各40题答对4/1/2题。后续32B helper的scope-repair完整冻结为9/40，对照复用baseline为4/40，见[公开账本](../artifacts/research-records/clbench-database-20261022/questionwise-20261025/c-only-final-public-ledger.md)。它早于后续逐题修改，当前源码尚无新的完整40题验收。各轮配置、成本与适用范围见[实验索引](../experiments/README.md)。开发通过 `freeze --baseline-from` 复用配置匹配的 baseline，来源和历史成本单独标记。

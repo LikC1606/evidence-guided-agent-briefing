@@ -1,0 +1,87 @@
+{
+  "id": "B04",
+  "area": "same-information same-model reasoning complementarity",
+  "candidate": "固定actor自然错误上的同模型净修复，能否超过等实际计算量的多样采样/自查并迁移？",
+  "decision": "low / conditional empirical revisit; no validated method contribution; do not train now",
+  "natural_failure_evidence": {
+    "E": [
+      "Peacemaker同模型正分歧塌缩；DCR不能等同全部正确改错",
+      "SCoRe基础模型52.6%→41.4%，I→C4.6%、C→I15.8%",
+      "公开12run探针：同模型MAgICoRe四run六次后续候选均劣于初始，历史best保留避免终局dev退化"
+    ],
+    "limits": "便捷取样，无固定actor跨协议反事实，缺reviewer原文，不归因helper损害"
+  },
+  "mechanism": {
+    "hypothesis": "可靠定位actor没能定位的局部错误，才可能产生超出同预算自查的净修复",
+    "implemented": false,
+    "collision": "纠错奖励、保留分歧、影响他人的训练均已有直接方法；未设计新奖励"
+  },
+  "nearest_work": [
+    {
+      "title": "The Interaction Tax: When Communication Erases Diversity in Multi-Agent Teams",
+      "url": "https://arxiv.org/html/2608.23541v1",
+      "locator": "§3–5 pp2–4",
+      "overlap": "独立提案、完整方案交流塌缩、错误可定位性、强单agent基线",
+      "difference_status": "fixed-prefix identification not established in read scope; new finding untested"
+    },
+    {
+      "title": "Peacemaker or Troublemaker: How Sycophancy Shapes Multi-Agent Debate",
+      "url": "https://arxiv.org/abs/2509.23055v1",
+      "locator": "§3–5.1 Table1",
+      "overlap": "DCR/NAR、同模型分歧塌缩与persona平衡",
+      "difference_status": "retain-disagreement mechanism already covered"
+    },
+    {
+      "title": "Training Language Models to Self-Correct via Reinforcement Learning",
+      "url": "https://arxiv.org/abs/2409.12917",
+      "locator": "§4–5.2 Table1",
+      "overlap": "在线纠错、解耦尝试、r2-r1奖励与改坏惩罚",
+      "difference_status": "targeted rescue objective already covered; must compare trained self-refiner"
+    },
+    {
+      "title": "MAPoRL: Multi-Agent Post-Co-Training for Collaborative Large Language Models with Reinforcement Learning",
+      "url": "https://arxiv.org/html/2502.18439v1",
+      "locator": "§4.1–4.3 §5.4 Tables1–4",
+      "overlap": "共训练、纠错与影响别人奖励、错误但有用的意见",
+      "difference_status": "directional rescue and useful partial error already covered"
+    },
+    {
+      "title": "Complementary RL: Towards Efficient Experience-Driven Agent Learning",
+      "url": "https://arxiv.org/abs/2603.17621v2",
+      "locator": "§2.2–2.3 pp3–4",
+      "overlap": "按actor最终成败训练extractor并共同演化，guided/free分组",
+      "difference_status": "different across-episode information setting; coevolution is not new"
+    }
+  ],
+  "novelty_delta": "尚未建立。只有固定actor、同信息、实际成本和同训练控制后得到可复现规律或解决已测局限，才可构成增量；标准控制不是贡献。",
+  "prediction": "在预定义自然错误族中，helper须提高错误→正确减去正确→错误的净收益，且超过等实际计算量采样、自查及native chat；否则不支持独立协作机制。",
+  "simplest_baseline": [
+    "same model native-chat helper with identical information",
+    "actual-compute matched diverse sampling with same selector",
+    "self-refine with identical training data/update/feedback budget"
+  ],
+  "minimal_experiment": "新自然轨迹12可重放前缀含失败与本来正确动作，四臂×三重复=144次续跑；先测无训练互补上界，完整存helper原文和成本；按任务族拆分，不消费保留/确认集。",
+  "feasibility": {
+    "cpu_probe": "12公开run，零模型调用，见raw-result.json",
+    "actual_token_totals": {
+      "magicore": 63253,
+      "self-refine": 27890,
+      "best-of-n": 42276
+    },
+    "model_calls_new": 0,
+    "gpu_seconds": 0,
+    "paid_inference_cost": 0
+  },
+  "blockers": [
+    "无固定actor条件的完整helper批评文本与同compute反事实续跑",
+    "公开日志中间候选只有dev分数",
+    "同seed不保证共同actor首次输出或独立任务",
+    "新颖性未建立；不可把定向救错重新命名",
+    "RECON两轮检索未取得确切来源，不能声称不存在"
+  ],
+  "evidence_status": {
+    "E": "5篇最近邻原始正文局部+固定公开commit的12保存结果与源码",
+    "I": "错误定位可能决定同模型净修复",
+    "?": "可学习且可迁移的协作残余收益；EGAB实际成功率提升"
+  }
+}

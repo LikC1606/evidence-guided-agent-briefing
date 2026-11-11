@@ -1,0 +1,22 @@
+{
+  "scope": "Retrieval exposure only; one dependent 40-question development sequence.",
+  "public_input_sha256": "f7a6c30d57dd24dbc44a6ce37973232ba87f496c426d8242af6a42e1e8f251cd",
+  "source_hashes": {
+    "experience_memory.py": "8ee6f8cf113ebb873ea41865542e31407081ca2cfc7e6c0256cd4af88ec0c0fd",
+    "database_evidence.py": "56a825a855f5caf3d697a04e16f15fd384e92402fc885a463a28d9e6d83be2c5"
+  },
+  "records": 40,
+  "initial_snapshot_exact_matches": 39,
+  "same_stage_updates": 29,
+  "eligible_pairs": 269,
+  "changed_pairs": 65,
+  "pairs_losing_unchanged_current_fact": 58,
+  "pairs_losing_capacity_fact": 0,
+  "updates_changing_exposure": 11,
+  "new_model_calls": 0,
+  "environment_calls": 0,
+  "limits": [
+    "Current is a memory status, not semantic verification.",
+    "Changed retrieval does not establish task damage, benefit or novelty."
+  ]
+}

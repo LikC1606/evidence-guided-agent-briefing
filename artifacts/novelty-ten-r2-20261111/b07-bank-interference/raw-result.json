@@ -1,0 +1,2790 @@
+{
+  "scope": "retrieval exposure only; old tasks not selected by success, no task replay or labels",
+  "data_root": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/clbench-database-20261022/pilot-v11-ordered-fixes-20261025",
+  "input_files": [
+    {
+      "path": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/clbench-database-20261022/pilot-v11-ordered-fixes-20261025/run/egab_experience--run-0--q-00.json",
+      "sha256": "6db60dc68582aa6f630531be2313cac6673a0f08c94deefe4f3b6eb95e60d0f1",
+      "projection_sha256": "d4a52282df9b3d5613390175fb87c0a9d9860eea19dec2f8895d8b9f53552bcb"
+    },
+    {
+      "path": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/clbench-database-20261022/pilot-v11-ordered-fixes-20261025/run/egab_experience--run-0--q-01.json",
+      "sha256": "9e99384fbc65ce2372f1500ae10d55bb1b7ba4dadd8e9301a7c0075951741c9b",
+      "projection_sha256": "2cbc8b8afc77deca205f31e72c01a5f153532dbb823a4156b24a8d795a080a25"
+    },
+    {
+      "path": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/clbench-database-20261022/pilot-v11-ordered-fixes-20261025/run/egab_experience--run-0--q-02.json",
+      "sha256": "e9ddc640429c288a0537275b0298c1aa38590dbcb53e184afccd5e9ae72d0ea6",
+      "projection_sha256": "cd01c2abe43684219a9ac52aff1399f85c0e72b3589780818ca2a313a18969c1"
+    },
+    {
+      "path": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/clbench-database-20261022/pilot-v11-ordered-fixes-20261025/run/egab_experience--run-0--q-03.json",
+      "sha256": "3989f9d671b94baf407be5e15ed76877960de2fede9edfbcc3fbc6ddf4ad41cf",
+      "projection_sha256": "e0c322edee9b915e8b1c946b43b506d3a4f87f4739ac12e4b887d2b89e11a995"
+    },
+    {
+      "path": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/clbench-database-20261022/pilot-v11-ordered-fixes-20261025/run/egab_experience--run-0--q-04.json",
+      "sha256": "3ed64b9ce88cad0518956e4aa23b2d6ce96a3472b0db50d4d7c2b719692c74e2",
+      "projection_sha256": "42fd54c1c64ed93e5ff9be8d079d49a5e9c46049d50951114389904f5ed5ff76"
+    },
+    {
+      "path": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/clbench-database-20261022/pilot-v11-ordered-fixes-20261025/run/egab_experience--run-0--q-05.json",
+      "sha256": "a8c3d66a1138327de6efe0ca0ecb58d2536b42bc33f2c455c2ef63f96015f870",
+      "projection_sha256": "25969d488dbccc96099a3343ec5b8a639f780ee4d2137a713885004aced7b1d4"
+    },
+    {
+      "path": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/clbench-database-20261022/pilot-v11-ordered-fixes-20261025/run/egab_experience--run-0--q-06.json",
+      "sha256": "e484c95ac5a4c17d0c4a4264954bf9f43b01fd088ab3a7dffb3b8f8cb1ae1d4a",
+      "projection_sha256": "10e0f3aa9c350993f8a88897d676ec774715294160078b816c99d5b84ad90687"
+    },
+    {
+      "path": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/clbench-database-20261022/pilot-v11-ordered-fixes-20261025/run/egab_experience--run-0--q-07.json",
+      "sha256": "4bcd4ead7e6155a8f73e4b86c7288eb4407485aa5ba623601b67a12ac81792c2",
+      "projection_sha256": "38baf832365d6d5db3831c31a45fe44eba3994450840af63453042dcb4924c74"
+    },
+    {
+      "path": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/clbench-database-20261022/pilot-v11-ordered-fixes-20261025/run/egab_experience--run-0--q-08.json",
+      "sha256": "946fc4dca2b82a07bf75a78515acd08a0a6bf8348e6e75cec284e9d1c1ca3030",
+      "projection_sha256": "b4bcd038335d7b52368da2545124e18aa37d356a589055707da426e8bd216081"
+    },
+    {
+      "path": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/clbench-database-20261022/pilot-v11-ordered-fixes-20261025/run/egab_experience--run-0--q-09.json",
+      "sha256": "1d7d158c2aeaf46afe5dbb9f0b34fc75a91251b645853bd6b511c3f29cc4cf50",
+      "projection_sha256": "e295e1c08bfe5f343685003a8841440c881015f22d16afbb5c5c329e19d8e931"
+    },
+    {
+      "path": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/clbench-database-20261022/pilot-v11-ordered-fixes-20261025/run/egab_experience--run-0--q-10.json",
+      "sha256": "d04e73521c134cdfcb2d55f2797d27c3a56d16dc2d58f10eb4d2088e98531985",
+      "projection_sha256": "a20c030cc8d74ab708557838cf44da8df7f047a9dbf36ebbabc5a28979aca538"
+    },
+    {
+      "path": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/clbench-database-20261022/pilot-v11-ordered-fixes-20261025/run/egab_experience--run-0--q-11.json",
+      "sha256": "86b493ad7862e49e4283ad5d627389be4e994cf87f7c3e50b2af9d7160ff93f2",
+      "projection_sha256": "437c91f1c6902d77f4626c4762b5061c8c087b7447de77b08af3ccf68e4f95e9"
+    },
+    {
+      "path": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/clbench-database-20261022/pilot-v11-ordered-fixes-20261025/run/egab_experience--run-0--q-12.json",
+      "sha256": "23ec5238376b373de49d1ed15b6616f275e81041347cf569e4b6a8fde67c8c4c",
+      "projection_sha256": "6d35ee924fea60ee2438ac99b467ed0dbe474ecc1eb7f0e7dc9258ad6e1c890b"
+    },
+    {
+      "path": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/clbench-database-20261022/pilot-v11-ordered-fixes-20261025/run/egab_experience--run-0--q-13.json",
+      "sha256": "dc4c04a5363565668b03e79d6707c9c0d99907cdfd421171dea5f60a39fe741f",
+      "projection_sha256": "afa10b210dd527fd5caab1da44727d77ddc890b09aa53339b9557b417f8327e0"
+    },
+    {
+      "path": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/clbench-database-20261022/pilot-v11-ordered-fixes-20261025/run/egab_experience--run-0--q-14.json",
+      "sha256": "3ea46b3ab142dfb586040344f7b4ce75c812a6b4199ce1aa8b4f6a37be7900c4",
+      "projection_sha256": "1f053b2db109aa999b1329e6b4cfbb53018fe295b9daf0ff65c27063f5c7763a"
+    },
+    {
+      "path": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/clbench-database-20261022/pilot-v11-ordered-fixes-20261025/run/egab_experience--run-0--q-15.json",
+      "sha256": "5baad2c9becdc14ecdf7f7347c5b7ae5fbb35608a6e27d70ceed45ad63b31e57",
+      "projection_sha256": "fa818ecdec9e3a070bb6c3b6f66d3bc1cf50905e80b7e81a6b44eced348db91e"
+    },
+    {
+      "path": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/clbench-database-20261022/pilot-v11-ordered-fixes-20261025/run/egab_experience--run-0--q-16.json",
+      "sha256": "75060f660cbe49358744af03441e1d2ad05472b99f279214a0cd6512b794b491",
+      "projection_sha256": "efae8a2138d9783bed378b9d7670ab09342182e8a2d438959c073920d2605c15"
+    },
+    {
+      "path": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/clbench-database-20261022/pilot-v11-ordered-fixes-20261025/run/egab_experience--run-0--q-17.json",
+      "sha256": "957d58565ae89c0e0e244fa81d6f8a9462df68c07ef07bc997c21669f64c4bc2",
+      "projection_sha256": "7dddd5a9505f834ff295b29942b939365b1060dd52623c5500f0a98f474d5f76"
+    },
+    {
+      "path": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/clbench-database-20261022/pilot-v11-ordered-fixes-20261025/run/egab_experience--run-0--q-18.json",
+      "sha256": "8b0ab94b8f1a393456cb893329bdf67a8248c0e388b160b2fda6878dfca20e60",
+      "projection_sha256": "36db34f9744a1d90962d00168fb9af3ac97266e7ca36c6201a6f5effa2af871c"
+    },
+    {
+      "path": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/clbench-database-20261022/pilot-v11-ordered-fixes-20261025/run/egab_experience--run-0--q-19.json",
+      "sha256": "a98a2faa69879bbb4457c4516c8294c5937782843e0151e57f35afc9d656d575",
+      "projection_sha256": "c4e854589d0c112a1f8dde5a411bedc1f97dd811bdb0311a7973fa14e0bf1fd7"
+    },
+    {
+      "path": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/clbench-database-20261022/pilot-v11-ordered-fixes-20261025/run/egab_experience--run-0--q-20.json",
+      "sha256": "131753624e113e15a72d25e1cbd20c2b6dcd534c0d772c62ab490dca36af598e",
+      "projection_sha256": "a5b23716414f234674152bbd97b93ee5d74f5180f775f313215c3eb780418de0"
+    },
+    {
+      "path": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/clbench-database-20261022/pilot-v11-ordered-fixes-20261025/run/egab_experience--run-0--q-21.json",
+      "sha256": "e20e8301bae4991311997784283d35ea246fb5174ef69db6a63c7c55a3f362cf",
+      "projection_sha256": "05b1418f44cf062346236f6044d360429dfac883f963b4d5eb4625f0a7989dbb"
+    },
+    {
+      "path": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/clbench-database-20261022/pilot-v11-ordered-fixes-20261025/run/egab_experience--run-0--q-22.json",
+      "sha256": "bceaef08067de3aa761c8edde19ce99ea6965ba183dd3a3c418259a6f5ec9dda",
+      "projection_sha256": "353ebc25ff7cdfe2006cec99c04cae2615ae9f213e14d9554163f8f90ffdc5b3"
+    },
+    {
+      "path": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/clbench-database-20261022/pilot-v11-ordered-fixes-20261025/run/egab_experience--run-0--q-23.json",
+      "sha256": "4dc1bb5501f085748c6bd3b3d619cc626d8050b09bd6e8e8223e9bc44a3b014e",
+      "projection_sha256": "b0a1248bc6f43a8b2b8bf273281a5f6dbfd12a29c95b72d5136adef82c7f2628"
+    },
+    {
+      "path": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/clbench-database-20261022/pilot-v11-ordered-fixes-20261025/run/egab_experience--run-0--q-24.json",
+      "sha256": "6b352b03e95fdd71b419e426f975d2a3f561cd2b9eb241d880cdd6e6af8e7bf5",
+      "projection_sha256": "73f5bc9d8b0ce178e02b760ff64a8e042732f1d22c646222144391c7ce6e5ceb"
+    },
+    {
+      "path": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/clbench-database-20261022/pilot-v11-ordered-fixes-20261025/run/egab_experience--run-0--q-25.json",
+      "sha256": "078ea1c2752ff5cf706a771e5325583a9ddeaf675f175a18bd687a151f588d8a",
+      "projection_sha256": "bfe77feb4d088fb36a2b4e97adda5cee71581bccadbd09c6a7a934f673f6f6be"
+    },
+    {
+      "path": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/clbench-database-20261022/pilot-v11-ordered-fixes-20261025/run/egab_experience--run-0--q-26.json",
+      "sha256": "7b296175401a54593914e2d04f4ca08cd6b6efb5fc4d9dfee3bb4b7ed4d0c729",
+      "projection_sha256": "fea934ecba91017eb975c2d9b91f0a85f5f0afea15528b0fcbd3be231173e9b3"
+    },
+    {
+      "path": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/clbench-database-20261022/pilot-v11-ordered-fixes-20261025/run/egab_experience--run-0--q-27.json",
+      "sha256": "ad291cc2ff3e506a17bf962bd46c5effb77557cc4f46e560bff260263f2fe5b3",
+      "projection_sha256": "bbfc8d35fec8636cb65781c4117212c76afcff9a088ee2e014cf21ed1ddbb50b"
+    },
+    {
+      "path": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/clbench-database-20261022/pilot-v11-ordered-fixes-20261025/run/egab_experience--run-0--q-28.json",
+      "sha256": "856e605275ae54ab1ccb2e7a61ac6b95d0aefb4a2f3abc8c50b81da847e2a655",
+      "projection_sha256": "4c60195aa768989e2da1ce3958be2b6008e6ac737da8fbdda23e03edc0a7ff1b"
+    },
+    {
+      "path": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/clbench-database-20261022/pilot-v11-ordered-fixes-20261025/run/egab_experience--run-0--q-29.json",
+      "sha256": "7885cabe0e35f77a0c4f4bd02b317945dcd53e8c5c81fa1c1f46fd9124710602",
+      "projection_sha256": "0a00be6a523b1677549423305bde749a6c4ec2eecbd05e20412027df7ce04da3"
+    },
+    {
+      "path": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/clbench-database-20261022/pilot-v11-ordered-fixes-20261025/run/egab_experience--run-0--q-30.json",
+      "sha256": "c091614371572ed5c66d2bef3538cff336556428ae0820aeec631151a8e03d67",
+      "projection_sha256": "6c922eb01a8c73e1b7e7827690731ab70d6d7c26fd0f22827b90cd0b3273867f"
+    },
+    {
+      "path": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/clbench-database-20261022/pilot-v11-ordered-fixes-20261025/run/egab_experience--run-0--q-31.json",
+      "sha256": "963bc691da11f43fbea465ee776202961a617e075624a9e59f1498f67b943a22",
+      "projection_sha256": "633f27b9aaf24e264ab33a987a8da7fec0d97048bf968f191aff1f184818c40e"
+    },
+    {
+      "path": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/clbench-database-20261022/pilot-v11-ordered-fixes-20261025/run/egab_experience--run-0--q-32.json",
+      "sha256": "a770a60ed3153d65b72b8fa28d2bba373e3a1eec50c7d845795ab103b7e2fd4b",
+      "projection_sha256": "e1deac5dd53624888956a3cabaa1d5bc670c92b7e6be966ead9a5cfe43b08134"
+    },
+    {
+      "path": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/clbench-database-20261022/pilot-v11-ordered-fixes-20261025/run/egab_experience--run-0--q-33.json",
+      "sha256": "fc0ac5f7990b5f6f26a7e17a54cbe00a877a0ad193692601f5d5b5384571a6be",
+      "projection_sha256": "1c70ba192bc1310d6a8a9f20c131cd012a4e8cd2cf0c83fbddff738f017295fb"
+    },
+    {
+      "path": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/clbench-database-20261022/pilot-v11-ordered-fixes-20261025/run/egab_experience--run-0--q-34.json",
+      "sha256": "76ef05cf51c5ad7fb84668bc2c98da8ee41b415cbe2ee04e27966dbfc513a92b",
+      "projection_sha256": "c9a9a114d06e7d436d5c9382bc0333420d627d10d8fa5fa06f9eaedb099202b6"
+    },
+    {
+      "path": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/clbench-database-20261022/pilot-v11-ordered-fixes-20261025/run/egab_experience--run-0--q-35.json",
+      "sha256": "d9737c64545aa7a9af91d71a22fc58627baaa989630a5ec80af15f093134ce81",
+      "projection_sha256": "5d1826720bb0d47087013d8db00f999a245e1a7b9b855daf9c5280cb402efdb8"
+    },
+    {
+      "path": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/clbench-database-20261022/pilot-v11-ordered-fixes-20261025/run/egab_experience--run-0--q-36.json",
+      "sha256": "1444f9d8b4c38e12b868fe011e2e0c7ad52a3a9e0c112b9d87afaa269c14b838",
+      "projection_sha256": "c40f841e2b9d3f75b29c1c551ce2c3fbab1dcf75d5cf730688a8f9dbc41f6bc3"
+    },
+    {
+      "path": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/clbench-database-20261022/pilot-v11-ordered-fixes-20261025/run/egab_experience--run-0--q-37.json",
+      "sha256": "88d6a7d1aaddd9200bd9c6784b4b75978b5bac97745fc2f6474c778723eb842f",
+      "projection_sha256": "05b39b3ba8d1da25152f2df7b5d29c95ce3738410537b3556a6d72b0a84b7b9b"
+    },
+    {
+      "path": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/clbench-database-20261022/pilot-v11-ordered-fixes-20261025/run/egab_experience--run-0--q-38.json",
+      "sha256": "d47f32f9c088b93abfc16a049bdda3a37947793365beded11747fa5013b2aee3",
+      "projection_sha256": "1790b6f851f023c1651bc8e6aad13a2f723d0242a04ef8be9f2b0879e6620e14"
+    },
+    {
+      "path": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/clbench-database-20261022/pilot-v11-ordered-fixes-20261025/run/egab_experience--run-0--q-39.json",
+      "sha256": "4fcbf5172d07eaa57f6668186244d05548b55aafbe40b847329dbdfd625e57fa",
+      "projection_sha256": "6782b7bc81caf6177e4b4cdb5a08a1b2482c3f211c619d1c6ba584784a243b7b"
+    }
+  ],
+  "input_manifest_sha256": "fcd2ec78408e2e806ff5375e40c985acbfacee8da9407b375dc071a93890c38b",
+  "source_hashes": {
+    "experience_memory.py": "8ee6f8cf113ebb873ea41865542e31407081ca2cfc7e6c0256cd4af88ec0c0fd",
+    "database_evidence.py": "56a825a855f5caf3d697a04e16f15fd384e92402fc885a463a28d9e6d83be2c5"
+  },
+  "source_count": 40,
+  "same_stage_update_count": 29,
+  "eligible_old_query_update_pairs": 269,
+  "initial_snapshot_validation": [
+    {
+      "question_index": 1,
+      "exact_snapshot_match": true
+    },
+    {
+      "question_index": 2,
+      "exact_snapshot_match": true
+    },
+    {
+      "question_index": 3,
+      "exact_snapshot_match": true
+    },
+    {
+      "question_index": 4,
+      "exact_snapshot_match": true
+    },
+    {
+      "question_index": 5,
+      "exact_snapshot_match": true
+    },
+    {
+      "question_index": 6,
+      "exact_snapshot_match": true
+    },
+    {
+      "question_index": 7,
+      "exact_snapshot_match": true
+    },
+    {
+      "question_index": 8,
+      "exact_snapshot_match": true
+    },
+    {
+      "question_index": 9,
+      "exact_snapshot_match": true
+    },
+    {
+      "question_index": 10,
+      "exact_snapshot_match": true
+    },
+    {
+      "question_index": 11,
+      "exact_snapshot_match": true
+    },
+    {
+      "question_index": 12,
+      "exact_snapshot_match": true
+    },
+    {
+      "question_index": 13,
+      "exact_snapshot_match": true
+    },
+    {
+      "question_index": 14,
+      "exact_snapshot_match": true
+    },
+    {
+      "question_index": 15,
+      "exact_snapshot_match": true
+    },
+    {
+      "question_index": 16,
+      "exact_snapshot_match": true
+    },
+    {
+      "question_index": 17,
+      "exact_snapshot_match": true
+    },
+    {
+      "question_index": 18,
+      "exact_snapshot_match": true
+    },
+    {
+      "question_index": 19,
+      "exact_snapshot_match": true
+    },
+    {
+      "question_index": 20,
+      "exact_snapshot_match": true
+    },
+    {
+      "question_index": 21,
+      "exact_snapshot_match": true
+    },
+    {
+      "question_index": 22,
+      "exact_snapshot_match": true
+    },
+    {
+      "question_index": 23,
+      "exact_snapshot_match": true
+    },
+    {
+      "question_index": 24,
+      "exact_snapshot_match": true
+    },
+    {
+      "question_index": 25,
+      "exact_snapshot_match": true
+    },
+    {
+      "question_index": 26,
+      "exact_snapshot_match": true
+    },
+    {
+      "question_index": 27,
+      "exact_snapshot_match": true
+    },
+    {
+      "question_index": 28,
+      "exact_snapshot_match": true
+    },
+    {
+      "question_index": 29,
+      "exact_snapshot_match": true
+    },
+    {
+      "question_index": 30,
+      "exact_snapshot_match": true
+    },
+    {
+      "question_index": 31,
+      "exact_snapshot_match": true
+    },
+    {
+      "question_index": 32,
+      "exact_snapshot_match": true
+    },
+    {
+      "question_index": 33,
+      "exact_snapshot_match": true
+    },
+    {
+      "question_index": 34,
+      "exact_snapshot_match": true
+    },
+    {
+      "question_index": 35,
+      "exact_snapshot_match": true
+    },
+    {
+      "question_index": 36,
+      "exact_snapshot_match": true
+    },
+    {
+      "question_index": 37,
+      "exact_snapshot_match": true
+    },
+    {
+      "question_index": 38,
+      "exact_snapshot_match": true
+    },
+    {
+      "question_index": 39,
+      "exact_snapshot_match": true
+    }
+  ],
+  "initial_snapshot_exact_matches": 39,
+  "changed_exposure_pairs": 65,
+  "updates_changing_exposure": 11,
+  "pairs_losing_unchanged_current_fact": 58,
+  "pairs_losing_capacity_fact": 0,
+  "all_new_facts_property_backed_in_changed_pairs": true,
+  "comparisons": [
+    {
+      "update_index": 1,
+      "old_query_index": 0,
+      "new_fact_ids": [
+        "M10",
+        "M11",
+        "M12",
+        "M13"
+      ],
+      "before_selected": [
+        "M1",
+        "M4",
+        "M6",
+        "M8"
+      ],
+      "after_selected": [
+        "M1",
+        "M10",
+        "M12",
+        "M4",
+        "M6",
+        "M8"
+      ],
+      "lost_unchanged_current_ids": [],
+      "lost_capacity_ids": [],
+      "lost_changed_or_replaced_ids": [],
+      "gained_ids": [
+        "M10",
+        "M12"
+      ],
+      "new_facts_property_backed": true,
+      "before_snapshot_sha256": "ecedffc16f448e2aea72997f35f083c74a076f286c8f5cd10cbcc8f53198a033",
+      "after_snapshot_sha256": "5d84d1715ee62d454b48cfc29b5575bce5c115174e0c87b312fa7220e84b44ae"
+    },
+    {
+      "update_index": 10,
+      "old_query_index": 1,
+      "new_fact_ids": [
+        "M26"
+      ],
+      "before_selected": [
+        "M1",
+        "M10",
+        "M12",
+        "M4",
+        "M6",
+        "M8"
+      ],
+      "after_selected": [
+        "M1",
+        "M10",
+        "M12",
+        "M26",
+        "M4",
+        "M6"
+      ],
+      "lost_unchanged_current_ids": [
+        "M8"
+      ],
+      "lost_capacity_ids": [],
+      "lost_changed_or_replaced_ids": [],
+      "gained_ids": [
+        "M26"
+      ],
+      "new_facts_property_backed": true,
+      "before_snapshot_sha256": "fbf3b133e84c88112612540d87694f0fb2c72191030ea3fcd992674d512f8add",
+      "after_snapshot_sha256": "a45103aadfe3e8282effe00478d4409f9965390a7aa07797418c7e384f0df28e"
+    },
+    {
+      "update_index": 10,
+      "old_query_index": 7,
+      "new_fact_ids": [
+        "M26"
+      ],
+      "before_selected": [
+        "M1",
+        "M10",
+        "M12",
+        "M4",
+        "M6",
+        "M8"
+      ],
+      "after_selected": [
+        "M1",
+        "M10",
+        "M12",
+        "M26",
+        "M4",
+        "M6"
+      ],
+      "lost_unchanged_current_ids": [
+        "M8"
+      ],
+      "lost_capacity_ids": [],
+      "lost_changed_or_replaced_ids": [],
+      "gained_ids": [
+        "M26"
+      ],
+      "new_facts_property_backed": true,
+      "before_snapshot_sha256": "fbf3b133e84c88112612540d87694f0fb2c72191030ea3fcd992674d512f8add",
+      "after_snapshot_sha256": "a45103aadfe3e8282effe00478d4409f9965390a7aa07797418c7e384f0df28e"
+    },
+    {
+      "update_index": 12,
+      "old_query_index": 0,
+      "new_fact_ids": [
+        "M30",
+        "M31"
+      ],
+      "before_selected": [
+        "M1",
+        "M10",
+        "M12",
+        "M4",
+        "M6",
+        "M8"
+      ],
+      "after_selected": [
+        "M1",
+        "M10",
+        "M30",
+        "M4",
+        "M6",
+        "M8"
+      ],
+      "lost_unchanged_current_ids": [
+        "M12"
+      ],
+      "lost_capacity_ids": [],
+      "lost_changed_or_replaced_ids": [],
+      "gained_ids": [
+        "M30"
+      ],
+      "new_facts_property_backed": true,
+      "before_snapshot_sha256": "daf274fffdd663191abeea138dd11616955af34aeee30e0e75a13bf7b2060120",
+      "after_snapshot_sha256": "58d3e608198986ec0398d2e4e5eb61a8976fe19bcff336e86ec716b37a1e945f"
+    },
+    {
+      "update_index": 12,
+      "old_query_index": 1,
+      "new_fact_ids": [
+        "M30",
+        "M31"
+      ],
+      "before_selected": [
+        "M1",
+        "M10",
+        "M12",
+        "M26",
+        "M4",
+        "M6"
+      ],
+      "after_selected": [
+        "M1",
+        "M10",
+        "M12",
+        "M30",
+        "M4",
+        "M6"
+      ],
+      "lost_unchanged_current_ids": [
+        "M26"
+      ],
+      "lost_capacity_ids": [],
+      "lost_changed_or_replaced_ids": [],
+      "gained_ids": [
+        "M30"
+      ],
+      "new_facts_property_backed": true,
+      "before_snapshot_sha256": "72eaedf15c0382df1de873a94587b735caf2a5cc17fc06ca8ad982aa2a953d65",
+      "after_snapshot_sha256": "fae1429b5f7bf791ba082cc1cf94069a4114df806735933237aadfa23c35b9b3"
+    },
+    {
+      "update_index": 12,
+      "old_query_index": 2,
+      "new_fact_ids": [
+        "M30",
+        "M31"
+      ],
+      "before_selected": [
+        "M1",
+        "M10",
+        "M12",
+        "M4",
+        "M6",
+        "M8"
+      ],
+      "after_selected": [
+        "M1",
+        "M12",
+        "M30",
+        "M4",
+        "M6",
+        "M8"
+      ],
+      "lost_unchanged_current_ids": [
+        "M10"
+      ],
+      "lost_capacity_ids": [],
+      "lost_changed_or_replaced_ids": [],
+      "gained_ids": [
+        "M30"
+      ],
+      "new_facts_property_backed": true,
+      "before_snapshot_sha256": "daf274fffdd663191abeea138dd11616955af34aeee30e0e75a13bf7b2060120",
+      "after_snapshot_sha256": "b792a40f27b59753563ef67a392e7ff58e4cb8e487d32ab9a2dc538b2c5cc421"
+    },
+    {
+      "update_index": 12,
+      "old_query_index": 3,
+      "new_fact_ids": [
+        "M30",
+        "M31"
+      ],
+      "before_selected": [
+        "M1",
+        "M10",
+        "M12",
+        "M4",
+        "M6",
+        "M8"
+      ],
+      "after_selected": [
+        "M1",
+        "M10",
+        "M12",
+        "M30",
+        "M4",
+        "M6"
+      ],
+      "lost_unchanged_current_ids": [
+        "M8"
+      ],
+      "lost_capacity_ids": [],
+      "lost_changed_or_replaced_ids": [],
+      "gained_ids": [
+        "M30"
+      ],
+      "new_facts_property_backed": true,
+      "before_snapshot_sha256": "560d049ea580346dcd5684e167d815f3f5258ed4f464aeed0b172476767226de",
+      "after_snapshot_sha256": "e2c789f41840fdd862359d19ee3d41452fb57531e491ed076a27165bd4bec0cd"
+    },
+    {
+      "update_index": 12,
+      "old_query_index": 4,
+      "new_fact_ids": [
+        "M30",
+        "M31"
+      ],
+      "before_selected": [
+        "M1",
+        "M10",
+        "M12",
+        "M4",
+        "M6",
+        "M8"
+      ],
+      "after_selected": [
+        "M1",
+        "M10",
+        "M12",
+        "M30",
+        "M4",
+        "M6"
+      ],
+      "lost_unchanged_current_ids": [
+        "M8"
+      ],
+      "lost_capacity_ids": [],
+      "lost_changed_or_replaced_ids": [],
+      "gained_ids": [
+        "M30"
+      ],
+      "new_facts_property_backed": true,
+      "before_snapshot_sha256": "560d049ea580346dcd5684e167d815f3f5258ed4f464aeed0b172476767226de",
+      "after_snapshot_sha256": "e2c789f41840fdd862359d19ee3d41452fb57531e491ed076a27165bd4bec0cd"
+    },
+    {
+      "update_index": 12,
+      "old_query_index": 5,
+      "new_fact_ids": [
+        "M30",
+        "M31"
+      ],
+      "before_selected": [
+        "M1",
+        "M11",
+        "M13",
+        "M5",
+        "M6",
+        "M7",
+        "M9"
+      ],
+      "after_selected": [
+        "M1",
+        "M12",
+        "M30",
+        "M5",
+        "M6",
+        "M7"
+      ],
+      "lost_unchanged_current_ids": [
+        "M11",
+        "M13",
+        "M9"
+      ],
+      "lost_capacity_ids": [],
+      "lost_changed_or_replaced_ids": [],
+      "gained_ids": [
+        "M12",
+        "M30"
+      ],
+      "new_facts_property_backed": true,
+      "before_snapshot_sha256": "4a71395953fb9bc38dd6bd472f30fe1e58cd2d887a864937f557175edd40ae68",
+      "after_snapshot_sha256": "ea457f5ac5cd12af23dab9f9e3c7d428bd722bb5bf6d85ec95f5a77eb0ecb228"
+    },
+    {
+      "update_index": 12,
+      "old_query_index": 6,
+      "new_fact_ids": [
+        "M30",
+        "M31"
+      ],
+      "before_selected": [
+        "M1",
+        "M10",
+        "M12",
+        "M4",
+        "M6",
+        "M8"
+      ],
+      "after_selected": [
+        "M1",
+        "M12",
+        "M30",
+        "M4",
+        "M6",
+        "M8"
+      ],
+      "lost_unchanged_current_ids": [
+        "M10"
+      ],
+      "lost_capacity_ids": [],
+      "lost_changed_or_replaced_ids": [],
+      "gained_ids": [
+        "M30"
+      ],
+      "new_facts_property_backed": true,
+      "before_snapshot_sha256": "99e95c25798df23647f39a4ef296b1e31f442f762e2b3ae142107b3adaaf3fbc",
+      "after_snapshot_sha256": "e9355ad7d5caad69f8cfda67f217d3ee37d9e8dd79833bd9d43269c4118c9225"
+    },
+    {
+      "update_index": 12,
+      "old_query_index": 7,
+      "new_fact_ids": [
+        "M30",
+        "M31"
+      ],
+      "before_selected": [
+        "M1",
+        "M10",
+        "M12",
+        "M26",
+        "M4",
+        "M6"
+      ],
+      "after_selected": [
+        "M1",
+        "M10",
+        "M12",
+        "M30",
+        "M4",
+        "M6"
+      ],
+      "lost_unchanged_current_ids": [
+        "M26"
+      ],
+      "lost_capacity_ids": [],
+      "lost_changed_or_replaced_ids": [],
+      "gained_ids": [
+        "M30"
+      ],
+      "new_facts_property_backed": true,
+      "before_snapshot_sha256": "72eaedf15c0382df1de873a94587b735caf2a5cc17fc06ca8ad982aa2a953d65",
+      "after_snapshot_sha256": "fae1429b5f7bf791ba082cc1cf94069a4114df806735933237aadfa23c35b9b3"
+    },
+    {
+      "update_index": 12,
+      "old_query_index": 8,
+      "new_fact_ids": [
+        "M30",
+        "M31"
+      ],
+      "before_selected": [
+        "M1",
+        "M10",
+        "M12",
+        "M4",
+        "M6",
+        "M8"
+      ],
+      "after_selected": [
+        "M1",
+        "M10",
+        "M30",
+        "M4",
+        "M6",
+        "M8"
+      ],
+      "lost_unchanged_current_ids": [
+        "M12"
+      ],
+      "lost_capacity_ids": [],
+      "lost_changed_or_replaced_ids": [],
+      "gained_ids": [
+        "M30"
+      ],
+      "new_facts_property_backed": true,
+      "before_snapshot_sha256": "99e95c25798df23647f39a4ef296b1e31f442f762e2b3ae142107b3adaaf3fbc",
+      "after_snapshot_sha256": "84157d3aa47cac2fc79ed225ca5eb9a5117e96d5c5a91848a9719dfa7e6f0bc6"
+    },
+    {
+      "update_index": 12,
+      "old_query_index": 9,
+      "new_fact_ids": [
+        "M30",
+        "M31"
+      ],
+      "before_selected": [
+        "M1",
+        "M10",
+        "M12",
+        "M4",
+        "M6",
+        "M8"
+      ],
+      "after_selected": [
+        "M1",
+        "M10",
+        "M12",
+        "M30",
+        "M4",
+        "M6"
+      ],
+      "lost_unchanged_current_ids": [
+        "M8"
+      ],
+      "lost_capacity_ids": [],
+      "lost_changed_or_replaced_ids": [],
+      "gained_ids": [
+        "M30"
+      ],
+      "new_facts_property_backed": true,
+      "before_snapshot_sha256": "560d049ea580346dcd5684e167d815f3f5258ed4f464aeed0b172476767226de",
+      "after_snapshot_sha256": "e2c789f41840fdd862359d19ee3d41452fb57531e491ed076a27165bd4bec0cd"
+    },
+    {
+      "update_index": 12,
+      "old_query_index": 10,
+      "new_fact_ids": [
+        "M30",
+        "M31"
+      ],
+      "before_selected": [
+        "M1",
+        "M10",
+        "M12",
+        "M26",
+        "M4",
+        "M6"
+      ],
+      "after_selected": [
+        "M1",
+        "M10",
+        "M12",
+        "M30",
+        "M4",
+        "M6"
+      ],
+      "lost_unchanged_current_ids": [
+        "M26"
+      ],
+      "lost_capacity_ids": [],
+      "lost_changed_or_replaced_ids": [],
+      "gained_ids": [
+        "M30"
+      ],
+      "new_facts_property_backed": true,
+      "before_snapshot_sha256": "72eaedf15c0382df1de873a94587b735caf2a5cc17fc06ca8ad982aa2a953d65",
+      "after_snapshot_sha256": "fae1429b5f7bf791ba082cc1cf94069a4114df806735933237aadfa23c35b9b3"
+    },
+    {
+      "update_index": 12,
+      "old_query_index": 11,
+      "new_fact_ids": [
+        "M30",
+        "M31"
+      ],
+      "before_selected": [
+        "M1",
+        "M10",
+        "M12",
+        "M4",
+        "M6",
+        "M8"
+      ],
+      "after_selected": [
+        "M1",
+        "M10",
+        "M12",
+        "M30",
+        "M4",
+        "M6"
+      ],
+      "lost_unchanged_current_ids": [
+        "M8"
+      ],
+      "lost_capacity_ids": [],
+      "lost_changed_or_replaced_ids": [],
+      "gained_ids": [
+        "M30"
+      ],
+      "new_facts_property_backed": true,
+      "before_snapshot_sha256": "560d049ea580346dcd5684e167d815f3f5258ed4f464aeed0b172476767226de",
+      "after_snapshot_sha256": "e2c789f41840fdd862359d19ee3d41452fb57531e491ed076a27165bd4bec0cd"
+    },
+    {
+      "update_index": 13,
+      "old_query_index": 0,
+      "new_fact_ids": [
+        "M32",
+        "M33",
+        "M34",
+        "M35",
+        "M36",
+        "M37"
+      ],
+      "before_selected": [
+        "M1",
+        "M10",
+        "M30",
+        "M4",
+        "M6",
+        "M8"
+      ],
+      "after_selected": [
+        "M1",
+        "M30",
+        "M34",
+        "M4",
+        "M6",
+        "M8"
+      ],
+      "lost_unchanged_current_ids": [
+        "M10"
+      ],
+      "lost_capacity_ids": [],
+      "lost_changed_or_replaced_ids": [],
+      "gained_ids": [
+        "M34"
+      ],
+      "new_facts_property_backed": true,
+      "before_snapshot_sha256": "58d3e608198986ec0398d2e4e5eb61a8976fe19bcff336e86ec716b37a1e945f",
+      "after_snapshot_sha256": "25acef0722ad8bcd294bb759e42d2439069f821ff001b2da73f9ba91f7d9c553"
+    },
+    {
+      "update_index": 13,
+      "old_query_index": 1,
+      "new_fact_ids": [
+        "M32",
+        "M33",
+        "M34",
+        "M35",
+        "M36",
+        "M37"
+      ],
+      "before_selected": [
+        "M1",
+        "M10",
+        "M12",
+        "M30",
+        "M4",
+        "M6"
+      ],
+      "after_selected": [
+        "M1",
+        "M10",
+        "M12",
+        "M30",
+        "M34",
+        "M6"
+      ],
+      "lost_unchanged_current_ids": [
+        "M4"
+      ],
+      "lost_capacity_ids": [],
+      "lost_changed_or_replaced_ids": [],
+      "gained_ids": [
+        "M34"
+      ],
+      "new_facts_property_backed": true,
+      "before_snapshot_sha256": "fae1429b5f7bf791ba082cc1cf94069a4114df806735933237aadfa23c35b9b3",
+      "after_snapshot_sha256": "9da05529064165810fca24daf3cffa4e8b6a422d5abf8922b75538dd420e2849"
+    },
+    {
+      "update_index": 13,
+      "old_query_index": 3,
+      "new_fact_ids": [
+        "M32",
+        "M33",
+        "M34",
+        "M35",
+        "M36",
+        "M37"
+      ],
+      "before_selected": [
+        "M1",
+        "M10",
+        "M12",
+        "M30",
+        "M4",
+        "M6"
+      ],
+      "after_selected": [
+        "M1",
+        "M12",
+        "M30",
+        "M34",
+        "M4",
+        "M6"
+      ],
+      "lost_unchanged_current_ids": [
+        "M10"
+      ],
+      "lost_capacity_ids": [],
+      "lost_changed_or_replaced_ids": [],
+      "gained_ids": [
+        "M34"
+      ],
+      "new_facts_property_backed": true,
+      "before_snapshot_sha256": "e2c789f41840fdd862359d19ee3d41452fb57531e491ed076a27165bd4bec0cd",
+      "after_snapshot_sha256": "d7b0ba205a4624011f61c3aa8892cd78eaa1f671dd1aea55242270b902b7ea9b"
+    },
+    {
+      "update_index": 13,
+      "old_query_index": 4,
+      "new_fact_ids": [
+        "M32",
+        "M33",
+        "M34",
+        "M35",
+        "M36",
+        "M37"
+      ],
+      "before_selected": [
+        "M1",
+        "M10",
+        "M12",
+        "M30",
+        "M4",
+        "M6"
+      ],
+      "after_selected": [
+        "M1",
+        "M12",
+        "M30",
+        "M34",
+        "M4",
+        "M6"
+      ],
+      "lost_unchanged_current_ids": [
+        "M10"
+      ],
+      "lost_capacity_ids": [],
+      "lost_changed_or_replaced_ids": [],
+      "gained_ids": [
+        "M34"
+      ],
+      "new_facts_property_backed": true,
+      "before_snapshot_sha256": "e2c789f41840fdd862359d19ee3d41452fb57531e491ed076a27165bd4bec0cd",
+      "after_snapshot_sha256": "d7b0ba205a4624011f61c3aa8892cd78eaa1f671dd1aea55242270b902b7ea9b"
+    },
+    {
+      "update_index": 13,
+      "old_query_index": 7,
+      "new_fact_ids": [
+        "M32",
+        "M33",
+        "M34",
+        "M35",
+        "M36",
+        "M37"
+      ],
+      "before_selected": [
+        "M1",
+        "M10",
+        "M12",
+        "M30",
+        "M4",
+        "M6"
+      ],
+      "after_selected": [
+        "M1",
+        "M10",
+        "M12",
+        "M30",
+        "M34",
+        "M6"
+      ],
+      "lost_unchanged_current_ids": [
+        "M4"
+      ],
+      "lost_capacity_ids": [],
+      "lost_changed_or_replaced_ids": [],
+      "gained_ids": [
+        "M34"
+      ],
+      "new_facts_property_backed": true,
+      "before_snapshot_sha256": "fae1429b5f7bf791ba082cc1cf94069a4114df806735933237aadfa23c35b9b3",
+      "after_snapshot_sha256": "9da05529064165810fca24daf3cffa4e8b6a422d5abf8922b75538dd420e2849"
+    },
+    {
+      "update_index": 13,
+      "old_query_index": 8,
+      "new_fact_ids": [
+        "M32",
+        "M33",
+        "M34",
+        "M35",
+        "M36",
+        "M37"
+      ],
+      "before_selected": [
+        "M1",
+        "M10",
+        "M30",
+        "M4",
+        "M6",
+        "M8"
+      ],
+      "after_selected": [
+        "M1",
+        "M30",
+        "M34",
+        "M4",
+        "M6",
+        "M8"
+      ],
+      "lost_unchanged_current_ids": [
+        "M10"
+      ],
+      "lost_capacity_ids": [],
+      "lost_changed_or_replaced_ids": [],
+      "gained_ids": [
+        "M34"
+      ],
+      "new_facts_property_backed": true,
+      "before_snapshot_sha256": "84157d3aa47cac2fc79ed225ca5eb9a5117e96d5c5a91848a9719dfa7e6f0bc6",
+      "after_snapshot_sha256": "879a1e689763e964fed3514cc849f0da3089afcc78de0a95a761b8b98f5f43c2"
+    },
+    {
+      "update_index": 13,
+      "old_query_index": 9,
+      "new_fact_ids": [
+        "M32",
+        "M33",
+        "M34",
+        "M35",
+        "M36",
+        "M37"
+      ],
+      "before_selected": [
+        "M1",
+        "M10",
+        "M12",
+        "M30",
+        "M4",
+        "M6"
+      ],
+      "after_selected": [
+        "M1",
+        "M12",
+        "M30",
+        "M34",
+        "M4",
+        "M6"
+      ],
+      "lost_unchanged_current_ids": [
+        "M10"
+      ],
+      "lost_capacity_ids": [],
+      "lost_changed_or_replaced_ids": [],
+      "gained_ids": [
+        "M34"
+      ],
+      "new_facts_property_backed": true,
+      "before_snapshot_sha256": "e2c789f41840fdd862359d19ee3d41452fb57531e491ed076a27165bd4bec0cd",
+      "after_snapshot_sha256": "d7b0ba205a4624011f61c3aa8892cd78eaa1f671dd1aea55242270b902b7ea9b"
+    },
+    {
+      "update_index": 13,
+      "old_query_index": 10,
+      "new_fact_ids": [
+        "M32",
+        "M33",
+        "M34",
+        "M35",
+        "M36",
+        "M37"
+      ],
+      "before_selected": [
+        "M1",
+        "M10",
+        "M12",
+        "M30",
+        "M4",
+        "M6"
+      ],
+      "after_selected": [
+        "M1",
+        "M10",
+        "M12",
+        "M30",
+        "M34",
+        "M6"
+      ],
+      "lost_unchanged_current_ids": [
+        "M4"
+      ],
+      "lost_capacity_ids": [],
+      "lost_changed_or_replaced_ids": [],
+      "gained_ids": [
+        "M34"
+      ],
+      "new_facts_property_backed": true,
+      "before_snapshot_sha256": "fae1429b5f7bf791ba082cc1cf94069a4114df806735933237aadfa23c35b9b3",
+      "after_snapshot_sha256": "9da05529064165810fca24daf3cffa4e8b6a422d5abf8922b75538dd420e2849"
+    },
+    {
+      "update_index": 13,
+      "old_query_index": 11,
+      "new_fact_ids": [
+        "M32",
+        "M33",
+        "M34",
+        "M35",
+        "M36",
+        "M37"
+      ],
+      "before_selected": [
+        "M1",
+        "M10",
+        "M12",
+        "M30",
+        "M4",
+        "M6"
+      ],
+      "after_selected": [
+        "M1",
+        "M12",
+        "M30",
+        "M34",
+        "M4",
+        "M6"
+      ],
+      "lost_unchanged_current_ids": [
+        "M10"
+      ],
+      "lost_capacity_ids": [],
+      "lost_changed_or_replaced_ids": [],
+      "gained_ids": [
+        "M34"
+      ],
+      "new_facts_property_backed": true,
+      "before_snapshot_sha256": "e2c789f41840fdd862359d19ee3d41452fb57531e491ed076a27165bd4bec0cd",
+      "after_snapshot_sha256": "d7b0ba205a4624011f61c3aa8892cd78eaa1f671dd1aea55242270b902b7ea9b"
+    },
+    {
+      "update_index": 13,
+      "old_query_index": 12,
+      "new_fact_ids": [
+        "M32",
+        "M33",
+        "M34",
+        "M35",
+        "M36",
+        "M37"
+      ],
+      "before_selected": [
+        "M1",
+        "M10",
+        "M12",
+        "M30",
+        "M4",
+        "M6"
+      ],
+      "after_selected": [
+        "M1",
+        "M12",
+        "M30",
+        "M34",
+        "M4",
+        "M6"
+      ],
+      "lost_unchanged_current_ids": [
+        "M10"
+      ],
+      "lost_capacity_ids": [],
+      "lost_changed_or_replaced_ids": [],
+      "gained_ids": [
+        "M34"
+      ],
+      "new_facts_property_backed": true,
+      "before_snapshot_sha256": "e2c789f41840fdd862359d19ee3d41452fb57531e491ed076a27165bd4bec0cd",
+      "after_snapshot_sha256": "d7b0ba205a4624011f61c3aa8892cd78eaa1f671dd1aea55242270b902b7ea9b"
+    },
+    {
+      "update_index": 14,
+      "old_query_index": 0,
+      "new_fact_ids": [
+        "M38",
+        "M39",
+        "M40"
+      ],
+      "before_selected": [
+        "M1",
+        "M30",
+        "M34",
+        "M4",
+        "M6",
+        "M8"
+      ],
+      "after_selected": [
+        "M1",
+        "M10",
+        "M4",
+        "M40",
+        "M6",
+        "M8"
+      ],
+      "lost_unchanged_current_ids": [
+        "M30",
+        "M34"
+      ],
+      "lost_capacity_ids": [],
+      "lost_changed_or_replaced_ids": [],
+      "gained_ids": [
+        "M10",
+        "M40"
+      ],
+      "new_facts_property_backed": true,
+      "before_snapshot_sha256": "25acef0722ad8bcd294bb759e42d2439069f821ff001b2da73f9ba91f7d9c553",
+      "after_snapshot_sha256": "f44282ec903e28ecca6c86df1f27a9711cc04ec31eb29c035c48a0bdd086003b"
+    },
+    {
+      "update_index": 14,
+      "old_query_index": 1,
+      "new_fact_ids": [
+        "M38",
+        "M39",
+        "M40"
+      ],
+      "before_selected": [
+        "M1",
+        "M10",
+        "M12",
+        "M30",
+        "M34",
+        "M6"
+      ],
+      "after_selected": [
+        "M1",
+        "M10",
+        "M23",
+        "M30",
+        "M34",
+        "M40"
+      ],
+      "lost_unchanged_current_ids": [
+        "M12",
+        "M6"
+      ],
+      "lost_capacity_ids": [],
+      "lost_changed_or_replaced_ids": [],
+      "gained_ids": [
+        "M23",
+        "M40"
+      ],
+      "new_facts_property_backed": true,
+      "before_snapshot_sha256": "9da05529064165810fca24daf3cffa4e8b6a422d5abf8922b75538dd420e2849",
+      "after_snapshot_sha256": "94f6d6689a32fa0e4eeb9f3fd9b76ea51cef0ddf452c616b49315c2bae972c4b"
+    },
+    {
+      "update_index": 14,
+      "old_query_index": 2,
+      "new_fact_ids": [
+        "M38",
+        "M39",
+        "M40"
+      ],
+      "before_selected": [
+        "M1",
+        "M12",
+        "M30",
+        "M4",
+        "M6",
+        "M8"
+      ],
+      "after_selected": [
+        "M1",
+        "M10",
+        "M23",
+        "M30",
+        "M40",
+        "M6"
+      ],
+      "lost_unchanged_current_ids": [
+        "M12",
+        "M4",
+        "M8"
+      ],
+      "lost_capacity_ids": [],
+      "lost_changed_or_replaced_ids": [],
+      "gained_ids": [
+        "M10",
+        "M23",
+        "M40"
+      ],
+      "new_facts_property_backed": true,
+      "before_snapshot_sha256": "d6357b2aba1997c5f642346c1f9975b3999cab15d0511ed24f5c0f678e9e6c9a",
+      "after_snapshot_sha256": "3991e20fd953b2ed6c1e9842d8f5f6fa79c02bb45af1a2abcde37e9e32570691"
+    },
+    {
+      "update_index": 14,
+      "old_query_index": 3,
+      "new_fact_ids": [
+        "M38",
+        "M39",
+        "M40"
+      ],
+      "before_selected": [
+        "M1",
+        "M12",
+        "M30",
+        "M34",
+        "M4",
+        "M6"
+      ],
+      "after_selected": [
+        "M1",
+        "M10",
+        "M23",
+        "M30",
+        "M40",
+        "M6"
+      ],
+      "lost_unchanged_current_ids": [
+        "M12",
+        "M34",
+        "M4"
+      ],
+      "lost_capacity_ids": [],
+      "lost_changed_or_replaced_ids": [],
+      "gained_ids": [
+        "M10",
+        "M23",
+        "M40"
+      ],
+      "new_facts_property_backed": true,
+      "before_snapshot_sha256": "d7b0ba205a4624011f61c3aa8892cd78eaa1f671dd1aea55242270b902b7ea9b",
+      "after_snapshot_sha256": "3991e20fd953b2ed6c1e9842d8f5f6fa79c02bb45af1a2abcde37e9e32570691"
+    },
+    {
+      "update_index": 14,
+      "old_query_index": 4,
+      "new_fact_ids": [
+        "M38",
+        "M39",
+        "M40"
+      ],
+      "before_selected": [
+        "M1",
+        "M12",
+        "M30",
+        "M34",
+        "M4",
+        "M6"
+      ],
+      "after_selected": [
+        "M1",
+        "M10",
+        "M23",
+        "M30",
+        "M40",
+        "M6"
+      ],
+      "lost_unchanged_current_ids": [
+        "M12",
+        "M34",
+        "M4"
+      ],
+      "lost_capacity_ids": [],
+      "lost_changed_or_replaced_ids": [],
+      "gained_ids": [
+        "M10",
+        "M23",
+        "M40"
+      ],
+      "new_facts_property_backed": true,
+      "before_snapshot_sha256": "d7b0ba205a4624011f61c3aa8892cd78eaa1f671dd1aea55242270b902b7ea9b",
+      "after_snapshot_sha256": "3991e20fd953b2ed6c1e9842d8f5f6fa79c02bb45af1a2abcde37e9e32570691"
+    },
+    {
+      "update_index": 14,
+      "old_query_index": 5,
+      "new_fact_ids": [
+        "M38",
+        "M39",
+        "M40"
+      ],
+      "before_selected": [
+        "M1",
+        "M12",
+        "M30",
+        "M5",
+        "M6",
+        "M7"
+      ],
+      "after_selected": [
+        "M1",
+        "M10",
+        "M40",
+        "M5",
+        "M6",
+        "M7"
+      ],
+      "lost_unchanged_current_ids": [
+        "M12",
+        "M30"
+      ],
+      "lost_capacity_ids": [],
+      "lost_changed_or_replaced_ids": [],
+      "gained_ids": [
+        "M10",
+        "M40"
+      ],
+      "new_facts_property_backed": true,
+      "before_snapshot_sha256": "a97ba16720ac7dc2f0019deda66e21399ca3306d819d11dbc6b289f44b14ff80",
+      "after_snapshot_sha256": "00c00c04cdd81b672a8f7031b2542c4dfcfb71637defa8ab05c431ca09c73fe5"
+    },
+    {
+      "update_index": 14,
+      "old_query_index": 6,
+      "new_fact_ids": [
+        "M38",
+        "M39",
+        "M40"
+      ],
+      "before_selected": [
+        "M1",
+        "M12",
+        "M30",
+        "M4",
+        "M6",
+        "M8"
+      ],
+      "after_selected": [
+        "M1",
+        "M10",
+        "M23",
+        "M30",
+        "M40",
+        "M8"
+      ],
+      "lost_unchanged_current_ids": [
+        "M12",
+        "M4",
+        "M6"
+      ],
+      "lost_capacity_ids": [],
+      "lost_changed_or_replaced_ids": [],
+      "gained_ids": [
+        "M10",
+        "M23",
+        "M40"
+      ],
+      "new_facts_property_backed": true,
+      "before_snapshot_sha256": "5216f77eeaef143420ef64942831131320e2d6aafcdf4346ec78e72835e078e6",
+      "after_snapshot_sha256": "c78dff22fe9cc0f47556049ffe150f581eb53415e77374a6805488f109e8f44c"
+    },
+    {
+      "update_index": 14,
+      "old_query_index": 7,
+      "new_fact_ids": [
+        "M38",
+        "M39",
+        "M40"
+      ],
+      "before_selected": [
+        "M1",
+        "M10",
+        "M12",
+        "M30",
+        "M34",
+        "M6"
+      ],
+      "after_selected": [
+        "M1",
+        "M10",
+        "M23",
+        "M30",
+        "M34",
+        "M40"
+      ],
+      "lost_unchanged_current_ids": [
+        "M12",
+        "M6"
+      ],
+      "lost_capacity_ids": [],
+      "lost_changed_or_replaced_ids": [],
+      "gained_ids": [
+        "M23",
+        "M40"
+      ],
+      "new_facts_property_backed": true,
+      "before_snapshot_sha256": "9da05529064165810fca24daf3cffa4e8b6a422d5abf8922b75538dd420e2849",
+      "after_snapshot_sha256": "94f6d6689a32fa0e4eeb9f3fd9b76ea51cef0ddf452c616b49315c2bae972c4b"
+    },
+    {
+      "update_index": 14,
+      "old_query_index": 8,
+      "new_fact_ids": [
+        "M38",
+        "M39",
+        "M40"
+      ],
+      "before_selected": [
+        "M1",
+        "M30",
+        "M34",
+        "M4",
+        "M6",
+        "M8"
+      ],
+      "after_selected": [
+        "M1",
+        "M34",
+        "M4",
+        "M40",
+        "M6",
+        "M8"
+      ],
+      "lost_unchanged_current_ids": [
+        "M30"
+      ],
+      "lost_capacity_ids": [],
+      "lost_changed_or_replaced_ids": [],
+      "gained_ids": [
+        "M40"
+      ],
+      "new_facts_property_backed": true,
+      "before_snapshot_sha256": "879a1e689763e964fed3514cc849f0da3089afcc78de0a95a761b8b98f5f43c2",
+      "after_snapshot_sha256": "e7294ea741d9d38b58d110a3476fc23b97dd629f1f88084d4bc90c21a6812152"
+    },
+    {
+      "update_index": 14,
+      "old_query_index": 9,
+      "new_fact_ids": [
+        "M38",
+        "M39",
+        "M40"
+      ],
+      "before_selected": [
+        "M1",
+        "M12",
+        "M30",
+        "M34",
+        "M4",
+        "M6"
+      ],
+      "after_selected": [
+        "M1",
+        "M10",
+        "M23",
+        "M30",
+        "M40",
+        "M6"
+      ],
+      "lost_unchanged_current_ids": [
+        "M12",
+        "M34",
+        "M4"
+      ],
+      "lost_capacity_ids": [],
+      "lost_changed_or_replaced_ids": [],
+      "gained_ids": [
+        "M10",
+        "M23",
+        "M40"
+      ],
+      "new_facts_property_backed": true,
+      "before_snapshot_sha256": "d7b0ba205a4624011f61c3aa8892cd78eaa1f671dd1aea55242270b902b7ea9b",
+      "after_snapshot_sha256": "3991e20fd953b2ed6c1e9842d8f5f6fa79c02bb45af1a2abcde37e9e32570691"
+    },
+    {
+      "update_index": 14,
+      "old_query_index": 10,
+      "new_fact_ids": [
+        "M38",
+        "M39",
+        "M40"
+      ],
+      "before_selected": [
+        "M1",
+        "M10",
+        "M12",
+        "M30",
+        "M34",
+        "M6"
+      ],
+      "after_selected": [
+        "M1",
+        "M10",
+        "M23",
+        "M30",
+        "M34",
+        "M40"
+      ],
+      "lost_unchanged_current_ids": [
+        "M12",
+        "M6"
+      ],
+      "lost_capacity_ids": [],
+      "lost_changed_or_replaced_ids": [],
+      "gained_ids": [
+        "M23",
+        "M40"
+      ],
+      "new_facts_property_backed": true,
+      "before_snapshot_sha256": "9da05529064165810fca24daf3cffa4e8b6a422d5abf8922b75538dd420e2849",
+      "after_snapshot_sha256": "94f6d6689a32fa0e4eeb9f3fd9b76ea51cef0ddf452c616b49315c2bae972c4b"
+    },
+    {
+      "update_index": 14,
+      "old_query_index": 11,
+      "new_fact_ids": [
+        "M38",
+        "M39",
+        "M40"
+      ],
+      "before_selected": [
+        "M1",
+        "M12",
+        "M30",
+        "M34",
+        "M4",
+        "M6"
+      ],
+      "after_selected": [
+        "M1",
+        "M10",
+        "M23",
+        "M30",
+        "M40",
+        "M6"
+      ],
+      "lost_unchanged_current_ids": [
+        "M12",
+        "M34",
+        "M4"
+      ],
+      "lost_capacity_ids": [],
+      "lost_changed_or_replaced_ids": [],
+      "gained_ids": [
+        "M10",
+        "M23",
+        "M40"
+      ],
+      "new_facts_property_backed": true,
+      "before_snapshot_sha256": "d7b0ba205a4624011f61c3aa8892cd78eaa1f671dd1aea55242270b902b7ea9b",
+      "after_snapshot_sha256": "3991e20fd953b2ed6c1e9842d8f5f6fa79c02bb45af1a2abcde37e9e32570691"
+    },
+    {
+      "update_index": 14,
+      "old_query_index": 12,
+      "new_fact_ids": [
+        "M38",
+        "M39",
+        "M40"
+      ],
+      "before_selected": [
+        "M1",
+        "M12",
+        "M30",
+        "M34",
+        "M4",
+        "M6"
+      ],
+      "after_selected": [
+        "M1",
+        "M10",
+        "M23",
+        "M30",
+        "M40",
+        "M6"
+      ],
+      "lost_unchanged_current_ids": [
+        "M12",
+        "M34",
+        "M4"
+      ],
+      "lost_capacity_ids": [],
+      "lost_changed_or_replaced_ids": [],
+      "gained_ids": [
+        "M10",
+        "M23",
+        "M40"
+      ],
+      "new_facts_property_backed": true,
+      "before_snapshot_sha256": "d7b0ba205a4624011f61c3aa8892cd78eaa1f671dd1aea55242270b902b7ea9b",
+      "after_snapshot_sha256": "3991e20fd953b2ed6c1e9842d8f5f6fa79c02bb45af1a2abcde37e9e32570691"
+    },
+    {
+      "update_index": 14,
+      "old_query_index": 13,
+      "new_fact_ids": [
+        "M38",
+        "M39",
+        "M40"
+      ],
+      "before_selected": [
+        "M1",
+        "M10",
+        "M12",
+        "M30",
+        "M34",
+        "M6"
+      ],
+      "after_selected": [
+        "M1",
+        "M10",
+        "M34",
+        "M4",
+        "M40",
+        "M6"
+      ],
+      "lost_unchanged_current_ids": [
+        "M12",
+        "M30"
+      ],
+      "lost_capacity_ids": [],
+      "lost_changed_or_replaced_ids": [],
+      "gained_ids": [
+        "M4",
+        "M40"
+      ],
+      "new_facts_property_backed": true,
+      "before_snapshot_sha256": "2d53ea7c41fc7161bf0c28ac4e0cdd43bc82b8154350ea05c190e3609ac0e3eb",
+      "after_snapshot_sha256": "c6a51933c9a935966b343d29d29119acaeac18a0f3df3e50940841ff412f2109"
+    },
+    {
+      "update_index": 21,
+      "old_query_index": 20,
+      "new_fact_ids": [
+        "M49",
+        "M50",
+        "M51",
+        "M52"
+      ],
+      "before_selected": [
+        "M42",
+        "M44",
+        "M47"
+      ],
+      "after_selected": [
+        "M42",
+        "M44",
+        "M47",
+        "M49",
+        "M51"
+      ],
+      "lost_unchanged_current_ids": [],
+      "lost_capacity_ids": [],
+      "lost_changed_or_replaced_ids": [],
+      "gained_ids": [
+        "M49",
+        "M51"
+      ],
+      "new_facts_property_backed": true,
+      "before_snapshot_sha256": "9c834728f7cfc6084beff64ea04bda19343592057e766cfe97bcf4b9aa41da97",
+      "after_snapshot_sha256": "75490f6443a8191034040bbf6495383decab6f5c24ccd8fe2eb67c1c01e5537c"
+    },
+    {
+      "update_index": 23,
+      "old_query_index": 20,
+      "new_fact_ids": [
+        "M55",
+        "M56",
+        "M57",
+        "M58"
+      ],
+      "before_selected": [
+        "M42",
+        "M44",
+        "M47",
+        "M49",
+        "M51"
+      ],
+      "after_selected": [
+        "M42",
+        "M44",
+        "M47",
+        "M49",
+        "M51",
+        "M55"
+      ],
+      "lost_unchanged_current_ids": [],
+      "lost_capacity_ids": [],
+      "lost_changed_or_replaced_ids": [],
+      "gained_ids": [
+        "M55"
+      ],
+      "new_facts_property_backed": true,
+      "before_snapshot_sha256": "ca82345402f7932c152cf7325a7aa8c21cf79ade67a97a52af79d144a9c5f605",
+      "after_snapshot_sha256": "76ed0742512e88de0bbe71c31bba83459b7d50f3dbf9c6ab53fa395f498e2fc3"
+    },
+    {
+      "update_index": 23,
+      "old_query_index": 21,
+      "new_fact_ids": [
+        "M55",
+        "M56",
+        "M57",
+        "M58"
+      ],
+      "before_selected": [
+        "M42",
+        "M44",
+        "M47",
+        "M49",
+        "M51"
+      ],
+      "after_selected": [
+        "M42",
+        "M44",
+        "M47",
+        "M49",
+        "M51",
+        "M55"
+      ],
+      "lost_unchanged_current_ids": [],
+      "lost_capacity_ids": [],
+      "lost_changed_or_replaced_ids": [],
+      "gained_ids": [
+        "M55"
+      ],
+      "new_facts_property_backed": true,
+      "before_snapshot_sha256": "ff855a75894b53bfb2cc3e1461187d67f74449016ae4131b87fa9832b21eec52",
+      "after_snapshot_sha256": "eaaf74d535e2618b778f9f41515b79e7c7ecbde53b0a91dfe38c0a1f9066172c"
+    },
+    {
+      "update_index": 23,
+      "old_query_index": 22,
+      "new_fact_ids": [
+        "M55",
+        "M56",
+        "M57",
+        "M58"
+      ],
+      "before_selected": [
+        "M42",
+        "M44",
+        "M47",
+        "M49",
+        "M51"
+      ],
+      "after_selected": [
+        "M42",
+        "M44",
+        "M47",
+        "M49",
+        "M51",
+        "M55"
+      ],
+      "lost_unchanged_current_ids": [],
+      "lost_capacity_ids": [],
+      "lost_changed_or_replaced_ids": [],
+      "gained_ids": [
+        "M55"
+      ],
+      "new_facts_property_backed": true,
+      "before_snapshot_sha256": "504c74318c5fa1b938856228c7e25cdae1886eab42217f978f765f53d5c1b181",
+      "after_snapshot_sha256": "35a71ce9f71612f073081f3eec2d55049fcf0f5f375096e773beebf6f2ed3b61"
+    },
+    {
+      "update_index": 24,
+      "old_query_index": 20,
+      "new_fact_ids": [
+        "M59",
+        "M60",
+        "M61"
+      ],
+      "before_selected": [
+        "M42",
+        "M44",
+        "M47",
+        "M49",
+        "M51",
+        "M55"
+      ],
+      "after_selected": [
+        "M42",
+        "M44",
+        "M47",
+        "M49",
+        "M55",
+        "M61"
+      ],
+      "lost_unchanged_current_ids": [
+        "M51"
+      ],
+      "lost_capacity_ids": [],
+      "lost_changed_or_replaced_ids": [],
+      "gained_ids": [
+        "M61"
+      ],
+      "new_facts_property_backed": true,
+      "before_snapshot_sha256": "76ed0742512e88de0bbe71c31bba83459b7d50f3dbf9c6ab53fa395f498e2fc3",
+      "after_snapshot_sha256": "434ce095e723fc85bf9f0a87e89ea9075f669b60b226957c31217edf64788a41"
+    },
+    {
+      "update_index": 24,
+      "old_query_index": 21,
+      "new_fact_ids": [
+        "M59",
+        "M60",
+        "M61"
+      ],
+      "before_selected": [
+        "M42",
+        "M44",
+        "M47",
+        "M49",
+        "M51",
+        "M55"
+      ],
+      "after_selected": [
+        "M42",
+        "M44",
+        "M47",
+        "M49",
+        "M55",
+        "M61"
+      ],
+      "lost_unchanged_current_ids": [
+        "M51"
+      ],
+      "lost_capacity_ids": [],
+      "lost_changed_or_replaced_ids": [],
+      "gained_ids": [
+        "M61"
+      ],
+      "new_facts_property_backed": true,
+      "before_snapshot_sha256": "eaaf74d535e2618b778f9f41515b79e7c7ecbde53b0a91dfe38c0a1f9066172c",
+      "after_snapshot_sha256": "c0dcdf087ba817569d99256941d2510d78c2fee3e588537ccb6b08a33bd44f2e"
+    },
+    {
+      "update_index": 24,
+      "old_query_index": 22,
+      "new_fact_ids": [
+        "M59",
+        "M60",
+        "M61"
+      ],
+      "before_selected": [
+        "M42",
+        "M44",
+        "M47",
+        "M49",
+        "M51",
+        "M55"
+      ],
+      "after_selected": [
+        "M42",
+        "M47",
+        "M49",
+        "M55",
+        "M60",
+        "M61"
+      ],
+      "lost_unchanged_current_ids": [
+        "M44",
+        "M51"
+      ],
+      "lost_capacity_ids": [],
+      "lost_changed_or_replaced_ids": [],
+      "gained_ids": [
+        "M60",
+        "M61"
+      ],
+      "new_facts_property_backed": true,
+      "before_snapshot_sha256": "35a71ce9f71612f073081f3eec2d55049fcf0f5f375096e773beebf6f2ed3b61",
+      "after_snapshot_sha256": "084e1d000eedfb9f5694d5aae89c88d0fcb7c6c3a63e025b2074d3cb833e3330"
+    },
+    {
+      "update_index": 25,
+      "old_query_index": 21,
+      "new_fact_ids": [
+        "M62"
+      ],
+      "before_selected": [
+        "M42",
+        "M44",
+        "M47",
+        "M49",
+        "M55",
+        "M61"
+      ],
+      "after_selected": [
+        "M42",
+        "M44",
+        "M47",
+        "M55",
+        "M61",
+        "M62"
+      ],
+      "lost_unchanged_current_ids": [
+        "M49"
+      ],
+      "lost_capacity_ids": [],
+      "lost_changed_or_replaced_ids": [],
+      "gained_ids": [
+        "M62"
+      ],
+      "new_facts_property_backed": true,
+      "before_snapshot_sha256": "c0dcdf087ba817569d99256941d2510d78c2fee3e588537ccb6b08a33bd44f2e",
+      "after_snapshot_sha256": "57f177d57d4972d793c7b0dbcf0a0df586f65645358d8b24779a0830530d91b0"
+    },
+    {
+      "update_index": 25,
+      "old_query_index": 23,
+      "new_fact_ids": [
+        "M62"
+      ],
+      "before_selected": [
+        "M42",
+        "M44",
+        "M47",
+        "M49",
+        "M51",
+        "M55"
+      ],
+      "after_selected": [
+        "M42",
+        "M44",
+        "M47",
+        "M49",
+        "M55",
+        "M62"
+      ],
+      "lost_unchanged_current_ids": [
+        "M51"
+      ],
+      "lost_capacity_ids": [],
+      "lost_changed_or_replaced_ids": [],
+      "gained_ids": [
+        "M62"
+      ],
+      "new_facts_property_backed": true,
+      "before_snapshot_sha256": "e7f82f309ae275b5bf198fe0319ae767164cba759634c86301f30c22acaffe8e",
+      "after_snapshot_sha256": "033e0712ea689a82a06cc32f11be5d3673f70f34641f4b0616e9914c01d05090"
+    },
+    {
+      "update_index": 25,
+      "old_query_index": 24,
+      "new_fact_ids": [
+        "M62"
+      ],
+      "before_selected": [
+        "M42",
+        "M44",
+        "M47",
+        "M49",
+        "M55",
+        "M61"
+      ],
+      "after_selected": [
+        "M42",
+        "M44",
+        "M47",
+        "M55",
+        "M61",
+        "M62"
+      ],
+      "lost_unchanged_current_ids": [
+        "M49"
+      ],
+      "lost_capacity_ids": [],
+      "lost_changed_or_replaced_ids": [],
+      "gained_ids": [
+        "M62"
+      ],
+      "new_facts_property_backed": true,
+      "before_snapshot_sha256": "434ce095e723fc85bf9f0a87e89ea9075f669b60b226957c31217edf64788a41",
+      "after_snapshot_sha256": "41e6c503eaa6d71d5f666bdeb6ba57e4469decb0ff537345da8a1d40835dfdad"
+    },
+    {
+      "update_index": 33,
+      "old_query_index": 20,
+      "new_fact_ids": [
+        "M74",
+        "M75",
+        "M76",
+        "M77"
+      ],
+      "before_selected": [
+        "M42",
+        "M44",
+        "M47",
+        "M49",
+        "M55",
+        "M61"
+      ],
+      "after_selected": [
+        "M42",
+        "M44",
+        "M47",
+        "M61",
+        "M75"
+      ],
+      "lost_unchanged_current_ids": [
+        "M49",
+        "M55"
+      ],
+      "lost_capacity_ids": [],
+      "lost_changed_or_replaced_ids": [],
+      "gained_ids": [
+        "M75"
+      ],
+      "new_facts_property_backed": true,
+      "before_snapshot_sha256": "80213368daf1afb48d4cc5c8d2c606dbc65ebc443c4bf63f485a126f82a4bc10",
+      "after_snapshot_sha256": "fe3db8c2e80511578d9f17e31eae0930d546bd809c02e0eb97b1d80ca95bdb30"
+    },
+    {
+      "update_index": 33,
+      "old_query_index": 21,
+      "new_fact_ids": [
+        "M74",
+        "M75",
+        "M76",
+        "M77"
+      ],
+      "before_selected": [
+        "M42",
+        "M44",
+        "M47",
+        "M55",
+        "M61",
+        "M62"
+      ],
+      "after_selected": [
+        "M42",
+        "M44",
+        "M47",
+        "M61",
+        "M75"
+      ],
+      "lost_unchanged_current_ids": [
+        "M55"
+      ],
+      "lost_capacity_ids": [],
+      "lost_changed_or_replaced_ids": [
+        "M62"
+      ],
+      "gained_ids": [
+        "M75"
+      ],
+      "new_facts_property_backed": true,
+      "before_snapshot_sha256": "fb1c0a6a5ace654c2cce29283b45fc4baddfea1541457b7a5eb731b05b803729",
+      "after_snapshot_sha256": "6e32ba0ae5127699007e58c05b2c1d159f01644504cedc48cb7cc9f098a28a1a"
+    },
+    {
+      "update_index": 33,
+      "old_query_index": 22,
+      "new_fact_ids": [
+        "M74",
+        "M75",
+        "M76",
+        "M77"
+      ],
+      "before_selected": [
+        "M42",
+        "M47",
+        "M49",
+        "M55",
+        "M60",
+        "M61"
+      ],
+      "after_selected": [
+        "M42",
+        "M44",
+        "M47",
+        "M49",
+        "M75"
+      ],
+      "lost_unchanged_current_ids": [
+        "M55",
+        "M60",
+        "M61"
+      ],
+      "lost_capacity_ids": [],
+      "lost_changed_or_replaced_ids": [],
+      "gained_ids": [
+        "M44",
+        "M75"
+      ],
+      "new_facts_property_backed": true,
+      "before_snapshot_sha256": "11ed0255b6997d6634a004ec26cd62a25467b5b15bd6ccb64bbe8478b240daa7",
+      "after_snapshot_sha256": "4d6b6ba4ae22aefa8408f0b8ce7a223e5168afa32cc2a74ac3062eb5db8ae26e"
+    },
+    {
+      "update_index": 33,
+      "old_query_index": 23,
+      "new_fact_ids": [
+        "M74",
+        "M75",
+        "M76",
+        "M77"
+      ],
+      "before_selected": [
+        "M42",
+        "M44",
+        "M47",
+        "M49",
+        "M55",
+        "M62"
+      ],
+      "after_selected": [
+        "M42",
+        "M44",
+        "M47",
+        "M49",
+        "M63",
+        "M75"
+      ],
+      "lost_unchanged_current_ids": [
+        "M55"
+      ],
+      "lost_capacity_ids": [],
+      "lost_changed_or_replaced_ids": [
+        "M62"
+      ],
+      "gained_ids": [
+        "M63",
+        "M75"
+      ],
+      "new_facts_property_backed": true,
+      "before_snapshot_sha256": "b63c40a7d4e9e22c45a91b19abf1b60caba17369a7290ff002e316e9cc0cf968",
+      "after_snapshot_sha256": "4a35192a513647417e3736c9604bd4031683bcdb64e06c87440840b1c181da6f"
+    },
+    {
+      "update_index": 33,
+      "old_query_index": 24,
+      "new_fact_ids": [
+        "M74",
+        "M75",
+        "M76",
+        "M77"
+      ],
+      "before_selected": [
+        "M42",
+        "M44",
+        "M47",
+        "M55",
+        "M61",
+        "M62"
+      ],
+      "after_selected": [
+        "M42",
+        "M44",
+        "M47",
+        "M61",
+        "M75"
+      ],
+      "lost_unchanged_current_ids": [
+        "M55"
+      ],
+      "lost_capacity_ids": [],
+      "lost_changed_or_replaced_ids": [
+        "M62"
+      ],
+      "gained_ids": [
+        "M75"
+      ],
+      "new_facts_property_backed": true,
+      "before_snapshot_sha256": "7ae6146c6407b28d9a27e1d61998d1e55fe697962f598f230207dbd54906ed8a",
+      "after_snapshot_sha256": "fe3db8c2e80511578d9f17e31eae0930d546bd809c02e0eb97b1d80ca95bdb30"
+    },
+    {
+      "update_index": 33,
+      "old_query_index": 25,
+      "new_fact_ids": [
+        "M74",
+        "M75",
+        "M76",
+        "M77"
+      ],
+      "before_selected": [
+        "M42",
+        "M44",
+        "M47",
+        "M55",
+        "M61",
+        "M62"
+      ],
+      "after_selected": [
+        "M42",
+        "M44",
+        "M47",
+        "M61",
+        "M75"
+      ],
+      "lost_unchanged_current_ids": [
+        "M55"
+      ],
+      "lost_capacity_ids": [],
+      "lost_changed_or_replaced_ids": [
+        "M62"
+      ],
+      "gained_ids": [
+        "M75"
+      ],
+      "new_facts_property_backed": true,
+      "before_snapshot_sha256": "fb1c0a6a5ace654c2cce29283b45fc4baddfea1541457b7a5eb731b05b803729",
+      "after_snapshot_sha256": "6e32ba0ae5127699007e58c05b2c1d159f01644504cedc48cb7cc9f098a28a1a"
+    },
+    {
+      "update_index": 33,
+      "old_query_index": 26,
+      "new_fact_ids": [
+        "M74",
+        "M75",
+        "M76",
+        "M77"
+      ],
+      "before_selected": [
+        "M42",
+        "M44",
+        "M47",
+        "M55",
+        "M61",
+        "M62"
+      ],
+      "after_selected": [
+        "M42",
+        "M44",
+        "M47",
+        "M61",
+        "M75"
+      ],
+      "lost_unchanged_current_ids": [
+        "M55"
+      ],
+      "lost_capacity_ids": [],
+      "lost_changed_or_replaced_ids": [
+        "M62"
+      ],
+      "gained_ids": [
+        "M75"
+      ],
+      "new_facts_property_backed": true,
+      "before_snapshot_sha256": "a073cc8f94fba41360d7bf2e61e4face061ef8dc95ffa362ac5a7dfaeff96484",
+      "after_snapshot_sha256": "0cc60e113873f37512d490853a67341696025ea91cb3413a43da17fd571bee81"
+    },
+    {
+      "update_index": 33,
+      "old_query_index": 27,
+      "new_fact_ids": [
+        "M74",
+        "M75",
+        "M76",
+        "M77"
+      ],
+      "before_selected": [
+        "M42",
+        "M44",
+        "M47",
+        "M49",
+        "M55",
+        "M62"
+      ],
+      "after_selected": [
+        "M42",
+        "M44",
+        "M47",
+        "M49",
+        "M75"
+      ],
+      "lost_unchanged_current_ids": [
+        "M55"
+      ],
+      "lost_capacity_ids": [],
+      "lost_changed_or_replaced_ids": [
+        "M62"
+      ],
+      "gained_ids": [
+        "M75"
+      ],
+      "new_facts_property_backed": true,
+      "before_snapshot_sha256": "2ab799ee72729a7da58f3ff8a8f3f62b32aabf40478763a460fb4121e7b82790",
+      "after_snapshot_sha256": "4d6b6ba4ae22aefa8408f0b8ce7a223e5168afa32cc2a74ac3062eb5db8ae26e"
+    },
+    {
+      "update_index": 33,
+      "old_query_index": 28,
+      "new_fact_ids": [
+        "M74",
+        "M75",
+        "M76",
+        "M77"
+      ],
+      "before_selected": [
+        "M42",
+        "M44",
+        "M47",
+        "M55",
+        "M61",
+        "M62"
+      ],
+      "after_selected": [
+        "M42",
+        "M44",
+        "M47",
+        "M61",
+        "M75"
+      ],
+      "lost_unchanged_current_ids": [
+        "M55"
+      ],
+      "lost_capacity_ids": [],
+      "lost_changed_or_replaced_ids": [
+        "M62"
+      ],
+      "gained_ids": [
+        "M75"
+      ],
+      "new_facts_property_backed": true,
+      "before_snapshot_sha256": "fb1c0a6a5ace654c2cce29283b45fc4baddfea1541457b7a5eb731b05b803729",
+      "after_snapshot_sha256": "6e32ba0ae5127699007e58c05b2c1d159f01644504cedc48cb7cc9f098a28a1a"
+    },
+    {
+      "update_index": 33,
+      "old_query_index": 29,
+      "new_fact_ids": [
+        "M74",
+        "M75",
+        "M76",
+        "M77"
+      ],
+      "before_selected": [
+        "M42",
+        "M44",
+        "M47",
+        "M51",
+        "M55",
+        "M62"
+      ],
+      "after_selected": [
+        "M42",
+        "M44",
+        "M47",
+        "M51",
+        "M75"
+      ],
+      "lost_unchanged_current_ids": [
+        "M55"
+      ],
+      "lost_capacity_ids": [],
+      "lost_changed_or_replaced_ids": [
+        "M62"
+      ],
+      "gained_ids": [
+        "M75"
+      ],
+      "new_facts_property_backed": true,
+      "before_snapshot_sha256": "70240ddd93914b83058b035b2b51371c5b361f27a43a98d549bf7fc4a8f016a9",
+      "after_snapshot_sha256": "361e46f549ddebe855886e33543bc01334c1aa23db08dd7df80e6aaa0fe0f6bf"
+    },
+    {
+      "update_index": 33,
+      "old_query_index": 30,
+      "new_fact_ids": [
+        "M74",
+        "M75",
+        "M76",
+        "M77"
+      ],
+      "before_selected": [
+        "M42",
+        "M44",
+        "M47",
+        "M55",
+        "M61",
+        "M62"
+      ],
+      "after_selected": [
+        "M42",
+        "M44",
+        "M47",
+        "M61",
+        "M75"
+      ],
+      "lost_unchanged_current_ids": [
+        "M55"
+      ],
+      "lost_capacity_ids": [],
+      "lost_changed_or_replaced_ids": [
+        "M62"
+      ],
+      "gained_ids": [
+        "M75"
+      ],
+      "new_facts_property_backed": true,
+      "before_snapshot_sha256": "fb1c0a6a5ace654c2cce29283b45fc4baddfea1541457b7a5eb731b05b803729",
+      "after_snapshot_sha256": "6e32ba0ae5127699007e58c05b2c1d159f01644504cedc48cb7cc9f098a28a1a"
+    },
+    {
+      "update_index": 33,
+      "old_query_index": 31,
+      "new_fact_ids": [
+        "M74",
+        "M75",
+        "M76",
+        "M77"
+      ],
+      "before_selected": [
+        "M42",
+        "M47",
+        "M49",
+        "M55",
+        "M60",
+        "M61"
+      ],
+      "after_selected": [
+        "M42",
+        "M44",
+        "M47",
+        "M49",
+        "M75"
+      ],
+      "lost_unchanged_current_ids": [
+        "M55",
+        "M60",
+        "M61"
+      ],
+      "lost_capacity_ids": [],
+      "lost_changed_or_replaced_ids": [],
+      "gained_ids": [
+        "M44",
+        "M75"
+      ],
+      "new_facts_property_backed": true,
+      "before_snapshot_sha256": "11ed0255b6997d6634a004ec26cd62a25467b5b15bd6ccb64bbe8478b240daa7",
+      "after_snapshot_sha256": "4d6b6ba4ae22aefa8408f0b8ce7a223e5168afa32cc2a74ac3062eb5db8ae26e"
+    },
+    {
+      "update_index": 33,
+      "old_query_index": 32,
+      "new_fact_ids": [
+        "M74",
+        "M75",
+        "M76",
+        "M77"
+      ],
+      "before_selected": [
+        "M42",
+        "M44",
+        "M47",
+        "M49",
+        "M55",
+        "M62"
+      ],
+      "after_selected": [
+        "M42",
+        "M44",
+        "M47",
+        "M49",
+        "M75"
+      ],
+      "lost_unchanged_current_ids": [
+        "M55"
+      ],
+      "lost_capacity_ids": [],
+      "lost_changed_or_replaced_ids": [
+        "M62"
+      ],
+      "gained_ids": [
+        "M75"
+      ],
+      "new_facts_property_backed": true,
+      "before_snapshot_sha256": "2ab799ee72729a7da58f3ff8a8f3f62b32aabf40478763a460fb4121e7b82790",
+      "after_snapshot_sha256": "4d6b6ba4ae22aefa8408f0b8ce7a223e5168afa32cc2a74ac3062eb5db8ae26e"
+    },
+    {
+      "update_index": 38,
+      "old_query_index": 22,
+      "new_fact_ids": [
+        "M86",
+        "M87"
+      ],
+      "before_selected": [
+        "M42",
+        "M44",
+        "M47",
+        "M49",
+        "M75"
+      ],
+      "after_selected": [
+        "M42",
+        "M44",
+        "M47",
+        "M49",
+        "M75",
+        "M87"
+      ],
+      "lost_unchanged_current_ids": [],
+      "lost_capacity_ids": [],
+      "lost_changed_or_replaced_ids": [],
+      "gained_ids": [
+        "M87"
+      ],
+      "new_facts_property_backed": true,
+      "before_snapshot_sha256": "e14c7df5b88d2e53c7c2422ee806a197ad66089b817256e262ff216a29615e51",
+      "after_snapshot_sha256": "8fd6b7c32f308a8202271139f287015c79073df0a02a43c9b37e2e29289d06f2"
+    },
+    {
+      "update_index": 38,
+      "old_query_index": 23,
+      "new_fact_ids": [
+        "M86",
+        "M87"
+      ],
+      "before_selected": [
+        "M42",
+        "M44",
+        "M47",
+        "M49",
+        "M63",
+        "M75"
+      ],
+      "after_selected": [
+        "M42",
+        "M44",
+        "M47",
+        "M49",
+        "M75",
+        "M87"
+      ],
+      "lost_unchanged_current_ids": [
+        "M63"
+      ],
+      "lost_capacity_ids": [],
+      "lost_changed_or_replaced_ids": [],
+      "gained_ids": [
+        "M87"
+      ],
+      "new_facts_property_backed": true,
+      "before_snapshot_sha256": "9bab0522b46ef4a60be4069094a09ecc4d9392d8e1be1db2354d06063aea5671",
+      "after_snapshot_sha256": "038870a08e9da46df0af1e04652f13747f64aa7cd08802d1fe44c60303b5a6f4"
+    },
+    {
+      "update_index": 38,
+      "old_query_index": 31,
+      "new_fact_ids": [
+        "M86",
+        "M87"
+      ],
+      "before_selected": [
+        "M42",
+        "M44",
+        "M47",
+        "M49",
+        "M75"
+      ],
+      "after_selected": [
+        "M42",
+        "M44",
+        "M47",
+        "M49",
+        "M75",
+        "M87"
+      ],
+      "lost_unchanged_current_ids": [],
+      "lost_capacity_ids": [],
+      "lost_changed_or_replaced_ids": [],
+      "gained_ids": [
+        "M87"
+      ],
+      "new_facts_property_backed": true,
+      "before_snapshot_sha256": "e14c7df5b88d2e53c7c2422ee806a197ad66089b817256e262ff216a29615e51",
+      "after_snapshot_sha256": "8fd6b7c32f308a8202271139f287015c79073df0a02a43c9b37e2e29289d06f2"
+    }
+  ],
+  "elapsed_seconds": 2.021494559943676,
+  "limitations": [
+    "One 40-question run, dependent query/update pairs.",
+    "Public property verification is not semantic or source-task correctness.",
+    "Snapshot change is not lost task utility.",
+    "Stale-stage transition excluded; replacements and retirements separately labeled.",
+    "Replay uses native initial pre-action brief intent with empty receipts/candidate, not later within-task requests."
+  ]
+}

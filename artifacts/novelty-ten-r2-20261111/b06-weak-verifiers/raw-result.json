@@ -1,0 +1,199 @@
+{
+  "purpose": "Public verifier interface behavior only; authored SQLite boundary inputs, not natural traces or efficacy.",
+  "inputs": {
+    "mr_checker_interface.py": "f27643f58e24d8b3ec424f800a10933b9d4866ea5faac243458f9f8cf93b7f8b",
+    "mr_basic_checker.py": "92ef1e338dc15c989a24e44b843440bc7d20ac17298bb7a32db468bd82c5d573",
+    "mr_checker_factory.py": "f5b24a4bfb37fd20cc73bc98b137bb8c869bf809ef1cfe5c9d5eb5398c45dcb3",
+    "mr_bug_detector.py": "63b7ac89cebc8d8719f5cef4b0756a843d07bedbfbe3de7d435ffe0f78fe840d",
+    "probe.py": "c75f4e3cc191ec35c784a7cae12a7106b39f5214639f1603aed2ba672edfe3fc"
+  },
+  "sqlite_version": "3.45.1",
+  "threshold": 0.8,
+  "results": [
+    {
+      "name": "valid_equal_control",
+      "original_sql": "SELECT 1",
+      "variant_sql": [
+        "SELECT 1"
+      ],
+      "target_result": [
+        [
+          [
+            1
+          ]
+        ],
+        1,
+        ""
+      ],
+      "mutant_results": [
+        [
+          [
+            [
+              1
+            ]
+          ],
+          1,
+          ""
+        ]
+      ],
+      "relation_results": [
+        true
+      ],
+      "effective_relations": 1,
+      "public_code_is_hallucination": false,
+      "interpretation": "ordinary evaluable control"
+    },
+    {
+      "name": "valid_mismatch_control",
+      "original_sql": "SELECT 1",
+      "variant_sql": [
+        "SELECT 2"
+      ],
+      "target_result": [
+        [
+          [
+            1
+          ]
+        ],
+        1,
+        ""
+      ],
+      "mutant_results": [
+        [
+          [
+            [
+              2
+            ]
+          ],
+          1,
+          ""
+        ]
+      ],
+      "relation_results": [
+        false
+      ],
+      "effective_relations": 1,
+      "public_code_is_hallucination": true,
+      "interpretation": "ordinary evaluable control"
+    },
+    {
+      "name": "valid_target_bad_mutant",
+      "original_sql": "SELECT 1",
+      "variant_sql": [
+        "SELECT missing_column"
+      ],
+      "target_result": [
+        [
+          [
+            1
+          ]
+        ],
+        1,
+        ""
+      ],
+      "mutant_results": [
+        [
+          [],
+          -1,
+          "no such column: missing_column"
+        ]
+      ],
+      "relation_results": [
+        "error"
+      ],
+      "effective_relations": 0,
+      "public_code_is_hallucination": false,
+      "interpretation": "UNKNOWN: no evaluable relation"
+    },
+    {
+      "name": "bad_target_bad_mutant",
+      "original_sql": "SELECT missing_column",
+      "variant_sql": [
+        "SELECT missing_column"
+      ],
+      "target_result": [
+        [],
+        -1,
+        "no such column: missing_column"
+      ],
+      "mutant_results": [
+        [
+          [],
+          -1,
+          "no such column: missing_column"
+        ]
+      ],
+      "relation_results": [
+        "error"
+      ],
+      "effective_relations": 0,
+      "public_code_is_hallucination": false,
+      "interpretation": "UNKNOWN: no evaluable relation"
+    },
+    {
+      "name": "no_mutants",
+      "original_sql": "SELECT 1",
+      "variant_sql": [],
+      "target_result": [
+        [
+          [
+            1
+          ]
+        ],
+        1,
+        ""
+      ],
+      "mutant_results": [],
+      "relation_results": [],
+      "effective_relations": 0,
+      "public_code_is_hallucination": false,
+      "interpretation": "UNKNOWN: no evaluable relation"
+    },
+    {
+      "name": "one_equal_one_error",
+      "original_sql": "SELECT 1",
+      "variant_sql": [
+        "SELECT 1",
+        "SELECT missing_column"
+      ],
+      "target_result": [
+        [
+          [
+            1
+          ]
+        ],
+        1,
+        ""
+      ],
+      "mutant_results": [
+        [
+          [
+            [
+              1
+            ]
+          ],
+          1,
+          ""
+        ],
+        [
+          [],
+          -1,
+          "no such column: missing_column"
+        ]
+      ],
+      "relation_results": [
+        true,
+        "error"
+      ],
+      "effective_relations": 1,
+      "public_code_is_hallucination": false,
+      "interpretation": "ordinary evaluable control"
+    }
+  ],
+  "no_evaluable_cases": 3,
+  "no_evaluable_returning_no_hallucination": 3,
+  "elapsed_seconds": 0.017796868924051523,
+  "model_calls": 0,
+  "gpu_calls": 0,
+  "independence": "Six authored API cases, not six independent natural failures; no task outcome labels."
+}

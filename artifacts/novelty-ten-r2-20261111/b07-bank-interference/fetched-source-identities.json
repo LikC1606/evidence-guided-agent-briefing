@@ -1,0 +1,62 @@
+[
+  {
+    "url": "https://arxiv.org/html/2509.25140v1",
+    "title": "ReasoningBank: Scaling Agent Self-Evolving with Reasoning Memory",
+    "fetched_at": "2026-11-11T04:16:17.724439+00:00",
+    "content_hash": "6e5e92e6de598ad207d1f9a523105a1c53a679a882a42a8fac7611465a1fcca3",
+    "snapshot_id": "a50a41bd66e886ac6c5764e83bb6cf521baa52a2cc6266e92716c82be5109a9e",
+    "content_scope": "full_text",
+    "truncated": false,
+    "content_type": "pdf",
+    "reference_id": "REF-1797B519F02B1C05",
+    "scope_note": "Fetched identity only; actual reading scope and evidence are in sources.md. Challenges and metadata-only pages do not prove paper-body reading."
+  },
+  {
+    "url": "https://arxiv.org/html/2606.25161",
+    "title": "TRUSTMEM: Learning Trustworthy Memory Consolidation for LLM Agents with Long-Term Memory",
+    "fetched_at": "2026-11-11T04:17:45.319927+00:00",
+    "content_hash": "141103e6b89191ad43a9e51cb3a258896ce72a093f3d0aedb2eb08ad30337b39",
+    "snapshot_id": "8856ff5084624df617b282c7f9ced5db9e014c2ca948105e1885b6583b9315f2",
+    "content_scope": "full_text",
+    "truncated": false,
+    "content_type": "pdf",
+    "reference_id": "REF-48D81F7D1DB67752",
+    "scope_note": "Fetched identity only; actual reading scope and evidence are in sources.md. Challenges and metadata-only pages do not prove paper-body reading."
+  },
+  {
+    "url": "https://arxiv.org/html/2606.10616",
+    "title": "Learning What to Remember: Observability-Safe Memory Retention via Constrained Optimization for Long-Horizon Language Agents",
+    "fetched_at": "2026-11-11T04:17:58.186988+00:00",
+    "content_hash": "7f9046ca62f6391705cd1b5710df417a439dd1a0957eb44054edb1f20faf887e",
+    "snapshot_id": "a85e9542635a75161f8b06a50903b4303c5d3e66ca299055fdd3519be2695eed",
+    "content_scope": "full_text",
+    "truncated": false,
+    "content_type": "pdf",
+    "reference_id": "REF-8E6E31972E352283",
+    "scope_note": "Fetched identity only; actual reading scope and evidence are in sources.md. Challenges and metadata-only pages do not prove paper-body reading."
+  },
+  {
+    "url": "https://arxiv.org/html/2607.17545v2",
+    "title": "Retain or Consolidate? Budget-Dependent Operator Selection for Language Agent Memory",
+    "fetched_at": "2026-11-11T04:16:17.011147+00:00",
+    "content_hash": "afdb14f3f016bdb590bb1d7902dac3dd474b211f7ddd131c6f0614e2d0ecdcbf",
+    "snapshot_id": "90c668d0786a9b801273b6a0e4e368f5d7bd1ab4a8feb2b7e7514f8b652f5340",
+    "content_scope": "full_text",
+    "truncated": false,
+    "content_type": "pdf",
+    "reference_id": "REF-BD5BC6B4B1561A9D",
+    "scope_note": "Fetched identity only; actual reading scope and evidence are in sources.md. Challenges and metadata-only pages do not prove paper-body reading."
+  },
+  {
+    "url": "https://arxiv.org/pdf/2504.19413",
+    "title": "",
+    "fetched_at": "2026-11-11T04:16:17.140299+00:00",
+    "content_hash": "7638cb9bcf15753261aa0950ecf7e458bb5932378d74d648040a19e39b38747f",
+    "snapshot_id": "d6b1eb5d38892eb4700d2b8d1c064063104009e4d1e3d2b3f75533fee9c303fc",
+    "content_scope": "full_text",
+    "truncated": false,
+    "content_type": "pdf",
+    "reference_id": "REF-CD761C60A62C52D4",
+    "scope_note": "Fetched identity only; actual reading scope and evidence are in sources.md. Challenges and metadata-only pages do not prove paper-body reading."
+  }
+]

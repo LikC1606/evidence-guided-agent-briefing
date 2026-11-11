@@ -1,0 +1,111 @@
+{
+  "id": "B07",
+  "area": "memory-bank update externalities",
+  "candidate": "对新记忆写入后其他旧查询的检索暴露变化做定向回放准入",
+  "decision": "NEEDS_EVIDENCE",
+  "natural_failure_evidence": {
+    "status": "retrieval_exposure_qualification_only",
+    "source": "one authorized 40-question development run pilot-v11-ordered-fixes-20261025",
+    "updates": 29,
+    "old_query_update_pairs": 269,
+    "changed_exposure_sets": 65,
+    "lost_unchanged_current_fact_pairs": 58,
+    "capacity_retirement_loss_pairs": 0,
+    "task_harm_verified": false,
+    "new_fact_global_semantics_verified": false,
+    "snapshot_reconstruction": "39/39 native initial snapshots exact; stage transition excluded"
+  },
+  "mechanism": "先比较新旧bank下旧公开查询的实际检索交付；只对受影响前缀运行匹配预算的continuation，按旧损失与新收益决定写入准入/冻结。尚未实现selector或证明收益。",
+  "nearest_work": [
+    {
+      "title": "ReasoningBank: Scaling Agent Self-Evolving with Reasoning Memory",
+      "url": "https://arxiv.org/html/2509.25140v1",
+      "locator": "§3.2; A.2 lines1584–1597; E",
+      "overlap": "持续经验追加、top-k检索、失败经验",
+      "difference_status": "原文明确未prune；候选关注其他旧query实际损害，尚未证明"
+    },
+    {
+      "title": "Mem0: Building Production-Ready AI Agents with Scalable Long-Term Memory",
+      "url": "https://arxiv.org/pdf/2504.19413",
+      "locator": "v1 §2.1 pp3–4; Appendix B Algorithm1",
+      "overlap": "ADD/UPDATE/DELETE/NOOP、相似旧记忆、去重/冲突处理",
+      "difference_status": "本轮只证实局部语义更新机制；不能宣称其整体系统没有长期保护"
+    },
+    {
+      "title": "Retain or Consolidate? Budget-Dependent Operator Selection for Language Agent Memory",
+      "url": "https://arxiv.org/html/2607.17545v2",
+      "locator": "formalization lines280–285; OAS lines487–594",
+      "overlap": "utility学习、held-out harm校准、retain fallback",
+      "difference_status": "明确将repeated updates排除在当前guarantee外；候选针对persistent跨query间接影响"
+    },
+    {
+      "title": "Learning What to Remember: Observability-Safe Memory Retention via Constrained Optimization for Long-Horizon Language Agents",
+      "url": "https://arxiv.org/html/2606.10616",
+      "locator": "returned v6; §3.1–3.4; Remark EC.1 lines1800–1816",
+      "overlap": "长期cache容量、遗忘、延迟miss/reacquisition/stale成本、submodular coverage、学习evidence utility",
+      "difference_status": "候选关注stored但未surfaced的有效信息；不声称其忽略长期影响"
+    },
+    {
+      "title": "TRUSTMEM: Learning Trustworthy Memory Consolidation for LLM Agents with Long-Term Memory",
+      "url": "https://arxiv.org/html/2606.25161",
+      "locator": "returned v1 §3.2 lines264–272; task reward lines285–287; verifier appendix1155–1180",
+      "overlap": "transition-level preservation/faithfulness学习，结合终态task reward",
+      "difference_status": "compact touched/retrieved transition verifier不直接等于全旧query检索效应；这是推断非作者失败结论"
+    }
+  ],
+  "novelty_delta": "宽泛安全更新/遗忘/缓存选择均已有先例。仅保留“正确且未删除旧内容的写入也可能经检索竞争损害其他旧任务”的可复现经验现象与低成本准入改进；缺task harm，不能宣称已创新。",
+  "prediction": "相同容量与总预算，定向回放准入比简单utility门槛减少旧任务回退且保留更多新任务收益；成本低于全旧任务回放。未测试。",
+  "simplest_baseline": [
+    "冻结旧bank并共同计新任务收益",
+    "相同48条/8000字符的原生bank与更小固定容量",
+    "完全/语义去重",
+    "简单单条utility阈值/LRU",
+    "OSL-MR Mixed-Score或OAS伤害门槛",
+    "查询重排/每类名额",
+    "BM25场景冻结IDF与avgdl；此typed probe无IDF",
+    "按原query缓存旧snapshot；保住原query暴露本身没有方法新颖性"
+  ],
+  "minimal_experiment": "最多4个自然更新各2个受影响旧query，固定actor公开前缀；旧bank/newbank/简单去重utility/容量控制4臂、至多32次continuation作资格；原生task成功及总成本。未找到至少2例可重现的正确写入引发旧task失败则停；简单基线消除全部现象也停。 原query缓存快照是必备控制；通过资格后仍须在新的相关query/真实continuation上检验，允许新信息优于被挤旧fact。",
+  "feasibility": {
+    "cpu_probe": "done, 2.02s, no new model/GPU/API",
+    "frozen_native_retriever": true,
+    "inputs_hashed": true,
+    "data_independence": "one run, correlated updates and queries",
+    "models_requested": false,
+    "public_replay_inputs": {
+      "path": "public-replay-inputs.json",
+      "sha256": "f7a6c30d57dd24dbc44a6ce37973232ba87f496c426d8242af6a42e1e8f251cd",
+      "fields": [
+        "question_index",
+        "question_id",
+        "stage",
+        "prompt",
+        "bank_after",
+        "initial_experience_snapshot"
+      ]
+    }
+  },
+  "blockers": [
+    "无已证task harm",
+    "未核验新facts全局语义与源任务成功",
+    "未比较简单策略task效果",
+    "需选择可复位actor前缀",
+    "优先权/许可/权威查重未完成"
+  ],
+  "evidence_status": {
+    "E": [
+      "five primary method bodies read within recorded scope",
+      "39/39 initial snapshot exact reconstruction",
+      "65/269 set exposures changed;58/269 lose unchanged current facts"
+    ],
+    "I": [
+      "局部transition correctness不保证跨query检索效应",
+      "stored coverage与surfaced证据可能不同"
+    ],
+    "?": [
+      "自然旧task退化",
+      "新写入方法净收益",
+      "相对简单baseline独立贡献"
+    ]
+  }
+}

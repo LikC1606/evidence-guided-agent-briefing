@@ -1,0 +1,82 @@
+{
+  "id": "B06",
+  "area": "弱结果验证、经验质量、SQL metamorphic validation",
+  "candidate": "MRSQLGen式经验验证中，区分原SQL错、变形SQL错与无有效关系；窄改进及错误归因实证",
+  "decision": "reject_broad_claim__low_conditional_targeted_improvement",
+  "natural_failure_evidence": [
+    {
+      "status": "E",
+      "source": "MRSQLGen §8.2",
+      "evidence": "100个随机失败案例的作者分析：关系检索错引发FN，辅助LLM变形查询引入新错误引发FP；无分项计数。"
+    },
+    {
+      "status": "E",
+      "source": "SQLens §3.3–3.4 / Appendix C",
+      "evidence": "多源信号相关性、健康误改、空谓词和未记录PK/FK的假阳性已有直接处理和讨论。"
+    },
+    {
+      "status": "E",
+      "source": "raw-result.json",
+      "evidence": "公开源码的3个作者构造zero-effective API输入全部返回未检出；仅接口边界，不是自然频率或认证错误。"
+    }
+  ],
+  "mechanism": "先报告有效关系覆盖和UNKNOWN；先用parser/schema/bag-set-order/NULL/COUNT/空结果规则排除普通不适用，再研究原/变形错误归因。该研究机制未实现，零有效处理为普通工程修正。",
+  "nearest_work": [
+    {
+      "title": "ReasoningBank: Scaling Agent Self-Evolving with Reasoning Memory",
+      "url": "https://arxiv.org/html/2509.25140v2",
+      "locator": "§3.1–3.3; p.11 Fig.8",
+      "overlap": "无gold轨迹自评、经验抽取、多轨迹对比、随机标签噪声分析",
+      "difference_status": "家族集中误验vs独立翻转仅待测实证边界，非已证新算法"
+    },
+    {
+      "title": "Validating LLM-Generated SQL Queries through Metamorphic Prompting",
+      "url": "https://matafeiyanll.github.io/paper/FSE26-MRSQLGen.pdf",
+      "locator": "§5.3, §6, §8.2; pp.14–15,19",
+      "overlap": "26条targeted MR、HKB、执行关系、80%违反阈值；明确auxiliary-query FP",
+      "difference_status": "可测试错误归因/有效覆盖改善，但自然效果和最强简单对照增量均未知"
+    },
+    {
+      "title": "SQLens: An End-to-End Framework for Error Detection and Correction in Text-to-SQL",
+      "url": "https://arxiv.org/pdf/2506.04494",
+      "locator": "§3.3–3.4; §4.1–4.2; Appendix C; PDF v1",
+      "overlap": "信号准确率/相关性、保留原查询审计、Nbreak/净收益、schema与空结果假阳性",
+      "difference_status": "禁止把健康控制和聚合改名作为创新；特定变形验证失效须新增证据"
+    }
+  ],
+  "novelty_delta": "没有成立的独立算法增量。低优先级余量是自然SQL关系验证中的错误归因与跨库有效覆盖/成本实证；不同于A02泛作用域修订。",
+  "prediction": [
+    "若auxiliary错误是自然FP的重要来源，显式归因在相同有效覆盖下降低健康误拒。",
+    "在未见数据库减少错误经验入库及错误复用，任务净收益超过zero-effective修正和普通SQL语义检查。",
+    "等总体judge准确率/预算下，家族集中误验比独立随机翻转更伤经验迁移；未测。"
+  ],
+  "simplest_baseline": [
+    "原MRSQLGen + zero-effective UNKNOWN和有效覆盖报告。",
+    "同上 + parser/schema/bag-set-order/NULL/COUNT/空结果关系适用检查。",
+    "SQLens式信号聚合及保留原查询Auditor，同模型同公开信息同总预算。",
+    "同token预算直接对称审查原SQL/变形SQL，不建关系学习器。"
+  ],
+  "minimal_experiment": {
+    "stage0": "取得完整自然原/变形SQL、问题、schema、执行结果和离线标签；数据库隔离冻结至少20失败组+20健康组，先跑简单对照。",
+    "stage1": "只在简单对照仍留下自然可归因缺口时比较；报检测、健康误拒、UNKNOWN、有效覆盖和全部成本。",
+    "stage2": "跨数据库独立经验构建/复用，原生episode成功和错误经验复用率；运行时不可见gold。",
+    "stop_rule": "缺自然原始数据、普通parser/NULL/COUNT/zero-effective已解、只靠更多调用/弃难例/oracle关系标签即停止算法主张。"
+  },
+  "feasibility": {
+    "cpu_probe": "已完成，6个作者构造APIcase，3个zero-effective均未检出；0模型/GPU，约0.018秒进程内墙钟。",
+    "data": "公开论文/少量源码可用；完整自然双边归因队列未取得。",
+    "budget": "本轮不申请模型或GPU预算；先数据准入。"
+  },
+  "blockers": [
+    "无完整自然MR失败/健康队列与双边错误标签。",
+    "无证明超过普通关系适用性检查的自然失败。",
+    "未审完整公开调用链，False仅能解释为未检出，不能称已认证通过。",
+    "公开main未取得commit SHA，已用文件SHA256固定身份。"
+  ],
+  "evidence_status": {
+    "direct": "3篇原始方法相关正文；4份公开源码；实际SQLite接口probe。",
+    "inference": "关系失败可能误归原经验；随机噪声稳健不推出家族系统误验稳健。",
+    "untested": "自然FP/FN改善、跨数据库经验迁移和任务净收益、窄方向优先权。",
+    "limits": "本lane对q03/q07只读报告未核验raw，外部输出存在native-run JSON，不声称原数据不存在；不使用host put/move→heat作目标遗忘；无确认集读取。"
+  }
+}

@@ -1,0 +1,38 @@
+[
+  {
+    "url": "https://dl.acm.org/doi/pdf/10.14778/3827998.3828074",
+    "title": "Verified LLM-Based Query Rewriting for Microsoft SQL Server",
+    "fetched_at": "2026-11-11T04:25:02.009019+00:00",
+    "content_hash": "55ca18a488279b8408932c641d6b6d8058e5ad0425fc039e909fe59bf9e73204",
+    "snapshot_id": "51898ce2740268bb20da6c4698ab4f4c6b90b00acd34cb392a3b2e03e6c3d98c",
+    "content_scope": "abstract",
+    "truncated": false,
+    "content_type": "openalex_abstract",
+    "reference_id": "REF-32B5E74AB5295DD2",
+    "scope_note": "Fetched identity only; actual reading scope and evidence are in sources.md. Challenges and metadata-only pages do not prove paper-body reading."
+  },
+  {
+    "url": "https://arxiv.org/html/2506.18951v2",
+    "title": "SWE-SQL: Illuminating LLM Pathways to Solve User SQL Issues in Real-World Applications",
+    "fetched_at": "2026-11-11T04:27:49.968700+00:00",
+    "content_hash": "fcba6a29c72f7cfd16d1e357d15377c29c76ddf5585516453bd39a5da789727e",
+    "snapshot_id": "c38be41be930efc7b2c675d4deb456253d4ce5200ed131c4997912fca4c4f41c",
+    "content_scope": "full_text",
+    "truncated": false,
+    "content_type": "pdf",
+    "reference_id": "REF-478C0384657B65F8",
+    "scope_note": "Fetched identity only; actual reading scope and evidence are in sources.md. Challenges and metadata-only pages do not prove paper-body reading."
+  },
+  {
+    "url": "https://arxiv.org/html/2610.30100v1",
+    "title": "Building SQL Equivalence Proofs from Query Rewrite Rules",
+    "fetched_at": "2026-11-11T04:26:22.356895+00:00",
+    "content_hash": "5bdf4b9ccef7eaa527a19edd6d26bc177192514aca350d1b013926f5e60fcbb4",
+    "snapshot_id": "36ad41e82106d45326cfba3ccaadb4a1d9183a53c62e4dac553401b5328384ba",
+    "content_scope": "full_text",
+    "truncated": false,
+    "content_type": "pdf",
+    "reference_id": "REF-4E39FE08880FDDC5",
+    "scope_note": "Fetched identity only; actual reading scope and evidence are in sources.md. Challenges and metadata-only pages do not prove paper-body reading."
+  }
+]

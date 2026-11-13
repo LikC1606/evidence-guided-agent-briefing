@@ -12,19 +12,21 @@ campaigns. Those later systems and datasets are separate from the compact
 experience arm in `manuscript.md`; their scores are not pooled.
 
 The [Bidirectional Epistemic Coverage Contracts (`ECC v2.1`) study](epistemic-coverage-contracts.md)
-(completed 2026-11-13) elevates Direction A below into a production, zero-LLM-call
+(completed 2026-11-14) elevates Direction A below into a production, zero-LLM-call
 runtime verifier ([`scripts/epistemic_coverage_contract.py`](../scripts/epistemic_coverage_contract.py),
 [`docs/epistemic-coverage-contracts.md`](../docs/epistemic-coverage-contracts.md)).
-Across `290` unique SQLite tasks on `34` distinct databases (`40` two-stage
-schema-migration CL-BENCH tasks + `100` Spider blind-transfer tasks + `150`
-disjoint Spider holdout tasks) evaluated symmetrically on `Qwen/Qwen3-8B`
-(Thinking) and `google/gemma-4-31B-it` (Thinking) (`N = 580` = `2 x 290` paired
-evaluations), frozen `ECC v2.1` reaches `470/580` (`81.03%`) with `0` verifier
-LLM calls under Step-0 E2E + Spider, outperforming Native (`399/580`, `p = 1.51e-19`),
-Execution Guard (`454/580`, `p = 0.0009`), and Free LLM Verifier (`446/580`,
-`743` extra calls, `p = 3.86e-05`), while cutting `Gemma-4-31B` Step-0 E2E SQL
-queries by `40.92%` and model tokens by `55.11%` (`20/40` vs Native `17/40` and
-Verifier `10/40`). Every statistic is verifiable offline via
+Across `390` unique SQLite tasks on `44` distinct databases (`40` two-stage
+schema-migration CL-BENCH tasks + `250` Spider tasks across `33` DBs + `100`
+BIRD-SQL Mini-Dev enterprise tasks across `10` DBs) evaluated symmetrically on
+`Qwen/Qwen3-8B` (Thinking) and `google/gemma-4-31B-it` (Thinking) (`N = 780` =
+`2 x 390` paired evaluations), frozen `ECC v2.1` reaches `575/780` (`73.72%`)
+with `0` verifier LLM calls under Step-0 E2E + Spider + BIRD, outperforming
+Native (`491/780`, `p = 1.01e-15`), Free LLM Verifier (`557/780`, `1,067` extra
+calls, `p = 0.0328`), and Execution Guard (`562/780`; and `470/580` vs `454/580`,
+`p = 0.0009` across the 34-DB CL-BENCH + Spider pool). In an 8-arm orthogonal E2E
+factorial on `Gemma-4-31B`, `Backward + Stage` reaches `25/40` (`62.5%`,
+`p = 0.0215` vs Native), while `Full ECC v2.1` cuts SQL queries by `40.92%` and
+model tokens by `55.11%` (`20/40`). Every statistic is verifiable offline via
 `python paper/analysis/epistemic_coverage_contract.py --check` from the
 [recomputed ledger](results/epistemic-coverage-contract-20261113.md) and
 [input vectors](results/epistemic-coverage-contract-20261113-inputs.json). This

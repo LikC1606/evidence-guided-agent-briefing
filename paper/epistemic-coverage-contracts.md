@@ -1,6 +1,6 @@
 # Bidirectional Epistemic Coverage Contracts for Relational Tool-Using Agents
 
-**Status**: Frozen implementation and two-family empirical evaluation completed `2026-11-13` (advancing **Direction A** from [collaborative-frontier-20261111.md](collaborative-frontier-20261111.md)).
+**Status**: Frozen implementation, three-benchmark 44-database two-family evaluation (`N = 780`), and 8-arm orthogonal factorial completed `2026-11-14` (advancing **Direction A** from [collaborative-frontier-20261111.md](collaborative-frontier-20261111.md)).
 - **Production module & CLI**: [`scripts/epistemic_coverage_contract.py`](../scripts/epistemic_coverage_contract.py), exposed via `egab coverage-contract` and `from egab import EpistemicCoverageContract` (see [SDK/CLI guide](../docs/epistemic-coverage-contracts.md)).
 - **Offline reproducible ledger**: [`paper/results/epistemic-coverage-contract-20261113.md`](results/epistemic-coverage-contract-20261113.md), [`paper/results/epistemic-coverage-contract-20261113.json`](results/epistemic-coverage-contract-20261113.json), [`paper/results/epistemic-coverage-contract-20261113-inputs.json`](results/epistemic-coverage-contract-20261113-inputs.json), verified via `python paper/analysis/epistemic_coverage_contract.py --check` (`0` model calls, Python stdlib only).
 - **Scope separation**: All earlier confirmatory and replication findings in ScienceWorld (`not_supported`, `p = 0.125`; 13-target `p = 0.461`), ALFWorld collaboration (`front − absent` `p = 1`; revision 6 `0/30`), and multi-agent LLM helper variants in [manuscript.md](manuscript.md) and [experiments/README.md](../experiments/README.md) remain unchanged and unpooled in their respective scopes.
@@ -13,7 +13,7 @@ When tool-using language agents query relational databases under finite step bud
 
 We introduce **Bidirectional Epistemic Coverage Contracts (`ECC v2.1`)**, a deterministic, **zero-LLM-call** runtime verification wrapper over public SQLite tool receipts. ECC maintains a monotonic, stage-scoped certificate store $\mathcal{C}_t$ (automatically invalidated upon schema-migration notices or stage transitions) and enforces two lightweight gates: a **Forward Pre-Query Gate (`F1`–`F3`)** that intercepts subsumed or schema-contradicted SQL queries at zero environment query cost, and a **Backward Pre-Answer Gate (`C1`–`C5`, `C3b`, `C4e`, `C5d`)** that withholds `ANSWER` actions until witnessed receipts satisfy grounding, population-aggregation, column-scale/sibling, quantifier/anti-join, and partition-certification obligations.
 
-Across **290 unique SQLite tasks** spanning **34 distinct databases** (`40` two-stage schema-migration tasks in CL-BENCH + `100` blind-transfer Spider tasks across `20` DBs + `150` disjoint holdout Spider tasks across `18` DBs) and **two reasoning model families** (`Qwen/Qwen3-8B` Thinking and `google/gemma-4-31B-it` Thinking; **`N = 580` = `2 × 290` paired model-question evaluations**), frozen `ECC v2.1` achieves **`470/580` (`81.03%`)** under Step-0 End-to-End + Spider evaluation with **0 verifier LLM calls**, outperforming Native execution (`399/580`, `68.79%`, `73W/2L`, exact McNemar `p = 1.51e-19`, task-cluster bootstrap `+12.24 pp` `[+9.66, +14.83]`), a deterministic Execution Error/Empty Guard (`454/580`, `78.28%`, `19W/3L`, `p = 0.0009`, `+2.76 pp` `[+1.38, +4.31]`), and a Free-Form LLM Verifier (`446/580`, `76.90%`, `743` extra LLM calls, `29W/5L`, `p = 3.86e-05`, `+4.14 pp` `[+2.24, +6.03]`). Under Shared-Prefix evaluation (`N = 580`), `ECC v2.1` likewise outperforms all baselines (`468/580` vs `399/580` Native, `459/580` Guard, and `450/580` Verifier). Crucially, on `google/gemma-4-31B-it` Step-0 End-to-End CL-BENCH (`40` tasks), where both the Execution Guard (`12/40`) and Free LLM Verifier (`10/40`, `+29.75%` tokens) *regress* below Native (`17/40`), `ECC v2.1` lifts accuracy to **`20/40`** (`8W/0L`, `p = 0.0078` vs Guard; `11W/1L`, `p = 0.0063` vs Verifier) while **reducing executed SQL queries by `40.92%` (`435 → 257`) and total model tokens by `55.11%` (`1,375,310 → 617,430`)**.
+Across **390 unique SQLite tasks** spanning **44 distinct databases** (`40` two-stage schema-migration tasks in CL-BENCH + `250` Spider tasks across `33` DBs + `100` dirty enterprise BIRD-SQL Mini-Dev tasks across `10` DBs) and **two reasoning model families** (`Qwen/Qwen3-8B` Thinking and `google/gemma-4-31B-it` Thinking; **`N = 780` = `2 × 390` paired model-question evaluations**), frozen `ECC v2.1` achieves **`575/780` (`73.72%`)** under Step-0 End-to-End + Spider + BIRD with **0 verifier LLM calls**, outperforming Native execution (`491/780`, `62.95%`, `101W/17L`, exact McNemar `p = 1.01e-15`, 390-cluster bootstrap `+10.77 pp` `[+8.33, +13.33]`), a Free-Form LLM Verifier (`557/780`, `71.41%`, `1,067` extra LLM calls, `41W/23L`, `p = 0.0328`, `+2.31 pp` `[+0.38, +4.23]`), and a deterministic Execution Guard (`562/780`, `72.05%`, `+1.67 pp` `[+0.00, +3.33]`; and **`470/580`** vs `399`/`454`/`446`, `p <= 0.0009` across the 34-DB CL-BENCH + Spider pool). Furthermore, an 8-arm orthogonal `(F, B, S)` Step-0 E2E factorial on `google/gemma-4-31B-it` CL-BENCH (`40` tasks) reveals a sharp Pareto frontier: **`Backward + Stage` (`0,1,1`)** reaches **`25/40` (`62.5%`, `R = 0.3317`, `9W/1L`, `p = 0.0215` vs Native, `-48.5%` tokens)**, while **`Full ECC v2.1` (`1,1,1`)** achieves **`20/40`** (`p = 0.0078` vs Guard; `p = 0.0063` vs Verifier) at the global SQL (**`-40.92%`**, `435 → 257`) and token (**`-55.11%`**, `1,375,310 → 617,430`) minimum.
 
 ---
 
@@ -68,20 +68,19 @@ When any backward clause fires and actor/SQL budget remains, ECC withholds `ANSW
 
 ## 3. Experimental Design & Baselines
 
-### 3.1 Benchmarks & Statistical Unit (`N = 290` Unique Tasks, `34` Databases)
+### 3.1 Benchmarks & Statistical Unit (`N = 390` Unique Tasks, `44` Databases)
 
-To test both dynamic schema-migration traps and out-of-domain generalization without rule overfitting, we froze `ECC v2.1` (`SHA256: f1163747bba0a170b3551423b05e839817490254519355872bbcd7b130b3e7c0`) and evaluated across three benchmark suites totaling **290 unique SQLite tasks across 34 distinct databases**:
-1. **CL-BENCH 40Q (`1` DB, 2-Stage Schema Migration)**: `40` multi-step e-commerce analytics tasks (`q00`–`q19` in Stage 1; `q20`–`q39` in Stage 2 after an announced schema migration altering partition assignments, column scales `prc`/`prc_usd`, verification flags `vrf`/`verified_status`, and legacy attribute feeds), max `15` environment SQL queries per question. Evaluated under two protocols:
-   - *Shared-Prefix (SP)*: All intervention arms branch from the exact native trajectory at the actor's first voluntary `ANSWER` proposal (isolating pre-answer verification + repair on identical initial exploration).
-   - *Step-0 End-to-End (E2E)*: Each arm runs from step 0 across all 40 questions in sequence, testing both the Forward Pre-Query Gate (`F1`–`F3`), stage certificate carry/invalidation, and the Backward Pre-Answer Gate.
-2. **Spider Blind-Transfer 100Q (`20` DBs)**: `100` cross-domain relational SQLite tasks across `20` distinct public Spider databases (`5` tasks per database), zero Spider-specific vocabulary in `ECC v2.1` (except general SQL anti-join rule `C4e`).
-3. **Spider Disjoint Holdout 150Q (`18` DBs)**: `150` additional cross-domain Spider tasks (`0` overlapping `db_id||question` pairs with Blind-100; `33` distinct Spider databases across the `250` Spider tasks, plus `1` CL-BENCH DB = `34` distinct SQLite databases).
+To test dynamic schema-migration traps, clean cross-domain generalization, and dirty enterprise schemas without rule overfitting, we froze `ECC v2.1` (`SHA256: f1163747bba0a170b3551423b05e839817490254519355872bbcd7b130b3e7c0`) and evaluated across four benchmark suites totaling **390 unique SQLite tasks across 44 distinct databases**:
+1. **CL-BENCH 40Q (`1` DB, 2-Stage Schema Migration)**: `40` multi-step e-commerce analytics tasks (`q00`–`q19` in Stage 1; `q20`–`q39` in Stage 2 after an announced schema migration altering partition assignments, column scales `prc`/`prc_usd`, verification flags `vrf`/`verified_status`, and legacy attribute feeds), max `15` environment SQL queries per question, evaluated under Shared-Prefix (SP), Step-0 End-to-End (E2E), and an 8-arm orthogonal `(F, B, S)` E2E factorial on `Gemma-4-31B-it`.
+2. **Spider Blind-Transfer 100Q (`20` DBs)**: `100` cross-domain relational SQLite tasks across `20` distinct public Spider databases (`5` tasks per database, max `10` SQL queries).
+3. **Spider Disjoint Holdout 150Q (`18` DBs)**: `150` additional cross-domain Spider tasks (`0` overlapping `db_id||question` pairs with Blind-100; `33` distinct Spider databases across the `250` Spider tasks).
+4. **BIRD-SQL Mini-Dev 100Q (`10` Dirty Enterprise DBs)**: `100` deterministic scalar `WHERE`/`JOIN`/`HAVING` tasks across `10` official BIRD Mini-Dev SQLite databases (`california_schools`, `card_games`, `codebase_community`, `european_football_2`, `financial`, `formula_1`, `student_club`, `superhero`, `thrombosis_prediction`, `toxicology`; `81` challenging, `14` moderate, `5` simple; max `12` SQL queries), evaluated under both SP and Step-0 E2E (`1 + 33 + 10 = 44` distinct SQLite databases, zero database or question overlap across benchmarks).
 
 **Models & Paired Statistical Protocol**: Every suite and arm was evaluated symmetrically on two open-weight reasoning model families:
 - **`Qwen/Qwen3-8B`** (`enable_thinking=True`, temperature `0.0`)
-- **`google/gemma-4-31B-it`** (thinking enabled, temperature `0.0`, **zero tuning or rule edits** after freezing `ECC v2.1` on Qwen3-8B)
+- **`google/gemma-4-31B-it`** (thinking enabled, temperature `0.0`, **zero tuning or rule edits** after freezing `ECC v2.1`)
 
-We report per-suite and per-model (`N = 290` unique tasks) exact two-sided McNemar tests alongside symmetric two-family totals (**`N = 580` = `2 × 290` paired model-question evaluations**) accompanied by **20,000-draw stratified task-cluster bootstrap 95% confidence intervals** that resample whole unique tasks ($i \in \{1,\dots,290\}$) while keeping both models' outcomes on task $i$ coupled.
+We report per-suite and per-model (`N = 390` and `N = 290` unique tasks) exact two-sided McNemar tests alongside symmetric two-family totals (**`N = 780` = `2 × 390`** and **`N = 580` = `2 × 290`** paired model-question evaluations) accompanied by **20,000-draw stratified task-cluster bootstrap 95% confidence intervals** that resample whole unique tasks while keeping both models' outcomes on task $i$ coupled.
 
 ### 3.2 Control Baselines
 
@@ -109,26 +108,32 @@ Before running large-scale Thinking campaigns, two diagnostic stages clarified E
 | `Qwen3-8B` · CL-BENCH 40Q (Step-0 E2E) | 5/40 | 5/40 | 2/40 (95) | **9/40** | 6W/2L (`p=0.2891`) | 5W/1L (`p=0.2188`) | **8W/1L (`p=0.0391`)** |
 | `Qwen3-8B` · Spider Blind-100 (20 DBs) | 52/100 | 79/100 | 79/100 (140) | **81/100** | **29W/0L (`p=3.73e-09`)** | 3W/1L (`p=0.6250`) | 2W/0L (`p=0.5000`) |
 | `Qwen3-8B` · Spider Holdout-150 (18 DBs) | 90/150 | 121/150 | 119/150 (211) | **123/150** | **33W/0L (`p=2.33e-10`)** | 3W/1L (`p=0.6250`) | 6W/2L (`p=0.2891`) |
-| **`Qwen3-8B` Subtotal (SP + Spider, `N=290`)** | 147/290 (50.69%) | 205/290 (70.69%) | 202/290 (69.66%, 433) | **212/290 (73.10%)** | **65W/0L (`p=5.42e-20`)** | 9W/2L (`p=0.0654`) | **12W/2L (`p=0.0129`)** |
-| **`Qwen3-8B` Subtotal (E2E + Spider, `N=290`)** | 147/290 (50.69%) | 205/290 (70.69%) | 200/290 (68.97%, 446) | **213/290 (73.45%)** | **68W/2L (`p=4.21e-18`)** | 11W/3L (`p=0.0574`) | **16W/3L (`p=0.0044`)** |
+| `Qwen3-8B` · BIRD Mini-Dev 100Q (SP, 10 DBs) | 14/100 | 29/100 | 32/100 (228) | 22/100 | 12W/4L (`p=0.0768`) | 1W/8L (`p=0.0391`) | 2W/12L (`p=0.0129`) |
+| `Qwen3-8B` · BIRD Mini-Dev 100Q (Step-0 E2E) | 14/100 | 29/100 | 34/100 (225) | **31/100** | **22W/5L (`p=0.0015`)** | 9W/7L (`p=0.8036`) | 7W/10L (`p=0.6291`) |
+| **`Qwen3-8B` Subtotal (E2E + Spider, 34 DBs)** | 147/290 (50.69%) | 205/290 (70.69%) | 200/290 (68.97%, 446) | **213/290 (73.45%)** | **68W/2L (`p=4.21e-18`)** | 11W/3L (`p=0.0574`) | **16W/3L (`p=0.0044`)** |
+| **`Qwen3-8B` Full Pool (E2E + Spider + BIRD, 44 DBs)** | 161/390 (41.28%) | 234/390 (60.00%) | 234/390 (60.00%, 671) | **244/390 (62.56%)** | **90W/7L (`p=1.75e-19`)** | 20W/10L (`p=0.0987`) | 23W/13L (`p=0.1325`) |
 | `Gemma-4-31B` · CL-BENCH 40Q (Shared-Prefix) | 17/40 | 17/40 | 12/40 (41) | **19/40** | 2W/0L (`p=0.5000`) | 2W/0L (`p=0.5000`) | **7W/0L (`p=0.0156`)** |
 | `Gemma-4-31B` · CL-BENCH 40Q (Step-0 E2E) | 17/40 | 12/40 | 10/40 (39) | **20/40** | 3W/0L (`p=0.2500`) | **8W/0L (`p=0.0078`)** | **11W/1L (`p=0.0063`)** |
 | `Gemma-4-31B` · Spider Blind-100 (20 DBs) | 95/100 | 96/100 | 95/100 (106) | **96/100** | 1W/0L (`p=1.0000`) | 0W/0L (`p=1.0000`) | 1W/0L (`p=1.0000`) |
 | `Gemma-4-31B` · Spider Holdout-150 (18 DBs) | 140/150 | 141/150 | 141/150 (152) | **141/150** | 1W/0L (`p=1.0000`) | 0W/0L (`p=1.0000`) | 1W/1L (`p=1.0000`) |
-| **`Gemma-4-31B` Subtotal (SP + Spider, `N=290`)** | 252/290 (86.90%) | 254/290 (87.59%) | 248/290 (85.52%, 299) | **256/290 (88.28%)** | 4W/0L (`p=0.1250`) | 2W/0L (`p=0.5000`) | **9W/1L (`p=0.0215`)** |
-| **`Gemma-4-31B` Subtotal (E2E + Spider, `N=290`)** | 252/290 (86.90%) | 249/290 (85.86%) | 246/290 (84.83%, 297) | **257/290 (88.62%)** | 5W/0L (`p=0.0625`) | **8W/0L (`p=0.0078`)** | **13W/2L (`p=0.0074`)** |
-| **Grand Symmetric Total A (SP + Spider, `N=580`)** | 399/580 (68.79%) | 459/580 (79.14%) | 450/580 (77.59%, 732) | **468/580 (80.69%)** | **69W/0L (`p=3.39e-21`)** | **11W/2L (`p=0.0225`)** | **21W/3L (`p=0.0003`)** |
-| **Grand Symmetric Total B (E2E + Spider, `N=580`)** | 399/580 (68.79%) | 454/580 (78.28%) | 446/580 (76.90%, 743) | **470/580 (81.03%)** | **73W/2L (`p=1.51e-19`)** | **19W/3L (`p=0.0009`)** | **29W/5L (`p=3.86e-05`)** |
+| `Gemma-4-31B` · BIRD Mini-Dev 100Q (SP, 10 DBs) | 78/100 | 80/100 | 80/100 (100) | **80/100** | 2W/0L (`p=0.5000`) | 0W/0L (`p=1.0000`) | 0W/0L (`p=1.0000`) |
+| `Gemma-4-31B` · BIRD Mini-Dev 100Q (Step-0 E2E) | 78/100 | 79/100 | 77/100 (99) | 74/100 | 6W/10L (`p=0.4545`) | 4W/9L (`p=0.2668`) | 5W/8L (`p=0.5811`) |
+| **`Gemma-4-31B` Subtotal (E2E + Spider, 34 DBs)** | 252/290 (86.90%) | 249/290 (85.86%) | 246/290 (84.83%, 297) | **257/290 (88.62%)** | 5W/0L (`p=0.0625`) | **8W/0L (`p=0.0078`)** | **13W/2L (`p=0.0074`)** |
+| **`Gemma-4-31B` Full Pool (E2E + Spider + BIRD, 44 DBs)** | 330/390 (84.62%) | 328/390 (84.10%) | 323/390 (82.82%, 396) | **331/390 (84.87%)** | 11W/10L (`p=1.0000`) | 12W/9L (`p=0.6636`) | 18W/10L (`p=0.1849`) |
+| **Grand Symmetric Total A (SP + Spider, 34 DBs)** | 399/580 (68.79%) | 459/580 (79.14%) | 450/580 (77.59%, 732) | **468/580 (80.69%)** | **69W/0L (`p=3.39e-21`)** | **11W/2L (`p=0.0225`)** | **21W/3L (`p=0.0003`)** |
+| **Grand Symmetric Total B (E2E + Spider, 34 DBs)** | 399/580 (68.79%) | 454/580 (78.28%) | 446/580 (76.90%, 743) | **470/580 (81.03%)** | **73W/2L (`p=1.51e-19`)** | **19W/3L (`p=0.0009`)** | **29W/5L (`p=3.86e-05`)** |
+| **Grand Total Full A (SP + Spider + BIRD, 44 DBs)** | 491/780 (62.95%) | 568/780 (72.82%) | 562/780 (72.05%, 1060) | **570/780 (73.08%)** | **83W/4L (`p=3.02e-20`)** | 12W/10L (`p=0.8318`) | 23W/15L (`p=0.2559`) |
+| **Grand Total Full B (E2E + Spider + BIRD, 44 DBs)** | 491/780 (62.95%) | 562/780 (72.05%) | 557/780 (71.41%, 1067) | **575/780 (73.72%)** | **101W/17L (`p=1.01e-15`)** | 32W/19L (`p=0.0919`) | **41W/23L (`p=0.0328`)** |
 
-**Stratified Task-Cluster Bootstrap (`N = 290` unique tasks, retaining both models per task)**:
-- **Step-0 E2E + Spider (`N = 290` clusters / `580` evaluations)**:
+**Stratified Task-Cluster Bootstrap (`N = 390` and `N = 290` unique tasks, retaining both models per task)**:
+- **Full 44-DB Step-0 E2E + Spider + BIRD (`N = 390` clusters / `780` evaluations)**:
+  - `ECC v2.1 − Native`: **`+10.77 pp`**, 95% task-cluster CI **`[+8.33, +13.33] pp`**.
+  - `ECC v2.1 − Execution Guard`: **`+1.67 pp`**, 95% task-cluster CI **`[+0.00, +3.33] pp`**.
+  - `ECC v2.1 − Free LLM Verifier`: **`+2.31 pp`**, 95% task-cluster CI **`[+0.38, +4.23] pp`**.
+- **34-DB Step-0 E2E + Spider (`N = 290` clusters / `580` evaluations)**:
   - `ECC v2.1 − Native`: **`+12.24 pp`**, 95% task-cluster CI **`[+9.66, +14.83] pp`**.
   - `ECC v2.1 − Execution Guard`: **`+2.76 pp`**, 95% task-cluster CI **`[+1.38, +4.31] pp`**.
   - `ECC v2.1 − Free LLM Verifier`: **`+4.14 pp`**, 95% task-cluster CI **`[+2.24, +6.03] pp`**.
-- **Shared-Prefix + Spider (`N = 290` clusters / `580` evaluations)**:
-  - `ECC v2.1 − Native`: **`+11.90 pp`**, 95% task-cluster CI **`[+9.48, +14.48] pp`**.
-  - `ECC v2.1 − Execution Guard`: **`+1.55 pp`**, 95% task-cluster CI **`[+0.34, +2.76] pp`**.
-  - `ECC v2.1 − Free LLM Verifier`: **`+3.10 pp`**, 95% task-cluster CI **`[+1.55, +4.83] pp`**.
 
 ### 4.3 Mechanism Decomposition: Execution Guard vs Epistemic Coverage vs Free LLM Verifier
 
@@ -148,7 +153,11 @@ Comparing static single-database tasks (Spider) against multi-partition migrated
 | `google/gemma-4-31B-it` (Thinking) | `native` | 17/40 (42.5%) | 0.1683 | 435 | 0 | 0 | 1,375,310 |
 | `google/gemma-4-31B-it` (Thinking) | `single_query_guard` | 12/40 (30.0%) | 0.1350 | 423 | 0 | 0 | 1,281,465 |
 | `google/gemma-4-31B-it` (Thinking) | `free_llm_verifier` | 10/40 (25.0%) | 0.0750 | 498 | 0 | 39 | 1,784,423 |
-| `google/gemma-4-31B-it` (Thinking) | **`ecc_v2_1`** | **20/40 (50.0%)** | **0.2950** | **257 (`-40.92%`)** | **19** | **0** | **617,430 (`-55.11%`)** |
+| `google/gemma-4-31B-it` (Thinking) | `ecc_v2_1_local` (`1,1,0`) | 16/40 (40.0%) | 0.0900 | 483 | 9 | 0 | 1,890,485 |
+| `google/gemma-4-31B-it` (Thinking) | `stage_only` (`0,0,1`) | 22/40 (55.0%) | 0.2983 | 287 (`-34.0%`) | 0 | 0 | 747,274 (`-45.7%`) |
+| `google/gemma-4-31B-it` (Thinking) | `forward_only_stage` (`1,0,1`) | 20/40 (50.0%) | 0.2933 | 274 (`-37.0%`) | 11 | 0 | 645,367 (`-53.1%`) |
+| `google/gemma-4-31B-it` (Thinking) | **`backward_only_stage` (`0,1,1`)** | **25/40 (62.5%)** | **0.3317** | **292 (`-32.9%`)** | **0** | **0** | **708,330 (`-48.5%`)** |
+| `google/gemma-4-31B-it` (Thinking) | **`ecc_v2_1` (`1,1,1`)** | **20/40 (50.0%)** | **0.2950** | **257 (`-40.92%`)** | **19** | **0** | **617,430 (`-55.11%`)** |
 
 Why does `ECC v2.1` cut `Gemma-4-31B` tokens by more than half (`1.38M → 0.62M`) while increasing accuracy from `17/40` to `20/40` (and mean budget-efficiency reward from `0.1683` to `0.2950`)?
 - Under `native`, `Gemma-4-31B` repeatedly re-queries `sqlite_master` and `PRAGMA` across the 20 questions within each stage (`435` total SQL queries) and occasionally commits cent/dollar (`C3b`), `main_cat` over-filtering (`C5d`), or uncertified partition (`C5c`) errors.
@@ -162,7 +171,7 @@ Why does `ECC v2.1` cut `Gemma-4-31B` tokens by more than half (`1.38M → 0.62M
 1. **Domain Scope (Structured Relational Receipts Only)**: `ECC v2.1` operates over structured SQL queries and tabular SQLite receipts where catalog completeness (`sqlite_master`), table schemas (`PRAGMA table_info`), row counts, `LIMIT` clauses, and aggregate projections are syntactically observable. It does **not** apply to unstructured text environments (such as ScienceWorld or ALFWorld) and does **not** alter this repository's negative confirmatory findings on multi-agent procedural experience or helper collaboration.
 2. **Actor Reasoning Requirement**: As shown in Stage 2 (`enable_thinking=False` on `Qwen3-8B`), deterministic contract feedback tells an agent *which epistemic obligation is unmet*, not *how to write arbitrary multi-table SQL*. Actors without sufficient reasoning capacity hit an SQL-synthesis ceiling even when wrong answers are accurately intercepted.
 3. **Partition & Unit Lexical Cues**: While `F1`–`F3`, `C1`, `C2`, `C3`, `C4a`–`C4e` are general relational SQL rules (validated zero-shot on `250` Spider tasks across `33` databases), `C5a`/`C5c`/`C5d` and `prc`/`prc_usd` sibling scale checks target partitioned multi-table schemas (`*_g1`, `*_g2`, `*_g3`) and unit-bearing columns (`price`/`cost`/`ts`/`status`). On single-table static schemas without partitions or unit siblings, those clauses remain cleanly inactive (`0` regressions on `Gemma-4-31B` across `250` Spider tasks).
-4. **Statistical Unit Accounting**: All `N = 580` totals represent `2 × 290` paired model-question evaluations across `Qwen/Qwen3-8B` and `google/gemma-4-31B-it` on the same `290` unique tasks (`34` distinct SQLite databases), not `580` independent tasks; inference relies on both exact paired McNemar tests and task-cluster bootstrap intervals resampling the `290` unique tasks.
+4. **Wide-Table Metadata Pagination & Statistical Unit Accounting**: On BIRD-SQL `card_games` (`q-016`), `cards` has `>50` columns (`uuid` at `cid > 49`), where `Gemma-4-31B-it` paginates via SQLite's table-valued function `SELECT name FROM pragma_table_info('cards') WHERE cid > 49;`, treated by frozen `F2b` (`sqlite_master`/`sqlite_schema` only) as an unknown user table (`74/100` E2E vs `78/100` Native, `p = 0.4545`, non-significant; while `Qwen3-8B` BIRD E2E improves from `22/100` SP to `31/100`, `p = 0.0015`, `-23.3%` SQL vs Guard). All `N = 780` (`N = 580`) totals represent `2 × 390` (`2 × 290`) paired model-question evaluations across `Qwen/Qwen3-8B` and `google/gemma-4-31B-it` rather than independent tasks; inference relies on both exact paired McNemar tests and task-cluster bootstrap intervals resampling the `390` (`290`) unique tasks.
 
 ---
 

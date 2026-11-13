@@ -441,14 +441,16 @@ def check_pre_query_contract(sql: str, local_store: dict[str, Any]) -> tuple[boo
                 )
 
             clean_sql = re.sub(r"'((?:[^']|'')*)'", "''", sql)
+            is_compound = bool(re.search(r"\b(?:UNION|INTERSECT|EXCEPT)\b", clean_sql, re.I))
             bad_cols = []
-            for qm in re.finditer(r"\b([A-Za-z_][A-Za-z0-9_]*)\.([A-Za-z_][A-Za-z0-9_]*)\b", clean_sql):
-                qual, col = qm.group(1).lower(), qm.group(2).lower()
-                resolved_tbl = aliases.get(qual)
-                if resolved_tbl and resolved_tbl in local_store.get("complete_schemas", set()):
-                    valid_cols = local_store["schemas"].get(resolved_tbl, set())
-                    if valid_cols and col not in valid_cols:
-                        bad_cols.append(f"{qual}.{col} (valid columns of {resolved_tbl}: {sorted(valid_cols)})")
+            if not is_compound:
+                for qm in re.finditer(r"\b([A-Za-z_][A-Za-z0-9_]*)\.([A-Za-z_][A-Za-z0-9_]*)\b", clean_sql):
+                    qual, col = qm.group(1).lower(), qm.group(2).lower()
+                    resolved_tbl = aliases.get(qual)
+                    if resolved_tbl and resolved_tbl in local_store.get("complete_schemas", set()):
+                        valid_cols = local_store["schemas"].get(resolved_tbl, set())
+                        if valid_cols and col not in valid_cols:
+                            bad_cols.append(f"{qual}.{col} (valid columns of {resolved_tbl}: {sorted(valid_cols)})")
             if bad_cols:
                 return (
                     True,
@@ -484,14 +486,16 @@ def check_pre_query_contract(sql: str, local_store: dict[str, Any]) -> tuple[boo
 
     _, aliases = extract_tables_and_aliases(sql)
     clean_sql = re.sub(r"'((?:[^']|'')*)'", "''", sql)
+    is_compound = bool(re.search(r"\b(?:UNION|INTERSECT|EXCEPT)\b", clean_sql, re.I))
     bad_cols = []
-    for qm in re.finditer(r"\b([A-Za-z_][A-Za-z0-9_]*)\.([A-Za-z_][A-Za-z0-9_]*)\b", clean_sql):
-        qual, col = qm.group(1).lower(), qm.group(2).lower()
-        resolved_tbl = aliases.get(qual)
-        if resolved_tbl and resolved_tbl in local_store.get("complete_schemas", set()):
-            valid_cols = local_store["schemas"].get(resolved_tbl, set())
-            if valid_cols and col not in valid_cols:
-                bad_cols.append(f"{qual}.{col} (valid columns of {resolved_tbl}: {sorted(valid_cols)})")
+    if not is_compound:
+        for qm in re.finditer(r"\b([A-Za-z_][A-Za-z0-9_]*)\.([A-Za-z_][A-Za-z0-9_]*)\b", clean_sql):
+            qual, col = qm.group(1).lower(), qm.group(2).lower()
+            resolved_tbl = aliases.get(qual)
+            if resolved_tbl and resolved_tbl in local_store.get("complete_schemas", set()):
+                valid_cols = local_store["schemas"].get(resolved_tbl, set())
+                if valid_cols and col not in valid_cols:
+                    bad_cols.append(f"{qual}.{col} (valid columns of {resolved_tbl}: {sorted(valid_cols)})")
     if bad_cols:
         return (
             True,

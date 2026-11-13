@@ -35,13 +35,14 @@ are prioritized for qualification experiments. Public receipt audits and bounded
 CPU prototypes support implementability, while ordinary baselines explain
 several backends; neither method novelty nor task benefit is established.
 
-Separate relational-contract study, completed 2026-11-13: Direction A was
+Separate relational-contract study, completed 2026-11-14: Direction A was
 subsequently implemented and evaluated as deterministic, zero-LLM-call
 [Bidirectional Epistemic Coverage Contracts (`ECC v2.1`)](epistemic-coverage-contracts.md)
 over public SQLite receipts ([recomputed ledger](results/epistemic-coverage-contract-20261113.md)).
-Across `290` unique SQLite tasks (`34` databases) and two reasoning model
-families (`N = 580` = `2 x 290` paired evaluations), `ECC v2.1` outperformed
-Native, Execution Guard, and Free LLM Verifier (`470/580` vs `399`/`454`/`446`).
+Across `390` unique SQLite tasks (`44` databases across CL-BENCH, Spider, and
+BIRD-SQL Mini-Dev) and two reasoning model families (`N = 780` = `2 x 390`
+paired evaluations), `ECC v2.1` reached `575/780` (`0` verifier calls) vs
+`491`/`562`/`557` (`470/580` vs `399`/`454`/`446` on the 34-DB pool).
 That result is scoped strictly to structured SQLite environments and does not
 alter the ScienceWorld or ALFWorld procedural-experience negative findings in
 this manuscript.

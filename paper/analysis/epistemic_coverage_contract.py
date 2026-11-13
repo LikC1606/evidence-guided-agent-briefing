@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Offline stdlib-only verifier and statistical analyzer for Bidirectional Epistemic Coverage Contracts (ECC).
 
-Recomputes all per-suite, per-model (N=290), and symmetric two-family (N=580 paired
-model-question evaluations across 290 unique tasks and 34 SQLite databases) accuracy,
-reward, cost, exact two-sided McNemar p-values, and task-cluster bootstrap intervals
-from `paper/results/epistemic-coverage-contract-20261113-inputs.json`.
+Recomputes all per-suite, per-model (N=290 and N=390), orthogonal 2x2xScope E2E
+factorial ablations, and symmetric two-family (N=580 across 34 DBs and N=780 across
+44 SQLite databases) accuracy, reward, cost, exact two-sided McNemar p-values, and
+20,000-draw stratified task-cluster bootstrap intervals from
+`paper/results/epistemic-coverage-contract-20261113-inputs.json`.
 """
 
 from __future__ import annotations
@@ -84,22 +85,30 @@ def task_cluster_bootstrap_delta_pp(
     qwen_ctrl: list[int],
     gemma_test: list[int],
     gemma_ctrl: list[int],
+    strata_sizes: tuple[int, ...],
+    strata_desc: str,
     *,
     samples: int = BOOTSTRAP_SAMPLES,
     seed: int = BOOTSTRAP_SEED,
 ) -> dict[str, Any]:
-    """Stratified task-cluster bootstrap across the 290 unique questions (40 + 100 + 150).
+    """Stratified task-cluster bootstrap across unique questions.
 
     Each resampled question retains both models (Qwen3-8B and Gemma-4-31B-it) together,
-    avoiding treating 2 x 290 = 580 model-question evaluations as 580 independent tasks.
+    avoiding treating 2 x M paired model-question evaluations as 2M independent tasks.
     """
-    if not (len(qwen_test) == len(qwen_ctrl) == len(gemma_test) == len(gemma_ctrl) == 290):
-        raise ValueError("Expected aligned 290-question vectors for both model families")
+    m = sum(strata_sizes)
+    if not (len(qwen_test) == len(qwen_ctrl) == len(gemma_test) == len(gemma_ctrl) == m):
+        raise ValueError(f"Expected aligned {m}-question vectors for both model families")
     per_task_mean_delta = [
         ((qwen_test[i] - qwen_ctrl[i]) + (gemma_test[i] - gemma_ctrl[i])) / 2.0
-        for i in range(290)
+        for i in range(m)
     ]
-    strata = (per_task_mean_delta[0:40], per_task_mean_delta[40:140], per_task_mean_delta[140:290])
+    strata: list[list[float]] = []
+    offset = 0
+    for sz in strata_sizes:
+        strata.append(per_task_mean_delta[offset : offset + sz])
+        offset += sz
+
     rng = random.Random(seed)
     draws: list[float] = []
     for _ in range(samples):
@@ -108,16 +117,16 @@ def task_cluster_bootstrap_delta_pp(
             k = len(group)
             for _ in range(k):
                 s += group[rng.randrange(k)]
-        draws.append(100.0 * (s / 290.0))
+        draws.append(100.0 * (s / float(m)))
     draws.sort()
     return {
-        "unique_tasks": 290,
-        "paired_evaluations": 580,
+        "unique_tasks": m,
+        "paired_evaluations": 2 * m,
         "point_estimate_pp": round(100.0 * statistics.mean(per_task_mean_delta), 2),
         "ci95_pp": [round(quantile(draws, 0.025), 2), round(quantile(draws, 0.975), 2)],
         "bootstrap_samples": samples,
         "bootstrap_seed": seed,
-        "resampling_unit": "Whole unique task (retaining both Qwen3-8B and Gemma-4-31B-it outcomes together), stratified across 40 CL-BENCH + 100 Spider-Blind + 150 Spider-Holdout",
+        "resampling_unit": f"Whole unique task (retaining both Qwen3-8B and Gemma-4-31B-it outcomes together), stratified across {strata_desc}",
     }
 
 
@@ -129,23 +138,34 @@ def validate_inputs(inputs: dict[str, Any]) -> dict[str, Any]:
         raise ValueError("CL-BENCH suite must have 40 unique question IDs")
     sp100_dbs = set(ts["spider_blind_100q"]["db_ids"])
     sp150_dbs = set(ts["spider_holdout_150q"]["db_ids"])
+    bird100_dbs = set(ts["bird_minidev_100q"]["db_ids"])
+
     q100_hashes = set(ts["spider_blind_100q"]["question_sha256_prefix16"])
     q150_hashes = set(ts["spider_holdout_150q"]["question_sha256_prefix16"])
+    b100_hashes = set(ts["bird_minidev_100q"]["question_sha256_prefix16"])
+
     if ts["spider_blind_100q"]["task_count"] != 100 or len(sp100_dbs) != 20 or len(q100_hashes) != 100:
         raise ValueError("Spider Blind-100 must span 100 unique tasks across 20 DBs")
     if ts["spider_holdout_150q"]["task_count"] != 150 or len(sp150_dbs) != 18 or len(q150_hashes) != 150:
         raise ValueError("Spider Holdout-150 must span 150 unique tasks across 18 DBs")
-    if q100_hashes & q150_hashes:
-        raise ValueError(f"Spider Blind-100 and Holdout-150 share questions: {q100_hashes & q150_hashes}")
+    if ts["bird_minidev_100q"]["task_count"] != 100 or len(bird100_dbs) != 10 or len(b100_hashes) != 100:
+        raise ValueError("BIRD Mini-Dev 100Q must span 100 unique tasks across 10 DBs")
+    if (q100_hashes & q150_hashes) or (q100_hashes & b100_hashes) or (q150_hashes & b100_hashes):
+        raise ValueError("Cross-suite question hash collision detected")
+
     spider_union_dbs = sp100_dbs | sp150_dbs
     if len(spider_union_dbs) != 33:
-        raise ValueError(f"Expected 33 distinct Spider databases across Blind-100 and Holdout-150, got {len(spider_union_dbs)}")
+        raise ValueError(f"Expected 33 distinct Spider databases, got {len(spider_union_dbs)}")
+    if spider_union_dbs & bird100_dbs:
+        raise ValueError(f"Spider and BIRD share DB names: {spider_union_dbs & bird100_dbs}")
 
     expected_len = {
         "clbench_40q_shared_prefix": 40,
         "clbench_40q_step0_e2e": 40,
         "spider_blind_100q": 100,
         "spider_holdout_150q": 150,
+        "bird_minidev_100q_shared_prefix": 100,
+        "bird_minidev_100q_step0_e2e": 100,
     }
     for model_key, mdata in inputs["models"].items():
         for suite_key, arms in mdata["suites"].items():
@@ -163,18 +183,27 @@ def validate_inputs(inputs: dict[str, Any]) -> dict[str, Any]:
                     if abs(mean_r - rec["mean_reward"]) > 1e-4:
                         raise ValueError(f"{model_key}.{suite_key}.{arm_key}: reward_vector mean mismatch")
 
+    diff_counts: dict[str, int] = {}
+    for d in ts["bird_minidev_100q"]["difficulties"]:
+        diff_counts[d] = diff_counts.get(d, 0) + 1
+
     return {
-        "unique_questions": 290,
+        "unique_questions": 390,
+        "clbench_spider_questions": 290,
         "clbench_questions": 40,
         "spider_blind_questions": 100,
         "spider_holdout_questions": 150,
+        "bird_minidev_questions": 100,
+        "bird_difficulty_breakdown": diff_counts,
         "clbench_databases": 1,
         "spider_blind_databases": len(sp100_dbs),
         "spider_holdout_databases": len(sp150_dbs),
         "spider_distinct_databases": len(spider_union_dbs),
         "spider_shared_databases_disjoint_questions": len(sp100_dbs & sp150_dbs),
-        "spider_question_overlap": 0,
-        "total_distinct_databases": 1 + len(spider_union_dbs),
+        "bird_minidev_databases": len(bird100_dbs),
+        "cross_suite_question_overlap": 0,
+        "clbench_spider_distinct_databases": 1 + len(spider_union_dbs),
+        "total_distinct_databases": 1 + len(spider_union_dbs) + len(bird100_dbs),
     }
 
 
@@ -224,53 +253,144 @@ def summarize_suite(arms: dict[str, dict[str, Any]], ecc_key: str) -> dict[str, 
     return res
 
 
-def pool_model_290(suites: dict[str, dict[str, Any]], cl_suite_key: str) -> dict[str, Any]:
-    cl = suites[cl_suite_key]
-    s100 = suites["spider_blind_100q"]
-    s150 = suites["spider_holdout_150q"]
+def pool_model_suites(
+    suite_specs: list[tuple[dict[str, Any], str]],
+) -> dict[str, Any]:
+    nat_v: list[int] = []
+    sg_v: list[int] = []
+    fv_v: list[int] = []
+    ecc_v: list[int] = []
+    for s, ecc_k in suite_specs:
+        nat_v.extend(s["native"]["success_vector"])
+        sg_v.extend(s["single_query_guard"]["success_vector"])
+        fv_v.extend(s["free_llm_verifier"]["success_vector"])
+        ecc_v.extend(s[ecc_k]["success_vector"])
 
-    nat_v = cl["native"]["success_vector"] + s100["native"]["success_vector"] + s150["native"]["success_vector"]
-    sg_v = cl["single_query_guard"]["success_vector"] + s100["single_query_guard"]["success_vector"] + s150["single_query_guard"]["success_vector"]
-    fv_v = cl["free_llm_verifier"]["success_vector"] + s100["free_llm_verifier"]["success_vector"] + s150["free_llm_verifier"]["success_vector"]
-    ecc_v = cl["ecc_v2_1_stage"]["success_vector"] + s100["ecc_v2_1_db_stage"]["success_vector"] + s150["ecc_v2_1_db_stage"]["success_vector"]
+    tot = len(nat_v)
 
-    def sum_field(arm_map: tuple[str, str, str], field: str) -> int:
-        c_k, s1_k, s2_k = arm_map
-        return int(cl[c_k].get(field, 0)) + int(s100[s1_k].get(field, 0)) + int(s150[s2_k].get(field, 0))
+    def sum_field(key_mode: str, field: str) -> int:
+        acc = 0
+        for s, ecc_k in suite_specs:
+            k = ecc_k if key_mode == "ecc" else key_mode
+            acc += int(s[k].get(field, 0))
+        return acc
 
     return {
         "vectors": {"native": nat_v, "single_query_guard": sg_v, "free_llm_verifier": fv_v, "ecc_v2_1": ecc_v},
         "summary": {
-            "total": 290,
+            "total": tot,
             "native_correct": sum(nat_v),
             "single_query_guard_correct": sum(sg_v),
             "free_llm_verifier_correct": sum(fv_v),
             "ecc_v2_1_correct": sum(ecc_v),
-            "native_accuracy_pct": round(100.0 * sum(nat_v) / 290.0, 2),
-            "single_query_guard_accuracy_pct": round(100.0 * sum(sg_v) / 290.0, 2),
-            "free_llm_verifier_accuracy_pct": round(100.0 * sum(fv_v) / 290.0, 2),
-            "ecc_v2_1_accuracy_pct": round(100.0 * sum(ecc_v) / 290.0, 2),
+            "native_accuracy_pct": round(100.0 * sum(nat_v) / float(tot), 2),
+            "single_query_guard_accuracy_pct": round(100.0 * sum(sg_v) / float(tot), 2),
+            "free_llm_verifier_accuracy_pct": round(100.0 * sum(fv_v) / float(tot), 2),
+            "ecc_v2_1_accuracy_pct": round(100.0 * sum(ecc_v) / float(tot), 2),
             "total_queries": {
-                "native": sum_field(("native", "native", "native"), "total_queries"),
-                "single_query_guard": sum_field(("single_query_guard", "single_query_guard", "single_query_guard"), "total_queries"),
-                "free_llm_verifier": sum_field(("free_llm_verifier", "free_llm_verifier", "free_llm_verifier"), "total_queries"),
-                "ecc_v2_1": sum_field(("ecc_v2_1_stage", "ecc_v2_1_db_stage", "ecc_v2_1_db_stage"), "total_queries"),
+                "native": sum_field("native", "total_queries"),
+                "single_query_guard": sum_field("single_query_guard", "total_queries"),
+                "free_llm_verifier": sum_field("free_llm_verifier", "total_queries"),
+                "ecc_v2_1": sum_field("ecc", "total_queries"),
             },
             "verifier_calls": {
                 "native": 0,
                 "single_query_guard": 0,
-                "free_llm_verifier": sum_field(("free_llm_verifier", "free_llm_verifier", "free_llm_verifier"), "verifier_calls"),
+                "free_llm_verifier": sum_field("free_llm_verifier", "verifier_calls"),
                 "ecc_v2_1": 0,
             },
             "total_tokens": {
-                "native": sum_field(("native", "native", "native"), "total_tokens"),
-                "single_query_guard": sum_field(("single_query_guard", "single_query_guard", "single_query_guard"), "total_tokens"),
-                "free_llm_verifier": sum_field(("free_llm_verifier", "free_llm_verifier", "free_llm_verifier"), "total_tokens"),
-                "ecc_v2_1": sum_field(("ecc_v2_1_stage", "ecc_v2_1_db_stage", "ecc_v2_1_db_stage"), "total_tokens"),
+                "native": sum_field("native", "total_tokens"),
+                "single_query_guard": sum_field("single_query_guard", "total_tokens"),
+                "free_llm_verifier": sum_field("free_llm_verifier", "total_tokens"),
+                "ecc_v2_1": sum_field("ecc", "total_tokens"),
             },
             "ecc_v2_1_vs_native": pair_stats(ecc_v, nat_v),
             "ecc_v2_1_vs_single_query_guard": pair_stats(ecc_v, sg_v),
             "ecc_v2_1_vs_free_llm_verifier": pair_stats(ecc_v, fv_v),
+        },
+    }
+
+
+def build_grand_pool(
+    qp: dict[str, Any],
+    gp: dict[str, Any],
+    strata_sizes: tuple[int, ...],
+    strata_desc: str,
+) -> dict[str, Any]:
+    qv, gv = qp["vectors"], gp["vectors"]
+    m = len(qv["native"])
+    total_evals = 2 * m
+    nat_all = qv["native"] + gv["native"]
+    sg_all = qv["single_query_guard"] + gv["single_query_guard"]
+    fv_all = qv["free_llm_verifier"] + gv["free_llm_verifier"]
+    ecc_all = qv["ecc_v2_1"] + gv["ecc_v2_1"]
+    qs, gs = qp["summary"], gp["summary"]
+    return {
+        "unique_questions": m,
+        "paired_evaluations": total_evals,
+        "native_correct": sum(nat_all),
+        "single_query_guard_correct": sum(sg_all),
+        "free_llm_verifier_correct": sum(fv_all),
+        "ecc_v2_1_correct": sum(ecc_all),
+        "native_accuracy_pct": round(100.0 * sum(nat_all) / float(total_evals), 2),
+        "single_query_guard_accuracy_pct": round(100.0 * sum(sg_all) / float(total_evals), 2),
+        "free_llm_verifier_accuracy_pct": round(100.0 * sum(fv_all) / float(total_evals), 2),
+        "ecc_v2_1_accuracy_pct": round(100.0 * sum(ecc_all) / float(total_evals), 2),
+        "verifier_calls": {
+            "native": 0,
+            "single_query_guard": 0,
+            "free_llm_verifier": qs["verifier_calls"]["free_llm_verifier"] + gs["verifier_calls"]["free_llm_verifier"],
+            "ecc_v2_1": 0,
+        },
+        "total_queries": {
+            k: qs["total_queries"][k] + gs["total_queries"][k]
+            for k in ("native", "single_query_guard", "free_llm_verifier", "ecc_v2_1")
+        },
+        "total_tokens": {
+            k: qs["total_tokens"][k] + gs["total_tokens"][k]
+            for k in ("native", "single_query_guard", "free_llm_verifier", "ecc_v2_1")
+        },
+        "ecc_v2_1_vs_native": pair_stats(ecc_all, nat_all),
+        "ecc_v2_1_vs_single_query_guard": pair_stats(ecc_all, sg_all),
+        "ecc_v2_1_vs_free_llm_verifier": pair_stats(ecc_all, fv_all),
+        "task_cluster_bootstrap_vs_native": task_cluster_bootstrap_delta_pp(
+            qv["ecc_v2_1"], qv["native"], gv["ecc_v2_1"], gv["native"], strata_sizes, strata_desc
+        ),
+        "task_cluster_bootstrap_vs_guard": task_cluster_bootstrap_delta_pp(
+            qv["ecc_v2_1"], qv["single_query_guard"], gv["ecc_v2_1"], gv["single_query_guard"], strata_sizes, strata_desc
+        ),
+        "task_cluster_bootstrap_vs_verifier": task_cluster_bootstrap_delta_pp(
+            qv["ecc_v2_1"], qv["free_llm_verifier"], gv["ecc_v2_1"], gv["free_llm_verifier"], strata_sizes, strata_desc
+        ),
+    }
+
+
+def summarize_gemma_factorial_ablation(g_e2e_arms: dict[str, dict[str, Any]]) -> dict[str, Any]:
+    order = (
+        "native",
+        "single_query_guard",
+        "free_llm_verifier",
+        "ecc_v2_1_local",
+        "stage_only",
+        "forward_only_stage",
+        "backward_only_stage",
+        "ecc_v2_1_stage",
+    )
+    bwd_v = g_e2e_arms["backward_only_stage"]["success_vector"]
+    full_v = g_e2e_arms["ecc_v2_1_stage"]["success_vector"]
+    stg_v = g_e2e_arms["stage_only"]["success_vector"]
+    return {
+        "arms": {k: summarize_arm_metrics(g_e2e_arms[k]) for k in order},
+        "comparisons": {
+            "backward_only_stage_vs_native": pair_stats(bwd_v, g_e2e_arms["native"]["success_vector"]),
+            "backward_only_stage_vs_single_query_guard": pair_stats(bwd_v, g_e2e_arms["single_query_guard"]["success_vector"]),
+            "backward_only_stage_vs_free_llm_verifier": pair_stats(bwd_v, g_e2e_arms["free_llm_verifier"]["success_vector"]),
+            "backward_only_stage_vs_stage_only": pair_stats(bwd_v, stg_v),
+            "backward_only_stage_vs_ecc_v2_1_local": pair_stats(bwd_v, g_e2e_arms["ecc_v2_1_local"]["success_vector"]),
+            "ecc_v2_1_stage_vs_ecc_v2_1_local": pair_stats(full_v, g_e2e_arms["ecc_v2_1_local"]["success_vector"]),
+            "ecc_v2_1_stage_vs_single_query_guard": pair_stats(full_v, g_e2e_arms["single_query_guard"]["success_vector"]),
+            "ecc_v2_1_stage_vs_free_llm_verifier": pair_stats(full_v, g_e2e_arms["free_llm_verifier"]["success_vector"]),
         },
     }
 
@@ -282,56 +402,54 @@ def analyze(inputs_path: Path = DEFAULT_INPUTS) -> dict[str, Any]:
     q_suites = inputs["models"]["qwen3_8b_thinking"]["suites"]
     g_suites = inputs["models"]["gemma4_31b_thinking"]["suites"]
 
-    q_sp = pool_model_290(q_suites, "clbench_40q_shared_prefix")
-    q_e2e = pool_model_290(q_suites, "clbench_40q_step0_e2e")
-    g_sp = pool_model_290(g_suites, "clbench_40q_shared_prefix")
-    g_e2e = pool_model_290(g_suites, "clbench_40q_step0_e2e")
+    q_sp_290 = pool_model_suites([
+        (q_suites["clbench_40q_shared_prefix"], "ecc_v2_1_stage"),
+        (q_suites["spider_blind_100q"], "ecc_v2_1_db_stage"),
+        (q_suites["spider_holdout_150q"], "ecc_v2_1_db_stage"),
+    ])
+    q_e2e_290 = pool_model_suites([
+        (q_suites["clbench_40q_step0_e2e"], "ecc_v2_1_stage"),
+        (q_suites["spider_blind_100q"], "ecc_v2_1_db_stage"),
+        (q_suites["spider_holdout_150q"], "ecc_v2_1_db_stage"),
+    ])
+    g_sp_290 = pool_model_suites([
+        (g_suites["clbench_40q_shared_prefix"], "ecc_v2_1_stage"),
+        (g_suites["spider_blind_100q"], "ecc_v2_1_db_stage"),
+        (g_suites["spider_holdout_150q"], "ecc_v2_1_db_stage"),
+    ])
+    g_e2e_290 = pool_model_suites([
+        (g_suites["clbench_40q_step0_e2e"], "ecc_v2_1_stage"),
+        (g_suites["spider_blind_100q"], "ecc_v2_1_db_stage"),
+        (g_suites["spider_holdout_150q"], "ecc_v2_1_db_stage"),
+    ])
 
-    def build_grand_580(qp: dict[str, Any], gp: dict[str, Any]) -> dict[str, Any]:
-        qv, gv = qp["vectors"], gp["vectors"]
-        nat_580 = qv["native"] + gv["native"]
-        sg_580 = qv["single_query_guard"] + gv["single_query_guard"]
-        fv_580 = qv["free_llm_verifier"] + gv["free_llm_verifier"]
-        ecc_580 = qv["ecc_v2_1"] + gv["ecc_v2_1"]
-        qs, gs = qp["summary"], gp["summary"]
-        return {
-            "unique_questions": 290,
-            "paired_evaluations": 580,
-            "native_correct": sum(nat_580),
-            "single_query_guard_correct": sum(sg_580),
-            "free_llm_verifier_correct": sum(fv_580),
-            "ecc_v2_1_correct": sum(ecc_580),
-            "native_accuracy_pct": round(100.0 * sum(nat_580) / 580.0, 2),
-            "single_query_guard_accuracy_pct": round(100.0 * sum(sg_580) / 580.0, 2),
-            "free_llm_verifier_accuracy_pct": round(100.0 * sum(fv_580) / 580.0, 2),
-            "ecc_v2_1_accuracy_pct": round(100.0 * sum(ecc_580) / 580.0, 2),
-            "verifier_calls": {
-                "native": 0,
-                "single_query_guard": 0,
-                "free_llm_verifier": qs["verifier_calls"]["free_llm_verifier"] + gs["verifier_calls"]["free_llm_verifier"],
-                "ecc_v2_1": 0,
-            },
-            "total_queries": {
-                k: qs["total_queries"][k] + gs["total_queries"][k]
-                for k in ("native", "single_query_guard", "free_llm_verifier", "ecc_v2_1")
-            },
-            "total_tokens": {
-                k: qs["total_tokens"][k] + gs["total_tokens"][k]
-                for k in ("native", "single_query_guard", "free_llm_verifier", "ecc_v2_1")
-            },
-            "ecc_v2_1_vs_native": pair_stats(ecc_580, nat_580),
-            "ecc_v2_1_vs_single_query_guard": pair_stats(ecc_580, sg_580),
-            "ecc_v2_1_vs_free_llm_verifier": pair_stats(ecc_580, fv_580),
-            "task_cluster_bootstrap_vs_native": task_cluster_bootstrap_delta_pp(
-                qv["ecc_v2_1"], qv["native"], gv["ecc_v2_1"], gv["native"]
-            ),
-            "task_cluster_bootstrap_vs_guard": task_cluster_bootstrap_delta_pp(
-                qv["ecc_v2_1"], qv["single_query_guard"], gv["ecc_v2_1"], gv["single_query_guard"]
-            ),
-            "task_cluster_bootstrap_vs_verifier": task_cluster_bootstrap_delta_pp(
-                qv["ecc_v2_1"], qv["free_llm_verifier"], gv["ecc_v2_1"], gv["free_llm_verifier"]
-            ),
-        }
+    q_sp_390 = pool_model_suites([
+        (q_suites["clbench_40q_shared_prefix"], "ecc_v2_1_stage"),
+        (q_suites["spider_blind_100q"], "ecc_v2_1_db_stage"),
+        (q_suites["spider_holdout_150q"], "ecc_v2_1_db_stage"),
+        (q_suites["bird_minidev_100q_shared_prefix"], "ecc_v2_1_db_stage"),
+    ])
+    q_e2e_390 = pool_model_suites([
+        (q_suites["clbench_40q_step0_e2e"], "ecc_v2_1_stage"),
+        (q_suites["spider_blind_100q"], "ecc_v2_1_db_stage"),
+        (q_suites["spider_holdout_150q"], "ecc_v2_1_db_stage"),
+        (q_suites["bird_minidev_100q_step0_e2e"], "ecc_v2_1_db_stage"),
+    ])
+    g_sp_390 = pool_model_suites([
+        (g_suites["clbench_40q_shared_prefix"], "ecc_v2_1_stage"),
+        (g_suites["spider_blind_100q"], "ecc_v2_1_db_stage"),
+        (g_suites["spider_holdout_150q"], "ecc_v2_1_db_stage"),
+        (g_suites["bird_minidev_100q_shared_prefix"], "ecc_v2_1_db_stage"),
+    ])
+    g_e2e_390 = pool_model_suites([
+        (g_suites["clbench_40q_step0_e2e"], "ecc_v2_1_stage"),
+        (g_suites["spider_blind_100q"], "ecc_v2_1_db_stage"),
+        (g_suites["spider_holdout_150q"], "ecc_v2_1_db_stage"),
+        (g_suites["bird_minidev_100q_step0_e2e"], "ecc_v2_1_db_stage"),
+    ])
+
+    s290_desc = "40 CL-BENCH + 100 Spider-Blind + 150 Spider-Holdout"
+    s390_desc = "40 CL-BENCH + 100 Spider-Blind + 150 Spider-Holdout + 100 BIRD-MiniDev"
 
     return {
         "schema": "egab.epistemic_coverage_contract_results.v1",
@@ -349,6 +467,9 @@ def analyze(inputs_path: Path = DEFAULT_INPUTS) -> dict[str, Any]:
                 for k, v in inputs["stage2_unthinking_qwen3_8b_ablation_40q"]["arms"].items()
             },
         },
+        "gemma4_31b_clbench_e2e_factorial_40q": summarize_gemma_factorial_ablation(
+            g_suites["clbench_40q_step0_e2e"]
+        ),
         "per_model": {
             "qwen3_8b_thinking": {
                 "model": "Qwen/Qwen3-8B",
@@ -357,9 +478,13 @@ def analyze(inputs_path: Path = DEFAULT_INPUTS) -> dict[str, Any]:
                     "clbench_40q_step0_e2e": summarize_suite(q_suites["clbench_40q_step0_e2e"], "ecc_v2_1_stage"),
                     "spider_blind_100q": summarize_suite(q_suites["spider_blind_100q"], "ecc_v2_1_db_stage"),
                     "spider_holdout_150q": summarize_suite(q_suites["spider_holdout_150q"], "ecc_v2_1_db_stage"),
+                    "bird_minidev_100q_shared_prefix": summarize_suite(q_suites["bird_minidev_100q_shared_prefix"], "ecc_v2_1_db_stage"),
+                    "bird_minidev_100q_step0_e2e": summarize_suite(q_suites["bird_minidev_100q_step0_e2e"], "ecc_v2_1_db_stage"),
                 },
-                "pooled_shared_prefix_290q": q_sp["summary"],
-                "pooled_e2e_plus_spider_290q": q_e2e["summary"],
+                "pooled_shared_prefix_290q": q_sp_290["summary"],
+                "pooled_e2e_plus_spider_290q": q_e2e_290["summary"],
+                "pooled_shared_prefix_390q": q_sp_390["summary"],
+                "pooled_e2e_plus_spider_390q": q_e2e_390["summary"],
             },
             "gemma4_31b_thinking": {
                 "model": "google/gemma-4-31B-it",
@@ -368,14 +493,22 @@ def analyze(inputs_path: Path = DEFAULT_INPUTS) -> dict[str, Any]:
                     "clbench_40q_step0_e2e": summarize_suite(g_suites["clbench_40q_step0_e2e"], "ecc_v2_1_stage"),
                     "spider_blind_100q": summarize_suite(g_suites["spider_blind_100q"], "ecc_v2_1_db_stage"),
                     "spider_holdout_150q": summarize_suite(g_suites["spider_holdout_150q"], "ecc_v2_1_db_stage"),
+                    "bird_minidev_100q_shared_prefix": summarize_suite(g_suites["bird_minidev_100q_shared_prefix"], "ecc_v2_1_db_stage"),
+                    "bird_minidev_100q_step0_e2e": summarize_suite(g_suites["bird_minidev_100q_step0_e2e"], "ecc_v2_1_db_stage"),
                 },
-                "pooled_shared_prefix_290q": g_sp["summary"],
-                "pooled_e2e_plus_spider_290q": g_e2e["summary"],
+                "pooled_shared_prefix_290q": g_sp_290["summary"],
+                "pooled_e2e_plus_spider_290q": g_e2e_290["summary"],
+                "pooled_shared_prefix_390q": g_sp_390["summary"],
+                "pooled_e2e_plus_spider_390q": g_e2e_390["summary"],
             },
         },
         "grand_symmetric_580": {
-            "shared_prefix_580": build_grand_580(q_sp, g_sp),
-            "step0_e2e_plus_spider_580": build_grand_580(q_e2e, g_e2e),
+            "shared_prefix_580": build_grand_pool(q_sp_290, g_sp_290, (40, 100, 150), s290_desc),
+            "step0_e2e_plus_spider_580": build_grand_pool(q_e2e_290, g_e2e_290, (40, 100, 150), s290_desc),
+        },
+        "grand_symmetric_780": {
+            "shared_prefix_780": build_grand_pool(q_sp_390, g_sp_390, (40, 100, 150, 100), s390_desc),
+            "step0_e2e_plus_spider_780": build_grand_pool(q_e2e_390, g_e2e_390, (40, 100, 150, 100), s390_desc),
         },
     }
 
@@ -392,8 +525,11 @@ def render_markdown(result: dict[str, Any]) -> str:
     s1_v21 = result["stage1_offline_audit_160ep"]["v2.1"]
     qm = result["per_model"]["qwen3_8b_thinking"]
     gm = result["per_model"]["gemma4_31b_thinking"]
-    g_sp = result["grand_symmetric_580"]["shared_prefix_580"]
-    g_e2e = result["grand_symmetric_580"]["step0_e2e_plus_spider_580"]
+    g_sp_580 = result["grand_symmetric_580"]["shared_prefix_580"]
+    g_e2e_580 = result["grand_symmetric_580"]["step0_e2e_plus_spider_580"]
+    g_sp_780 = result["grand_symmetric_780"]["shared_prefix_780"]
+    g_e2e_780 = result["grand_symmetric_780"]["step0_e2e_plus_spider_780"]
+    fact = result["gemma4_31b_clbench_e2e_factorial_40q"]
 
     def row_suite(label: str, s: dict[str, Any], ecc_key: str) -> str:
         arms = s["arms"]
@@ -425,11 +561,15 @@ def render_markdown(result: dict[str, Any]) -> str:
             f"{cv['wins']}W/{cv['losses']}L (`p={_fmt_p(cv['exact_mcnemar_p'])}`) |"
         )
 
-    g_e2e_cl = gm["suites"]["clbench_40q_step0_e2e"]
-    q_e2e_cl = qm["suites"]["clbench_40q_step0_e2e"]
-    b_nat = g_e2e["task_cluster_bootstrap_vs_native"]
-    b_grd = g_e2e["task_cluster_bootstrap_vs_guard"]
-    b_ver = g_e2e["task_cluster_bootstrap_vs_verifier"]
+    b780_nat = g_e2e_780["task_cluster_bootstrap_vs_native"]
+    b780_grd = g_e2e_780["task_cluster_bootstrap_vs_guard"]
+    b780_ver = g_e2e_780["task_cluster_bootstrap_vs_verifier"]
+    b580_nat = g_e2e_580["task_cluster_bootstrap_vs_native"]
+    b580_grd = g_e2e_580["task_cluster_bootstrap_vs_guard"]
+    b580_ver = g_e2e_580["task_cluster_bootstrap_vs_verifier"]
+
+    fa = fact["arms"]
+    fc = fact["comparisons"]
 
     lines = [
         "# Bidirectional Epistemic Coverage Contracts (ECC): Recomputed Statistical Ledger",
@@ -439,8 +579,9 @@ def render_markdown(result: dict[str, Any]) -> str:
         f"- **Frozen `ecc_v2_1_engine.py` SHA256**: `{result['frozen_engine_sha256']['ecc_v2_1_engine.py']}`",
         f"- **Unique SQLite tasks**: `{inv['unique_questions']}` across `{inv['total_distinct_databases']}` distinct SQLite databases "
         f"(`40` CL-BENCH 2-stage migration on `1` DB + `100` Spider blind-transfer across `20` DBs + `150` disjoint Spider holdout across `18` DBs "
-        f"[`{inv['spider_distinct_databases']}` distinct Spider DBs, question overlap = `{inv['spider_question_overlap']}`]).",
-        "- **Statistical unit**: `N=290` unique tasks per model family; `N=580` denotes `2 x 290` symmetric model-question evaluations across `Qwen/Qwen3-8B` (Thinking) and `google/gemma-4-31B-it` (Thinking), accompanied by 20,000-draw stratified task-cluster bootstrap intervals resampling whole tasks (retaining both models together). Earlier ScienceWorld and ALFWorld negative confirmatory conclusions remain unchanged in their own scopes.",
+        f"[`{inv['spider_distinct_databases']}` distinct Spider DBs] + `100` BIRD-SQL Mini-Dev enterprise tasks across `{inv['bird_minidev_databases']}` DBs, "
+        f"question overlap = `{inv['cross_suite_question_overlap']}`).",
+        "- **Statistical unit**: `N=390` unique tasks per model family (`N=290` on CL-BENCH + Spider); `N=780` (`2 x 390`) and `N=580` (`2 x 290`) denote symmetric paired model-question evaluations across `Qwen/Qwen3-8B` (Thinking) and `google/gemma-4-31B-it` (Thinking), accompanied by 20,000-draw stratified task-cluster bootstrap intervals resampling whole tasks (retaining both models together). Earlier ScienceWorld and ALFWorld negative confirmatory conclusions remain unchanged in their own scopes.",
         "",
         "## 1. Stage 1 Offline Qualification Audit (160 Historical CL-BENCH Episodes)",
         "",
@@ -455,28 +596,42 @@ def render_markdown(result: dict[str, Any]) -> str:
         row_suite("Qwen3-8B · CL-BENCH 40Q (Step-0 E2E)", qm["suites"]["clbench_40q_step0_e2e"], "ecc_v2_1_stage"),
         row_suite("Qwen3-8B · Spider Blind-100 (20 DBs)", qm["suites"]["spider_blind_100q"], "ecc_v2_1_db_stage"),
         row_suite("Qwen3-8B · Spider Holdout-150 (18 DBs)", qm["suites"]["spider_holdout_150q"], "ecc_v2_1_db_stage"),
-        row_pool("**Qwen3-8B Subtotal (SP + Spider, N=290)**", qm["pooled_shared_prefix_290q"], 290),
+        row_suite("Qwen3-8B · BIRD Mini-Dev 100Q (Shared-Prefix)", qm["suites"]["bird_minidev_100q_shared_prefix"], "ecc_v2_1_db_stage"),
+        row_suite("Qwen3-8B · BIRD Mini-Dev 100Q (Step-0 E2E)", qm["suites"]["bird_minidev_100q_step0_e2e"], "ecc_v2_1_db_stage"),
         row_pool("**Qwen3-8B Subtotal (E2E + Spider, N=290)**", qm["pooled_e2e_plus_spider_290q"], 290),
+        row_pool("**Qwen3-8B Full Pool (E2E + Spider + BIRD, N=390)**", qm["pooled_e2e_plus_spider_390q"], 390),
         row_suite("Gemma-4-31B · CL-BENCH 40Q (Shared-Prefix)", gm["suites"]["clbench_40q_shared_prefix"], "ecc_v2_1_stage"),
         row_suite("Gemma-4-31B · CL-BENCH 40Q (Step-0 E2E)", gm["suites"]["clbench_40q_step0_e2e"], "ecc_v2_1_stage"),
         row_suite("Gemma-4-31B · Spider Blind-100 (20 DBs)", gm["suites"]["spider_blind_100q"], "ecc_v2_1_db_stage"),
         row_suite("Gemma-4-31B · Spider Holdout-150 (18 DBs)", gm["suites"]["spider_holdout_150q"], "ecc_v2_1_db_stage"),
-        row_pool("**Gemma-4-31B Subtotal (SP + Spider, N=290)**", gm["pooled_shared_prefix_290q"], 290),
+        row_suite("Gemma-4-31B · BIRD Mini-Dev 100Q (Shared-Prefix)", gm["suites"]["bird_minidev_100q_shared_prefix"], "ecc_v2_1_db_stage"),
+        row_suite("Gemma-4-31B · BIRD Mini-Dev 100Q (Step-0 E2E)", gm["suites"]["bird_minidev_100q_step0_e2e"], "ecc_v2_1_db_stage"),
         row_pool("**Gemma-4-31B Subtotal (E2E + Spider, N=290)**", gm["pooled_e2e_plus_spider_290q"], 290),
-        row_pool("**Grand Symmetric Total A (Shared-Prefix, N=580)**", g_sp, 580),
-        row_pool("**Grand Symmetric Total B (Step-0 E2E + Spider, N=580)**", g_e2e, 580),
+        row_pool("**Gemma-4-31B Full Pool (E2E + Spider + BIRD, N=390)**", gm["pooled_e2e_plus_spider_390q"], 390),
+        row_pool("**Grand Symmetric (SP + Spider, N=580)**", g_sp_580, 580),
+        row_pool("**Grand Symmetric (Step-0 E2E + Spider, N=580)**", g_e2e_580, 580),
+        row_pool("**Grand Symmetric Full (SP + Spider + BIRD, N=780)**", g_sp_780, 780),
+        row_pool("**Grand Symmetric Full (Step-0 E2E + Spider + BIRD, N=780)**", g_e2e_780, 780),
         "",
-        "## 3. Task-Cluster Bootstrap (290 Unique Questions, Retaining Both Models Together)",
+        "## 3. Task-Cluster Bootstrap (390 & 290 Unique Questions, Retaining Both Models Together)",
         "",
-        f"- **Step-0 E2E + Spider (`N=290` clusters / `580` evaluations)**:",
-        f"  - `ECC v2.1 − Native`: **+{b_nat['point_estimate_pp']:.2f} pp**, 95% stratified task-cluster CI **[{b_nat['ci95_pp'][0]:+.2f}, {b_nat['ci95_pp'][1]:+.2f}] pp**.",
-        f"  - `ECC v2.1 − Execution Guard`: **+{b_grd['point_estimate_pp']:.2f} pp**, 95% stratified task-cluster CI **[{b_grd['ci95_pp'][0]:+.2f}, {b_grd['ci95_pp'][1]:+.2f}] pp**.",
-        f"  - `ECC v2.1 − Free LLM Verifier`: **+{b_ver['point_estimate_pp']:.2f} pp**, 95% stratified task-cluster CI **[{b_ver['ci95_pp'][0]:+.2f}, {b_ver['ci95_pp'][1]:+.2f}] pp**.",
+        f"- **Full 44-DB Pool (`N=390` clusters / `780` evaluations, Step-0 E2E + Spider + BIRD)**:",
+        f"  - `ECC v2.1 − Native`: **+{b780_nat['point_estimate_pp']:.2f} pp**, 95% cluster CI **[{b780_nat['ci95_pp'][0]:+.2f}, {b780_nat['ci95_pp'][1]:+.2f}] pp**.",
+        f"  - `ECC v2.1 − Execution Guard`: **+{b780_grd['point_estimate_pp']:.2f} pp**, 95% cluster CI **[{b780_grd['ci95_pp'][0]:+.2f}, {b780_grd['ci95_pp'][1]:+.2f}] pp**.",
+        f"  - `ECC v2.1 − Free LLM Verifier`: **+{b780_ver['point_estimate_pp']:.2f} pp**, 95% cluster CI **[{b780_ver['ci95_pp'][0]:+.2f}, {b780_ver['ci95_pp'][1]:+.2f}] pp**.",
+        f"- **CL-BENCH + Spider Pool (`N=290` clusters / `580` evaluations, Step-0 E2E + Spider)**:",
+        f"  - `ECC v2.1 − Native`: **+{b580_nat['point_estimate_pp']:.2f} pp**, 95% cluster CI **[{b580_nat['ci95_pp'][0]:+.2f}, {b580_nat['ci95_pp'][1]:+.2f}] pp**.",
+        f"  - `ECC v2.1 − Execution Guard`: **+{b580_grd['point_estimate_pp']:.2f} pp**, 95% cluster CI **[{b580_grd['ci95_pp'][0]:+.2f}, {b580_grd['ci95_pp'][1]:+.2f}] pp**.",
+        f"  - `ECC v2.1 − Free LLM Verifier`: **+{b580_ver['point_estimate_pp']:.2f} pp**, 95% cluster CI **[{b580_ver['ci95_pp'][0]:+.2f}, {b580_ver['ci95_pp'][1]:+.2f}] pp**.",
         "",
-        "## 4. Bidirectional Step-0 End-to-End Cost & Efficiency (CL-BENCH 40Q)",
+        "## 4. Orthogonal Gate + Scope Factorial Ablation (`Gemma-4-31B-it` CL-BENCH 40Q Step-0 E2E)",
         "",
-        f"- **`Qwen/Qwen3-8B` Step-0 E2E**: Native `5/40` (`R=0.0867`, `165` SQL, `448,400` tok) vs Verifier `2/40` (`R=0.0317`, `228` SQL, `95` verifier calls, `1,048,668` tok) vs **`ECC v2.1` `9/40` (`R=0.1633`, `184` SQL, `56` pre-query interceptions, `0` verifier calls, `946,150` tok)**.",
-        f"- **`google/gemma-4-31B-it` Step-0 E2E**: Native `17/40` (`R=0.1683`, `435` SQL, `1,375,310` tok) vs Guard `12/40` (`R=0.1350`, `423` SQL, `1,281,465` tok) vs Verifier `10/40` (`R=0.0750`, `498` SQL, `39` verifier calls, `1,784,423` tok) vs **`ECC v2.1` `20/40` (`R=0.2950`, `257` SQL [{g_e2e_cl['efficiency_vs_native']['query_delta_pct']:+.2f}%], `19` pre-query interceptions, `4` answer rejections, `0` verifier calls, `617,430` tok [{g_e2e_cl['efficiency_vs_native']['token_delta_pct']:+.2f}%])**.",
+        f"- `Native (F=0, B=0, S=0)`: `{fa['native']['correct']}/40` (`R={fa['native']['mean_reward']:.4f}`, `{fa['native']['total_queries']}` SQL, `{fa['native']['total_tokens']:,}` tok).",
+        f"- `ECC Local (F=1, B=1, S=0)`: `{fa['ecc_v2_1_local']['correct']}/40` (`R={fa['ecc_v2_1_local']['mean_reward']:.4f}`, `{fa['ecc_v2_1_local']['total_queries']}` SQL, `{fa['ecc_v2_1_local']['total_answer_rejections']}` rejections, `{fa['ecc_v2_1_local']['total_tokens']:,}` tok).",
+        f"- `Stage-Only (F=0, B=0, S=1)`: `{fa['stage_only']['correct']}/40` (`R={fa['stage_only']['mean_reward']:.4f}`, `{fa['stage_only']['total_queries']}` SQL, `{fa['stage_only']['total_tokens']:,}` tok).",
+        f"- `Forward + Stage (F=1, B=0, S=1)`: `{fa['forward_only_stage']['correct']}/40` (`R={fa['forward_only_stage']['mean_reward']:.4f}`, `{fa['forward_only_stage']['total_queries']}` SQL, `{fa['forward_only_stage']['total_tokens']:,}` tok).",
+        f"- **`Backward + Stage (F=0, B=1, S=1)`**: **`{fa['backward_only_stage']['correct']}/40 (62.50%)`** (`R={fa['backward_only_stage']['mean_reward']:.4f}`, `{fa['backward_only_stage']['total_queries']}` SQL, `{fa['backward_only_stage']['total_tokens']:,}` tok; vs Native `{fc['backward_only_stage_vs_native']['wins']}W/{fc['backward_only_stage_vs_native']['losses']}L` `p={_fmt_p(fc['backward_only_stage_vs_native']['exact_mcnemar_p'])}`, vs Guard `p={_fmt_p(fc['backward_only_stage_vs_single_query_guard']['exact_mcnemar_p'])}`, vs Verifier `p={_fmt_p(fc['backward_only_stage_vs_free_llm_verifier']['exact_mcnemar_p'])}`).",
+        f"- **`Full Bidirectional + Stage (F=1, B=1, S=1)`**: **`{fa['ecc_v2_1_stage']['correct']}/40 (50.00%)`** (`R={fa['ecc_v2_1_stage']['mean_reward']:.4f}`, global minimum `{fa['ecc_v2_1_stage']['total_queries']}` SQL and `{fa['ecc_v2_1_stage']['total_tokens']:,}` tok).",
         "",
         "## 5. Offline Recompute Command",
         "",
@@ -514,8 +669,9 @@ def main(argv: list[str] | None = None) -> int:
                 {
                     "status": "verified",
                     "unique_questions": result["inventory"]["unique_questions"],
-                    "paired_evaluations": 580,
-                    "e2e_plus_spider_580_ecc": result["grand_symmetric_580"]["step0_e2e_plus_spider_580"]["ecc_v2_1_correct"],
+                    "total_distinct_databases": result["inventory"]["total_distinct_databases"],
+                    "paired_evaluations_780": 780,
+                    "e2e_plus_spider_bird_780_ecc": result["grand_symmetric_780"]["step0_e2e_plus_spider_780"]["ecc_v2_1_correct"],
                 }
             )
         )
@@ -536,9 +692,10 @@ def main(argv: list[str] | None = None) -> int:
             {
                 "status": "written",
                 "unique_questions": result["inventory"]["unique_questions"],
-                "paired_evaluations": 580,
-                "shared_prefix_580_ecc": result["grand_symmetric_580"]["shared_prefix_580"]["ecc_v2_1_correct"],
-                "e2e_plus_spider_580_ecc": result["grand_symmetric_580"]["step0_e2e_plus_spider_580"]["ecc_v2_1_correct"],
+                "total_distinct_databases": result["inventory"]["total_distinct_databases"],
+                "paired_evaluations_780": 780,
+                "shared_prefix_780_ecc": result["grand_symmetric_780"]["shared_prefix_780"]["ecc_v2_1_correct"],
+                "e2e_plus_spider_bird_780_ecc": result["grand_symmetric_780"]["step0_e2e_plus_spider_780"]["ecc_v2_1_correct"],
             }
         )
     )

@@ -84,9 +84,10 @@ def test_forward_pre_query_gate_and_compound_sql_exemption() -> None:
     assert f3.code == "F3_CONTRADICTED_MISSING_COLUMN"
 
     # Regression: compound UNION / EXCEPT / INTERSECT queries reuse aliases per branch
-    # and must NOT be falsely flagged by F3.
+    # (here branch 1 accesses `t1.name` on `customers` while branch 2 rebinds `t1` to `orders`,
+    # which has no `name` column) and must NOT be falsely flagged by F3.
     compound_sql = (
-        "SELECT t1.cust_id FROM customers AS t1 "
+        "SELECT t1.cust_id FROM customers AS t1 WHERE t1.name != '' "
         "INTERSECT "
         "SELECT t1.cust_id FROM orders AS t1 WHERE t1.order_id > 0"
     )
@@ -350,8 +351,11 @@ def test_offline_statistical_recompute_script_check(tmp_path: Path) -> None:
     )
     assert gen_res.returncode == 0, gen_res.stderr
     summary = json.loads((out_dir / "result.json").read_text(encoding="utf-8"))
-    assert summary["inventory"]["unique_questions"] == 290
-    assert summary["inventory"]["total_distinct_databases"] == 34
+    assert summary["inventory"]["unique_questions"] == 390
+    assert summary["inventory"]["total_distinct_databases"] == 44
     assert summary["grand_symmetric_580"]["step0_e2e_plus_spider_580"]["ecc_v2_1_correct"] == 470
     assert summary["grand_symmetric_580"]["shared_prefix_580"]["ecc_v2_1_correct"] == 468
+    assert summary["grand_symmetric_780"]["step0_e2e_plus_spider_780"]["ecc_v2_1_correct"] == 575
+    assert summary["grand_symmetric_780"]["shared_prefix_780"]["ecc_v2_1_correct"] == 570
+    assert summary["gemma4_31b_clbench_e2e_factorial_40q"]["arms"]["backward_only_stage"]["correct"] == 25
     assert (out_dir / "result.md").is_file()

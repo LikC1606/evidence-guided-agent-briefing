@@ -3,12 +3,33 @@
 Target: a full conference manuscript in four to six weeks, starting 2026-10-18.
 This is the current working draft; it is not a submission or a validated method.
 
-Repository navigation (updated 2026-11-11): [current manuscript](manuscript.md),
+Repository navigation (updated 2026-11-13): [Bidirectional Epistemic Coverage Contracts paper](epistemic-coverage-contracts.md),
+[current procedural-experience manuscript](manuscript.md),
 [experiment records](../experiments/README.md), and
 [current collaboration system](../docs/system.md). The experiment index also
 records the later 13-target ScienceWorld batch and ALFWorld/database development
 campaigns. Those later systems and datasets are separate from the compact
-experience arm in this manuscript; their scores are not pooled.
+experience arm in `manuscript.md`; their scores are not pooled.
+
+The [Bidirectional Epistemic Coverage Contracts (`ECC v2.1`) study](epistemic-coverage-contracts.md)
+(completed 2026-11-13) elevates Direction A below into a production, zero-LLM-call
+runtime verifier ([`scripts/epistemic_coverage_contract.py`](../scripts/epistemic_coverage_contract.py),
+[`docs/epistemic-coverage-contracts.md`](../docs/epistemic-coverage-contracts.md)).
+Across `290` unique SQLite tasks on `34` distinct databases (`40` two-stage
+schema-migration CL-BENCH tasks + `100` Spider blind-transfer tasks + `150`
+disjoint Spider holdout tasks) evaluated symmetrically on `Qwen/Qwen3-8B`
+(Thinking) and `google/gemma-4-31B-it` (Thinking) (`N = 580` = `2 x 290` paired
+evaluations), frozen `ECC v2.1` reaches `470/580` (`81.03%`) with `0` verifier
+LLM calls under Step-0 E2E + Spider, outperforming Native (`399/580`, `p = 1.51e-19`),
+Execution Guard (`454/580`, `p = 0.0009`), and Free LLM Verifier (`446/580`,
+`743` extra calls, `p = 3.86e-05`), while cutting `Gemma-4-31B` Step-0 E2E SQL
+queries by `40.92%` and model tokens by `55.11%` (`20/40` vs Native `17/40` and
+Verifier `10/40`). Every statistic is verifiable offline via
+`python paper/analysis/epistemic_coverage_contract.py --check` from the
+[recomputed ledger](results/epistemic-coverage-contract-20261113.md) and
+[input vectors](results/epistemic-coverage-contract-20261113-inputs.json). This
+result applies strictly to structured relational SQLite receipts and leaves all
+ScienceWorld and ALFWorld negative findings below unchanged.
 
 The [collaborative ten-agent design](collaborative-frontier-20261111.md) retains
 evidence-strength compilation as a conditional method direction and silent

@@ -2,12 +2,12 @@
 
 EGAB 研究工具使用 Agent 如何利用外部协作和过程经验改善决策。系统实现为独立的协作 Agent：读取主 Agent 提供的公开观察与资料，按需回答问题、提出检查建议，并保留来源和调用记录；主 Agent 负责规划、执行环境动作与最终提交。
 
-**当前阶段：研究原型，更新至 2026-11-11。** 系统已有 Python 与 JSONL 接口、预算控制、来源回读、数据库经验组件及实验分析工具。当前尚未验证可推广的任务表现提升（净收益）；ALFWorld 的说明位置效应已在两个指定模型上复现，新的方法方向仍在筛选。
+**当前阶段：研究原型，更新至 2026-11-13。** 系统已有 Python 与 JSONL 接口、预算控制、来源回读、数据库经验组件、零 LLM 调用的 SQLite **双向认知覆盖契约（`ECC v2.1`）** 运行时门控及实验分析工具。独立 LLM 协作 helper 与过程经验路线当前尚未验证可推广的任务表现提升（净收益）；ALFWorld 的说明位置效应已在两个指定模型上复现；面向结构化 SQLite 工具回执的零模型调用门控 `ECC v2.1` 已在 `290` 道独立 SQLite 题目（`34` 个数据库、`Qwen3-8B` 与 `Gemma-4-31B` Thinking 双模型家族共 `580` 次成对评测）上完成冻结评测。
 
 | 想了解什么 | 入口 |
 | --- | --- |
-| 接入已有 Agent | [快速开始](docs/quickstart.md) · [系统说明](docs/system.md) · [CLI 参考](docs/cli-reference.md) |
-| 阅读论文 | [当前稿](paper/manuscript.md) · [论文工作区](paper/README.md) · [研究主张与结论](paper/claim.md) |
+| 接入已有 Agent | [快速开始](docs/quickstart.md) · [系统说明](docs/system.md) · [认知覆盖契约（ECC）](docs/epistemic-coverage-contracts.md) · [CLI 参考](docs/cli-reference.md) |
+| 阅读论文 | [双向认知覆盖契约论文](paper/epistemic-coverage-contracts.md) · [过程经验主稿](paper/manuscript.md) · [论文工作区](paper/README.md) · [研究主张与结论](paper/claim.md) |
 | 查看实验和原始证据 | [实验记录总览](experiments/README.md) · [研究状态](docs/RESEARCH_STATUS.md) · [早期研究设计](docs/egab-action-knowledge-research-20261016.md) |
 | 查看创新筛选 | [共同设计与交叉复议](paper/collaborative-frontier-20261111.md) · [第二轮筛选](paper/novelty-discovery-ten-r2-20261111.md) |
 | 修改代码 | [仓库地图](docs/repository-map.md) · [贡献说明](CONTRIBUTING.md) · [变更记录](CHANGELOG.md) |
@@ -56,6 +56,7 @@ egab self-test
 
 ```bash
 egab_demo_root=$(mktemp -d)
+egab coverage-contract demo --out "$egab_demo_root/ecc"
 egab operation-memory demo --out "$egab_demo_root/memory"
 egab operation-study demo --out "$egab_demo_root/study"
 ```
@@ -114,6 +115,7 @@ egab collaborate --max-requests 6
 
 | 研究 | 已记录结果 | 能支持的结论 |
 | --- | --- | --- |
+| [SQLite 双向认知覆盖契约（ECC v2.1）](paper/epistemic-coverage-contracts.md) | `290` 道独立题（`34` 个 SQLite 库：CL-BENCH 2阶段迁移 `40` 题 + Spider 盲测 `100` 题 + 不重叠保留集 `150` 题）× 双模型家族（`Qwen3-8B` / `Gemma-4-31B` Thinking，`N=580` 成对评测）；E2E+Spider 成功：**ECC `470/580`（`81.03%`，`0` 次验证器调用）** vs Native `399/580`、执行门控 `454/580`、自由 LLM 验证器 `446/580`（`743` 次调用） | 零额外 LLM 调用的双向回执证书门控在结构化 SQLite 任务上同时显著优于 Native（`p=1.51e-19`）、执行门控（`p=0.0009`）与自由 LLM 验证器（`p=3.86e-05`），并在 `Gemma-4-31B` CL-BENCH E2E 上将 SQL 数降 `40.92%`、总 token 降 `55.11%`（`20/40` vs Native `17/40`、Verifier `10/40`）；不改变非关系型环境的协作负面结论 |
 | [ALFWorld 7B 受控说明位置](paper/results/notice-position-control-20261110.md) | 同一控制器，36任务×3臂；无说明 / 前置 / 尾置成功 **22/36、23/36、0/36** | 前置优于尾置；前置相对无说明 `p=1`，未建立协作净收益 |
 | [ALFWorld 14B 同任务复现](paper/results/notice-position-replication-14b-20261111.md) | 同样36任务、108集；三臂成功 **21/36、22/36、2/36** | 位置效应在同家族第二模型中复现；前置相对无说明仍 `p=1`，且5集零环境动作 |
 | [ScienceWorld 失败恢复确认](paper/failure-recovery-confirmatory.md) | 7目标×3臂×3重复；baseline / raw / compact成功 **10/21、13/21、16/21** | 目标级主要检验 `p=0.125`，判定 `not_supported`；compact也破坏3次配对baseline成功 |
@@ -125,13 +127,13 @@ egab collaborate --max-requests 6
 
 当前论文以过程经验的负面确认结果为主线；说明位置研究单独报告。源码检查、CPU原型和离线复算验证工程行为，不代替完整任务评测。
 
-## 正在筛选的研究方向
+## 正在筛选与已推进的研究方向
 
-五方向筛选、两轮十代理调研及交叉复议已经完成。有限原型中，多项效果被普通指令、状态更新、缓存、规划或 lazy 键检查解释；**尚无独立方法创新通过验证**。最新文献补查进一步收窄为以下问题：
+五方向筛选、两轮十代理调研及交叉复议已经完成。其中方向 A（回执覆盖契约）已落地为零 LLM 调用的 [`EpistemicCoverageContract`（`ECC v2.1`）](docs/epistemic-coverage-contracts.md) 并完成双模型家族评测（见[独立论文](paper/epistemic-coverage-contracts.md)与[离线复算账本](paper/results/epistemic-coverage-contract-20261113.md)）；其余方向保持严格门槛筛选：
 
-| 方向 | 待验证问题 | 已知近邻与关键门槛 |
+| 方向 | 待验证问题 | 当前状态与关键门槛 |
 | --- | --- | --- |
-| A：覆盖契约与证据消费 | 可观察的回执覆盖，能否约束后续全称、否定或跨表关系判断？ | [查询完整性理论](https://www.vldb.org/pvldb/vol4/p749-razniewski.pdf)、SQL验证已有；需自然错误、可得元数据及强简单对照 |
+| A：覆盖契约与证据消费 | 可观察的回执覆盖，能否约束后续全称、否定或跨表关系判断？ | **已在结构化 SQLite 域完成生产实现与双家族验证**（`ECC v2.1`，`470/580` vs Guard `454/580` / Verifier `446/580`）；仅适用于可观测关系型回执，外推至自由文本环境仍开放 |
 | B：相同动作下的修复披露 | 实际执行同一修复动作时，告知修复是否改变后续行为？ | [TraceGate](https://publikationen.bibliothek.kit.edu/1000195694/185981060)已有证据披露策略；Parser全文仍缺，同动作自由续跑尚未完成 |
 | M：环境变化后的经验修订 | 能否用独立执行反例定位失效前提，只修改受影响规则并保留旧有效域？ | [Memento-Skills](https://arxiv.org/html/2603.18743)、[CoEvoSkills](https://arxiv.org/html/2604.01687)已有局部技能修订与验证；SCORE / Dynamics正文仍待核 |
 
@@ -166,6 +168,7 @@ make test       # 回归测试
 `make check` 汇总预检、测试、文档、manifest与发布安全检查；`make release-check` 再检查wheel构建、干净安装与发布文件。历史216集说明位置分析可直接离线复算：
 
 ```bash
+python paper/analysis/epistemic_coverage_contract.py --check
 python paper/analysis/alfworld_notice_position.py \
   --root artifacts/research-records --out paper/results --check
 ```

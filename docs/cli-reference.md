@@ -80,7 +80,20 @@ helper 的默认 read_public_evidence 只列出本次被省略或文本截断的
 
 默认不向 baseline 目录写文件。可选 --out 保存 events.jsonl 与 report.json；单任务报告保留会话格式，多任务报告包含 sessions 列表与累计 model_calls。日志回调失败记录在 sink_errors，不抹掉已有调用成本；报告不替代原任务评分。
 
-数据库新冻结默认 protocol 11、`--assistance-mode brief`；`--entry-control` 可增加静默控制臂。`--assistance-mode chat` 保留 v9/v10 显式聊天，已有缺少该字段的冻结计划仍按原聊天模式执行。ALFWorld 使用 collaboration_interface_revision=4（说明在续写点前，stagnation/低预算 check-in 各每集至多一次）；revision 3 及更早冻结按其快照重放。最新完整v11以7B actor和14B helper运行，历史baseline/B/C为4/2/1题，仍无任务净收益，详见[数据库实验](database-experience-benchmark.md)。旧冻结与结果不修改。Python 示例见[快速开始](quickstart.md)。
+数据库新冻结默认 protocol 11、`--assistance-mode brief`；`--assistance-mode chat` 保留 v9/v10 显式聊天，已有缺少该字段的冻结计划仍按原聊天模式执行。`--entry-control` 可增加静默控制臂。ALFWorld 使用 collaboration_interface_revision=4（说明在续写点前，stagnation/低预算 check-in 各每集至多一次）；revision 3 及更早冻结按其快照重放。最新完整v11以7B actor和14B helper运行，历史baseline/B/C为4/2/1题，仍无任务净收益，详见[数据库实验](database-experience-benchmark.md)。旧冻结与结果不修改。Python 示例见[快速开始](quickstart.md)。
+
+## Epistemic Coverage Contract (Zero-LLM-Call SQLite Gate)
+
+`egab coverage-contract` 运行零模型调用的双向认知覆盖契约（`ECC v2.1`），对 SQLite 公开回执执行前向查询门控（`F1`–`F3`）与后向答案门控（`C1`–`C5`、`C3b`、`C4e`、`C5d`）。详见 [epistemic-coverage-contracts.md](epistemic-coverage-contracts.md)。
+
+```bash
+egab coverage-contract demo
+egab coverage-contract demo --out /tmp/egab-ecc-demo
+egab coverage-contract check-query --sql "SELECT * FROM missing_tbl" --trace-json ./trace.json
+egab coverage-contract check-answer --prompt "How many users exist?" --answer "42" --trace-json ./trace.json
+```
+
+`--out` 若提供则须为尚不存在的目录；`--version` 支持 `v2.1`（默认冻结版）、`v2`、`bi_v1`、`v1`。
 
 ## Advanced: Internal Loop Debugging
 

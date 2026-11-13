@@ -23,6 +23,7 @@
 | CL-BENCH 数据库对照；新冻结 protocol 9 使用 message/sources 回复 | `scripts/benchmark_database.py`、[实验协议](database-experience-benchmark.md) |
 | 数据库 adapter 使用的窄经验 implementation 与离线模型 worker | `scripts/experience_memory.py`、`scripts/local_model_worker.py` |
 | 公开 SQLite 回执标注、结构提取与数据库建议检查 | `scripts/database_evidence.py`、`scripts/database_assistance.py` |
+| 零 LLM 调用的 SQLite 双向认知覆盖契约（`ECC v2.1`）SDK 与 `egab coverage-contract` CLI | `scripts/epistemic_coverage_contract.py`、[使用说明](epistemic-coverage-contracts.md)、[论文](../paper/epistemic-coverage-contracts.md) |
 | 历史文档、计划和论文 | [history/](../history/README.md) |
 | 历史原始证据 | 本地 `artifacts/` 与外部研究目录；部分轻量证据随 Git 保存 |
 

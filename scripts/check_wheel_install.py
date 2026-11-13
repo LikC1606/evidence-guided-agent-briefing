@@ -409,6 +409,30 @@ def check_wheel_install() -> dict[str, object]:
                 env=isolated_env,
             ),
             run_cli_check(
+                "coverage_contract_help",
+                [str(egab), "coverage-contract", "--help"],
+                env=isolated_env,
+            ),
+            run_cli_check(
+                "coverage_contract_demo",
+                [str(egab), "coverage-contract", "demo", "--out", str(tmp_path / "coverage-contract-demo")],
+                env=isolated_env,
+            ),
+            run_cli_check(
+                "coverage_contract_sdk",
+                [
+                    str(python),
+                    "-I",
+                    "-c",
+                    "from egab import EpistemicCoverageContract; "
+                    "ecc = EpistemicCoverageContract(); "
+                    "ecc.start_episode('Count rows in items'); "
+                    "ecc.observe_query('SELECT name FROM sqlite_master WHERE type=\\'table\\'', 'name\\n---\\nitems\\n'); "
+                    "assert ecc.check_pre_query('SELECT * FROM missing_tbl').code == 'F2b_CONTRADICTED_MISSING_TABLE'",
+                ],
+                env=isolated_env,
+            ),
+            run_cli_check(
                 "appworld_episode_help",
                 [str(egab), "appworld-episode", "--help"],
                 env=isolated_env,

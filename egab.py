@@ -19,6 +19,7 @@ from scripts.agent import Agent, AgentConfig, AgentResult
 from scripts.agent_model import ModelReply, OpenAICompatibleModel
 from scripts.agent_tools import Tool
 from scripts.collaboration_agent import EGAB, CollaborationConfig, CollaborationReply, CollaborationSession, ObservationRequest
+from scripts.epistemic_coverage_contract import EpistemicCoverageContract, PreAnswerDecision, PreQueryDecision
 
 try:
     from scripts.config_validation import (
@@ -39,6 +40,7 @@ DATA_ROOT = ROOT if (ROOT / "configs").is_dir() else Path(sys.prefix)
 
 COMMANDS = {
     "collaborate": "scripts/run_collaboration.py",
+    "coverage-contract": "scripts/epistemic_coverage_contract.py",
     "run": "scripts/run_agent.py",
     "brief": "scripts/run_default_briefing_pipeline.py",
     "validate": "scripts/validate_egab_contracts.py",
@@ -832,6 +834,9 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "collaborate":
         from scripts.run_collaboration import main as collaborate
         return collaborate(args.args)
+    if args.command == "coverage-contract":
+        from scripts.epistemic_coverage_contract import main as coverage_contract
+        return coverage_contract(args.args)
     if args.command == "run":
         # Keep paths relative to the invoking workspace, including after wheel
         # installation. Legacy research commands retain their original cwd.

@@ -109,8 +109,9 @@ close 关闭当前任务，进程继续接收下一次 start；EOF 才退出，�
 egab run 保留为内部工具循环调试入口。既有经验工具可单独检查，不是常用协作接入的前置流程：
 
 ```bash
+egab coverage-contract demo --out /tmp/egab-coverage-contract-demo
 egab operation-memory demo --out /tmp/egab-operation-demo
 egab operation-study demo --out /tmp/egab-operation-study-demo
 ```
 
-输出目录须尚不存在。演示不调用模型，合成结果仅用于检查来源绑定、适用条件和比较流程。经验工具见[操作经验](operation-memory.md)和[比较协议](operation-study.md)，旧宿主接口见 [AppWorld](appworld-episode.md)、[AppWorld 比较](appworld-study.md)、[OS](os-interaction-episode.md)。工程检查使用 make check、make release-check，旧材料见[历史档案](../history/README.md)。
+输出目录须尚不存在。演示不调用模型，合成结果仅用于检查来源绑定、适用条件和比较流程。面向 SQLite 工具循环的零模型调用前向/后向证书门控（`EpistemicCoverageContract` / `egab coverage-contract`）见[双向认知覆盖契约](epistemic-coverage-contracts.md)。经验工具见[操作经验](operation-memory.md)和[比较协议](operation-study.md)，旧宿主接口见 [AppWorld](appworld-episode.md)、[AppWorld 比较](appworld-study.md)、[OS](os-interaction-episode.md)。工程检查使用 make check、make release-check，旧材料见[历史档案](../history/README.md)。

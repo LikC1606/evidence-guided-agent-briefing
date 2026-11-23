@@ -371,3 +371,22 @@ def test_memory_and_review_share_one_loop_and_credit_only_the_revised_action():
 def test_invalid_protocol_is_never_an_action(text):
     with pytest.raises(ValueError):
         parse_action(text)
+
+
+def test_configurable_opening_sources_and_on_demand_source_review():
+    sources = [{"ref": f"SRC-{i}", "title": f"Manual {i}", "locator": f"doc.md#L{i}",
+                "excerpt": f"Formula {i}: " + "y" * 350} for i in (1, 2, 3)]
+    task = "Inspect equations."
+    prior = ProblemPrior("eq", task, sources=sources)
+    model = Model(action("review_problem_evidence", hypothesis_id="SRC-3"),
+                  action("review_problem_evidence", hypothesis_id="all"),
+                  {"final": "Done."})
+    cfg = AgentConfig(problem_evidence_tool=True, opening_source_limit=3, opening_source_chars=300)
+    result = Agent(model, tools=[], config=cfg).run(task, problem_prior=prior)
+    assert result.status == "completed"
+    opening = model.requests[0]["messages"][-1]["content"]
+    assert "SRC-1:" in opening and "SRC-2:" in opening and "SRC-3:" in opening
+    assert "y" * 280 in opening
+    observations = [json.loads(r["messages"][-1]["content"])["observation"] for r in model.requests[1:]]
+    assert observations[0]["ok"] and ("y" * 350) in observations[0]["result"]
+    assert observations[1]["ok"] and "Available source refs: SRC-1, SRC-2, SRC-3." in observations[1]["result"]

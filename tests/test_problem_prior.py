@@ -247,6 +247,36 @@ class ProblemPriorTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.prior.propose(**{**self.prediction, "refs": ["other problem's reference"]})
 
+    def test_brief_finding_includes_signed_delta_and_review_supports_sources_and_all(self):
+        prior = ProblemPrior("p-delta", "check delta and source review", sources=[self.source])
+        h1 = prior.propose(**{**self.prediction, "refs": [self.source["ref"]]})
+        receipt = prior.observe("measure", self.args, {"results": [{"period": 2.52}]})
+        note = prior.advisory(receipt)
+        self.assertIn("2.52, outside [1.9, 2.1] (delta=+0.52)", note)
+        self.assertLessEqual(len(note), 180)
+        # Full source passage and overview on demand
+        src_view = prior.evidence_review(self.source["ref"])
+        self.assertIn(self.source["locator"], src_view)
+        self.assertIn(self.source["excerpt"], src_view)
+        all_view = prior.evidence_review("all")
+        self.assertIn(f"Available source refs: {self.source['ref']}", all_view)
+        self.assertIn(h1["id"], all_view)
+        # Prospective revision and structured audit summary
+        fresh = {"length": 4}
+        prior.propose(**{**self.prediction, "arguments": fresh, "expected": 4.0,
+                         "supersedes": h1["id"], "refs": [receipt["id"]]})
+        prior.observe("measure", fresh, {"results": [{"period": 4.02}]})
+        audit = prior.audit_summary()
+        self.assertEqual(audit["sources_total"], 1)
+        self.assertEqual(audit["sources_cited"], 1)
+        self.assertEqual(audit["hypotheses_total"], 2)
+        self.assertEqual(audit["prospective_hypotheses"], 2)
+        self.assertEqual(audit["post_hoc_hypotheses"], 0)
+        self.assertEqual(audit["prospective_revisions"], 1)
+        self.assertEqual(audit["supported_prospective_revisions"], 1)
+        self.assertEqual(audit["unique_tool_conditions"], 2)
+        self.assertEqual(audit["repeated_tool_conditions"], 0)
+
 
 if __name__ == "__main__":
     unittest.main()

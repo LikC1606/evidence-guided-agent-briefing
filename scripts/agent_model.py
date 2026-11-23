@@ -11,6 +11,7 @@ import json
 import math
 import os
 import socket
+from copy import deepcopy
 from dataclasses import dataclass
 from typing import Any
 from urllib import error, parse, request
@@ -60,6 +61,7 @@ class OpenAICompatibleModel:
         max_tokens: int = 2048,
         temperature: float = 0.2,
         timeout: float = 60.0,
+        extra_body: dict[str, Any] | None = None,
     ) -> None:
         if not isinstance(base_url, str) or not base_url.strip():
             raise AgentModelError("Set EGAB_BASE_URL or pass base_url explicitly.")
@@ -94,6 +96,14 @@ class OpenAICompatibleModel:
         ):
             raise AgentModelError("temperature must be a finite, nonnegative number.")
 
+        if extra_body is not None:
+            if not isinstance(extra_body, dict):
+                raise AgentModelError("extra_body must be a JSON object or None.")
+            try:
+                json.dumps(extra_body, ensure_ascii=False, allow_nan=False)
+            except (TypeError, ValueError, OverflowError):
+                raise AgentModelError("extra_body must be JSON serializable.") from None
+
         base_url = base_url.strip().rstrip("/")
         self.base_url = base_url
         self.endpoint = (
@@ -106,6 +116,7 @@ class OpenAICompatibleModel:
         self.max_tokens = max_tokens
         self.temperature = float(temperature)
         self.timeout = _positive_timeout(timeout, "timeout")
+        self._extra_body = deepcopy(extra_body) if extra_body is not None else {}
         self._opener = request.build_opener(_NoRedirect())
 
     @classmethod
@@ -118,6 +129,7 @@ class OpenAICompatibleModel:
         max_tokens: int = 2048,
         temperature: float = 0.2,
         timeout: float = 60.0,
+        extra_body: dict[str, Any] | None = None,
     ) -> OpenAICompatibleModel:
         """Resolve explicit arguments first, then EGAB environment settings.
 
@@ -141,6 +153,7 @@ class OpenAICompatibleModel:
             max_tokens=max_tokens,
             temperature=temperature,
             timeout=timeout,
+            extra_body=extra_body,
         )
 
     def generate(
@@ -160,14 +173,16 @@ class OpenAICompatibleModel:
         if timeout is not None:
             effective_timeout = min(self.timeout, _positive_timeout(timeout, "remaining timeout"))
         try:
+            request_payload = {
+                **self._extra_body,
+                "model": self.model,
+                "messages": messages,
+                "max_tokens": self.max_tokens,
+                "temperature": self.temperature,
+                "stream": False,
+            }
             body = json.dumps(
-                {
-                    "model": self.model,
-                    "messages": messages,
-                    "max_tokens": self.max_tokens,
-                    "temperature": self.temperature,
-                    "stream": False,
-                },
+                request_payload,
                 ensure_ascii=False,
                 allow_nan=False,
             ).encode("utf-8")

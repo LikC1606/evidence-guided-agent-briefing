@@ -248,3 +248,18 @@ def test_non_text_messages_are_rejected_before_request(messages):
         with pytest.raises(AgentModelError):
             model.generate(messages)
     assert seen == []
+
+
+def test_extra_body_is_forwarded_without_clobbering_core_fields():
+    extra = {"seed": 42, "chat_template_kwargs": {"enable_thinking": False}, "model": "ignored", "stream": True}
+    with local_endpoint() as (url, seen):
+        model = OpenAICompatibleModel(url, "real-model", extra_body=extra)
+        extra["seed"] = 999  # caller mutation must not leak
+        model.generate([{"role": "user", "content": "hi"}])
+    body = seen[0]["body"]
+    assert body["seed"] == 42
+    assert body["chat_template_kwargs"] == {"enable_thinking": False}
+    assert body["model"] == "real-model"
+    assert body["stream"] is False
+    with pytest.raises(AgentModelError):
+        OpenAICompatibleModel("http://localhost:8000/v1", "m", extra_body=["not-a-dict"])

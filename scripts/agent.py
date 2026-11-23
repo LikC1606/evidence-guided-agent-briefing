@@ -32,12 +32,17 @@ class AgentConfig:
     max_history_chars: int = 48000
     memory_chars: int = 2000
     problem_evidence_tool: bool = False
+    opening_source_limit: int = 2
+    opening_source_chars: int = 200
 
     def __post_init__(self):
         for name in ("max_steps", "max_model_calls", "review_interval", "max_review_chars",
-                     "max_observation_chars", "max_history_chars", "memory_chars"):
+                     "max_observation_chars", "max_history_chars", "memory_chars",
+                     "opening_source_chars"):
             if type(getattr(self, name)) is not int or getattr(self, name) <= 0:
                 raise ValueError(f"{name} must be a positive integer")
+        if type(self.opening_source_limit) is not int or self.opening_source_limit < 0:
+            raise ValueError("opening_source_limit must be a nonnegative integer")
         if (isinstance(self.timeout, bool) or not isinstance(self.timeout, (int, float))
                 or not math.isfinite(self.timeout) or self.timeout <= 0):
             raise ValueError("timeout must be positive and finite")
@@ -179,8 +184,9 @@ class _Session:
         self.tools = agent.tools
         if self.config.problem_evidence_tool:
             lookup = Tool(_EVIDENCE_TOOL,
-                          "Read this problem's recorded evidence for one hypothesis ID, including its "
-                          "prediction, measured values and prior exposure. No new measurement or prediction.",
+                          "Read this problem's recorded evidence for a hypothesis ID (e.g. H1), "
+                          "a full background source ref (e.g. SRC-...), or 'all' for a ledger overview. "
+                          "No new measurement or prediction.",
                           {"type": "object", "properties": {"hypothesis_id": {"type": "string"}},
                            "required": ["hypothesis_id"], "additionalProperties": False},
                           lambda args: self.prior.evidence_review(args["hypothesis_id"]))
@@ -223,9 +229,10 @@ class _Session:
             resume = self.prior.resume_advisory()
             if resume:
                 self.history.append({"role": "user", "content": "Saved evidence: " + resume})
-            elif sources := self.prior.sources[:2]:
-                excerpts = [f"{s['ref']}: " + s['excerpt'][:200] +
-                            (" [excerpt shortened]" if len(s['excerpt']) > 200 else "") for s in sources]
+            elif sources := self.prior.sources[:self.config.opening_source_limit]:
+                limit = self.config.opening_source_chars
+                excerpts = [f"{s['ref']}: " + s['excerpt'][:limit] +
+                            (" [excerpt shortened]" if len(s['excerpt']) > limit else "") for s in sources]
                 self.history.append({"role": "user", "content": "Background excerpts:\n" + "\n".join(excerpts)})
         if observations:
             self.history.append({"role": "user", "content": "Initial visible observations:\n" +

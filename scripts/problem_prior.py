@@ -170,7 +170,12 @@ def _brief_finding(h, receipt, update):
     if comparison and len(comparison["lower"]) <= 30 and len(comparison["upper"]) <= 30:
         bounds = f"[{comparison['lower']}, {comparison['upper']}]"
         relation = "outside" if update["outcome"] == "contradict" else "within"
-        detail = f"{observed}, {relation} {bounds}"
+        diff = comparison.get("observed_minus_expected", "")
+        delta = ""
+        if diff and len(diff) <= 24:
+            signed = diff if diff.startswith("-") or diff == "0" else "+" + diff
+            delta = f" (delta={signed})"
+        detail = f"{observed}, {relation} {bounds}{delta}"
     else:
         relation = "differs from" if update["outcome"] == "contradict" else "matches"
         margin = f" +/- {_short(h['tolerance'], 16)}" if h["tolerance"] else ""
@@ -400,10 +405,22 @@ class ProblemPrior:
         return ""
 
     def evidence_review(self, hypothesis_id):
-        """Read a hypothesis and its direct predecessor, with one row per distinct result."""
-        check = next((h for h in self._state["hypotheses"] if h["id"] == hypothesis_id), None)
+        """Read a hypothesis and its predecessor, a full source excerpt, or 'all' for an overview."""
+        if not isinstance(hypothesis_id, str) or not hypothesis_id.strip():
+            raise ValueError("Unknown hypothesis or source in this problem: empty identifier")
+        target = hypothesis_id.strip()
+        if target.lower() in ("all", "summary"):
+            text = self.guidance()
+            refs = [s["ref"] for s in self._state["sources"]]
+            if refs:
+                text += "\nAvailable source refs: " + ", ".join(refs) + "."
+            return text
+        source = next((s for s in self._state["sources"] if s["ref"] == target), None)
+        if source is not None:
+            return f"{source['ref']} — {source['title']} ({source['locator']})\n{source['excerpt']}"
+        check = next((h for h in self._state["hypotheses"] if h["id"] == target), None)
         if check is None:
-            raise ValueError(f"Unknown hypothesis in this problem: {hypothesis_id}")
+            raise ValueError(f"Unknown hypothesis or source in this problem: {hypothesis_id}")
         checks = [check]
         if check["supersedes"]:
             checks.insert(0, self._state["hypotheses"][int(check["supersedes"][1:]) - 1])
@@ -502,3 +519,43 @@ class ProblemPrior:
         if active:
             lines.append("A match supports the registered prediction for that check; it does not prove the full claim.")
         return "\n".join(lines)
+
+    def audit_summary(self):
+        """Return structured epistemic metrics for offline auditing and benchmark reporting."""
+        hypotheses = self._state["hypotheses"]
+        observations = self._state["observations"]
+        prospective = sum(1 for h in hypotheses if h.get("previous_condition_observation") is None)
+        post_hoc = sum(1 for h in hypotheses if h.get("previous_condition_observation") is not None)
+        revisions = [h for h in hypotheses if h["supersedes"] is not None]
+        prospective_revisions = sum(1 for h in revisions if h.get("previous_condition_observation") is None)
+        supported_revisions = sum(
+            1 for h in revisions
+            if h.get("previous_condition_observation") is None and h["status"] == "supported"
+        )
+        replications = sum(1 for h in hypotheses if h.get("replicates"))
+        status_counts = {"supported": 0, "contradicted": 0, "mixed": 0, "untested": 0}
+        for h in hypotheses:
+            status_counts[h["status"]] = status_counts.get(h["status"], 0) + 1
+        unique_calls = len({(o["tool"], o["arguments_sha256"]) for o in observations})
+        incomplete_obs = sum(1 for o in observations if o.get("incomplete"))
+        failed_obs = sum(1 for o in observations if not o.get("ok"))
+        known_source_refs = {s["ref"] for s in self._state["sources"]}
+        sources_cited = sorted({r for h in hypotheses for r in h["refs"] if r in known_source_refs})
+        return {
+            "problem_id": self._state["problem_id"],
+            "sources_total": len(self._state["sources"]),
+            "sources_cited": len(sources_cited),
+            "hypotheses_total": len(hypotheses),
+            "prospective_hypotheses": prospective,
+            "post_hoc_hypotheses": post_hoc,
+            "revisions_total": len(revisions),
+            "prospective_revisions": prospective_revisions,
+            "supported_prospective_revisions": supported_revisions,
+            "replications": replications,
+            "status_counts": status_counts,
+            "observations_total": len(observations),
+            "unique_tool_conditions": unique_calls,
+            "repeated_tool_conditions": len(observations) - unique_calls,
+            "incomplete_observations": incomplete_obs,
+            "failed_observations": failed_obs,
+        }

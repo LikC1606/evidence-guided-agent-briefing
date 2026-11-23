@@ -1,0 +1,57 @@
+\subsection{Dependence on the model and reviewer}
+\label{sec:reviewer-results}
+
+\paragraph{Matched pagination instruction on Gemma.}
+With the same pagination instruction in both arms, adding the receipt on
+Test Normal raises completion from 99 to 107 of 168 tasks ($+4.76$
+points, 95\% scenario interval $[1.19,9.52]$), with eight wins and no
+losses. Scenario completion rises from 24 to 27 of 56. The two arms
+share 96 first review checkpoints and complete 39 and 46 of 90 cross-app
+tasks, respectively. Model calls rise from 1,797 to 1,810 and API attempts
+from 5,207 to 5,576.
+
+On Test Challenge, adding the receipt raises completion from 187 to 196
+of 417 tasks ($+2.16$ points, 95\% scenario interval $[0.00,4.56]$),
+with 14 wins and five losses. Scenario completion rises from 43 to 44
+of 139, and cross-app completion rises from 114 to 120 of 261. The two
+arms share 312 first review checkpoints. Model calls rise from 5,683 to
+5,743 and API attempts from 15,301 to 18,550. On Dev the instruction and
+receipt arms complete 46 and 45 of 57 tasks ($-1.75$ points, interval
+$[-5.26,0.00]$).
+
+\paragraph{Request-count control on Gemma.}
+The Gemma experiment repeats the comparison in
+Section~\ref{sec:selective-results} between selective counts and
+selective receipts. On Test Normal, Guided ReAct, selective counts,
+and selective receipts complete 102, 100, and 105 of 168 tasks.
+Adding receipts to counts yields six wins and one loss ($+2.98$
+percentage points, 95\% scenario interval $[0.00,5.95]$). Relative
+to Guided ReAct the gain is $+1.79$ points ($[-1.19,4.76]$).
+The selective variants share the first checkpoint on 96 tasks. They
+use 1,803 and 1,805 model calls and 5,216 and 5,318 API attempts,
+respectively. On Dev they share 16 checkpoints and complete 45 and
+44 of 57 tasks ($-1.75$ points, interval $[-5.26,0.00]$).
+
+On Test Challenge, Guided ReAct, selective counts, and selective receipts
+complete 184, 191, and 193 of 417 tasks. The receipt changes task
+completion by $+0.48$ points (95\% scenario interval
+$[-1.92,2.88]$), with 11 wins and 9 losses.
+Scenario completion changes from 44 to 45 of 139.
+The counts and receipt arms use 5,643 and 5,741 model calls,
+and 14,770 and 17,282 API attempts.
+
+\paragraph{Independent review.}
+The reviewer looks at each documented write or completion proposal
+when at least three calls remain before handling the proposal. It can
+use up to five model calls per proposal and reject at most three
+proposals per episode. On an inconclusive review it allows the actor's
+proposal. The first review matches on 56 of the 57 Dev tasks.
+
+With Qwen3.5-27B, adding receipts to the reviewer increases completion
+from 29 to 34 tasks, with six wins and one loss ($+8.77$ points,
+95\% scenario interval $[0.00,19.30]$). Scenario completion changes
+from seven to six out of 19. The number of enforced rejections
+increases from 14 to 28, and reviewer calls from 174 to 249. Across
+both roles, model calls increase from 863 to 1,000 and API attempts
+from 3,012 to 3,230. The same guided actor without independent
+review completes 32 tasks and eight scenarios.

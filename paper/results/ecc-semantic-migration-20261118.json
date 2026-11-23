@@ -1,0 +1,780 @@
+{
+  "freeze_sha256": "d916bb8a22ab97f4742c7f88bf558705f87f1006ee73fefa1fefa86d3f6d387d",
+  "distinct_tasks": 42,
+  "task_conditions": 54,
+  "warmup": {
+    "current_metadata_receipts": 96,
+    "current_metadata_queries": 192,
+    "historical_metadata_queries": 150
+  },
+  "paired_evaluations": 108,
+  "policy_episodes": 216,
+  "groups": {
+    "post_migration": {
+      "paired_evaluations": 60,
+      "database_count": 6,
+      "database_deltas": {
+        "card_games": [
+          2,
+          10
+        ],
+        "codebase_community": [
+          1,
+          10
+        ],
+        "debit_card_specializing": [
+          1,
+          10
+        ],
+        "financial": [
+          1,
+          10
+        ],
+        "formula_1": [
+          0,
+          10
+        ],
+        "student_club": [
+          7,
+          10
+        ]
+      },
+      "accuracy_delta_pp": 20.0,
+      "database_sign_flip_p": 0.0625,
+      "outcomes": {
+        "wins": 12,
+        "losses": 0,
+        "ties": 48
+      },
+      "first_difference": {
+        "answer_rejected": 32,
+        "none": 27,
+        "query_intercepted": 1
+      },
+      "first_ecc_codes": {
+        "C3_UNANCHORED_ZERO": 4,
+        "C3b_UNINSPECTED_SIBLING_COLUMN": 27,
+        "C3b_UNANCHORED_UNIT_SCALE": 8,
+        "C2_SAMPLE_TO_POPULATION": 2,
+        "F2a_SUBSUMED_CATALOG_QUERY": 1
+      },
+      "withheld_gold": {
+        "episodes": 16,
+        "final_correct": 16,
+        "final_incorrect": 0
+      },
+      "arms": {
+        "cache_guard": {
+          "correct": 29,
+          "environment_queries": 125,
+          "actor_calls": 242,
+          "verifier_calls": 0,
+          "cache_hits": 26,
+          "forward_interventions": 0,
+          "answer_rejections": 5,
+          "prompt_tokens": 308383,
+          "completion_tokens": 254028,
+          "total_tokens": 562411,
+          "unsubmitted": 2,
+          "format_retries": 28,
+          "ecc_answer_rejections": 0,
+          "ecc_gold_rejections": 0
+        },
+        "cache_guard_ecc": {
+          "correct": 41,
+          "environment_queries": 187,
+          "actor_calls": 388,
+          "verifier_calls": 0,
+          "cache_hits": 42,
+          "forward_interventions": 2,
+          "answer_rejections": 60,
+          "prompt_tokens": 480283,
+          "completion_tokens": 376368,
+          "total_tokens": 856651,
+          "unsubmitted": 2,
+          "format_retries": 39,
+          "ecc_answer_rejections": 55,
+          "ecc_gold_rejections": 26
+        }
+      },
+      "shared": {
+        "shared_calls": 238,
+        "shared_sql": 121,
+        "shared_tokens": 547889
+      },
+      "physical_online": {
+        "actor_calls": 392,
+        "environment_queries": 191,
+        "total_tokens": 871173
+      },
+      "by_model": {
+        "qwen3-8b": {
+          "paired_evaluations": 30,
+          "database_count": 6,
+          "database_deltas": {
+            "card_games": [
+              2,
+              5
+            ],
+            "codebase_community": [
+              1,
+              5
+            ],
+            "debit_card_specializing": [
+              1,
+              5
+            ],
+            "financial": [
+              1,
+              5
+            ],
+            "formula_1": [
+              0,
+              5
+            ],
+            "student_club": [
+              3,
+              5
+            ]
+          },
+          "accuracy_delta_pp": 26.666666666666668,
+          "database_sign_flip_p": 0.0625,
+          "outcomes": {
+            "wins": 8,
+            "losses": 0,
+            "ties": 22
+          },
+          "first_difference": {
+            "answer_rejected": 18,
+            "none": 12
+          },
+          "first_ecc_codes": {
+            "C3_UNANCHORED_ZERO": 4,
+            "C3b_UNINSPECTED_SIBLING_COLUMN": 14,
+            "C3b_UNANCHORED_UNIT_SCALE": 5,
+            "C2_SAMPLE_TO_POPULATION": 1
+          },
+          "withheld_gold": {
+            "episodes": 6,
+            "final_correct": 6,
+            "final_incorrect": 0
+          },
+          "arms": {
+            "cache_guard": {
+              "correct": 5,
+              "environment_queries": 47,
+              "actor_calls": 104,
+              "verifier_calls": 0,
+              "cache_hits": 3,
+              "forward_interventions": 0,
+              "answer_rejections": 5,
+              "prompt_tokens": 144217,
+              "completion_tokens": 172076,
+              "total_tokens": 316293,
+              "unsubmitted": 1,
+              "format_retries": 20,
+              "ecc_answer_rejections": 0,
+              "ecc_gold_rejections": 0
+            },
+            "cache_guard_ecc": {
+              "correct": 13,
+              "environment_queries": 80,
+              "actor_calls": 192,
+              "verifier_calls": 0,
+              "cache_hits": 9,
+              "forward_interventions": 1,
+              "answer_rejections": 42,
+              "prompt_tokens": 248843,
+              "completion_tokens": 276247,
+              "total_tokens": 525090,
+              "unsubmitted": 1,
+              "format_retries": 31,
+              "ecc_answer_rejections": 37,
+              "ecc_gold_rejections": 12
+            }
+          },
+          "shared": {
+            "shared_calls": 104,
+            "shared_sql": 47,
+            "shared_tokens": 316293
+          },
+          "physical_online": {
+            "actor_calls": 192,
+            "environment_queries": 80,
+            "total_tokens": 525090
+          }
+        },
+        "gemma-4-31b-it": {
+          "paired_evaluations": 30,
+          "database_count": 6,
+          "database_deltas": {
+            "card_games": [
+              0,
+              5
+            ],
+            "codebase_community": [
+              0,
+              5
+            ],
+            "debit_card_specializing": [
+              0,
+              5
+            ],
+            "financial": [
+              0,
+              5
+            ],
+            "formula_1": [
+              0,
+              5
+            ],
+            "student_club": [
+              4,
+              5
+            ]
+          },
+          "accuracy_delta_pp": 13.333333333333334,
+          "database_sign_flip_p": 1.0,
+          "outcomes": {
+            "wins": 4,
+            "losses": 0,
+            "ties": 26
+          },
+          "first_difference": {
+            "answer_rejected": 14,
+            "none": 15,
+            "query_intercepted": 1
+          },
+          "first_ecc_codes": {
+            "C3b_UNINSPECTED_SIBLING_COLUMN": 13,
+            "C3b_UNANCHORED_UNIT_SCALE": 3,
+            "F2a_SUBSUMED_CATALOG_QUERY": 1,
+            "C2_SAMPLE_TO_POPULATION": 1
+          },
+          "withheld_gold": {
+            "episodes": 10,
+            "final_correct": 10,
+            "final_incorrect": 0
+          },
+          "arms": {
+            "cache_guard": {
+              "correct": 24,
+              "environment_queries": 78,
+              "actor_calls": 138,
+              "verifier_calls": 0,
+              "cache_hits": 23,
+              "forward_interventions": 0,
+              "answer_rejections": 0,
+              "prompt_tokens": 164166,
+              "completion_tokens": 81952,
+              "total_tokens": 246118,
+              "unsubmitted": 1,
+              "format_retries": 8,
+              "ecc_answer_rejections": 0,
+              "ecc_gold_rejections": 0
+            },
+            "cache_guard_ecc": {
+              "correct": 28,
+              "environment_queries": 107,
+              "actor_calls": 196,
+              "verifier_calls": 0,
+              "cache_hits": 33,
+              "forward_interventions": 1,
+              "answer_rejections": 18,
+              "prompt_tokens": 231440,
+              "completion_tokens": 100121,
+              "total_tokens": 331561,
+              "unsubmitted": 1,
+              "format_retries": 8,
+              "ecc_answer_rejections": 18,
+              "ecc_gold_rejections": 14
+            }
+          },
+          "shared": {
+            "shared_calls": 134,
+            "shared_sql": 74,
+            "shared_tokens": 231596
+          },
+          "physical_online": {
+            "actor_calls": 200,
+            "environment_queries": 111,
+            "total_tokens": 346083
+          }
+        }
+      }
+    },
+    "scaled": {
+      "paired_evaluations": 24,
+      "database_count": 2,
+      "database_deltas": {
+        "sakila_1": [
+          6,
+          12
+        ],
+        "wine_1": [
+          9,
+          12
+        ]
+      },
+      "accuracy_delta_pp": 62.5,
+      "database_sign_flip_p": 0.5,
+      "outcomes": {
+        "wins": 15,
+        "losses": 0,
+        "ties": 9
+      },
+      "first_difference": {
+        "answer_rejected": 16,
+        "none": 8
+      },
+      "first_ecc_codes": {
+        "C3b_UNANCHORED_UNIT_SCALE": 16,
+        "C3b_UNINSPECTED_SIBLING_COLUMN": 16,
+        "C3_UNANCHORED_ZERO": 2
+      },
+      "withheld_gold": {
+        "episodes": 3,
+        "final_correct": 3,
+        "final_incorrect": 0
+      },
+      "arms": {
+        "cache_guard": {
+          "correct": 9,
+          "environment_queries": 42,
+          "actor_calls": 78,
+          "verifier_calls": 0,
+          "cache_hits": 12,
+          "forward_interventions": 0,
+          "answer_rejections": 0,
+          "prompt_tokens": 69843,
+          "completion_tokens": 26777,
+          "total_tokens": 96620,
+          "unsubmitted": 0,
+          "format_retries": 0,
+          "ecc_answer_rejections": 0,
+          "ecc_gold_rejections": 0
+        },
+        "cache_guard_ecc": {
+          "correct": 24,
+          "environment_queries": 71,
+          "actor_calls": 139,
+          "verifier_calls": 0,
+          "cache_hits": 16,
+          "forward_interventions": 0,
+          "answer_rejections": 24,
+          "prompt_tokens": 141256,
+          "completion_tokens": 79081,
+          "total_tokens": 220337,
+          "unsubmitted": 0,
+          "format_retries": 4,
+          "ecc_answer_rejections": 24,
+          "ecc_gold_rejections": 6
+        }
+      },
+      "shared": {
+        "shared_calls": 78,
+        "shared_sql": 42,
+        "shared_tokens": 96620
+      },
+      "physical_online": {
+        "actor_calls": 139,
+        "environment_queries": 71,
+        "total_tokens": 220337
+      },
+      "by_model": {
+        "qwen3-8b": {
+          "paired_evaluations": 12,
+          "database_count": 2,
+          "database_deltas": {
+            "sakila_1": [
+              6,
+              6
+            ],
+            "wine_1": [
+              6,
+              6
+            ]
+          },
+          "accuracy_delta_pp": 100.0,
+          "database_sign_flip_p": 0.5,
+          "outcomes": {
+            "wins": 12,
+            "losses": 0,
+            "ties": 0
+          },
+          "first_difference": {
+            "answer_rejected": 12
+          },
+          "first_ecc_codes": {
+            "C3b_UNANCHORED_UNIT_SCALE": 12,
+            "C3b_UNINSPECTED_SIBLING_COLUMN": 12,
+            "C3_UNANCHORED_ZERO": 2
+          },
+          "withheld_gold": {
+            "episodes": 2,
+            "final_correct": 2,
+            "final_incorrect": 0
+          },
+          "arms": {
+            "cache_guard": {
+              "correct": 0,
+              "environment_queries": 15,
+              "actor_calls": 27,
+              "verifier_calls": 0,
+              "cache_hits": 0,
+              "forward_interventions": 0,
+              "answer_rejections": 0,
+              "prompt_tokens": 18469,
+              "completion_tokens": 16377,
+              "total_tokens": 34846,
+              "unsubmitted": 0,
+              "format_retries": 0,
+              "ecc_answer_rejections": 0,
+              "ecc_gold_rejections": 0
+            },
+            "cache_guard_ecc": {
+              "correct": 12,
+              "environment_queries": 37,
+              "actor_calls": 77,
+              "verifier_calls": 0,
+              "cache_hits": 4,
+              "forward_interventions": 0,
+              "answer_rejections": 20,
+              "prompt_tokens": 78162,
+              "completion_tokens": 66351,
+              "total_tokens": 144513,
+              "unsubmitted": 0,
+              "format_retries": 4,
+              "ecc_answer_rejections": 20,
+              "ecc_gold_rejections": 5
+            }
+          },
+          "shared": {
+            "shared_calls": 27,
+            "shared_sql": 15,
+            "shared_tokens": 34846
+          },
+          "physical_online": {
+            "actor_calls": 77,
+            "environment_queries": 37,
+            "total_tokens": 144513
+          }
+        },
+        "gemma-4-31b-it": {
+          "paired_evaluations": 12,
+          "database_count": 2,
+          "database_deltas": {
+            "sakila_1": [
+              0,
+              6
+            ],
+            "wine_1": [
+              3,
+              6
+            ]
+          },
+          "accuracy_delta_pp": 25.0,
+          "database_sign_flip_p": 1.0,
+          "outcomes": {
+            "wins": 3,
+            "losses": 0,
+            "ties": 9
+          },
+          "first_difference": {
+            "none": 8,
+            "answer_rejected": 4
+          },
+          "first_ecc_codes": {
+            "C3b_UNANCHORED_UNIT_SCALE": 4,
+            "C3b_UNINSPECTED_SIBLING_COLUMN": 4
+          },
+          "withheld_gold": {
+            "episodes": 1,
+            "final_correct": 1,
+            "final_incorrect": 0
+          },
+          "arms": {
+            "cache_guard": {
+              "correct": 9,
+              "environment_queries": 27,
+              "actor_calls": 51,
+              "verifier_calls": 0,
+              "cache_hits": 12,
+              "forward_interventions": 0,
+              "answer_rejections": 0,
+              "prompt_tokens": 51374,
+              "completion_tokens": 10400,
+              "total_tokens": 61774,
+              "unsubmitted": 0,
+              "format_retries": 0,
+              "ecc_answer_rejections": 0,
+              "ecc_gold_rejections": 0
+            },
+            "cache_guard_ecc": {
+              "correct": 12,
+              "environment_queries": 34,
+              "actor_calls": 62,
+              "verifier_calls": 0,
+              "cache_hits": 12,
+              "forward_interventions": 0,
+              "answer_rejections": 4,
+              "prompt_tokens": 63094,
+              "completion_tokens": 12730,
+              "total_tokens": 75824,
+              "unsubmitted": 0,
+              "format_retries": 0,
+              "ecc_answer_rejections": 4,
+              "ecc_gold_rejections": 1
+            }
+          },
+          "shared": {
+            "shared_calls": 51,
+            "shared_sql": 27,
+            "shared_tokens": 61774
+          },
+          "physical_online": {
+            "actor_calls": 62,
+            "environment_queries": 34,
+            "total_tokens": 75824
+          }
+        }
+      }
+    },
+    "unchanged": {
+      "paired_evaluations": 24,
+      "database_count": 2,
+      "database_deltas": {
+        "sakila_1": [
+          0,
+          12
+        ],
+        "wine_1": [
+          0,
+          12
+        ]
+      },
+      "accuracy_delta_pp": 0.0,
+      "database_sign_flip_p": 1.0,
+      "outcomes": {
+        "wins": 0,
+        "losses": 0,
+        "ties": 24
+      },
+      "first_difference": {
+        "answer_rejected": 21,
+        "none": 3
+      },
+      "first_ecc_codes": {
+        "C3b_UNANCHORED_UNIT_SCALE": 21,
+        "C3b_UNINSPECTED_SIBLING_COLUMN": 21
+      },
+      "withheld_gold": {
+        "episodes": 21,
+        "final_correct": 21,
+        "final_incorrect": 0
+      },
+      "arms": {
+        "cache_guard": {
+          "correct": 24,
+          "environment_queries": 32,
+          "actor_calls": 69,
+          "verifier_calls": 0,
+          "cache_hits": 13,
+          "forward_interventions": 0,
+          "answer_rejections": 0,
+          "prompt_tokens": 60435,
+          "completion_tokens": 25544,
+          "total_tokens": 85979,
+          "unsubmitted": 0,
+          "format_retries": 0,
+          "ecc_answer_rejections": 0,
+          "ecc_gold_rejections": 0
+        },
+        "cache_guard_ecc": {
+          "correct": 24,
+          "environment_queries": 62,
+          "actor_calls": 127,
+          "verifier_calls": 0,
+          "cache_hits": 18,
+          "forward_interventions": 0,
+          "answer_rejections": 23,
+          "prompt_tokens": 124154,
+          "completion_tokens": 55380,
+          "total_tokens": 179534,
+          "unsubmitted": 0,
+          "format_retries": 0,
+          "ecc_answer_rejections": 23,
+          "ecc_gold_rejections": 23
+        }
+      },
+      "shared": {
+        "shared_calls": 69,
+        "shared_sql": 32,
+        "shared_tokens": 85979
+      },
+      "physical_online": {
+        "actor_calls": 127,
+        "environment_queries": 62,
+        "total_tokens": 179534
+      },
+      "by_model": {
+        "qwen3-8b": {
+          "paired_evaluations": 12,
+          "database_count": 2,
+          "database_deltas": {
+            "sakila_1": [
+              0,
+              6
+            ],
+            "wine_1": [
+              0,
+              6
+            ]
+          },
+          "accuracy_delta_pp": 0.0,
+          "database_sign_flip_p": 1.0,
+          "outcomes": {
+            "wins": 0,
+            "losses": 0,
+            "ties": 12
+          },
+          "first_difference": {
+            "answer_rejected": 12
+          },
+          "first_ecc_codes": {
+            "C3b_UNANCHORED_UNIT_SCALE": 12,
+            "C3b_UNINSPECTED_SIBLING_COLUMN": 12
+          },
+          "withheld_gold": {
+            "episodes": 12,
+            "final_correct": 12,
+            "final_incorrect": 0
+          },
+          "arms": {
+            "cache_guard": {
+              "correct": 12,
+              "environment_queries": 15,
+              "actor_calls": 28,
+              "verifier_calls": 0,
+              "cache_hits": 1,
+              "forward_interventions": 0,
+              "answer_rejections": 0,
+              "prompt_tokens": 20165,
+              "completion_tokens": 19022,
+              "total_tokens": 39187,
+              "unsubmitted": 0,
+              "format_retries": 0,
+              "ecc_answer_rejections": 0,
+              "ecc_gold_rejections": 0
+            },
+            "cache_guard_ecc": {
+              "correct": 12,
+              "environment_queries": 30,
+              "actor_calls": 61,
+              "verifier_calls": 0,
+              "cache_hits": 5,
+              "forward_interventions": 0,
+              "answer_rejections": 14,
+              "prompt_tokens": 54308,
+              "completion_tokens": 42685,
+              "total_tokens": 96993,
+              "unsubmitted": 0,
+              "format_retries": 0,
+              "ecc_answer_rejections": 14,
+              "ecc_gold_rejections": 14
+            }
+          },
+          "shared": {
+            "shared_calls": 28,
+            "shared_sql": 15,
+            "shared_tokens": 39187
+          },
+          "physical_online": {
+            "actor_calls": 61,
+            "environment_queries": 30,
+            "total_tokens": 96993
+          }
+        },
+        "gemma-4-31b-it": {
+          "paired_evaluations": 12,
+          "database_count": 2,
+          "database_deltas": {
+            "sakila_1": [
+              0,
+              6
+            ],
+            "wine_1": [
+              0,
+              6
+            ]
+          },
+          "accuracy_delta_pp": 0.0,
+          "database_sign_flip_p": 1.0,
+          "outcomes": {
+            "wins": 0,
+            "losses": 0,
+            "ties": 12
+          },
+          "first_difference": {
+            "none": 3,
+            "answer_rejected": 9
+          },
+          "first_ecc_codes": {
+            "C3b_UNANCHORED_UNIT_SCALE": 9,
+            "C3b_UNINSPECTED_SIBLING_COLUMN": 9
+          },
+          "withheld_gold": {
+            "episodes": 9,
+            "final_correct": 9,
+            "final_incorrect": 0
+          },
+          "arms": {
+            "cache_guard": {
+              "correct": 12,
+              "environment_queries": 17,
+              "actor_calls": 41,
+              "verifier_calls": 0,
+              "cache_hits": 12,
+              "forward_interventions": 0,
+              "answer_rejections": 0,
+              "prompt_tokens": 40270,
+              "completion_tokens": 6522,
+              "total_tokens": 46792,
+              "unsubmitted": 0,
+              "format_retries": 0,
+              "ecc_answer_rejections": 0,
+              "ecc_gold_rejections": 0
+            },
+            "cache_guard_ecc": {
+              "correct": 12,
+              "environment_queries": 32,
+              "actor_calls": 66,
+              "verifier_calls": 0,
+              "cache_hits": 13,
+              "forward_interventions": 0,
+              "answer_rejections": 9,
+              "prompt_tokens": 69846,
+              "completion_tokens": 12695,
+              "total_tokens": 82541,
+              "unsubmitted": 0,
+              "format_retries": 0,
+              "ecc_answer_rejections": 9,
+              "ecc_gold_rejections": 9
+            }
+          },
+          "shared": {
+            "shared_calls": 41,
+            "shared_sql": 17,
+            "shared_tokens": 46792
+          },
+          "physical_online": {
+            "actor_calls": 66,
+            "environment_queries": 32,
+            "total_tokens": 82541
+          }
+        }
+      }
+    }
+  },
+  "currency_gap_change_pp": 62.5
+}

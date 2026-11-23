@@ -1,0 +1,539 @@
+{
+  "split": "test_normal",
+  "native_grades_audited": 672,
+  "settings": {
+    "data_version": "0.1.0",
+    "split_sha256": "c3af41497b6f2f0860a2ff8c09b335dca527e2cf48e59b4aabdb301b6b68db8f",
+    "prompt_sha256": "c41f7852217d46586047a38f68e88b827cb9dcbe624e9651f9db8301547a534b",
+    "image": "sha256:a56f4c0b4707ce2846ea4a0c372bc0f5c012fd8665ac2152cd20860f49b5cbb4",
+    "model": "qwen3.5-27b",
+    "thinking": false,
+    "seed": 42,
+    "steps": 30,
+    "apis": 800,
+    "step_apis": 200,
+    "output_tokens": 1536
+  },
+  "driver_sha256": {
+    "guided": "831849ee3fb833f7880e49d6ee2af61927a8717dd96b0c77b4e62fbf684ec139",
+    "pagination": "831849ee3fb833f7880e49d6ee2af61927a8717dd96b0c77b4e62fbf684ec139",
+    "selective-status": "831849ee3fb833f7880e49d6ee2af61927a8717dd96b0c77b4e62fbf684ec139",
+    "selective-pagination": "831849ee3fb833f7880e49d6ee2af61927a8717dd96b0c77b4e62fbf684ec139"
+  },
+  "results_sha256": {
+    "guided": "d3a853d24093caf358157cf90ccf2ab7d0e1a5c396a8223aba2cd05b7eb9727c",
+    "pagination": "50430732b411578fcc17163c0b055c78b099b3b75863dbe9fe1a73420d1448a6",
+    "selective-status": "c406cc09aa6823d47b01d6ecc3fe14dcf76cb44ab7e05b68b0fda03afbe25e33",
+    "selective-pagination": "f728b4eee676ec5dfc74f26b701ddb8decf38f8df7ae5af70a913935f268d17c"
+  },
+  "matched_first_checkpoints": {
+    "write": 134,
+    "submit": 34
+  },
+  "arms": {
+    "guided": {
+      "coverage": {
+        "full_split": true,
+        "scored": 168,
+        "missing_task_ids": [],
+        "errors": {}
+      },
+      "tgc": {
+        "successes": 117,
+        "count": 168,
+        "pct": 69.6
+      },
+      "sgc": {
+        "successes": 31,
+        "count": 56,
+        "pct": 55.4
+      },
+      "triggered": 0,
+      "api_attempts": {
+        "total": 4361,
+        "per_scored_task": 25.958333333333332
+      },
+      "model_calls": {
+        "total": 2160,
+        "per_scored_task": 12.857142857142858
+      },
+      "api_calls": {
+        "total": 4361,
+        "per_scored_task": 25.958333333333332
+      },
+      "new_model_calls": {
+        "total": 2160,
+        "per_scored_task": 12.857142857142858
+      },
+      "prompt_tokens": {
+        "total": 18164930,
+        "per_scored_task": 108124.58333333333
+      },
+      "completion_tokens": {
+        "total": 232540,
+        "per_scored_task": 1384.1666666666667
+      },
+      "probe_api_calls": {
+        "total": 0,
+        "per_scored_task": 0.0
+      },
+      "reused_api_calls": {
+        "total": 0,
+        "per_scored_task": 0.0
+      },
+      "observed_episode_seconds": {
+        "sum": 32645.02,
+        "median": 164.3
+      },
+      "budgets": {
+        "ended_with_complete_task": 168,
+        "at_turn_cap": 0,
+        "at_api_attempt_cap": 0,
+        "with_truncated_generation": 1,
+        "api_attempts_rejected_by_cell_cap": 0,
+        "cells_with_rejected_calls": 0,
+        "episodes_with_cell_cap_rejections": 0,
+        "ended_incomplete_at_turn_cap": 0
+      },
+      "review_checkpoints": {}
+    },
+    "pagination": {
+      "coverage": {
+        "full_split": true,
+        "scored": 168,
+        "missing_task_ids": [],
+        "errors": {}
+      },
+      "tgc": {
+        "successes": 130,
+        "count": 168,
+        "pct": 77.4
+      },
+      "sgc": {
+        "successes": 35,
+        "count": 56,
+        "pct": 62.5
+      },
+      "triggered": 168,
+      "api_attempts": {
+        "total": 4963,
+        "per_scored_task": 29.541666666666668
+      },
+      "model_calls": {
+        "total": 2521,
+        "per_scored_task": 15.005952380952381
+      },
+      "api_calls": {
+        "total": 4963,
+        "per_scored_task": 29.541666666666668
+      },
+      "new_model_calls": {
+        "total": 847,
+        "per_scored_task": 5.041666666666667
+      },
+      "prompt_tokens": {
+        "total": 22498135,
+        "per_scored_task": 133917.47023809524
+      },
+      "completion_tokens": {
+        "total": 280602,
+        "per_scored_task": 1670.25
+      },
+      "probe_api_calls": {
+        "total": 0,
+        "per_scored_task": 0.0
+      },
+      "reused_api_calls": {
+        "total": 0,
+        "per_scored_task": 0.0
+      },
+      "observed_episode_seconds": {
+        "sum": 15199.728,
+        "median": 69.258
+      },
+      "budgets": {
+        "ended_with_complete_task": 166,
+        "at_turn_cap": 2,
+        "at_api_attempt_cap": 0,
+        "with_truncated_generation": 1,
+        "api_attempts_rejected_by_cell_cap": 1,
+        "cells_with_rejected_calls": 1,
+        "episodes_with_cell_cap_rejections": 1,
+        "ended_incomplete_at_turn_cap": 2
+      },
+      "review_checkpoints": {
+        "submit": 166,
+        "write": 135
+      }
+    },
+    "selective-status": {
+      "coverage": {
+        "full_split": true,
+        "scored": 168,
+        "missing_task_ids": [],
+        "errors": {}
+      },
+      "tgc": {
+        "successes": 113,
+        "count": 168,
+        "pct": 67.3
+      },
+      "sgc": {
+        "successes": 29,
+        "count": 56,
+        "pct": 51.8
+      },
+      "triggered": 115,
+      "api_attempts": {
+        "total": 4366,
+        "per_scored_task": 25.988095238095237
+      },
+      "model_calls": {
+        "total": 2389,
+        "per_scored_task": 14.220238095238095
+      },
+      "api_calls": {
+        "total": 4366,
+        "per_scored_task": 25.988095238095237
+      },
+      "new_model_calls": {
+        "total": 579,
+        "per_scored_task": 3.4464285714285716
+      },
+      "prompt_tokens": {
+        "total": 20958575,
+        "per_scored_task": 124753.42261904762
+      },
+      "completion_tokens": {
+        "total": 259057,
+        "per_scored_task": 1542.0059523809523
+      },
+      "probe_api_calls": {
+        "total": 0,
+        "per_scored_task": 0.0
+      },
+      "reused_api_calls": {
+        "total": 0,
+        "per_scored_task": 0.0
+      },
+      "observed_episode_seconds": {
+        "sum": 10225.794,
+        "median": 45.511
+      },
+      "budgets": {
+        "ended_with_complete_task": 166,
+        "at_turn_cap": 3,
+        "at_api_attempt_cap": 0,
+        "with_truncated_generation": 1,
+        "api_attempts_rejected_by_cell_cap": 0,
+        "cells_with_rejected_calls": 0,
+        "episodes_with_cell_cap_rejections": 0,
+        "ended_incomplete_at_turn_cap": 2
+      },
+      "review_checkpoints": {
+        "submit": 111,
+        "write": 98
+      }
+    },
+    "selective-pagination": {
+      "coverage": {
+        "full_split": true,
+        "scored": 168,
+        "missing_task_ids": [],
+        "errors": {}
+      },
+      "tgc": {
+        "successes": 130,
+        "count": 168,
+        "pct": 77.4
+      },
+      "sgc": {
+        "successes": 35,
+        "count": 56,
+        "pct": 62.5
+      },
+      "triggered": 115,
+      "api_attempts": {
+        "total": 5032,
+        "per_scored_task": 29.952380952380953
+      },
+      "model_calls": {
+        "total": 2420,
+        "per_scored_task": 14.404761904761905
+      },
+      "api_calls": {
+        "total": 5032,
+        "per_scored_task": 29.952380952380953
+      },
+      "new_model_calls": {
+        "total": 610,
+        "per_scored_task": 3.630952380952381
+      },
+      "prompt_tokens": {
+        "total": 21419317,
+        "per_scored_task": 127495.93452380953
+      },
+      "completion_tokens": {
+        "total": 269390,
+        "per_scored_task": 1603.5119047619048
+      },
+      "probe_api_calls": {
+        "total": 0,
+        "per_scored_task": 0.0
+      },
+      "reused_api_calls": {
+        "total": 0,
+        "per_scored_task": 0.0
+      },
+      "observed_episode_seconds": {
+        "sum": 11528.93,
+        "median": 52.761
+      },
+      "budgets": {
+        "ended_with_complete_task": 166,
+        "at_turn_cap": 2,
+        "at_api_attempt_cap": 0,
+        "with_truncated_generation": 1,
+        "api_attempts_rejected_by_cell_cap": 1,
+        "cells_with_rejected_calls": 1,
+        "episodes_with_cell_cap_rejections": 1,
+        "ended_incomplete_at_turn_cap": 2
+      },
+      "review_checkpoints": {
+        "submit": 100,
+        "write": 98
+      }
+    }
+  },
+  "comparisons": {
+    "selective-pagination_vs_pagination": {
+      "bootstrap_samples": 10000,
+      "bootstrap_seed": 20261119,
+      "tgc": {
+        "pairs": 168,
+        "scenario_clusters": 56,
+        "wins": 1,
+        "losses": 1,
+        "ties": 166,
+        "delta_pp": 0.0,
+        "ci95_pp": [
+          -1.785714285714286,
+          1.785714285714286
+        ]
+      },
+      "sgc": {
+        "pairs": 56,
+        "scenario_clusters": 56,
+        "wins": 0,
+        "losses": 0,
+        "ties": 56,
+        "delta_pp": 0.0,
+        "ci95_pp": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "selective-pagination_vs_guided": {
+      "bootstrap_samples": 10000,
+      "bootstrap_seed": 20261119,
+      "tgc": {
+        "pairs": 168,
+        "scenario_clusters": 56,
+        "wins": 17,
+        "losses": 4,
+        "ties": 147,
+        "delta_pp": 7.738095238095238,
+        "ci95_pp": [
+          1.1904761904761905,
+          15.476190476190476
+        ]
+      },
+      "sgc": {
+        "pairs": 56,
+        "scenario_clusters": 56,
+        "wins": 6,
+        "losses": 2,
+        "ties": 48,
+        "delta_pp": 7.142857142857143,
+        "ci95_pp": [
+          -1.785714285714286,
+          17.857142857142858
+        ]
+      }
+    },
+    "selective-pagination_vs_selective-status": {
+      "bootstrap_samples": 10000,
+      "bootstrap_seed": 20261119,
+      "tgc": {
+        "pairs": 168,
+        "scenario_clusters": 56,
+        "wins": 18,
+        "losses": 1,
+        "ties": 149,
+        "delta_pp": 10.119047619047619,
+        "ci95_pp": [
+          3.571428571428572,
+          17.857142857142858
+        ]
+      },
+      "sgc": {
+        "pairs": 56,
+        "scenario_clusters": 56,
+        "wins": 7,
+        "losses": 1,
+        "ties": 48,
+        "delta_pp": 10.714285714285714,
+        "ci95_pp": [
+          1.785714285714286,
+          19.642857142857142
+        ]
+      }
+    }
+  },
+  "cross_app": {
+    "tasks": 90,
+    "scenarios": 30,
+    "arms": {
+      "guided": {
+        "tgc": {
+          "successes": 56,
+          "count": 90,
+          "pct": 62.2
+        },
+        "sgc": {
+          "successes": 14,
+          "count": 30,
+          "pct": 46.7
+        }
+      },
+      "pagination": {
+        "tgc": {
+          "successes": 61,
+          "count": 90,
+          "pct": 67.8
+        },
+        "sgc": {
+          "successes": 15,
+          "count": 30,
+          "pct": 50.0
+        }
+      },
+      "selective-status": {
+        "tgc": {
+          "successes": 51,
+          "count": 90,
+          "pct": 56.7
+        },
+        "sgc": {
+          "successes": 11,
+          "count": 30,
+          "pct": 36.7
+        }
+      },
+      "selective-pagination": {
+        "tgc": {
+          "successes": 61,
+          "count": 90,
+          "pct": 67.8
+        },
+        "sgc": {
+          "successes": 15,
+          "count": 30,
+          "pct": 50.0
+        }
+      }
+    },
+    "comparisons": {
+      "selective-pagination_vs_pagination": {
+        "bootstrap_samples": 10000,
+        "bootstrap_seed": 20261119,
+        "tgc": {
+          "pairs": 90,
+          "scenario_clusters": 30,
+          "wins": 1,
+          "losses": 1,
+          "ties": 88,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            -3.3333333333333335,
+            3.3333333333333335
+          ]
+        },
+        "sgc": {
+          "pairs": 30,
+          "scenario_clusters": 30,
+          "wins": 0,
+          "losses": 0,
+          "ties": 30,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "selective-pagination_vs_guided": {
+        "bootstrap_samples": 10000,
+        "bootstrap_seed": 20261119,
+        "tgc": {
+          "pairs": 90,
+          "scenario_clusters": 30,
+          "wins": 9,
+          "losses": 4,
+          "ties": 77,
+          "delta_pp": 5.555555555555555,
+          "ci95_pp": [
+            -4.444444444444445,
+            17.77777777777778
+          ]
+        },
+        "sgc": {
+          "pairs": 30,
+          "scenario_clusters": 30,
+          "wins": 3,
+          "losses": 2,
+          "ties": 25,
+          "delta_pp": 3.3333333333333335,
+          "ci95_pp": [
+            -10.0,
+            16.666666666666664
+          ]
+        }
+      },
+      "selective-pagination_vs_selective-status": {
+        "bootstrap_samples": 10000,
+        "bootstrap_seed": 20261119,
+        "tgc": {
+          "pairs": 90,
+          "scenario_clusters": 30,
+          "wins": 11,
+          "losses": 1,
+          "ties": 78,
+          "delta_pp": 11.11111111111111,
+          "ci95_pp": [
+            2.2222222222222223,
+            22.22222222222222
+          ]
+        },
+        "sgc": {
+          "pairs": 30,
+          "scenario_clusters": 30,
+          "wins": 5,
+          "losses": 1,
+          "ties": 24,
+          "delta_pp": 13.333333333333334,
+          "ci95_pp": [
+            0.0,
+            30.0
+          ]
+        }
+      }
+    }
+  },
+  "matched_selective_first_checkpoints": {
+    "write": 97,
+    "no_review": 53,
+    "submit": 18
+  }
+}

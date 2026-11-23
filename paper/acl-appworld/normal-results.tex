@@ -1,0 +1,39 @@
+\subsection{Test results}
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{lrrrr}
+\toprule
+Policy & TGC & SGC & Model & API \\
+\midrule
+ReAct & 56 & 12 & 2,642 & 4,383 \\
+Generic review & 57 & 12 & 2,681 & 4,441 \\
+Targeted review & 62 & 14 & 2,705 & 4,576 \\
+Automatic reads & 62 & 14 & 2,681 & 4,664 \\
+Reads with reuse & 62 & 14 & 2,681 & 4,646 \\
+\bottomrule
+\end{tabular}
+\caption{Test Normal. TGC and SGC give successful counts out of 168
+tasks and 56 scenarios. API counts are native dispatches.}
+\label{tab:normal}
+\end{table}
+
+\paragraph{Test Normal.}
+Review triggers on 29 of 168 tasks. Reuse wins six tasks
+and loses one against generic review, yielding a paired TGC improvement
+of 2.98 percentage points (95\% scenario bootstrap interval, $-0.60$ to
+$7.74$). Targeted review and both automatic variants pass exactly the same
+62 tasks. All six wins over generic review come from tasks involving
+one app. Among the 90 tasks involving multiple apps in AppWorld's
+metadata, generic review passes 15 and the other four policies pass
+14 apiece.
+
+On the live Test Normal run, reuse saves 18 native dispatches compared
+with automatic reads alone, with 34 hits and 16 additional API attempts.
+The runtime fetches additional rows on 27 of 29 triggered tasks. Among
+the triggered tasks, reuse and targeted review each pass more native
+test assertions on four and tie on 21.
+With identical actor cells on all 29 triggered tasks, reuse yields
+identical observations and grades and reduces native dispatches from
+992 to 955.

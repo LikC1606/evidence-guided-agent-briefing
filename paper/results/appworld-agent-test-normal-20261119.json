@@ -1,0 +1,463 @@
+{
+  "split": "test_normal",
+  "split_sha256": "c3af41497b6f2f0860a2ff8c09b335dca527e2cf48e59b4aabdb301b6b68db8f",
+  "expected_tasks": 168,
+  "expected_scenarios": 56,
+  "arms": {
+    "react": {
+      "coverage": {
+        "full_split": true,
+        "scored": 168,
+        "missing_task_ids": [],
+        "errors": {}
+      },
+      "tgc": {
+        "successes": 56,
+        "count": 168,
+        "pct": 33.3
+      },
+      "sgc": {
+        "successes": 12,
+        "count": 56,
+        "pct": 21.4
+      },
+      "triggered": 0,
+      "api_attempts": {
+        "total": 4383,
+        "per_scored_task": 26.089285714285715
+      },
+      "model_calls": {
+        "total": 2642,
+        "per_scored_task": 15.726190476190476
+      },
+      "api_calls": {
+        "total": 4383,
+        "per_scored_task": 26.089285714285715
+      },
+      "new_model_calls": {
+        "total": 2642,
+        "per_scored_task": 15.726190476190476
+      },
+      "prompt_tokens": {
+        "total": 20795377,
+        "per_scored_task": 123782.00595238095
+      },
+      "completion_tokens": {
+        "total": 239277,
+        "per_scored_task": 1424.267857142857
+      },
+      "probe_api_calls": {
+        "total": 0,
+        "per_scored_task": 0.0
+      },
+      "reused_api_calls": {
+        "total": 0,
+        "per_scored_task": 0.0
+      }
+    },
+    "generic": {
+      "coverage": {
+        "full_split": true,
+        "scored": 168,
+        "missing_task_ids": [],
+        "errors": {}
+      },
+      "tgc": {
+        "successes": 57,
+        "count": 168,
+        "pct": 33.9
+      },
+      "sgc": {
+        "successes": 12,
+        "count": 56,
+        "pct": 21.4
+      },
+      "triggered": 29,
+      "api_attempts": {
+        "total": 4441,
+        "per_scored_task": 26.43452380952381
+      },
+      "model_calls": {
+        "total": 2681,
+        "per_scored_task": 15.958333333333334
+      },
+      "api_calls": {
+        "total": 4441,
+        "per_scored_task": 26.43452380952381
+      },
+      "new_model_calls": {
+        "total": 120,
+        "per_scored_task": 0.7142857142857143
+      },
+      "prompt_tokens": {
+        "total": 21262684,
+        "per_scored_task": 126563.59523809524
+      },
+      "completion_tokens": {
+        "total": 244569,
+        "per_scored_task": 1455.767857142857
+      },
+      "probe_api_calls": {
+        "total": 0,
+        "per_scored_task": 0.0
+      },
+      "reused_api_calls": {
+        "total": 0,
+        "per_scored_task": 0.0
+      }
+    },
+    "receipt": {
+      "coverage": {
+        "full_split": true,
+        "scored": 168,
+        "missing_task_ids": [],
+        "errors": {}
+      },
+      "tgc": {
+        "successes": 62,
+        "count": 168,
+        "pct": 36.9
+      },
+      "sgc": {
+        "successes": 14,
+        "count": 56,
+        "pct": 25.0
+      },
+      "triggered": 29,
+      "api_attempts": {
+        "total": 4576,
+        "per_scored_task": 27.238095238095237
+      },
+      "model_calls": {
+        "total": 2705,
+        "per_scored_task": 16.101190476190474
+      },
+      "api_calls": {
+        "total": 4576,
+        "per_scored_task": 27.238095238095237
+      },
+      "new_model_calls": {
+        "total": 144,
+        "per_scored_task": 0.8571428571428571
+      },
+      "prompt_tokens": {
+        "total": 21546052,
+        "per_scored_task": 128250.30952380953
+      },
+      "completion_tokens": {
+        "total": 249825,
+        "per_scored_task": 1487.0535714285713
+      },
+      "probe_api_calls": {
+        "total": 0,
+        "per_scored_task": 0.0
+      },
+      "reused_api_calls": {
+        "total": 0,
+        "per_scored_task": 0.0
+      }
+    },
+    "probe": {
+      "coverage": {
+        "full_split": true,
+        "scored": 168,
+        "missing_task_ids": [],
+        "errors": {}
+      },
+      "tgc": {
+        "successes": 62,
+        "count": 168,
+        "pct": 36.9
+      },
+      "sgc": {
+        "successes": 14,
+        "count": 56,
+        "pct": 25.0
+      },
+      "triggered": 29,
+      "api_attempts": {
+        "total": 4664,
+        "per_scored_task": 27.761904761904763
+      },
+      "model_calls": {
+        "total": 2681,
+        "per_scored_task": 15.958333333333334
+      },
+      "api_calls": {
+        "total": 4664,
+        "per_scored_task": 27.761904761904763
+      },
+      "new_model_calls": {
+        "total": 120,
+        "per_scored_task": 0.7142857142857143
+      },
+      "prompt_tokens": {
+        "total": 21308255,
+        "per_scored_task": 126834.85119047618
+      },
+      "completion_tokens": {
+        "total": 247771,
+        "per_scored_task": 1474.827380952381
+      },
+      "probe_api_calls": {
+        "total": 139,
+        "per_scored_task": 0.8273809523809523
+      },
+      "reused_api_calls": {
+        "total": 0,
+        "per_scored_task": 0.0
+      }
+    },
+    "reuse": {
+      "coverage": {
+        "full_split": true,
+        "scored": 168,
+        "missing_task_ids": [],
+        "errors": {}
+      },
+      "tgc": {
+        "successes": 62,
+        "count": 168,
+        "pct": 36.9
+      },
+      "sgc": {
+        "successes": 14,
+        "count": 56,
+        "pct": 25.0
+      },
+      "triggered": 29,
+      "api_attempts": {
+        "total": 4680,
+        "per_scored_task": 27.857142857142858
+      },
+      "model_calls": {
+        "total": 2681,
+        "per_scored_task": 15.958333333333334
+      },
+      "api_calls": {
+        "total": 4646,
+        "per_scored_task": 27.654761904761905
+      },
+      "new_model_calls": {
+        "total": 120,
+        "per_scored_task": 0.7142857142857143
+      },
+      "prompt_tokens": {
+        "total": 21301222,
+        "per_scored_task": 126792.98809523809
+      },
+      "completion_tokens": {
+        "total": 248425,
+        "per_scored_task": 1478.720238095238
+      },
+      "probe_api_calls": {
+        "total": 139,
+        "per_scored_task": 0.8273809523809523
+      },
+      "reused_api_calls": {
+        "total": 34,
+        "per_scored_task": 0.20238095238095238
+      }
+    }
+  },
+  "match": {
+    "matching_triggered_tasks": 29,
+    "unchanged_tasks": 139
+  },
+  "receipt_vs_generic": {
+    "bootstrap_samples": 10000,
+    "bootstrap_seed": 20261119,
+    "tgc": {
+      "pairs": 168,
+      "scenario_clusters": 56,
+      "wins": 6,
+      "losses": 1,
+      "ties": 161,
+      "delta_pp": 2.9761904761904763,
+      "ci95_pp": [
+        -0.5952380952380952,
+        7.738095238095238
+      ]
+    },
+    "sgc": {
+      "pairs": 56,
+      "scenario_clusters": 56,
+      "wins": 2,
+      "losses": 0,
+      "ties": 54,
+      "delta_pp": 3.5714285714285716,
+      "ci95_pp": [
+        0.0,
+        8.928571428571429
+      ]
+    }
+  },
+  "probe_vs_generic": {
+    "bootstrap_samples": 10000,
+    "bootstrap_seed": 20261119,
+    "tgc": {
+      "pairs": 168,
+      "scenario_clusters": 56,
+      "wins": 6,
+      "losses": 1,
+      "ties": 161,
+      "delta_pp": 2.9761904761904763,
+      "ci95_pp": [
+        -0.5952380952380952,
+        7.738095238095238
+      ]
+    },
+    "sgc": {
+      "pairs": 56,
+      "scenario_clusters": 56,
+      "wins": 2,
+      "losses": 0,
+      "ties": 54,
+      "delta_pp": 3.5714285714285716,
+      "ci95_pp": [
+        0.0,
+        8.928571428571429
+      ]
+    }
+  },
+  "probe_vs_receipt": {
+    "bootstrap_samples": 10000,
+    "bootstrap_seed": 20261119,
+    "tgc": {
+      "pairs": 168,
+      "scenario_clusters": 56,
+      "wins": 0,
+      "losses": 0,
+      "ties": 168,
+      "delta_pp": 0.0,
+      "ci95_pp": [
+        0.0,
+        0.0
+      ]
+    },
+    "sgc": {
+      "pairs": 56,
+      "scenario_clusters": 56,
+      "wins": 0,
+      "losses": 0,
+      "ties": 56,
+      "delta_pp": 0.0,
+      "ci95_pp": [
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "reuse_vs_react": {
+    "bootstrap_samples": 10000,
+    "bootstrap_seed": 20261119,
+    "tgc": {
+      "pairs": 168,
+      "scenario_clusters": 56,
+      "wins": 6,
+      "losses": 0,
+      "ties": 162,
+      "delta_pp": 3.5714285714285716,
+      "ci95_pp": [
+        0.0,
+        8.333333333333332
+      ]
+    },
+    "sgc": {
+      "pairs": 56,
+      "scenario_clusters": 56,
+      "wins": 2,
+      "losses": 0,
+      "ties": 54,
+      "delta_pp": 3.5714285714285716,
+      "ci95_pp": [
+        0.0,
+        8.928571428571429
+      ]
+    }
+  },
+  "reuse_vs_generic": {
+    "bootstrap_samples": 10000,
+    "bootstrap_seed": 20261119,
+    "tgc": {
+      "pairs": 168,
+      "scenario_clusters": 56,
+      "wins": 6,
+      "losses": 1,
+      "ties": 161,
+      "delta_pp": 2.9761904761904763,
+      "ci95_pp": [
+        -0.5952380952380952,
+        7.738095238095238
+      ]
+    },
+    "sgc": {
+      "pairs": 56,
+      "scenario_clusters": 56,
+      "wins": 2,
+      "losses": 0,
+      "ties": 54,
+      "delta_pp": 3.5714285714285716,
+      "ci95_pp": [
+        0.0,
+        8.928571428571429
+      ]
+    }
+  },
+  "reuse_vs_receipt": {
+    "bootstrap_samples": 10000,
+    "bootstrap_seed": 20261119,
+    "tgc": {
+      "pairs": 168,
+      "scenario_clusters": 56,
+      "wins": 0,
+      "losses": 0,
+      "ties": 168,
+      "delta_pp": 0.0,
+      "ci95_pp": [
+        0.0,
+        0.0
+      ]
+    },
+    "sgc": {
+      "pairs": 56,
+      "scenario_clusters": 56,
+      "wins": 0,
+      "losses": 0,
+      "ties": 56,
+      "delta_pp": 0.0,
+      "ci95_pp": [
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "reuse_vs_probe": {
+    "bootstrap_samples": 10000,
+    "bootstrap_seed": 20261119,
+    "tgc": {
+      "pairs": 168,
+      "scenario_clusters": 56,
+      "wins": 0,
+      "losses": 0,
+      "ties": 168,
+      "delta_pp": 0.0,
+      "ci95_pp": [
+        0.0,
+        0.0
+      ]
+    },
+    "sgc": {
+      "pairs": 56,
+      "scenario_clusters": 56,
+      "wins": 0,
+      "losses": 0,
+      "ties": 56,
+      "delta_pp": 0.0,
+      "ci95_pp": [
+        0.0,
+        0.0
+      ]
+    }
+  }
+}

@@ -1,0 +1,134 @@
+{
+  "format": "appworld-dev-first-read-v1",
+  "split": "dev",
+  "tasks_per_model": 57,
+  "zero_rank": "no matching GET before the next attempted application write, submission, or episode end",
+  "rank_unit": "logged GET attempts, including failures and non-pagination endpoints",
+  "position_match": "same-scope page coverage, allowing a different page size under stable ordering",
+  "models": {
+    "qwen3.5-27b": {
+      "first_review_checkpoints": 25,
+      "ranks": {
+        "commit-page-check": {
+          "exact": {
+            "0": 24,
+            "3": 1
+          },
+          "position": {
+            "0": 20,
+            "2": 4,
+            "3": 1
+          }
+        },
+        "commit-page-check-receipt": {
+          "exact": {
+            "0": 14,
+            "1": 2,
+            "2": 8,
+            "3": 1
+          },
+          "position": {
+            "0": 8,
+            "1": 7,
+            "2": 8,
+            "3": 2
+          }
+        },
+        "commit-page-check-history": {
+          "exact": {
+            "0": 20,
+            "1": 4,
+            "3": 1
+          },
+          "position": {
+            "0": 13,
+            "1": 6,
+            "2": 2,
+            "3": 4
+          }
+        }
+      },
+      "source_results_sha256": {
+        "guided": "8a727210ca40b402603f4bedfb9b79a4083f675ebfccb5cff2b5d1e6171f2444",
+        "commit-page-check": "23fe426bcad30aed47db5895451b31c12413b14fdfad6c28372a28689eed2c95",
+        "commit-page-check-receipt": "bcf0a7f8081e72c3821ae33116b7ec33432cbf4ed7addb5e6e4e59fc6c6156dd",
+        "commit-page-check-history": "47851706c0fba2d6ff38f856d8a2c693410cf724fa6740e563d267a187a73a1e"
+      },
+      "prior_audit_sha256": "378d319f55781e0948a0ccbde9b8bdf3f5225f4bdc38b0087b24b5cb21171a8d"
+    },
+    "qwen3.5-4b": {
+      "first_review_checkpoints": 37,
+      "ranks": {
+        "commit-page-check-history": {
+          "exact": {
+            "0": 31,
+            "1": 1,
+            "2": 2,
+            "3": 2,
+            "4": 1
+          },
+          "position": {
+            "0": 25,
+            "1": 5,
+            "2": 3,
+            "3": 3,
+            "4": 1
+          }
+        },
+        "commit-page-check-receipt": {
+          "exact": {
+            "0": 26,
+            "1": 2,
+            "2": 9
+          },
+          "position": {
+            "0": 21,
+            "1": 7,
+            "2": 9
+          }
+        }
+      },
+      "source_results_sha256": {
+        "commit-page-check-history": "1bfe77b86b2b225b58be0620cb517669200e46de3ad8ce857d18438480f4d16e",
+        "commit-page-check-receipt": "1967090072e0048971f810a914f14280a5c2b6bd9dba19c49f6e0625a4a8927f"
+      },
+      "prior_audit_sha256": "38dd77d8f3663c43ec716d4f7eb147a85eb4229eff7867d0b7d14f4aefc9c5e3"
+    },
+    "qwen3.5-9b": {
+      "first_review_checkpoints": 25,
+      "ranks": {
+        "commit-page-check-history": {
+          "exact": {
+            "0": 21,
+            "1": 3,
+            "2": 1
+          },
+          "position": {
+            "0": 21,
+            "1": 3,
+            "2": 1
+          }
+        },
+        "commit-page-check-receipt": {
+          "exact": {
+            "0": 19,
+            "1": 4,
+            "2": 1,
+            "11": 1
+          },
+          "position": {
+            "0": 14,
+            "1": 9,
+            "2": 1,
+            "11": 1
+          }
+        }
+      },
+      "source_results_sha256": {
+        "commit-page-check-history": "8f147765a134731633c4d75aec51f4cc98a59b10e81c2677b9bc5eb94ed16e4a",
+        "commit-page-check-receipt": "2a0bf189ea908e49156f3408e58327c8a128cab88513228c69f2d5c04a49082e"
+      },
+      "prior_audit_sha256": "59612bf72e64658bc6df92b65b8af9575d73a2c8a4a13c3743f082fde55f07c0"
+    }
+  }
+}

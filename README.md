@@ -1,13 +1,17 @@
-<!-- README_SYNC: source=e97507d10080e05cff0df55be0b5805857a7782b; updated=2026-11-18 -->
+<!-- README_SYNC: source=a92e9101176daa0a876bd5aa8bfccf0032d6ca74; updated=2026-11-23 -->
 <p align="center">简体中文 · <a href="./README_EN.md">English</a></p>
 
 # EGAB · Evidence-Guided Agent Briefing
 
-给已有的 Agent 加一个能按需求助、回查证据的协作者。主 Agent 提供可共享的观察和资料，EGAB 返回建议、来源与调用记录；主 Agent 继续决定下一步、执行环境动作并提交结果。
+EGAB 用工具返回的证据给已有 Agent 提建议。主 Agent 可以分享观察、查证或忽略提醒，自己决定下一步做什么、何时提交。[研究主线](./research/evidence-guided-feedback.md) · [评测选型](./research/evidence-feedback-benchmarks.md)
 
-**研究原型。** [研究记录](./docs/RESEARCH_STATUS.md)整理至 2026-11-14。仓库也提供独立的 SQLite 覆盖契约 `ECC v2.1`，用执行回执检查查询和答案，无需调用验证模型。
+**研究进展（2026-11-23）。** `egab run --problem-prior` 在解题前检索指定手册，在本题内持续记录预测、实测和修正；`--problem-evidence-tool` 允许 Agent 按需回查依据。[用法与示例](./research/scientific-problem-prior.md)。Qwen2.5-7B-Instruct 的[完整 AutomationBench 对照](./research/automationbench-adviser-evaluation.md)比较原版 Agent 和同一 Agent 加 EGAB。[下一轮选用 ToolHop](./research/decisions/0018-test-evidence-use-on-toolhop.md)，检验后一步调用是否用对前一步的证据；此项尚无本地成绩。
+
+**AppWorld。** 在分页提示相同的条件下，Qwen3.5-27B 加入分页回执后，在 Test Normal 上从 115/168 提高到 128/168，在 Test Challenge 上从 204/417 提高到 226/417，同时增加了 API 尝试。Agent 自己决定是否读下一页。[运行方式](./research/appworld-selective-pages.md#pagination-receipts-with-action-recovery-and-read-reuse) · [原型演示](./docs/defense/README.md) · [完整对照](./paper/results/appworld-agent-pagination-instruction-20261120.md) · [复现说明](./paper/acl-appworld/REPRODUCE.md)
 
 [接入指南](./docs/quickstart.md) · [系统说明](./docs/system.md) · [SQLite 覆盖契约](./docs/epistemic-coverage-contracts.md) · [实验归档](./experiments/README.md) · [论文](./paper/README.md) · [Apache-2.0](./LICENSE)
+
+[研究记录](./docs/RESEARCH_STATUS.md) · [Agent 技能说明](./SKILL.md)
 
 ## 先跑离线示例
 
@@ -89,6 +93,8 @@ egab collaborate --max-requests 6
 
 [冻结评测](./paper/epistemic-coverage-contracts.md)覆盖 CL-BENCH、Spider 和 BIRD-SQL Mini-Dev 的 390 道题、44 个数据库，在 Qwen3-8B 和 Gemma-4-31B 两个推理模型上合计 780 个题目与模型组合。ECC 成功 575/780，原生流程 491/780，仅执行门控 562/780，使用 LLM 验证器 557/780。ECC 的验证器调用数为 0，LLM 验证器对照为 1,067。[复算账本](./paper/results/epistemic-coverage-contract-20261113.md)列出逐臂比较、统计口径和 8 臂消融。这组结果只适用于评测中的结构化 SQLite 回执。
 
+SQLite 迁移实验单独比较固定执行检查下的反馈：美元转美分后，执行检查、通用复核、定向反馈分别答对 13/80、38/80、59/80；另一组保留原单位时三者都是 80/80。[十库复核](./paper/results/ecc-retry-control-20261118.md)。[语义迁移先导](./paper/results/ecc-semantic-migration-20261118.md)记录了补查成本；仅改标识符且共享同阶段证据时，执行检查为 195/222，加入 ECC 为 190/222。[同阶段证据对照](./paper/results/ecc-matched-stage-20261118.md)。分区变化及更广泛的跨库泛化仍待验证。
+
 ## 独立协作实验
 
 各组实验对应各自固定的模型、源码、预算和任务。论文的 compact 经验呈现和独立协作 Agent 分别评估；目前尚未建立加入独立协作 Agent 能提高任务表现的净收益。
@@ -116,6 +122,8 @@ make docs
 make self-test
 make test
 ```
+
+提交发行版前运行 `make release-check`，同时核验安装包和发布清单。
 
 SQLite 覆盖契约账本和历史 216 集说明位置实验均可离线复算。代码检查、合成演示和复算用于验证实现与审计记录，不替代完整任务评测。
 

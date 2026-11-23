@@ -20,6 +20,8 @@ from scripts.agent_model import ModelReply, OpenAICompatibleModel
 from scripts.agent_tools import Tool
 from scripts.collaboration_agent import EGAB, CollaborationConfig, CollaborationReply, CollaborationSession, ObservationRequest
 from scripts.epistemic_coverage_contract import EpistemicCoverageContract, PreAnswerDecision, PreQueryDecision
+from scripts.problem_prior import ProblemPrior
+from scripts.problem_sources import select_problem_sources
 
 try:
     from scripts.config_validation import (

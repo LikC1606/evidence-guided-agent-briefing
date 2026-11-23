@@ -1,0 +1,54 @@
+\section{Held-out resource use}
+\label{sec:cost}
+
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrr}
+\toprule
+Policy & Input (M) & Output (k) & API attempts \\
+\midrule
+\multicolumn{4}{l}{Test Normal} \\
+ReAct & 20.80 & 239.3 & 4,383 \\
+Generic review & 21.26 & 244.6 & 4,441 \\
+Targeted review & 21.55 & 249.8 & 4,576 \\
+Automatic reads & 21.31 & 247.8 & 4,664 \\
+Reads with reuse & 21.30 & 248.4 & 4,680 \\
+\midrule
+\multicolumn{4}{l}{Test Challenge} \\
+ReAct & 76.48 & 715.5 & 13,012 \\
+Generic review & 78.82 & 735.9 & 13,529 \\
+Targeted review & 80.76 & 756.8 & 14,389 \\
+Automatic reads & 79.40 & 758.1 & 15,738 \\
+Reads with reuse & 79.56 & 762.0 & 16,043 \\
+\bottomrule
+\end{tabular}
+\caption{Input and generated tokens, including the shared ReAct prefix.
+API attempts also count the actor requests served from earlier reads.}
+\label{tab:usage}
+\end{table}
+
+Each split has a native grade for every task under every policy. One
+Normal and six Challenge ReAct episodes had an inference transport
+timeout. We reexecuted their saved prefixes, checked the observations,
+then resumed at the first unanswered model request with a longer
+transport timeout. The continuations use the completed ReAct traces.
+
+\paragraph{Budget accounting audit.}
+The frozen reuse implementation counted cache hits in the episode budget
+but skipped the native per-cell counter. We fixed the runtime to charge
+that counter and reexecuted the recorded reuse trajectories for all 29
+triggered Normal tasks and all 112 triggered Challenge tasks. The
+correction causes three Challenge trajectories to hit their cell limit
+earlier. It removes 11 native dispatches on Challenge, from 15,822 to
+15,811. All model-visible observations and full task success flags
+match the original runs, so no additional model calls are needed. The
+tables show the corrected counts. This correction has no effect on the
+Normal counts.
+
+In the fixed-code Challenge comparison with and without reuse, one
+task that fails in both runs has a different number of passed assertions.
+A rescore of its byte-identical saved database files gives eight or nine
+passed assertions out of eleven in both arms, depending on the scorer's
+Python hash seed. We use full task successes for TGC and SGC.

@@ -1,0 +1,793 @@
+{
+  "freeze_sha256": "66cd29285cd58e1b12e91b6ba70ab8fc60875ca69437851c30d3ddabd4ed2123",
+  "database_count": 3,
+  "oracle": {
+    "scenarios": 240,
+    "answerable": 144
+  },
+  "by_budget": {
+    "1": {
+      "total": {
+        "stale": {
+          "sql_statements": 240,
+          "candidate_counts": 240,
+          "lookups": 0,
+          "misses": 0,
+          "correct": 144,
+          "incorrect": 96,
+          "withheld": 0,
+          "withheld_but_answerable": 0
+        },
+        "lookup_a_first": {
+          "sql_statements": 240,
+          "candidate_counts": 720,
+          "lookups": 240,
+          "misses": 120,
+          "correct": 96,
+          "incorrect": 0,
+          "withheld": 144,
+          "withheld_but_answerable": 48
+        },
+        "lookup_b_first": {
+          "sql_statements": 240,
+          "candidate_counts": 720,
+          "lookups": 240,
+          "misses": 120,
+          "correct": 96,
+          "incorrect": 0,
+          "withheld": 144,
+          "withheld_but_answerable": 48
+        },
+        "fixed_a_first": {
+          "sql_statements": 240,
+          "candidate_counts": 960,
+          "lookups": 192,
+          "misses": 96,
+          "correct": 96,
+          "incorrect": 0,
+          "withheld": 144,
+          "withheld_but_answerable": 48
+        },
+        "fixed_b_first": {
+          "sql_statements": 240,
+          "candidate_counts": 960,
+          "lookups": 192,
+          "misses": 96,
+          "correct": 96,
+          "incorrect": 0,
+          "withheld": 144,
+          "withheld_but_answerable": 48
+        },
+        "sensitive": {
+          "sql_statements": 240,
+          "candidate_counts": 960,
+          "lookups": 192,
+          "misses": 96,
+          "correct": 120,
+          "incorrect": 0,
+          "withheld": 120,
+          "withheld_but_answerable": 24
+        }
+      },
+      "by_plan": {
+        "invariant_and": {
+          "stale": {
+            "sql_statements": 48,
+            "candidate_counts": 48,
+            "lookups": 0,
+            "misses": 0,
+            "correct": 48,
+            "incorrect": 0,
+            "withheld": 0,
+            "withheld_but_answerable": 0
+          },
+          "lookup_a_first": {
+            "sql_statements": 48,
+            "candidate_counts": 144,
+            "lookups": 48,
+            "misses": 24,
+            "correct": 48,
+            "incorrect": 0,
+            "withheld": 0,
+            "withheld_but_answerable": 0
+          },
+          "lookup_b_first": {
+            "sql_statements": 48,
+            "candidate_counts": 144,
+            "lookups": 48,
+            "misses": 24,
+            "correct": 48,
+            "incorrect": 0,
+            "withheld": 0,
+            "withheld_but_answerable": 0
+          },
+          "fixed_a_first": {
+            "sql_statements": 48,
+            "candidate_counts": 192,
+            "lookups": 0,
+            "misses": 0,
+            "correct": 48,
+            "incorrect": 0,
+            "withheld": 0,
+            "withheld_but_answerable": 0
+          },
+          "fixed_b_first": {
+            "sql_statements": 48,
+            "candidate_counts": 192,
+            "lookups": 0,
+            "misses": 0,
+            "correct": 48,
+            "incorrect": 0,
+            "withheld": 0,
+            "withheld_but_answerable": 0
+          },
+          "sensitive": {
+            "sql_statements": 48,
+            "candidate_counts": 192,
+            "lookups": 0,
+            "misses": 0,
+            "correct": 48,
+            "incorrect": 0,
+            "withheld": 0,
+            "withheld_but_answerable": 0
+          }
+        },
+        "a_sensitive_and": {
+          "stale": {
+            "sql_statements": 48,
+            "candidate_counts": 48,
+            "lookups": 0,
+            "misses": 0,
+            "correct": 24,
+            "incorrect": 24,
+            "withheld": 0,
+            "withheld_but_answerable": 0
+          },
+          "lookup_a_first": {
+            "sql_statements": 48,
+            "candidate_counts": 144,
+            "lookups": 48,
+            "misses": 24,
+            "correct": 24,
+            "incorrect": 0,
+            "withheld": 24,
+            "withheld_but_answerable": 0
+          },
+          "lookup_b_first": {
+            "sql_statements": 48,
+            "candidate_counts": 144,
+            "lookups": 48,
+            "misses": 24,
+            "correct": 0,
+            "incorrect": 0,
+            "withheld": 48,
+            "withheld_but_answerable": 24
+          },
+          "fixed_a_first": {
+            "sql_statements": 48,
+            "candidate_counts": 192,
+            "lookups": 48,
+            "misses": 24,
+            "correct": 24,
+            "incorrect": 0,
+            "withheld": 24,
+            "withheld_but_answerable": 0
+          },
+          "fixed_b_first": {
+            "sql_statements": 48,
+            "candidate_counts": 192,
+            "lookups": 48,
+            "misses": 24,
+            "correct": 0,
+            "incorrect": 0,
+            "withheld": 48,
+            "withheld_but_answerable": 24
+          },
+          "sensitive": {
+            "sql_statements": 48,
+            "candidate_counts": 192,
+            "lookups": 48,
+            "misses": 24,
+            "correct": 24,
+            "incorrect": 0,
+            "withheld": 24,
+            "withheld_but_answerable": 0
+          }
+        },
+        "b_sensitive_and": {
+          "stale": {
+            "sql_statements": 48,
+            "candidate_counts": 48,
+            "lookups": 0,
+            "misses": 0,
+            "correct": 24,
+            "incorrect": 24,
+            "withheld": 0,
+            "withheld_but_answerable": 0
+          },
+          "lookup_a_first": {
+            "sql_statements": 48,
+            "candidate_counts": 144,
+            "lookups": 48,
+            "misses": 24,
+            "correct": 0,
+            "incorrect": 0,
+            "withheld": 48,
+            "withheld_but_answerable": 24
+          },
+          "lookup_b_first": {
+            "sql_statements": 48,
+            "candidate_counts": 144,
+            "lookups": 48,
+            "misses": 24,
+            "correct": 24,
+            "incorrect": 0,
+            "withheld": 24,
+            "withheld_but_answerable": 0
+          },
+          "fixed_a_first": {
+            "sql_statements": 48,
+            "candidate_counts": 192,
+            "lookups": 48,
+            "misses": 24,
+            "correct": 0,
+            "incorrect": 0,
+            "withheld": 48,
+            "withheld_but_answerable": 24
+          },
+          "fixed_b_first": {
+            "sql_statements": 48,
+            "candidate_counts": 192,
+            "lookups": 48,
+            "misses": 24,
+            "correct": 24,
+            "incorrect": 0,
+            "withheld": 24,
+            "withheld_but_answerable": 0
+          },
+          "sensitive": {
+            "sql_statements": 48,
+            "candidate_counts": 192,
+            "lookups": 48,
+            "misses": 24,
+            "correct": 24,
+            "incorrect": 0,
+            "withheld": 24,
+            "withheld_but_answerable": 0
+          }
+        },
+        "joint_and": {
+          "stale": {
+            "sql_statements": 48,
+            "candidate_counts": 48,
+            "lookups": 0,
+            "misses": 0,
+            "correct": 12,
+            "incorrect": 36,
+            "withheld": 0,
+            "withheld_but_answerable": 0
+          },
+          "lookup_a_first": {
+            "sql_statements": 48,
+            "candidate_counts": 144,
+            "lookups": 48,
+            "misses": 24,
+            "correct": 12,
+            "incorrect": 0,
+            "withheld": 36,
+            "withheld_but_answerable": 12
+          },
+          "lookup_b_first": {
+            "sql_statements": 48,
+            "candidate_counts": 144,
+            "lookups": 48,
+            "misses": 24,
+            "correct": 12,
+            "incorrect": 0,
+            "withheld": 36,
+            "withheld_but_answerable": 12
+          },
+          "fixed_a_first": {
+            "sql_statements": 48,
+            "candidate_counts": 192,
+            "lookups": 48,
+            "misses": 24,
+            "correct": 12,
+            "incorrect": 0,
+            "withheld": 36,
+            "withheld_but_answerable": 12
+          },
+          "fixed_b_first": {
+            "sql_statements": 48,
+            "candidate_counts": 192,
+            "lookups": 48,
+            "misses": 24,
+            "correct": 12,
+            "incorrect": 0,
+            "withheld": 36,
+            "withheld_but_answerable": 12
+          },
+          "sensitive": {
+            "sql_statements": 48,
+            "candidate_counts": 192,
+            "lookups": 48,
+            "misses": 24,
+            "correct": 12,
+            "incorrect": 0,
+            "withheld": 36,
+            "withheld_but_answerable": 12
+          }
+        },
+        "joint_or": {
+          "stale": {
+            "sql_statements": 48,
+            "candidate_counts": 48,
+            "lookups": 0,
+            "misses": 0,
+            "correct": 36,
+            "incorrect": 12,
+            "withheld": 0,
+            "withheld_but_answerable": 0
+          },
+          "lookup_a_first": {
+            "sql_statements": 48,
+            "candidate_counts": 144,
+            "lookups": 48,
+            "misses": 24,
+            "correct": 12,
+            "incorrect": 0,
+            "withheld": 36,
+            "withheld_but_answerable": 12
+          },
+          "lookup_b_first": {
+            "sql_statements": 48,
+            "candidate_counts": 144,
+            "lookups": 48,
+            "misses": 24,
+            "correct": 12,
+            "incorrect": 0,
+            "withheld": 36,
+            "withheld_but_answerable": 12
+          },
+          "fixed_a_first": {
+            "sql_statements": 48,
+            "candidate_counts": 192,
+            "lookups": 48,
+            "misses": 24,
+            "correct": 12,
+            "incorrect": 0,
+            "withheld": 36,
+            "withheld_but_answerable": 12
+          },
+          "fixed_b_first": {
+            "sql_statements": 48,
+            "candidate_counts": 192,
+            "lookups": 48,
+            "misses": 24,
+            "correct": 12,
+            "incorrect": 0,
+            "withheld": 36,
+            "withheld_but_answerable": 12
+          },
+          "sensitive": {
+            "sql_statements": 48,
+            "candidate_counts": 192,
+            "lookups": 48,
+            "misses": 24,
+            "correct": 12,
+            "incorrect": 0,
+            "withheld": 36,
+            "withheld_but_answerable": 12
+          }
+        }
+      }
+    },
+    "2": {
+      "total": {
+        "stale": {
+          "sql_statements": 240,
+          "candidate_counts": 240,
+          "lookups": 0,
+          "misses": 0,
+          "correct": 144,
+          "incorrect": 96,
+          "withheld": 0,
+          "withheld_but_answerable": 0
+        },
+        "lookup_a_first": {
+          "sql_statements": 240,
+          "candidate_counts": 540,
+          "lookups": 480,
+          "misses": 240,
+          "correct": 144,
+          "incorrect": 0,
+          "withheld": 96,
+          "withheld_but_answerable": 0
+        },
+        "lookup_b_first": {
+          "sql_statements": 240,
+          "candidate_counts": 540,
+          "lookups": 480,
+          "misses": 240,
+          "correct": 144,
+          "incorrect": 0,
+          "withheld": 96,
+          "withheld_but_answerable": 0
+        },
+        "fixed_a_first": {
+          "sql_statements": 240,
+          "candidate_counts": 960,
+          "lookups": 336,
+          "misses": 168,
+          "correct": 144,
+          "incorrect": 0,
+          "withheld": 96,
+          "withheld_but_answerable": 0
+        },
+        "fixed_b_first": {
+          "sql_statements": 240,
+          "candidate_counts": 960,
+          "lookups": 336,
+          "misses": 168,
+          "correct": 144,
+          "incorrect": 0,
+          "withheld": 96,
+          "withheld_but_answerable": 0
+        },
+        "sensitive": {
+          "sql_statements": 240,
+          "candidate_counts": 960,
+          "lookups": 264,
+          "misses": 132,
+          "correct": 144,
+          "incorrect": 0,
+          "withheld": 96,
+          "withheld_but_answerable": 0
+        }
+      },
+      "by_plan": {
+        "invariant_and": {
+          "stale": {
+            "sql_statements": 48,
+            "candidate_counts": 48,
+            "lookups": 0,
+            "misses": 0,
+            "correct": 48,
+            "incorrect": 0,
+            "withheld": 0,
+            "withheld_but_answerable": 0
+          },
+          "lookup_a_first": {
+            "sql_statements": 48,
+            "candidate_counts": 108,
+            "lookups": 96,
+            "misses": 48,
+            "correct": 48,
+            "incorrect": 0,
+            "withheld": 0,
+            "withheld_but_answerable": 0
+          },
+          "lookup_b_first": {
+            "sql_statements": 48,
+            "candidate_counts": 108,
+            "lookups": 96,
+            "misses": 48,
+            "correct": 48,
+            "incorrect": 0,
+            "withheld": 0,
+            "withheld_but_answerable": 0
+          },
+          "fixed_a_first": {
+            "sql_statements": 48,
+            "candidate_counts": 192,
+            "lookups": 0,
+            "misses": 0,
+            "correct": 48,
+            "incorrect": 0,
+            "withheld": 0,
+            "withheld_but_answerable": 0
+          },
+          "fixed_b_first": {
+            "sql_statements": 48,
+            "candidate_counts": 192,
+            "lookups": 0,
+            "misses": 0,
+            "correct": 48,
+            "incorrect": 0,
+            "withheld": 0,
+            "withheld_but_answerable": 0
+          },
+          "sensitive": {
+            "sql_statements": 48,
+            "candidate_counts": 192,
+            "lookups": 0,
+            "misses": 0,
+            "correct": 48,
+            "incorrect": 0,
+            "withheld": 0,
+            "withheld_but_answerable": 0
+          }
+        },
+        "a_sensitive_and": {
+          "stale": {
+            "sql_statements": 48,
+            "candidate_counts": 48,
+            "lookups": 0,
+            "misses": 0,
+            "correct": 24,
+            "incorrect": 24,
+            "withheld": 0,
+            "withheld_but_answerable": 0
+          },
+          "lookup_a_first": {
+            "sql_statements": 48,
+            "candidate_counts": 108,
+            "lookups": 96,
+            "misses": 48,
+            "correct": 24,
+            "incorrect": 0,
+            "withheld": 24,
+            "withheld_but_answerable": 0
+          },
+          "lookup_b_first": {
+            "sql_statements": 48,
+            "candidate_counts": 108,
+            "lookups": 96,
+            "misses": 48,
+            "correct": 24,
+            "incorrect": 0,
+            "withheld": 24,
+            "withheld_but_answerable": 0
+          },
+          "fixed_a_first": {
+            "sql_statements": 48,
+            "candidate_counts": 192,
+            "lookups": 72,
+            "misses": 36,
+            "correct": 24,
+            "incorrect": 0,
+            "withheld": 24,
+            "withheld_but_answerable": 0
+          },
+          "fixed_b_first": {
+            "sql_statements": 48,
+            "candidate_counts": 192,
+            "lookups": 96,
+            "misses": 48,
+            "correct": 24,
+            "incorrect": 0,
+            "withheld": 24,
+            "withheld_but_answerable": 0
+          },
+          "sensitive": {
+            "sql_statements": 48,
+            "candidate_counts": 192,
+            "lookups": 48,
+            "misses": 24,
+            "correct": 24,
+            "incorrect": 0,
+            "withheld": 24,
+            "withheld_but_answerable": 0
+          }
+        },
+        "b_sensitive_and": {
+          "stale": {
+            "sql_statements": 48,
+            "candidate_counts": 48,
+            "lookups": 0,
+            "misses": 0,
+            "correct": 24,
+            "incorrect": 24,
+            "withheld": 0,
+            "withheld_but_answerable": 0
+          },
+          "lookup_a_first": {
+            "sql_statements": 48,
+            "candidate_counts": 108,
+            "lookups": 96,
+            "misses": 48,
+            "correct": 24,
+            "incorrect": 0,
+            "withheld": 24,
+            "withheld_but_answerable": 0
+          },
+          "lookup_b_first": {
+            "sql_statements": 48,
+            "candidate_counts": 108,
+            "lookups": 96,
+            "misses": 48,
+            "correct": 24,
+            "incorrect": 0,
+            "withheld": 24,
+            "withheld_but_answerable": 0
+          },
+          "fixed_a_first": {
+            "sql_statements": 48,
+            "candidate_counts": 192,
+            "lookups": 96,
+            "misses": 48,
+            "correct": 24,
+            "incorrect": 0,
+            "withheld": 24,
+            "withheld_but_answerable": 0
+          },
+          "fixed_b_first": {
+            "sql_statements": 48,
+            "candidate_counts": 192,
+            "lookups": 72,
+            "misses": 36,
+            "correct": 24,
+            "incorrect": 0,
+            "withheld": 24,
+            "withheld_but_answerable": 0
+          },
+          "sensitive": {
+            "sql_statements": 48,
+            "candidate_counts": 192,
+            "lookups": 48,
+            "misses": 24,
+            "correct": 24,
+            "incorrect": 0,
+            "withheld": 24,
+            "withheld_but_answerable": 0
+          }
+        },
+        "joint_and": {
+          "stale": {
+            "sql_statements": 48,
+            "candidate_counts": 48,
+            "lookups": 0,
+            "misses": 0,
+            "correct": 12,
+            "incorrect": 36,
+            "withheld": 0,
+            "withheld_but_answerable": 0
+          },
+          "lookup_a_first": {
+            "sql_statements": 48,
+            "candidate_counts": 108,
+            "lookups": 96,
+            "misses": 48,
+            "correct": 24,
+            "incorrect": 0,
+            "withheld": 24,
+            "withheld_but_answerable": 0
+          },
+          "lookup_b_first": {
+            "sql_statements": 48,
+            "candidate_counts": 108,
+            "lookups": 96,
+            "misses": 48,
+            "correct": 24,
+            "incorrect": 0,
+            "withheld": 24,
+            "withheld_but_answerable": 0
+          },
+          "fixed_a_first": {
+            "sql_statements": 48,
+            "candidate_counts": 192,
+            "lookups": 84,
+            "misses": 42,
+            "correct": 24,
+            "incorrect": 0,
+            "withheld": 24,
+            "withheld_but_answerable": 0
+          },
+          "fixed_b_first": {
+            "sql_statements": 48,
+            "candidate_counts": 192,
+            "lookups": 84,
+            "misses": 42,
+            "correct": 24,
+            "incorrect": 0,
+            "withheld": 24,
+            "withheld_but_answerable": 0
+          },
+          "sensitive": {
+            "sql_statements": 48,
+            "candidate_counts": 192,
+            "lookups": 84,
+            "misses": 42,
+            "correct": 24,
+            "incorrect": 0,
+            "withheld": 24,
+            "withheld_but_answerable": 0
+          }
+        },
+        "joint_or": {
+          "stale": {
+            "sql_statements": 48,
+            "candidate_counts": 48,
+            "lookups": 0,
+            "misses": 0,
+            "correct": 36,
+            "incorrect": 12,
+            "withheld": 0,
+            "withheld_but_answerable": 0
+          },
+          "lookup_a_first": {
+            "sql_statements": 48,
+            "candidate_counts": 108,
+            "lookups": 96,
+            "misses": 48,
+            "correct": 24,
+            "incorrect": 0,
+            "withheld": 24,
+            "withheld_but_answerable": 0
+          },
+          "lookup_b_first": {
+            "sql_statements": 48,
+            "candidate_counts": 108,
+            "lookups": 96,
+            "misses": 48,
+            "correct": 24,
+            "incorrect": 0,
+            "withheld": 24,
+            "withheld_but_answerable": 0
+          },
+          "fixed_a_first": {
+            "sql_statements": 48,
+            "candidate_counts": 192,
+            "lookups": 84,
+            "misses": 42,
+            "correct": 24,
+            "incorrect": 0,
+            "withheld": 24,
+            "withheld_but_answerable": 0
+          },
+          "fixed_b_first": {
+            "sql_statements": 48,
+            "candidate_counts": 192,
+            "lookups": 84,
+            "misses": 42,
+            "correct": 24,
+            "incorrect": 0,
+            "withheld": 24,
+            "withheld_but_answerable": 0
+          },
+          "sensitive": {
+            "sql_statements": 48,
+            "candidate_counts": 192,
+            "lookups": 84,
+            "misses": 42,
+            "correct": 24,
+            "incorrect": 0,
+            "withheld": 24,
+            "withheld_but_answerable": 0
+          }
+        }
+      }
+    }
+  },
+  "out_of_set": {
+    "fixture_rows": [
+      [
+        900,
+        200
+      ],
+      [
+        1200,
+        300
+      ],
+      [
+        2000,
+        700
+      ]
+    ],
+    "plan": [
+      "AND",
+      8,
+      1
+    ],
+    "true_factors": [
+      1000,
+      1
+    ],
+    "submitted": 3,
+    "gold": 0,
+    "sql_statements": 1,
+    "candidate_counts": 4,
+    "lookups": 0,
+    "misses": 0
+  }
+}

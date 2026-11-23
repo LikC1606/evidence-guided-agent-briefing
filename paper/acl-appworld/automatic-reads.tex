@@ -1,0 +1,74 @@
+\section{Automatic reads and reuse}
+\label{sec:automatic-reads}
+We ran this earlier harness study with the original ReAct prompt.
+We present it separately from the experiment with guided selective
+review, which leaves follow-up reads to the actor.
+
+\paragraph{Decision point.}
+In the automatic-read comparison, the rule applies when the instruction contains \texttt{all},
+\texttt{every}, \texttt{each}, \texttt{ever}, \texttt{total}, or
+\texttt{how many}. It checks direct API calls in the proposed Python
+cell. A documented write other than login or logout selects earlier
+reads to its destination app. A call to the completion API selects reads
+across apps. If a selected scope has an unchecked successor and at least
+two model turns remain, the runtime holds the first eligible cell.
+Generic review shows the pending cell and a table of up to 16 read scopes
+with their observed page indices and sizes. Targeted review also gives
+the unchecked indices and suggests recomputing affected values. The
+actor then generates the next cell.
+
+\paragraph{Automatic reads.}
+The runtime issues up to eight native GETs within the episode API budget
+using the recorded endpoint, path arguments, filters, and page size.
+It reads from a queue of unchecked indices. A full page adds its next
+index to the queue, and a shorter page ends that chain. The runtime
+reports the calls and item counts and makes the returned lists available
+in the actor's Python session. The actor can use those values, issue
+further reads, or act.
+
+\paragraph{Response reuse.}
+The reuse policy additionally serves the next exactly matching actor GET
+from each prefetched response. Matching includes the request scope and
+effective pagination arguments. Any non-GET clears the responses available
+for transparent reuse. The automatic read and reuse variants give the
+actor identical feedback. A reused response consumes one API attempt
+under both the episode and per-cell limits, with zero additional native
+dispatches. Appendix~\ref{sec:cost} details the accounting correction.
+
+\subsection{Development evidence}
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{lrrrr}
+\toprule
+Policy & TGC & SGC & Model & API \\
+\midrule
+ReAct & 17/57 & 4/19 & 712 & 2,790 \\
+Generic review & 22/57 & 5/19 & 750 & 2,962 \\
+Targeted review & 22/57 & 5/19 & 759 & 2,857 \\
+Automatic reads & 23/57 & 6/19 & 746 & 3,023 \\
+Reads with reuse & 23/57 & 6/19 & 750 & 3,053 \\
+\bottomrule
+\end{tabular}
+\caption{All official development tasks. Model calls include shared
+prefixes. API counts include native dispatches only.}
+\label{tab:case}
+\end{table}
+
+Review triggers on the same 14 tasks in each variant. Targeted and generic
+review each win one task against the other. The automatic variants complete
+one additional task against each review control. They both repair all three
+variants of the task to follow artists across liked songs and albums.
+In the variant that generic review misses, the automatic read actor
+continues past the first pages and follows 20 artists instead of 11.
+
+In the live reuse run, the actor makes 40 matched requests served by the
+runtime. It also takes different actions, so the net number of native
+calls rises by 30 relative to automatic reads alone. To isolate reuse, we
+replay the exact Python cells from all 14 automatic read continuations
+with reuse enabled. Each actor observation and native grade matches.
+Native calls fall from 534 to 502 in these continuations and their
+prefixes. The full split remains the unit for the end-to-end comparison.
+
+\input{normal-results}
+\input{challenge-results}

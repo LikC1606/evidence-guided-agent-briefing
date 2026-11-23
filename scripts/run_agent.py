@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 from datetime import datetime, timezone
+import hashlib
 import json
 from pathlib import Path
 import sys
@@ -16,6 +17,8 @@ if __package__ in (None, ""):
 from scripts.agent import Agent, AgentConfig
 from scripts.agent_model import AgentModelError, OpenAICompatibleModel
 from scripts.operation_memory import audit_bank
+from scripts.problem_prior import ProblemPrior
+from scripts.problem_sources import select_problem_sources
 
 
 def parse_args(argv=None):
@@ -35,6 +38,14 @@ def parse_args(argv=None):
     parser.add_argument("--review-interval", type=int, default=5, help="Review every N turns and before final answers")
     parser.add_argument("--memory-bank", type=Path, help="Optional source-bound operation memory")
     parser.add_argument("--memory-sources", type=Path, help="Source root to audit (default: bank directory)")
+    parser.add_argument("--problem-prior", action="store_true",
+                        help="Collect background and maintain predictions within this scientific problem")
+    parser.add_argument("--problem-evidence-tool", action="store_true",
+                        help="Let the agent look up recorded evidence by hypothesis ID (enables --problem-prior)")
+    parser.add_argument("--problem-state", type=Path,
+                        help="Save or resume this problem's notes at this file (enables --problem-prior)")
+    parser.add_argument("--problem-source", action="append", type=Path, default=[], metavar="FILE",
+                        help="Search this local manual or official documentation before solving (repeatable)")
     parser.add_argument("--task-id", help="Task identity for traces and memory isolation")
     parser.add_argument("--task-group-id", help="Related-task identity for memory isolation")
     parser.add_argument("--environment-id", default="workspace-v1", help="Tool environment identity")
@@ -45,6 +56,9 @@ def parse_args(argv=None):
         parser.error("provide either a task or --task-file")
     if args.memory_sources and not args.memory_bank:
         parser.error("--memory-sources requires --memory-bank")
+    args.problem_prior = bool(args.problem_prior or args.problem_evidence_tool or args.problem_state or args.problem_source)
+    if args.problem_prior and args.memory_bank:
+        parser.error("a problem prior cannot be combined with a cross-task --memory-bank")
     return args
 
 
@@ -55,7 +69,8 @@ def main(argv=None):
         if not task.strip():
             raise ValueError("Task must not be empty")
         config = AgentConfig(max_steps=args.max_steps, max_model_calls=args.max_model_calls,
-                             timeout=args.timeout, review=args.review, review_interval=args.review_interval)
+                             timeout=args.timeout, review=args.review, review_interval=args.review_interval,
+                             problem_evidence_tool=args.problem_evidence_tool)
         model = OpenAICompatibleModel.from_env(base_url=args.base_url, model=args.model,
                                                max_tokens=args.max_tokens, timeout=args.request_timeout)
         bank, audit = None, None
@@ -70,17 +85,26 @@ def main(argv=None):
                       allow_shell=args.allow_shell, memory_bank=bank)
         run_id = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ-") + uuid4().hex[:12]
         output = (args.out or workspace / ".egab" / "runs" / run_id).expanduser().resolve()
+        prior, task_id = None, args.task_id
+        if args.problem_prior:
+            task_id = task_id or "problem-" + hashlib.sha256(task.encode()).hexdigest()[:20]
+            sources = select_problem_sources(task, args.problem_source)
         output.mkdir(parents=True, exist_ok=False)
+        if args.problem_prior:
+            prior_path = (args.problem_state or output / "problem-prior.json").expanduser().resolve()
+            prior = ProblemPrior(task_id, task, path=prior_path, sources=sources)
         with (output / "events.jsonl").open("x", encoding="utf-8") as stream:
             def write_event(event):
                 stream.write(json.dumps(event, ensure_ascii=False, allow_nan=False) + "\n")
                 stream.flush()
 
             agent.event_sink = write_event
-            result = agent.run(task, task_id=args.task_id, task_group_id=args.task_group_id,
-                               environment_id=args.environment_id)
+            result = agent.run(task, task_id=task_id, task_group_id=args.task_group_id,
+                               environment_id=args.environment_id, problem_prior=prior)
         payload = result.to_dict()
         payload["output_dir"] = str(output)
+        if prior is not None:
+            payload["problem_prior"] = str(prior_path)
         if audit is not None:
             payload["memory_audit"] = audit
         with (output / "result.json").open("x", encoding="utf-8") as stream:

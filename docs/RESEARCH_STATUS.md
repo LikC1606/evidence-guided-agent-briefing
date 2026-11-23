@@ -1,10 +1,128 @@
 # EGAB 当前研究状态
 
-整理更新：2026-11-14；完成方向 A（**双向认知覆盖契约 `ECC v2.1`**）的生产级零 LLM 调用运行时实现与跨双模型家族（`Qwen/Qwen3-8B` Thinking、`google/gemma-4-31B-it` Thinking）`390` 道独立 SQLite 题（`44` 个数据库、`780` 次成对评测及 `Gemma-4-31B` 8 臂正交因子消融）实验；同时完整保留两轮十代理筛选、五方向筛选、14B 完整复现及此前 ScienceWorld/ALFWorld 负面确认结论。
+2026-11-23 下一轮选定 [ToolHop：检查 Agent 是否用对先前的工具返回值](../research/decisions/0018-test-evidence-use-on-toolhop.md)。计划在官方全部 995 道题上比较原版 Free Agent 和同一 Agent 加 EGAB 的表现，同时看最终回答，以及后续调用是否使用了先前拿到的值。该评测尚未启动。
+
+2026-11-23 已按要求切换为 **Qwen2.5-7B-Instruct（BF16）**。原版 AutomationBench API Agent 和加入 EGAB 顾问的同一 Agent 都只用物理 GPU 0，各自从头执行原定的 600 道公开原题。27B 已停止，4B 和 27B 的轨迹都不计入当前结果。[7B 实验说明和实时进度](../research/automationbench-adviser-evaluation.md)
+
+2026-11-23 早期的 Qwen3.5-4B 控制器集成测试中，官方 Simple 练习集 7 道题通过 **3/7 → 6/7**，14 份终态评分全部复算一致。该数字仅描述旧控制器和练习题。[原协议、轨迹和运行交接](../research/automationbench-official-baseline.md)
+
+2026-11-23 较早的开发实验用项目自写的 Agent 循环，在 AutomationBench v1.0.6 的 600 道公开原题上比较重设计前后。新版在执行过程中补查接口、回读已有证据，并在部分写入前读取目标。两版均用 Qwen3.5-4B 和物理 GPU 0。整题通过 **7/600 → 8/600**，配对差值 **+0.17 个百分点**，95% 区间 **[−1.00, +1.33]**。平均部分得分 **8.45% → 9.70%**，每题工具事件 **31.66 → 38.75**。已复算新版全部 600 份原生评分。整题通过率的提升在本次评测中仍不确定。[机制、轨迹和复算交接](../research/automationbench-evidence-agent.md)
+
+2026-11-22 核验了用户提出的八套 Agent 评测。AutomationBench v1.0.6 的 **600 道公开计分题**和 **200 道 Simple 练习题**均在 CPU 上成功初始化并运行原生评分，断言异常为 0。手动走通了一道练习题的模拟邮件读取、CRM 更新和读回，整题评分从 0 变为 1。本轮模型调用为 0。建议优先用这套公开评测比较证据反馈和同预算的普通复核，保留 AgentDojo 两轮基线作为历史结果。[选型与预检记录](../research/evidence-feedback-benchmarks.md)
+
+2026-11-22 筛选更轻量的交互评测，并在物理 GPU 0 上完成 AgentDojo v1.2.2 的两轮完整基线。Qwen3.5-4B 使用原调用接口通过 **45/97**，使用结构化 JSON 接口通过 **43/97**。有工具结果的题从 81 增至 96，模型调用从 411 增至 840。结构化组 54 道失败题中有 43 道拿到工具结果且没有记录工具执行错误。两轮覆盖全部四套任务，已核对 194 份原生评分。[候选比较与基线](../research/evidence-feedback-benchmarks.md)
+
+2026-11-22 完成工具失败后的反馈对照。完整原版 AppWorld Dev 上，Qwen3.5-4B 的普通提醒与添加回执分别通过 **22/57 与 18/57**。逐题 2 胜 6 负，95% 场景区间为 **[−17.54, 1.75]** 个百分点。审核了 114 份原生评分，36 道题的首次反馈共享工具执行，21 道题完整复用同一轨迹。[结果和复算](../research/evidence-guided-feedback.md#development-comparison-after-a-tool-failure)
+
+2026-11-22 Qwen3.5-4B 完成原版 AppWorld 的下一次读取对照。模型直接选择、按信息量排序、按操作后果排序在 Normal 均通过 **57/168**，在 Challenge 均通过 **75/417**。两套测试的 **585 题**逐题判定一致，按后果排序只改变 1 条读取。35 题有至少两个有效候选，其中 32 题的最高后果分并列。完整 Dev 逐一试过最终候选集的 7 条备选，最佳观测结果仍为 **22/57**。补读模型遗漏的后继页后，Dev 从 **22/57 变为 23/57**，逐题 3 胜 2 负，95% 场景区间覆盖零。共核对 **2,040 份原生评分**，新推理仅用物理 GPU 0。[方法、审计与复算](../research/appworld-next-read.md)
+
+2026-11-22 Qwen3.5-4B 在原版 AppWorld 完成规划失败后的两组实时续跑。恢复规划前的分页回执对话，Normal 从保留失败反馈的 **42/168 升到 59/168**，Challenge 从 **58/417 升到 80/417**。增益分别为 **+10.12** 和 **+5.28** 个百分点，配对 95% 场景区间分别为 **[4.17, 16.67]** 和 **[2.40, 8.63]**。相对归档分页回执，两套测试的区间均包含零。两组共享规划及准备请求，保留其开销，新推理仅用物理 GPU 0。已核对 **1,284 份原生评分**，结果写入论文附录。[实验细节](../research/appworld-executable-action-plans.md#resuming-the-receipt-conversation-after-preparation-fails) · [复算交接](../research/appworld-optimization-handoff.md)
+
+2026-11-22 可执行动作计划完成 Qwen3.5-4B 在原版 AppWorld 的两个完整测试分集。分页回执、直接执行、Actor 重写、独立复核分别通过 Normal 的 **56、42、40、41/168** 和 Challenge 的 **79、52、50、53/417**。直接执行较回执分别下降 **8.33** 和 **6.47** 个百分点，两组配对 95% 场景区间均低于零。两套测试中有 386 道题尝试规划，41 道生成可执行调用。2B 在完整 Dev 尝试两道，均未生成调用。本轮仅用物理 GPU 0，核对 **2,682 份原生评分**，含 699 份归档基线评分。[实验结果](../research/appworld-executable-action-plans.md) · [复算交接](../research/appworld-optimization-handoff.md)
+
+2026-11-22 Qwen3.5-4B 在物理 GPU 0 上完成原版 AppWorld 两套测试集的独立复跑。分页回执对比查询历史，Normal 整题通过 **55/168 → 69/168**，增益 **+8.33 个百分点**（95% 场景区间 **[2.38, 14.29]**）。Challenge 通过 **69/417 → 76/417**，增益 **+1.68 个百分点**（**[−1.68, 5.28]**）。两组使用同一个生成种子，已核验 1,170 份原生评分。[分集审计](../research/appworld-fresh-rollouts.md) · [送审包与交接](../research/appworld-optimization-handoff.md)
+
+2026-11-21 AppWorld 的 `selective-page-receipts` 现默认启用固定账号资料和已确认重复写入拒绝的复用。Qwen3.5-4B 和 9B 用同一组动作恢复轨迹在原版 Normal、Challenge 完成 **1,170 次回放**。实际 API 派发从无缓存的 **39,013 降至 35,586（−8.78%）**，较上一版缓存再少 **1,305 次**。逐题工具观察、原生请求日志、终态数据库和官方评分一致。[分集结果和运行方式](../research/appworld-selective-pages.md#pagination-receipts-with-action-recovery-and-read-reuse) · [论文 PDF](/data/lzh/workspace/outputs/research/egab-appworld-paper-20261120/acl-default-cache.bPTbnZfS/appworld-pagination-review.pdf)
+
+2026-11-21 AppWorld Agent 支持在单题内复用两种固定的模拟账号资料读取。用 Qwen3.5-4B 和 9B 在原版 Dev、Normal、Challenge 完成 **1,284 次严格回放**，逐题工具轨迹、终态数据库和通过判定一致。两套完整测试集的实际 API 请求从无缓存的 **40,280 降到 36,057（−10.48%）**，本次新增缓存较上一版多省 **1,302 次（−3.49%）**。9B 的动作恢复与缓存组合在完整 Normal 和 Challenge 共多通过 **15 题**，各分集的 95% 区间均在零之上，两套测试合计少派发 **1,577 次（−7.99%）**。[分集结果与复算](../research/appworld-supervisor-read-reuse.md) · [交接](../research/appworld-optimization-handoff.md)
+
+2026-11-21 AppWorld Agent 增加可选的来源复核。完整官方测试集上，回执让两款 Qwen 在 Normal 各多通过 1 题，在 Challenge 上 4B 持平、9B 多通过 2 题。20 个触发任务实例中，在下一次写入或提交前读到指定来源的实例从 2 个增至 11 个。四个任务通过率差异的区间均包含零。两款模型的 1,284 条固定回复回放逐条保持轨迹、原生请求日志、终态和评分一致，缓存将两套测试集的实际请求从 **40,249 降至 37,305（−7.31%）**。[完整结果与复算](../research/appworld-source-review.md)
+
+2026-11-21 Qwen3.5-4B 与 9B 完成原版 AppWorld 三个分集的配对实验。两组都启用空动作恢复，从同一待执行动作开始实时续跑。给出未读页索引后，Normal 分别从 **49/168 提到 56/168** 和 **80/168 提到 89/168**。Challenge 两款各多完成 7 道，完整场景各少完成 1 个，任务增益区间均包含零。新版运行器将重复写入拒绝复用接入严格回放。**1,284 道回放**逐题核对了轨迹、请求日志、终态数据库和官方通过判定，两套测试集实际派发从 **40,280 降到 37,359（−7.25%）**。[完整结果与复算](../research/appworld-matched-page-review.md)
+
+2026-11-21 新增 AppWorld 运行模式 `selective-page-receipts`。它结合分页回执、空动作恢复及三类读取缓存。Qwen3.5-4B 和 9B 在三个原版分集上完成 **1,284 对回放**，工具观察、终态数据库和官方评分逐题一致。两套测试集的实际请求从 **39,013 降到 36,891（−5.44%）**。[运行方式与完整审计](../research/appworld-selective-pages.md#pagination-receipts-with-action-recovery-and-read-reuse)
+
+2026-11-21 Qwen3.5-9B 的空动作恢复在同一失败前缀后实时续跑。相对重新生成的对照，完整 Normal 的通过数从 **82/168 升至 90/168**，Challenge 从 **131/417 升至 138/417**。配对差值分别为 **+4.76** 和 **+1.68** 个百分点（95% 场景区间分别为 **[1.19, 10.12]** 和 **[0.72, 2.88]**）。[两套配对结果和交接](../research/appworld-action-recovery-handoff.md)
+
+2026-11-21 分页回执 Agent 支持同时复用 API 文档、页面和详情响应。Qwen3.5-4B 和 9B 各完成 AppWorld 三个原版分集，共 **1,284 对回放**。逐题工具观察、原生请求日志、最终数据库和官方评分一致。两套测试集的实际派发从 **38,716 降到 36,713（−5.17%）**，其中 127 次节省来自文档缓存。[结果与复现](../research/appworld-selective-pages.md#combining-app-response-and-api-documentation-reuse)
+
+2026-11-21 Qwen3.5-4B 的读取会话复用完成原版 AppWorld 全量测试。Normal 通过数从 **46/168 降到 39/168**，配对差值 **−4.17 个百分点**（95% 场景区间 **[−8.33, −1.18]**）。Challenge 从 **64/417 增到 72/417**，差值 **+1.92 个百分点**（**[−1.68, +5.52]**）。会话复用保留为可选实验。[完整分集结果](../research/appworld-read-session.md#full-test-results-for-qwen35-4b)
+
+2026-11-21 Guided ReAct 的 API 文档缓存通过 Qwen3.5-2B 和 4B 在 AppWorld 三个完整分集上的 **1,284 对回放**。模型和工具轨迹、原生请求日志、最终数据库和逐题评分一致。两套测试集合计，2B 省下 **2,565 次（21.01%）**原生派发，4B 省下 **116 次（0.81%）**。[文档缓存对照](../research/appworld-api-doc-reuse.md)
+
+2026-11-21 AppWorld Agent 加入可选的重复读取反馈、单次自动续页和五轮示例，超时续跑会校验实际使用的提示。Qwen3.5-2B 的重复读取反馈在 9 道题触发，1 题在下一轮跳出循环。自动续页为 5 道题取回 24 条记录，5 题随后仍执行原动作。两款 Qwen 在原版 Dev 的 57 题上完成三组全新提示对照。2B 三组均通过 **0/57**，7B 在十轮、五轮和无示例组分别通过 **2/57、2/57、1/57**。2B 的五轮组输入 token 减少 **8.3%**，生成 token 增加 **58.6%**，提交从 **16 降到 12**。本轮结果来自 Dev 单种子。[完整结果与复现](../research/appworld-small-model-runtime.md)
+
+2026-11-21 AppWorld 执行器可在重复引用同一个未定义令牌时，通过模拟器原生接口恢复登录并绑定该变量。Qwen3.5-2B 的 21 道触发题中，成功调用对应应用受保护接口的题数从 **1/21 增到 21/21**。在全部 57 道原版 Dev 题上，重复失败从 **943 降到 580** 次，整题通过仍为 **0/57**，API 尝试从 **986 增到 1,515** 次。7B 的必填参数反馈减少了重复 422，但整题通过由 **5/57 降到 4/57**。类型反馈的整题通过数逐题一致。六组实验新增 **342 份原生评分**。[完整结果与复现](../research/appworld-error-shape.md#dev-results)
+
+2026-11-21 Qwen2.5-7B-Instruct 在认证失败后收到原生登录代码，随后能调用该应用受保护接口的题数由 **19/38 增到 35/38**。全部 Dev 输入 token 减少 **35.2%**，API 尝试从 **2,835 降到 2,700** 次，整题均通过 **5/57**，配对一胜一负。[会话恢复对照](../research/appworld-error-recovery.md#session-recovery)
+
+2026-11-21 AppWorld Agent 增加可选的重复失败压缩。两款 Qwen 小模型各在原版 Dev 的 57 题上完成配对评测。相对只加错误提醒，Qwen3.5-2B 的输入 token 减少 **15.4%**，Qwen2.5-7B-Instruct 减少 **1.5%**，两款模型的生成 token 均增加。原生通过判定逐题一致，通过数分别为 **0/57、5/57**。2B 的重复失败从 **991 降到 682** 次，7B 从 **296 降到 237** 次。[结果与复现](../research/appworld-error-recovery.md)
+
+2026-11-21 Qwen2.5-7B-Instruct、Qwen3-4B-Instruct-2507、Gemma 4 E4B IT 和 Ministral 3 8B Instruct 完成原版 AppWorld 的三个完整分集。新增 **10,272 份原生评分**和 **16 组测试集配对对照**，累计覆盖八款小模型。Gemma E4B 在 Challenge 上由分页指令的 **28/417** 升至完整回执的 **37/417**，配对增益 **+2.16 个百分点**（95% 场景区间 **[0.24, 4.08]**）。相对查询历史，本轮四款模型在两套测试集上的八个区间均包含零。Ministral 在 Dev 加回执后补读指定缺页的题数由 **10 增到 24**，整题通过由 **16 降到 13**。各模型使用一个推理种子。[完整结果](../paper/results/appworld-additional-small-models-20261121.md) · [实验协议](../research/appworld-additional-checkpoints.md) · [16 组配对复算数据](/data/lzh/workspace/outputs/research/egab-appworld-small-models-20261120.4lj7thQ0/verified-evidence)
+
+2026-11-20 四个 Qwen 小模型完成原版 AppWorld 的 Dev、Test Normal 和 Test Challenge。四个模型各跑 Guided ReAct、分页指令、查询历史和完整回执，共核对 **10,272 份原生评分**。相对分页指令，Qwen3.5-4B 在 Normal 从 **45/168 升至 60/168**，在 Challenge 从 **63/417 升至 80/417**。相对查询历史，4B 和 9B 在 Normal 的增益分别为 **+8.33** 和 **+5.36** 个百分点。2B 在两套测试集均完成零题。定稿已核对论文表格，软件和证据解包后可复算 24 组配对结果。[模型分集明细](../paper/results/appworld-small-qwen-20261120.md) · [更新后的匿名稿](/data/lzh/workspace/outputs/research/egab-appworld-paper-20261120/acl-small-qwen.vmq2wl7h/appworld-pagination-review.pdf) · [复现包](/data/lzh/workspace/outputs/research/egab-appworld-paper-20261120/acl-small-qwen.vmq2wl7h/appworld-pagination-supplement.zip)
+
+2026-11-20 AppWorld Agent 的 ACL 2027 匿名稿和两份复现包已归档。独立复算了原版 Normal 和 Challenge 的 8 组配对统计，以及两模型在三个完整分集的 6 组响应复用回放汇总。解包后的软件为两模型分别完成原版 Dev 的 **57/57** 道题回放，评分与调用成本复现了归档结果。[匿名稿](/data/lzh/workspace/outputs/research/egab-appworld-paper-20261120/acl-submission.xlz3jh7q/appworld-pagination-review.pdf) · [软件包](/data/lzh/workspace/outputs/research/egab-appworld-paper-20261120/acl-submission.xlz3jh7q/appworld-pagination-software.zip) · [证据包](/data/lzh/workspace/outputs/research/egab-appworld-paper-20261120/acl-submission.xlz3jh7q/appworld-pagination-evidence.zip) · [ARR 表单说明](../paper/acl-appworld/ARR_CHECKLIST.md)
+
+2026-11-20 AppWorld Agent 的主实验策略已支持分页和详情响应复用。Qwen 与 Gemma 在原版 Dev、Test Normal 和 Test Challenge 上回放 **1,284** 个任务实例，逐题工具观察、原生请求日志、终态数据库和通过判定一致。两套测试集实际派发从 **43,546 降至 40,113（−7.88%）**。Gemma 实时运行也通过了原生检查。查询范围提示的两种变体在完整 Dev 上均增加调用，保留为可选对照。[运行与复现](../research/appworld-selective-pages.md#reusing-reads-with-the-explicit-pagination-receipt-policy) · [查询范围对照](../research/appworld-search-scope-review.md)
+
+2026-11-20 AppWorld Agent 增加可选的重复写入拒绝复用。Qwen 和 Gemma 共回放 **1,284** 个原版任务实例，工具输出、请求日志、终态数据库和整题通过判定一致。两模型在 Dev 合计少派发 **336** 次，两套测试集合计少派发 **8** 次。另做了批量写入反馈对照。Qwen 收到汇总回执后减少 234 次 API 尝试，但因误判整批完成少通过 1 题。逐目标记录恢复到 **44/57**，调用数上升。Gemma 各组均为 **45/57**。[实现与完整结果](../research/appworld-batch-write-feedback.md) · [全量回放汇总](../paper/results/appworld-write-reuse-20261120.json)
+
+2026-11-20 Gemma 4 31B IT 完成相同分页指令的全量对照。加入分页回执后，原版 Normal 从 **99/168 增到 107/168**，Challenge 从 **187/417 增到 196/417**。Challenge 的配对增益为 **+2.16 个百分点**，95% 场景区间 **[0.00, 4.56]**，API 尝试增加 **3,249 次（21.2%）**。两套测试集分别核对 504 和 1,251 个原生评分。[跨模型结果与审计](../research/appworld-cross-model.md#replication-against-the-explicit-pagination-instruction)
+
+2026-11-20 AppWorld Agent 新增跨应用身份核对。搜索返回候选但已读页没有精确邮箱匹配时，Agent 会收到核查提醒。Gemma 在完整官方 Dev 上从 **46/57 增到 47/57**。同样的提醒加上结果回执仍通过 **47/57**，API 尝试从 4,318 增到 4,383。两组都只在同一个场景中的两道题触发。[实现、配对结果与复现](../research/appworld-identity-check.md)
+
+2026-11-20 AppWorld 登录恢复在完整官方 Dev 的 57 道原题上完成对照。Gemma 的 16 道触发题中，下一轮登录成功从 **1/16 增到 15/16**，重复登录拒绝从 **6 次降为 0 次**。整题从 **45/57 增到 46/57**，配对 **3 胜 2 负**，API 尝试增加 270 次。[结果与复现](../research/appworld-login-recovery.md)
+
+2026-11-20 AppWorld Agent 增加可选空页复用。同一代码轮内，九个经过核对的接口可根据已返回的短页直接给出后续空页。重放 Dev、Test Normal 和 Test Challenge 的 **642 道原题**，逐题工具观察、原生请求日志和评分一致。两套测试集原生派发从 **19,007 降至 18,972（−0.18%）**，调用额度照常扣减。[实现与结果](../research/appworld-selective-pages.md#reusing-empty-pages-after-a-short-page) · [汇总审计](/data/lzh/workspace/outputs/research/egab-appworld-paper-20261120/empty-page-tails.GxmA4V2l/aggregate.json)
+
+2026-11-20 Gemma 4 31B IT 完成原版 AppWorld 两套测试集的三组对照。Guided ReAct、按需计数复核、分页回执复核在 Normal 分别完成 **102、100、105/168**，在 Challenge 分别完成 **184、191、193/417**。Challenge 审计核对 1,251 个原生评分和 312 个共享首复核点。加回执比计数多通过 2 题，提升 **0.48 个百分点**（95% 场景区间 **[−1.92, 2.88]**），跨应用子集同为 **117/261**，多用 **2,512** 次 API 尝试。[跨模型结果](../research/appworld-cross-model.md) · [Challenge 审计](/data/lzh/workspace/outputs/research/egab-appworld-paper-20261120/gemma/heldout-replicas.XqhhEZ/test_challenge/test_challenge-audit.json)
+
+2026-11-20 AppWorld Agent 在模型拒绝超长输入后保留裁剪位置，后续轮次沿用剩余上下文，恢复和复放从轨迹读取同一裁剪位置。用 Gemma 分词器复算一条触及上下文上限的 Challenge 轨迹，超限重试由 **36 次降至 14 次**，30 轮最终接收的模型输入逐轮一致。用新版执行器重放原版 Dev 的 **57 道题**，逐题工具轨迹、原生评分和调用成本均与旧版一致。补齐任务后可以离线重建三组完整评分并校验续跑前缀。[分词复算](/data/lzh/workspace/outputs/research/egab-appworld-paper-20261120/context-budget-replay.Dzo2Qqei/result.json) · [Dev 原生回放](/data/lzh/workspace/outputs/research/egab-appworld-paper-20261120/context-runtime-dev.StkVGh4W/audit.json) · [复现步骤](../paper/acl-appworld/REPRODUCE.md#reproduce-the-other-comparisons)
+
+2026-11-20 用解压后的审稿补充包、官方重新下载的数据和重建引擎，完成 AppWorld 原版 Dev 的四组复跑。通过数为 **30、36、39、42/57**，对应 Guided ReAct、分页指令、查询历史与完整回执。审计核对了 **228 个原生评分**和 27 个共享首复核点。完整回执相对分页指令提高 **10.53** 个百分点，95% 场景区间 **[−5.26, 28.07]**。匿名聚合工具可离线复算两个完整测试集的主对照和逐场景稳健性。[完整审计](/data/lzh/workspace/outputs/research/egab-appworld-paper-20261120/extracted-dev.f2pYar9k/dev-audit.json) · [复现指南](../paper/acl-appworld/REPRODUCE.md)
+
+2026-11-20 AppWorld Agent 默认复用八种只读详情响应。完整重放 Dev、Test Normal 和 Test Challenge 的 642 道原题，逐轮观察、原生请求日志和评分均一致。相对仅复用分页响应的版本，两套测试集实际派发从 **20,360** 次降到 **19,007** 次，减少 **1,353** 次（**6.65%**）。[实现与结果](../research/appworld-selective-pages.md#reusing-detail-responses) · [全量审计](/data/lzh/workspace/outputs/research/egab-appworld-paper-20261120/detail-reuse.CNAFjgNu/aggregate.json)
+
+2026-11-20 AppWorld 执行器补齐旧版轨迹的超时恢复和严格回放。恢复时校对已落盘的轨迹再继续推理，成本评测使用 `--replay-only` 时，缺少匹配回复会停止。在完整 Dev 的 57 道题上，严格回放复现了原生评分与调用成本。Qwen 完整 Test Normal 的指令、查询历史、完整回执分别通过 **115、120、128/168**。仅加入缺失页码净增 **8** 题（95% 场景区间 **[−0.60, 11.31]** 个百分点）。[结果](../paper/results/appworld-agent-pagination-instruction-20261120.md#effect-of-the-successor-index) · [复现指南](../paper/acl-appworld/REPRODUCE.md)
+
+2026-11-20 AppWorld Agent 增加分页复核去重。写入成功且缺页回执没有变化时，可用 `--reuse-page-review` 跳过仅声明完成前的重复复核。642 道原版任务经原生评分，逐题通过判定一致。两套测试集少用 **149** 次模型调用和 **206.95 万**输入 token。[实现与完整结果](../research/appworld-selective-pages.md#reusing-a-pagination-review)
+
+2026-11-20 AppWorld 分页回执与明确分页指令的对照已完成两个原版测试集。两组在同一个待执行动作前暂停，收到同样的分页检查指令。Qwen3.5-27B 加入回执后，Test Normal 从 **115/168** 提高到 **128/168**（+7.74 个百分点，95% 场景区间 [1.79, 14.88]），Test Challenge 从 **204/417** 提高到 **226/417**（+5.28 个百分点，区间 [1.92, 9.11]）。在完整 Dev 上，写入或提交前实际读到原查询缺页的任务从 **1/25** 增至 **11/25**。[完整结果](../paper/results/appworld-agent-pagination-instruction-20261120.md) · [复现指南](../paper/acl-appworld/REPRODUCE.md)
+
+2026-11-20 AppWorld Agent 增加空动作恢复。模型未返回完整 Python 时，运行器保留上一次有效工具结果，并要求重新生成短代码。在 642 道官方任务的配对评测中，空动作从 32 次降到 10 次，任务通过状态逐题一致。两套测试合计少 17 次模型调用和 51 次 API 尝试。该机制已纳入 `selective-pages`。 [实验结果与复跑记录](../research/appworld-empty-actions.md)
+
+2026-11-19 AppWorld Agent 新增 `selective-pages` 运行入口，合用跨页大小的覆盖判断和已读页复用。在全部 642 道官方任务上固定模型输出复跑，逐轮观察、复核决定和原生评分一致；两套测试集的实际 API 请求从 **20,806** 降到 **20,366**，减少 **440** 次（2.11%）。本地 Qwen3.5-27B 实时运行的一道官方 Dev 任务也通过原生评分。写入恢复的两种提示在完整 Dev 上均未救回失败任务，保留为对照。[运行命令与结果](../paper/results/appworld-agent-selective-pages-20261119.md)
+
+2026-11-19 AppWorld Agent 加入跨页大小的覆盖判断。宽页已覆盖缺口时，可以跳过复核；查询作用域不同或中间发生写入时，仍保留缺页提示。两个完整官方测试集逐题通过判定一致，Normal 为 **130/168**、Challenge 为 **228/417**。合计少 **11** 次复核、**13** 次模型调用，API 尝试净增 **1** 次。独立试验的续读工具在完整 Dev 上同为 **42/57**，但请求更多，保留为实验开关。[完整结果与审计](../paper/results/appworld-agent-page-coverage-20261119.md)
+
+2026-11-19 按需分页 Agent 增加已读页面复用。用相同的模型输出重放 AppWorld 完整 Dev、Test Normal 和 Test Challenge，共 642 题，逐轮观察、API 尝试和原生评分与原运行一致。实际派发分别少 **59、121、328** 次，两套测试集合计少 **449** 次（2.16%）。[完整结果](../paper/results/appworld-agent-observed-pages-20261119.md) · [论文稿](../paper/acl-appworld/main.tex)
+
+2026-11-19 按需分页复核在两套原版 AppWorld 测试集上完成四组评测，共 2,340 次原生评分。与同触发的计数对照相比，Normal 从 **113/168** 到 **130/168**（+10.12 个百分点），Challenge 从 **202/417** 到 **228/417**（+6.24 个百分点）。跨应用子集分别从 **51/90** 到 **61/90**、从 **123/261** 到 **138/261**。与使用相同分页回执的固定复核相比，按需版少用 **101、183** 次模型调用，多用 **69、772** 次 API 尝试。论文将选择复核时机与提供缺页信息的效果分别报告。[完整结果](../paper/results/appworld-agent-selective-test-20261119.md) · [论文稿](../paper/acl-appworld/main.tex)
+
+2026-11-19 在完整 AppWorld Dev 上补了回执消融和按需复核。页缺口加请求计数通过 **41/57**，计数对照 **32/57**，仅加写后读取信息 **31/57**。只在看到未读后续页时复核，给分页信息通过 **42/57**，同触发只给计数通过 **31/57**，配对 11 胜 0 负。跨应用子集分别通过 **14/21、10/21**。相比每次都复核分页，按需版少 42 次模型调用、多 37 次原生 API 调用。九组共核对 513 次原生评分，含本轮新增 285 次。该策略在 Dev 上开发与评估。[完整结果](../paper/results/appworld-agent-selective-dev-20261119.md) · [论文稿](../paper/acl-appworld/main.tex)
+
+2026-11-19 在 AppWorld 原版 Dev 完成 228 次原生评分。增强版 ReAct、通用复核、请求计数复核、工具回执复核分别通过 **32、32、32、40 / 57**，跨应用子集分别通过 **11、12、11、14 / 21**。工具回执指出未核查的后续页和写入后尚无读取记录的应用。相对通用复核，回执复核 9 胜 1 负，多用 44 次模型调用和 63 次 API 请求。按场景重采样的 95% 区间为 **[0.00, 31.58] 个百分点**。归档重放还确认，固定应用状态、纠正多余的完成参数可使旧 ReAct 从 17 题变为 34 题。[开发结果和复算](../paper/results/appworld-agent-commit-dev-20261119.md) · [论文稿](../paper/acl-appworld/main.tex)
+
+2026-11-19 完成 AppWorld 两个原版测试集的五组原生评测，共 2,925 个评分。ReAct、通用复核、定向提醒、自动补页、自动补页并复用在 Normal 上分别完成 **56、57、62、62、62 / 168**，在 Challenge 上分别完成 **82、85、84、85、83 / 417**。复用组相对通用复核为 **+2.98 和 −0.48 个百分点**，两个区间都包含零。修正缓存命中的单元预算计数后，两组固定代码重放各省 37 和 235 次原生 API 请求，原生任务成功判定一致。实时生成不同的动作时，复用组在 Challenge 仍比自动补页组多发 73 次请求。[论文稿](../paper/acl-appworld/README.md) · [Normal](../paper/results/appworld-agent-test-normal-20261119.md) · [Challenge](../paper/results/appworld-agent-test-challenge-20261119.md)
+
+2026-11-19 主论文改为 AppWorld 跨应用 Agent。原版开发集 57 题全部完成原生评分。直接执行、通用复核、定向提醒、自动补页、自动补页并复用分别完成 **17、22、22、23、23 题**。固定代码重放覆盖全部 14 条触发轨迹，观察和评分一致，复用将 API 派发从 534 次降到 502 次。正式比较使用原版 Test Normal 168 题和 Test Challenge 417 题。[协议](../research/PROTOCOL.md) · [论文稿](../paper/acl-appworld/README.md) · [开发结果](../paper/results/appworld-agent-dev-20261119.md)
+
+2026-11-19 完成 BIRD 官方开发集全量评测。保留 11 个原库、1,534 道原题和原证据，用官方执行正确率函数计分。同一个 Gemma-4-31B-it 的执行检查、通用复核、ECC 定向复核和独立复核分别为 **65.19%、67.73%、68.06%、69.49%**。定向相对通用赢 7 题、输 2 题，按库检验 `p=0.1875`。独立复核相对定向净增 22 题，多用 1,458 次模型调用和 244 次 SQL 执行。[全量结果](../paper/results/ecc-bird-full-20261119.md) · [ACL 稿](../paper/acl-feedback/main.tex)
+
+2026-11-19 完成 ACL 稿的独立复核与直接改写基线，复用 232 条首答并逐条重放计分。美元转美分后，定向反馈、独立复核和直接改写分别答对 **59/80、36/80、80/80**。类别换码后分别为 **21/36、21/36、36/36**。独立复核修对的 23 道金额题都来自 Gemma。Qwen 在 40 道金额变化题上没有执行新的 SQL。直接改写依赖实验提供的配对金额列和状态字典，变化组额外执行 134、42 条 SQL，无需模型续答。[完整结果与复算](../paper/results/ecc-strong-baselines-20261119.md)
+
+2026-11-18 完成 ACS 职业拆分留出试验。7 道新题、两个模型，自然作答的执行检查、通用复核、定向反馈和直接改写分别答对 **11/14、11/14、13/14、13/14**。规则检出 3 个错答中的 2 个，11 个正确首答均通过。固定错误 SQL 的 8 次续跑中，通用复核修对 4 次，定向反馈与直接改写修对 8 次。直接改写采用检查器重算的计数，无需模型续答。[结果和复算](../paper/results/ecc-occupation-holdout-20261118.md) · [ACL 稿](../paper/acl-feedback/main.tex)
+
+2026-11-18 完成年度区间和职业码覆盖实验。12 道 LOCuST 原题、6 道 ACS PUMS 诊断题各由两个模型作答，执行检查、通用复核和定向反馈分别答对 **21/36、21/36、24/36**。冻结规则检出 15 个错答中的 3 个，21 个正确首答均通过。定向组修对 Qwen 的两道漏末年题和一道职业拆分题。通用组对三题均暂缓。另对 ACS 4520 的标量子查询漏检做续跑，定向组计数由 59 修正到 88。[结果和复算](../paper/results/ecc-domain-coverage-20261118.md) · [ACL 稿](../paper/acl-feedback/main.tex)
+
+2026-11-18 完成官方统计数据试验。12 道 LOCuST 新题用两种模型作答，执行检查、通用复核和定向反馈各命中 **11/24**，字典规则没有触发。Qwen 主动暂缓 9 次。去掉首轮暂缓提示后，它的执行检查组全部作答，正确数仍为 **1/12**。一个错答触发复核，定向组改对分类但仍漏掉一年。对三条曾用于设计规则的错答做续跑，定向组修对两条并暂缓一条。ACS 样本覆盖同一次职业分类变更。[结果和复算](../paper/results/ecc-domain-followup-20261118.md) · [ACL 稿](../paper/acl-feedback/main.tex)
+
+2026-11-18 完成状态码换义对照并写入 ACL 稿。六个新库共 18 道题，状态码互换后三组都答对 **21/36**，未互换时都是 **35/36**。互换后的 15 个执行检查错答中有 14 个沿用旧码并返回非零错数，全部未触发复核。另一个错答触发了复核，两种提示都未纠正。[结果和复算](../paper/results/ecc-code-remapping-20261118.md)
+
+2026-11-18：[下一步机制决策](../research/decisions/0003-test-answer-sensitive-evidence.md)优先验证按答案选证据。[预检](../paper/results/answer-sensitive-evidence-20261118.md)在三个 Spider 库构造 240 个场景，预先给定查询和候选口径。只准查一次时，两种固定顺序各答对 96 项，按答案选字段答对 120 项；准查两次时均答对可由现有证据确定的 144 项，按答案选字段少查 72 次。真实口径漏出候选集合时仍可能误答。本轮没有调用语言模型。
+
+2026-11-18：[复核提示对照](../paper/results/ecc-retry-control-20261118.md)新增 10 个此前未评测的 Spider 库、40 道新题。两种复核共用退回规则和预算上限。美元转美分后，执行检查、通用复核、ECC 定向反馈分别答对 **13/80、38/80、59/80**；定向反馈比通用复核多答对 21 项，按数据库检验 `p=0.015625`，其中 19 项来自 Qwen3-8B。单位不变时均为 **80/80**，两种复核都增加开销。全部 160 个三组配对完成，零基础设施错误。
+
+2026-11-18：[ECC 优先走 ACL 2027（含 Findings）](../research/decisions/0001-target-acl-for-ecc.md)，[主对照优先检验语义迁移](../research/decisions/0002-test-semantic-migrations.md)。新一轮[对照](../paper/results/ecc-semantic-migration-20261118.md)保留同一缓存和执行检查，首次策略反馈不同时才分开续跑。108 个模型配对全部完成。加 ECC 后，BIRD 迁移复评答对数 **29/60→41/60**（六库，数据库级精确检验 `p=0.0625`），美元换美分先导 **9/24→24/24**（两个库），未换单位两组均 **24/24**。三种条件的 SQL 和 token 都上升，尚未检验分区迁移。
+
+此前的[标识符改名对照](../paper/results/ecc-matched-stage-20261118.md)中，缓存加执行检查答对 **195/222**，缓存加 ECC 答对 **190/222**（数据库级 `p=0.125`）。该轮用 ECC 替换执行检查；五个失分有四个在策略反馈出现差异之前轨迹就已分岔。[论文稿](../paper/epistemic-coverage-contracts.md)分开报告各轮结果。
+
+整理更新：2026-11-14；完成方向 A（**双向认知覆盖契约 `ECC v2.1`**）的生产级零 LLM 调用运行时实现与跨双模型家族（`Qwen/Qwen3-8B` Thinking、`google/gemma-4-31B-it` Thinking）`390` 道独立 SQLite 题（`44` 个数据库、`780` 次成对评测及 `Gemma-4-31B` 8 臂对照）实验；同时完整保留两轮十代理筛选、五方向筛选、14B 完整复现及此前 ScienceWorld/ALFWorld 负面确认结论。
 
 论文、冻结实验记录与系统现已统一从[实验记录总览](../experiments/README.md)导航。该索引提供仓库内的结果、配置、分析与可用原生回执，并注明未打包的数据。以下旧开发记录保留当时的配置与结论。
 
-2026-11-14 完成 [SQLite 双向认知覆盖契约（`ECC v2.1`）](../paper/epistemic-coverage-contracts.md)、生产 SDK/CLI（[`scripts/epistemic_coverage_contract.py`](../scripts/epistemic_coverage_contract.py)、[使用说明](epistemic-coverage-contracts.md)）及[可离线复算统计账本](../paper/results/epistemic-coverage-contract-20261113.md)。方法以零额外 LLM 调用维护阶段作用域单调回执证书库（在 `stage_id` 变更或 `NOTICE:` 迁移横幅处自动清空），对 SQLite 工具循环施加前向查询前门控（`F1`–`F3`：拦截重复 SQL、已完备目录的冗余筛选、不存在表/列，消耗 `0` 次环境查询预算）与后向提交前门控（`C1`–`C5`、`C3b`、`C4e`、`C5d`：拦截无数据回执、样本外推总体、未锚定零值、单位/姊妹列未采样与分/美元错配、全称排他误用 `!=` 而缺反连接、未认证分区或 `main_cat` 过度子集过滤）。在 160 条历史 CL-BENCH 轨迹离线资格审计中，`ECC v2.1` 捕获 **133/143（93.01%）** 主动错误提交（`123` 条仍有剩余 SQL 预算），对 `32b_exp` 正确分区通过保持 `0/8` 误拒；在关闭推理的 `Qwen3-8B`（`enable_thinking=False`）对照中记录了主模型 SQL 合成能力上限（Native `1/40`、Guard `4/40`、Verifier `5/40`、`ECC v1` `4/40`）。冻结 `ECC v2.1` 后在 **390 道独立 SQLite 题、44 个数据库**（CL-BENCH 两阶段迁移 `40` 题 + Spider 33库 `250` 题 + BIRD-SQL Mini-Dev 10个企业库 `100` 题）与两个推理模型家族（`Qwen/Qwen3-8B` Thinking 及零调参跨家族迁移的 `google/gemma-4-31B-it` Thinking，合计 `N=780` 即 `2×390` 次成对评测）上评测：Step-0 E2E + Spider + BIRD 总计 **ECC `575/780`（73.72%，`0` 次验证器调用）**，显著优于 Native `491/780`（62.95%，`101W/17L`，`p=1.01e-15`，390簇 bootstrap `+10.77 pp` `[+8.33, +13.33]`）与自由 LLM 验证器 `557/780`（71.41%，`1,067` 次额外调用，`41W/23L`，`p=0.0328`，`+2.31 pp` `[+0.38, +4.23]`），并高于执行门控 `562/780`（72.05%，`+1.67 pp`；34 库 CL-BENCH+Spider 子集上 ECC **`470/580`** 同时显著优于全部三基线 `399`/`454`/`446`，`p<=0.0009`）。在 `Gemma-4-31B` CL-BENCH 40题 8 臂正交因子消融中，后向门控配阶段证书（`Backward + Stage` `[0,1,1]`）达到全局最高 **`25/40`（`62.5%`，`R=0.3317`，相对 Native `p=0.0215`，token 降 `48.5%`）**，而完整双向 `ECC v2.1`（`[1,1,1]`）达到 **`20/40`** 且实现全局最低环境 SQL（降 **40.92%**，`435→257`）与总 token（降 **55.11%**，`1,375,310→617,430`）；而在预算受限的企业库探索（`Qwen3-8B` BIRD-100）中，前向门控将准确率从 SP `22/100` 提升至 E2E **`31/100`（`p=0.0015` vs Native，SQL 较执行门控减少 `23.3%`）**。所有统计指标均可通过 `python paper/analysis/epistemic_coverage_contract.py --check` 仅凭标准库逐字节复算；该结论严格限定于可观测结构化 SQLite 回执环境，不外推或改变 ScienceWorld、ALFWorld 独立协作路线的既有负面结论。
+2026-11-14 完成 [SQLite 双向认知覆盖契约（`ECC v2.1`）](../paper/epistemic-coverage-contracts.md)、生产 SDK/CLI（[`scripts/epistemic_coverage_contract.py`](../scripts/epistemic_coverage_contract.py)、[使用说明](epistemic-coverage-contracts.md)）及[可离线复算统计账本](../paper/results/epistemic-coverage-contract-20261113.md)。方法以零额外 LLM 调用维护阶段作用域单调回执证书库（在 `stage_id` 变更或 `NOTICE:` 迁移横幅处自动清空），对 SQLite 工具循环施加前向查询前门控（`F1`–`F3`：拦截重复 SQL、已完备目录的冗余筛选、不存在表/列，消耗 `0` 次环境查询预算）与后向提交前门控（`C1`–`C5`、`C3b`、`C4e`、`C5d`：拦截无数据回执、样本外推总体、未锚定零值、单位/姊妹列未采样与分/美元错配、全称排他误用 `!=` 而缺反连接、未认证分区或 `main_cat` 过度子集过滤）。在 160 条历史 CL-BENCH 轨迹离线资格审计中，`ECC v2.1` 捕获 **133/143（93.01%）** 主动错误提交（`123` 条仍有剩余 SQL 预算），对 `32b_exp` 正确分区通过保持 `0/8` 误拒；在关闭推理的 `Qwen3-8B`（`enable_thinking=False`）对照中记录了主模型 SQL 合成能力上限（Native `1/40`、Guard `4/40`、Verifier `5/40`、`ECC v1` `4/40`）。冻结 `ECC v2.1` 后在 **390 道独立 SQLite 题、44 个数据库**（CL-BENCH 两阶段迁移 `40` 题 + Spider 33库 `250` 题 + BIRD-SQL Mini-Dev 10个企业库 `100` 题）与两个推理模型家族（`Qwen/Qwen3-8B` Thinking 及零调参跨家族迁移的 `google/gemma-4-31B-it` Thinking，合计 `N=780` 即 `2×390` 次成对评测）上评测：采用混合协议（CL-BENCH 和 BIRD 从第 0 步跑，Spider 从共享前缀续跑），总计 **ECC `575/780`（73.72%，`0` 次验证器调用）**，显著优于 Native `491/780`（62.95%，`101W/17L`，`p=1.01e-15`，390簇 bootstrap `+10.77 pp` `[+8.33, +13.33]`）与自由 LLM 验证器 `557/780`（71.41%，`1,067` 次额外调用，`41W/23L`，`p=0.0328`，`+2.31 pp` `[+0.38, +4.23]`），并高于执行门控 `562/780`（72.05%，`+1.67 pp`，`p=0.0919`；34 库 CL-BENCH+Spider 子集上 ECC **`470/580`** 同时显著优于全部三基线 `399`/`454`/`446`，`p<=0.0009`）。在 `Gemma-4-31B` CL-BENCH 40题 8 臂对照中，后向门控配阶段证书（`Backward + Stage` `[0,1,1]`）达到全局最高 **`25/40`（`62.5%`，`R=0.3317`，相对 Native `p=0.0215`，token 降 `48.5%`）**，而完整双向 `ECC v2.1`（`[1,1,1]`）达到 **`20/40`** 且实现全局最低环境 SQL（降 **40.92%**，`435→257`）与总 token（降 **55.11%**，`1,375,310→617,430`）；而在预算受限的企业库探索（`Qwen3-8B` BIRD-100）中，ECC 的准确率从 SP `22/100` 变为 E2E **`31/100`（`p=0.0015` vs Native，SQL 较执行门控减少 `23.3%`）**。所有统计指标均可通过 `python paper/analysis/epistemic_coverage_contract.py --check` 仅凭标准库逐字节复算；该结论严格限定于可观测结构化 SQLite 回执环境，不外推或改变 ScienceWorld、ALFWorld 独立协作路线的既有负面结论。
 
 2026-11-11完成[十代理共同设计与复议](../paper/collaborative-frontier-20261111.md)。十位参与者实际交叉质询并修改机制，优先保留A证据支持强度自动编译与B宿主静默修复的行为实证；D合成新增关系、C取证机会消失为备选。[讨论和原型归档](../artifacts/collaborative-frontier-20261111/README.md)保留初稿、修订、早期提出者复议、40题87配对及29对单人诊断审查。原生三state重放完成7次唯一reset/34动作；有限编译和构造接口均有可运行入口，根代理五项公开CPU重放逐字节一致。传统缓存、优化规划和lazy键检查解释了多个后端；同动作披露续跑尚未执行，无新增任务收益。原型未接入生产系统。
 

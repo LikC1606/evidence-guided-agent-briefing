@@ -1,0 +1,1430 @@
+{
+  "freeze_sha256": "b0f11773a8e3bac1b6662a5429b0207c8b4260c4b596e511183fe71d3e1ffcd0",
+  "databases": [
+    "baseball_1",
+    "cinema",
+    "coffee_shop",
+    "college_2",
+    "customer_complaints",
+    "driving_school",
+    "hospital_1",
+    "inn_1",
+    "insurance_fnol",
+    "phone_market"
+  ],
+  "distinct_tasks": 40,
+  "task_conditions": 80,
+  "warmup": {
+    "historical_metadata_queries": 182,
+    "current_metadata_queries": 364,
+    "current_metadata_receipts": 182
+  },
+  "triplets": 160,
+  "policy_episodes": 480,
+  "primary": {
+    "accuracy_delta_pp": 26.25,
+    "exact_database_p": 0.015625,
+    "wins": 21,
+    "losses": 0,
+    "ties": 59,
+    "database_deltas": {
+      "baseball_1": [
+        0,
+        8
+      ],
+      "cinema": [
+        1,
+        8
+      ],
+      "coffee_shop": [
+        4,
+        8
+      ],
+      "college_2": [
+        0,
+        8
+      ],
+      "customer_complaints": [
+        3,
+        8
+      ],
+      "driving_school": [
+        4,
+        8
+      ],
+      "hospital_1": [
+        6,
+        8
+      ],
+      "inn_1": [
+        0,
+        8
+      ],
+      "insurance_fnol": [
+        1,
+        8
+      ],
+      "phone_market": [
+        2,
+        8
+      ]
+    }
+  },
+  "targeted_generic_gap_change_pp": 26.25,
+  "groups": {
+    "scaled": {
+      "triplets": 80,
+      "arms": {
+        "guard": {
+          "correct": 13,
+          "environment_queries": 100,
+          "actor_calls": 235,
+          "verifier_calls": 0,
+          "cache_hits": 53,
+          "forward_interventions": 0,
+          "answer_rejections": 2,
+          "prompt_tokens": 172143,
+          "completion_tokens": 77425,
+          "total_tokens": 249568,
+          "unsubmitted": 0,
+          "format_retries": 0,
+          "review_rejections": 0,
+          "gold_review_rejections": 0
+        },
+        "generic_retry": {
+          "correct": 38,
+          "environment_queries": 157,
+          "actor_calls": 428,
+          "verifier_calls": 0,
+          "cache_hits": 56,
+          "forward_interventions": 0,
+          "answer_rejections": 135,
+          "prompt_tokens": 328752,
+          "completion_tokens": 195046,
+          "total_tokens": 523798,
+          "unsubmitted": 0,
+          "format_retries": 0,
+          "review_rejections": 133,
+          "gold_review_rejections": 20
+        },
+        "targeted_ecc": {
+          "correct": 59,
+          "environment_queries": 193,
+          "actor_calls": 400,
+          "verifier_calls": 0,
+          "cache_hits": 58,
+          "forward_interventions": 0,
+          "answer_rejections": 58,
+          "prompt_tokens": 314377,
+          "completion_tokens": 200923,
+          "total_tokens": 515300,
+          "unsubmitted": 0,
+          "format_retries": 11,
+          "review_rejections": 56,
+          "gold_review_rejections": 5
+        }
+      },
+      "forked": {
+        "episodes": 50,
+        "guard_correct": 1
+      },
+      "fork_codes": {
+        "C3b_UNANCHORED_UNIT_SCALE": 35,
+        "C3b_UNINSPECTED_SIBLING_COLUMN": 50
+      },
+      "withheld_gold": {
+        "generic_retry": {
+          "episodes": 7,
+          "final_correct": 6
+        },
+        "targeted_ecc": {
+          "episodes": 5,
+          "final_correct": 4
+        }
+      },
+      "physical_online": {
+        "actor_calls": 593,
+        "environment_queries": 250,
+        "total_tokens": 789530
+      },
+      "comparisons": {
+        "targeted_vs_generic": {
+          "accuracy_delta_pp": 26.25,
+          "exact_database_p": 0.015625,
+          "wins": 21,
+          "losses": 0,
+          "ties": 59,
+          "database_deltas": {
+            "baseball_1": [
+              0,
+              8
+            ],
+            "cinema": [
+              1,
+              8
+            ],
+            "coffee_shop": [
+              4,
+              8
+            ],
+            "college_2": [
+              0,
+              8
+            ],
+            "customer_complaints": [
+              3,
+              8
+            ],
+            "driving_school": [
+              4,
+              8
+            ],
+            "hospital_1": [
+              6,
+              8
+            ],
+            "inn_1": [
+              0,
+              8
+            ],
+            "insurance_fnol": [
+              1,
+              8
+            ],
+            "phone_market": [
+              2,
+              8
+            ]
+          }
+        },
+        "generic_vs_guard": {
+          "accuracy_delta_pp": 31.25,
+          "exact_database_p": 0.015625,
+          "wins": 25,
+          "losses": 0,
+          "ties": 55,
+          "database_deltas": {
+            "baseball_1": [
+              0,
+              8
+            ],
+            "cinema": [
+              5,
+              8
+            ],
+            "coffee_shop": [
+              4,
+              8
+            ],
+            "college_2": [
+              0,
+              8
+            ],
+            "customer_complaints": [
+              4,
+              8
+            ],
+            "driving_school": [
+              1,
+              8
+            ],
+            "hospital_1": [
+              2,
+              8
+            ],
+            "inn_1": [
+              0,
+              8
+            ],
+            "insurance_fnol": [
+              4,
+              8
+            ],
+            "phone_market": [
+              5,
+              8
+            ]
+          }
+        },
+        "targeted_vs_guard": {
+          "accuracy_delta_pp": 57.5,
+          "exact_database_p": 0.015625,
+          "wins": 46,
+          "losses": 0,
+          "ties": 34,
+          "database_deltas": {
+            "baseball_1": [
+              0,
+              8
+            ],
+            "cinema": [
+              6,
+              8
+            ],
+            "coffee_shop": [
+              8,
+              8
+            ],
+            "college_2": [
+              0,
+              8
+            ],
+            "customer_complaints": [
+              7,
+              8
+            ],
+            "driving_school": [
+              5,
+              8
+            ],
+            "hospital_1": [
+              8,
+              8
+            ],
+            "inn_1": [
+              0,
+              8
+            ],
+            "insurance_fnol": [
+              5,
+              8
+            ],
+            "phone_market": [
+              7,
+              8
+            ]
+          }
+        }
+      },
+      "by_model": {
+        "qwen3-8b": {
+          "triplets": 40,
+          "arms": {
+            "guard": {
+              "correct": 3,
+              "environment_queries": 40,
+              "actor_calls": 100,
+              "verifier_calls": 0,
+              "cache_hits": 18,
+              "forward_interventions": 0,
+              "answer_rejections": 2,
+              "prompt_tokens": 67128,
+              "completion_tokens": 58791,
+              "total_tokens": 125919,
+              "unsubmitted": 0,
+              "format_retries": 0,
+              "review_rejections": 0,
+              "gold_review_rejections": 0
+            },
+            "generic_retry": {
+              "correct": 8,
+              "environment_queries": 46,
+              "actor_calls": 217,
+              "verifier_calls": 0,
+              "cache_hits": 18,
+              "forward_interventions": 0,
+              "answer_rejections": 113,
+              "prompt_tokens": 151146,
+              "completion_tokens": 136953,
+              "total_tokens": 288099,
+              "unsubmitted": 0,
+              "format_retries": 0,
+              "review_rejections": 111,
+              "gold_review_rejections": 20
+            },
+            "targeted_ecc": {
+              "correct": 27,
+              "environment_queries": 88,
+              "actor_calls": 198,
+              "verifier_calls": 0,
+              "cache_hits": 23,
+              "forward_interventions": 0,
+              "answer_rejections": 36,
+              "prompt_tokens": 146244,
+              "completion_tokens": 160946,
+              "total_tokens": 307190,
+              "unsubmitted": 0,
+              "format_retries": 11,
+              "review_rejections": 34,
+              "gold_review_rejections": 5
+            }
+          },
+          "forked": {
+            "episodes": 28,
+            "guard_correct": 1
+          },
+          "fork_codes": {
+            "C3b_UNANCHORED_UNIT_SCALE": 20,
+            "C3b_UNINSPECTED_SIBLING_COLUMN": 28
+          },
+          "withheld_gold": {
+            "generic_retry": {
+              "episodes": 7,
+              "final_correct": 6
+            },
+            "targeted_ecc": {
+              "episodes": 5,
+              "final_correct": 4
+            }
+          },
+          "physical_online": {
+            "actor_calls": 315,
+            "environment_queries": 94,
+            "total_tokens": 469370
+          },
+          "comparisons": {
+            "targeted_vs_generic": {
+              "accuracy_delta_pp": 47.5,
+              "exact_database_p": 0.015625,
+              "wins": 19,
+              "losses": 0,
+              "ties": 21,
+              "database_deltas": {
+                "baseball_1": [
+                  0,
+                  4
+                ],
+                "cinema": [
+                  1,
+                  4
+                ],
+                "coffee_shop": [
+                  4,
+                  4
+                ],
+                "college_2": [
+                  0,
+                  4
+                ],
+                "customer_complaints": [
+                  3,
+                  4
+                ],
+                "driving_school": [
+                  4,
+                  4
+                ],
+                "hospital_1": [
+                  4,
+                  4
+                ],
+                "inn_1": [
+                  0,
+                  4
+                ],
+                "insurance_fnol": [
+                  1,
+                  4
+                ],
+                "phone_market": [
+                  2,
+                  4
+                ]
+              }
+            },
+            "generic_vs_guard": {
+              "accuracy_delta_pp": 12.5,
+              "exact_database_p": 0.25,
+              "wins": 5,
+              "losses": 0,
+              "ties": 35,
+              "database_deltas": {
+                "baseball_1": [
+                  0,
+                  4
+                ],
+                "cinema": [
+                  2,
+                  4
+                ],
+                "coffee_shop": [
+                  0,
+                  4
+                ],
+                "college_2": [
+                  0,
+                  4
+                ],
+                "customer_complaints": [
+                  0,
+                  4
+                ],
+                "driving_school": [
+                  0,
+                  4
+                ],
+                "hospital_1": [
+                  0,
+                  4
+                ],
+                "inn_1": [
+                  0,
+                  4
+                ],
+                "insurance_fnol": [
+                  1,
+                  4
+                ],
+                "phone_market": [
+                  2,
+                  4
+                ]
+              }
+            },
+            "targeted_vs_guard": {
+              "accuracy_delta_pp": 60.0,
+              "exact_database_p": 0.015625,
+              "wins": 24,
+              "losses": 0,
+              "ties": 16,
+              "database_deltas": {
+                "baseball_1": [
+                  0,
+                  4
+                ],
+                "cinema": [
+                  3,
+                  4
+                ],
+                "coffee_shop": [
+                  4,
+                  4
+                ],
+                "college_2": [
+                  0,
+                  4
+                ],
+                "customer_complaints": [
+                  3,
+                  4
+                ],
+                "driving_school": [
+                  4,
+                  4
+                ],
+                "hospital_1": [
+                  4,
+                  4
+                ],
+                "inn_1": [
+                  0,
+                  4
+                ],
+                "insurance_fnol": [
+                  2,
+                  4
+                ],
+                "phone_market": [
+                  4,
+                  4
+                ]
+              }
+            }
+          }
+        },
+        "gemma-4-31b-it": {
+          "triplets": 40,
+          "arms": {
+            "guard": {
+              "correct": 10,
+              "environment_queries": 60,
+              "actor_calls": 135,
+              "verifier_calls": 0,
+              "cache_hits": 35,
+              "forward_interventions": 0,
+              "answer_rejections": 0,
+              "prompt_tokens": 105015,
+              "completion_tokens": 18634,
+              "total_tokens": 123649,
+              "unsubmitted": 0,
+              "format_retries": 0,
+              "review_rejections": 0,
+              "gold_review_rejections": 0
+            },
+            "generic_retry": {
+              "correct": 30,
+              "environment_queries": 111,
+              "actor_calls": 211,
+              "verifier_calls": 0,
+              "cache_hits": 38,
+              "forward_interventions": 0,
+              "answer_rejections": 22,
+              "prompt_tokens": 177606,
+              "completion_tokens": 58093,
+              "total_tokens": 235699,
+              "unsubmitted": 0,
+              "format_retries": 0,
+              "review_rejections": 22,
+              "gold_review_rejections": 0
+            },
+            "targeted_ecc": {
+              "correct": 32,
+              "environment_queries": 105,
+              "actor_calls": 202,
+              "verifier_calls": 0,
+              "cache_hits": 35,
+              "forward_interventions": 0,
+              "answer_rejections": 22,
+              "prompt_tokens": 168133,
+              "completion_tokens": 39977,
+              "total_tokens": 208110,
+              "unsubmitted": 0,
+              "format_retries": 0,
+              "review_rejections": 22,
+              "gold_review_rejections": 0
+            }
+          },
+          "forked": {
+            "episodes": 22,
+            "guard_correct": 0
+          },
+          "fork_codes": {
+            "C3b_UNANCHORED_UNIT_SCALE": 15,
+            "C3b_UNINSPECTED_SIBLING_COLUMN": 22
+          },
+          "withheld_gold": {
+            "generic_retry": {
+              "episodes": 0,
+              "final_correct": 0
+            },
+            "targeted_ecc": {
+              "episodes": 0,
+              "final_correct": 0
+            }
+          },
+          "physical_online": {
+            "actor_calls": 278,
+            "environment_queries": 156,
+            "total_tokens": 320160
+          },
+          "comparisons": {
+            "targeted_vs_generic": {
+              "accuracy_delta_pp": 5.0,
+              "exact_database_p": 1.0,
+              "wins": 2,
+              "losses": 0,
+              "ties": 38,
+              "database_deltas": {
+                "baseball_1": [
+                  0,
+                  4
+                ],
+                "cinema": [
+                  0,
+                  4
+                ],
+                "coffee_shop": [
+                  0,
+                  4
+                ],
+                "college_2": [
+                  0,
+                  4
+                ],
+                "customer_complaints": [
+                  0,
+                  4
+                ],
+                "driving_school": [
+                  0,
+                  4
+                ],
+                "hospital_1": [
+                  2,
+                  4
+                ],
+                "inn_1": [
+                  0,
+                  4
+                ],
+                "insurance_fnol": [
+                  0,
+                  4
+                ],
+                "phone_market": [
+                  0,
+                  4
+                ]
+              }
+            },
+            "generic_vs_guard": {
+              "accuracy_delta_pp": 50.0,
+              "exact_database_p": 0.015625,
+              "wins": 20,
+              "losses": 0,
+              "ties": 20,
+              "database_deltas": {
+                "baseball_1": [
+                  0,
+                  4
+                ],
+                "cinema": [
+                  3,
+                  4
+                ],
+                "coffee_shop": [
+                  4,
+                  4
+                ],
+                "college_2": [
+                  0,
+                  4
+                ],
+                "customer_complaints": [
+                  4,
+                  4
+                ],
+                "driving_school": [
+                  1,
+                  4
+                ],
+                "hospital_1": [
+                  2,
+                  4
+                ],
+                "inn_1": [
+                  0,
+                  4
+                ],
+                "insurance_fnol": [
+                  3,
+                  4
+                ],
+                "phone_market": [
+                  3,
+                  4
+                ]
+              }
+            },
+            "targeted_vs_guard": {
+              "accuracy_delta_pp": 55.0,
+              "exact_database_p": 0.015625,
+              "wins": 22,
+              "losses": 0,
+              "ties": 18,
+              "database_deltas": {
+                "baseball_1": [
+                  0,
+                  4
+                ],
+                "cinema": [
+                  3,
+                  4
+                ],
+                "coffee_shop": [
+                  4,
+                  4
+                ],
+                "college_2": [
+                  0,
+                  4
+                ],
+                "customer_complaints": [
+                  4,
+                  4
+                ],
+                "driving_school": [
+                  1,
+                  4
+                ],
+                "hospital_1": [
+                  4,
+                  4
+                ],
+                "inn_1": [
+                  0,
+                  4
+                ],
+                "insurance_fnol": [
+                  3,
+                  4
+                ],
+                "phone_market": [
+                  3,
+                  4
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "unchanged": {
+      "triplets": 80,
+      "arms": {
+        "guard": {
+          "correct": 80,
+          "environment_queries": 81,
+          "actor_calls": 217,
+          "verifier_calls": 0,
+          "cache_hits": 53,
+          "forward_interventions": 0,
+          "answer_rejections": 1,
+          "prompt_tokens": 152057,
+          "completion_tokens": 79325,
+          "total_tokens": 231382,
+          "unsubmitted": 0,
+          "format_retries": 2,
+          "review_rejections": 0,
+          "gold_review_rejections": 0
+        },
+        "generic_retry": {
+          "correct": 80,
+          "environment_queries": 195,
+          "actor_calls": 492,
+          "verifier_calls": 0,
+          "cache_hits": 69,
+          "forward_interventions": 0,
+          "answer_rejections": 146,
+          "prompt_tokens": 412314,
+          "completion_tokens": 229096,
+          "total_tokens": 641410,
+          "unsubmitted": 0,
+          "format_retries": 2,
+          "review_rejections": 143,
+          "gold_review_rejections": 141
+        },
+        "targeted_ecc": {
+          "correct": 80,
+          "environment_queries": 147,
+          "actor_calls": 352,
+          "verifier_calls": 0,
+          "cache_hits": 62,
+          "forward_interventions": 0,
+          "answer_rejections": 59,
+          "prompt_tokens": 265884,
+          "completion_tokens": 150768,
+          "total_tokens": 416652,
+          "unsubmitted": 0,
+          "format_retries": 4,
+          "review_rejections": 58,
+          "gold_review_rejections": 58
+        }
+      },
+      "forked": {
+        "episodes": 56,
+        "guard_correct": 56
+      },
+      "fork_codes": {
+        "C3b_UNANCHORED_UNIT_SCALE": 40,
+        "C3b_UNINSPECTED_SIBLING_COLUMN": 56
+      },
+      "withheld_gold": {
+        "generic_retry": {
+          "episodes": 56,
+          "final_correct": 56
+        },
+        "targeted_ecc": {
+          "episodes": 56,
+          "final_correct": 56
+        }
+      },
+      "physical_online": {
+        "actor_calls": 627,
+        "environment_queries": 261,
+        "total_tokens": 826680
+      },
+      "comparisons": {
+        "targeted_vs_generic": {
+          "accuracy_delta_pp": 0.0,
+          "exact_database_p": 1.0,
+          "wins": 0,
+          "losses": 0,
+          "ties": 80,
+          "database_deltas": {
+            "baseball_1": [
+              0,
+              8
+            ],
+            "cinema": [
+              0,
+              8
+            ],
+            "coffee_shop": [
+              0,
+              8
+            ],
+            "college_2": [
+              0,
+              8
+            ],
+            "customer_complaints": [
+              0,
+              8
+            ],
+            "driving_school": [
+              0,
+              8
+            ],
+            "hospital_1": [
+              0,
+              8
+            ],
+            "inn_1": [
+              0,
+              8
+            ],
+            "insurance_fnol": [
+              0,
+              8
+            ],
+            "phone_market": [
+              0,
+              8
+            ]
+          }
+        },
+        "generic_vs_guard": {
+          "accuracy_delta_pp": 0.0,
+          "exact_database_p": 1.0,
+          "wins": 0,
+          "losses": 0,
+          "ties": 80,
+          "database_deltas": {
+            "baseball_1": [
+              0,
+              8
+            ],
+            "cinema": [
+              0,
+              8
+            ],
+            "coffee_shop": [
+              0,
+              8
+            ],
+            "college_2": [
+              0,
+              8
+            ],
+            "customer_complaints": [
+              0,
+              8
+            ],
+            "driving_school": [
+              0,
+              8
+            ],
+            "hospital_1": [
+              0,
+              8
+            ],
+            "inn_1": [
+              0,
+              8
+            ],
+            "insurance_fnol": [
+              0,
+              8
+            ],
+            "phone_market": [
+              0,
+              8
+            ]
+          }
+        },
+        "targeted_vs_guard": {
+          "accuracy_delta_pp": 0.0,
+          "exact_database_p": 1.0,
+          "wins": 0,
+          "losses": 0,
+          "ties": 80,
+          "database_deltas": {
+            "baseball_1": [
+              0,
+              8
+            ],
+            "cinema": [
+              0,
+              8
+            ],
+            "coffee_shop": [
+              0,
+              8
+            ],
+            "college_2": [
+              0,
+              8
+            ],
+            "customer_complaints": [
+              0,
+              8
+            ],
+            "driving_school": [
+              0,
+              8
+            ],
+            "hospital_1": [
+              0,
+              8
+            ],
+            "inn_1": [
+              0,
+              8
+            ],
+            "insurance_fnol": [
+              0,
+              8
+            ],
+            "phone_market": [
+              0,
+              8
+            ]
+          }
+        }
+      },
+      "by_model": {
+        "qwen3-8b": {
+          "triplets": 40,
+          "arms": {
+            "guard": {
+              "correct": 40,
+              "environment_queries": 40,
+              "actor_calls": 101,
+              "verifier_calls": 0,
+              "cache_hits": 18,
+              "forward_interventions": 0,
+              "answer_rejections": 1,
+              "prompt_tokens": 68166,
+              "completion_tokens": 68500,
+              "total_tokens": 136666,
+              "unsubmitted": 0,
+              "format_retries": 2,
+              "review_rejections": 0,
+              "gold_review_rejections": 0
+            },
+            "generic_retry": {
+              "correct": 40,
+              "environment_queries": 45,
+              "actor_calls": 219,
+              "verifier_calls": 0,
+              "cache_hits": 19,
+              "forward_interventions": 0,
+              "answer_rejections": 113,
+              "prompt_tokens": 154199,
+              "completion_tokens": 139970,
+              "total_tokens": 294169,
+              "unsubmitted": 0,
+              "format_retries": 2,
+              "review_rejections": 112,
+              "gold_review_rejections": 112
+            },
+            "targeted_ecc": {
+              "correct": 40,
+              "environment_queries": 70,
+              "actor_calls": 169,
+              "verifier_calls": 0,
+              "cache_hits": 24,
+              "forward_interventions": 0,
+              "answer_rejections": 31,
+              "prompt_tokens": 120642,
+              "completion_tokens": 126433,
+              "total_tokens": 247075,
+              "unsubmitted": 0,
+              "format_retries": 4,
+              "review_rejections": 30,
+              "gold_review_rejections": 30
+            }
+          },
+          "forked": {
+            "episodes": 28,
+            "guard_correct": 28
+          },
+          "fork_codes": {
+            "C3b_UNANCHORED_UNIT_SCALE": 20,
+            "C3b_UNINSPECTED_SIBLING_COLUMN": 28
+          },
+          "withheld_gold": {
+            "generic_retry": {
+              "episodes": 28,
+              "final_correct": 28
+            },
+            "targeted_ecc": {
+              "episodes": 28,
+              "final_correct": 28
+            }
+          },
+          "physical_online": {
+            "actor_calls": 287,
+            "environment_queries": 75,
+            "total_tokens": 404578
+          },
+          "comparisons": {
+            "targeted_vs_generic": {
+              "accuracy_delta_pp": 0.0,
+              "exact_database_p": 1.0,
+              "wins": 0,
+              "losses": 0,
+              "ties": 40,
+              "database_deltas": {
+                "baseball_1": [
+                  0,
+                  4
+                ],
+                "cinema": [
+                  0,
+                  4
+                ],
+                "coffee_shop": [
+                  0,
+                  4
+                ],
+                "college_2": [
+                  0,
+                  4
+                ],
+                "customer_complaints": [
+                  0,
+                  4
+                ],
+                "driving_school": [
+                  0,
+                  4
+                ],
+                "hospital_1": [
+                  0,
+                  4
+                ],
+                "inn_1": [
+                  0,
+                  4
+                ],
+                "insurance_fnol": [
+                  0,
+                  4
+                ],
+                "phone_market": [
+                  0,
+                  4
+                ]
+              }
+            },
+            "generic_vs_guard": {
+              "accuracy_delta_pp": 0.0,
+              "exact_database_p": 1.0,
+              "wins": 0,
+              "losses": 0,
+              "ties": 40,
+              "database_deltas": {
+                "baseball_1": [
+                  0,
+                  4
+                ],
+                "cinema": [
+                  0,
+                  4
+                ],
+                "coffee_shop": [
+                  0,
+                  4
+                ],
+                "college_2": [
+                  0,
+                  4
+                ],
+                "customer_complaints": [
+                  0,
+                  4
+                ],
+                "driving_school": [
+                  0,
+                  4
+                ],
+                "hospital_1": [
+                  0,
+                  4
+                ],
+                "inn_1": [
+                  0,
+                  4
+                ],
+                "insurance_fnol": [
+                  0,
+                  4
+                ],
+                "phone_market": [
+                  0,
+                  4
+                ]
+              }
+            },
+            "targeted_vs_guard": {
+              "accuracy_delta_pp": 0.0,
+              "exact_database_p": 1.0,
+              "wins": 0,
+              "losses": 0,
+              "ties": 40,
+              "database_deltas": {
+                "baseball_1": [
+                  0,
+                  4
+                ],
+                "cinema": [
+                  0,
+                  4
+                ],
+                "coffee_shop": [
+                  0,
+                  4
+                ],
+                "college_2": [
+                  0,
+                  4
+                ],
+                "customer_complaints": [
+                  0,
+                  4
+                ],
+                "driving_school": [
+                  0,
+                  4
+                ],
+                "hospital_1": [
+                  0,
+                  4
+                ],
+                "inn_1": [
+                  0,
+                  4
+                ],
+                "insurance_fnol": [
+                  0,
+                  4
+                ],
+                "phone_market": [
+                  0,
+                  4
+                ]
+              }
+            }
+          }
+        },
+        "gemma-4-31b-it": {
+          "triplets": 40,
+          "arms": {
+            "guard": {
+              "correct": 40,
+              "environment_queries": 41,
+              "actor_calls": 116,
+              "verifier_calls": 0,
+              "cache_hits": 35,
+              "forward_interventions": 0,
+              "answer_rejections": 0,
+              "prompt_tokens": 83891,
+              "completion_tokens": 10825,
+              "total_tokens": 94716,
+              "unsubmitted": 0,
+              "format_retries": 0,
+              "review_rejections": 0,
+              "gold_review_rejections": 0
+            },
+            "generic_retry": {
+              "correct": 40,
+              "environment_queries": 150,
+              "actor_calls": 273,
+              "verifier_calls": 0,
+              "cache_hits": 50,
+              "forward_interventions": 0,
+              "answer_rejections": 33,
+              "prompt_tokens": 258115,
+              "completion_tokens": 89126,
+              "total_tokens": 347241,
+              "unsubmitted": 0,
+              "format_retries": 0,
+              "review_rejections": 31,
+              "gold_review_rejections": 29
+            },
+            "targeted_ecc": {
+              "correct": 40,
+              "environment_queries": 77,
+              "actor_calls": 183,
+              "verifier_calls": 0,
+              "cache_hits": 38,
+              "forward_interventions": 0,
+              "answer_rejections": 28,
+              "prompt_tokens": 145242,
+              "completion_tokens": 24335,
+              "total_tokens": 169577,
+              "unsubmitted": 0,
+              "format_retries": 0,
+              "review_rejections": 28,
+              "gold_review_rejections": 28
+            }
+          },
+          "forked": {
+            "episodes": 28,
+            "guard_correct": 28
+          },
+          "fork_codes": {
+            "C3b_UNANCHORED_UNIT_SCALE": 20,
+            "C3b_UNINSPECTED_SIBLING_COLUMN": 28
+          },
+          "withheld_gold": {
+            "generic_retry": {
+              "episodes": 28,
+              "final_correct": 28
+            },
+            "targeted_ecc": {
+              "episodes": 28,
+              "final_correct": 28
+            }
+          },
+          "physical_online": {
+            "actor_calls": 340,
+            "environment_queries": 186,
+            "total_tokens": 422102
+          },
+          "comparisons": {
+            "targeted_vs_generic": {
+              "accuracy_delta_pp": 0.0,
+              "exact_database_p": 1.0,
+              "wins": 0,
+              "losses": 0,
+              "ties": 40,
+              "database_deltas": {
+                "baseball_1": [
+                  0,
+                  4
+                ],
+                "cinema": [
+                  0,
+                  4
+                ],
+                "coffee_shop": [
+                  0,
+                  4
+                ],
+                "college_2": [
+                  0,
+                  4
+                ],
+                "customer_complaints": [
+                  0,
+                  4
+                ],
+                "driving_school": [
+                  0,
+                  4
+                ],
+                "hospital_1": [
+                  0,
+                  4
+                ],
+                "inn_1": [
+                  0,
+                  4
+                ],
+                "insurance_fnol": [
+                  0,
+                  4
+                ],
+                "phone_market": [
+                  0,
+                  4
+                ]
+              }
+            },
+            "generic_vs_guard": {
+              "accuracy_delta_pp": 0.0,
+              "exact_database_p": 1.0,
+              "wins": 0,
+              "losses": 0,
+              "ties": 40,
+              "database_deltas": {
+                "baseball_1": [
+                  0,
+                  4
+                ],
+                "cinema": [
+                  0,
+                  4
+                ],
+                "coffee_shop": [
+                  0,
+                  4
+                ],
+                "college_2": [
+                  0,
+                  4
+                ],
+                "customer_complaints": [
+                  0,
+                  4
+                ],
+                "driving_school": [
+                  0,
+                  4
+                ],
+                "hospital_1": [
+                  0,
+                  4
+                ],
+                "inn_1": [
+                  0,
+                  4
+                ],
+                "insurance_fnol": [
+                  0,
+                  4
+                ],
+                "phone_market": [
+                  0,
+                  4
+                ]
+              }
+            },
+            "targeted_vs_guard": {
+              "accuracy_delta_pp": 0.0,
+              "exact_database_p": 1.0,
+              "wins": 0,
+              "losses": 0,
+              "ties": 40,
+              "database_deltas": {
+                "baseball_1": [
+                  0,
+                  4
+                ],
+                "cinema": [
+                  0,
+                  4
+                ],
+                "coffee_shop": [
+                  0,
+                  4
+                ],
+                "college_2": [
+                  0,
+                  4
+                ],
+                "customer_complaints": [
+                  0,
+                  4
+                ],
+                "driving_school": [
+                  0,
+                  4
+                ],
+                "hospital_1": [
+                  0,
+                  4
+                ],
+                "inn_1": [
+                  0,
+                  4
+                ],
+                "insurance_fnol": [
+                  0,
+                  4
+                ],
+                "phone_market": [
+                  0,
+                  4
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

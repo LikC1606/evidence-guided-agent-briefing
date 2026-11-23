@@ -1,0 +1,56 @@
+\subsection{Effect of providing pagination receipts}
+\label{sec:instruction-results}
+
+Our primary control is a selective review that explicitly asks the actor
+to check pagination. It gets the same pending code, task, request
+counts, and pagination instructions as the treatment. The treatment
+also receives the structured page receipt described above. The two arms
+start their review from the same task state and pending cell. A review
+can change subsequent actions and which later proposal is held.
+
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+& \multicolumn{2}{c}{Dev} & \multicolumn{2}{c}{Normal} & \multicolumn{2}{c}{Challenge} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(l){6-7}
+Policy & TGC & SGC & TGC & SGC & TGC & SGC \\
+\midrule
+Guided ReAct & 32 & 8 & 117 & 31 & 203 & 52 \\
+Check pagination & 35 & 9 & 115 & 30 & 204 & 52 \\
+Scope history & 37 & 9 & 120 & 30 & 213 & 54 \\
+Full receipt & \textbf{44} & \textbf{12} & \textbf{128} & \textbf{34} & \textbf{226} & \textbf{59} \\
+\bottomrule
+\end{tabular}
+\caption{Tasks and scenarios completed, out of 57 tasks and 19
+scenarios on Dev, 168 and 56 on Test Normal, and 417 and 139 on Test Challenge.}
+\label{tab:instruction}
+\end{table}
+
+On Test Normal the receipt improves task completion by 7.74 percentage
+points relative to the explicit pagination control, with 16 wins and
+three losses (95\% scenario interval $[1.79,14.88]$). For tasks with
+multiple required apps, completion rises from 53 to 59 out of 90.
+The two variants first pause at a write in 97 tasks and at submission in
+18. The other 53 reproduce Guided ReAct. The receipt uses 2,461 model
+calls and 5,057 API attempts, compared with 2,400 and 4,366 for the
+control. On Dev it completes nine more tasks with two additional model
+calls and 433 additional API attempts.
+
+On Test Challenge the receipt improves task completion by 5.28 points
+with 30 wins and eight losses (95\% scenario interval $[1.92,9.11]$).
+For tasks with multiple required apps, completion rises from 124 to 138
+out of 261. Both variants first pause at a write in 301 tasks and at
+submission in 20. The other 96 reproduce Guided ReAct. The receipt uses
+8,070 model calls and 14,830 API attempts, compared with 7,918 and
+12,943 for the control.
+
+The scenario completion difference against instruction alone is
+$+7.14$ points on Normal (95\% scenario interval $[0.00,16.07]$) and
+$+5.04$ on Challenge ($[1.44,9.35]$). Against Guided ReAct, the
+task completion gains are $+6.55$ points ($[-0.60,14.29]$) and $+5.52$
+points ($[1.68,9.59]$). The full receipt uses 15.8\% and 14.6\% more
+API attempts and 2.5\% and 1.9\% more model calls than the explicit
+instruction control on the two splits.

@@ -7,7 +7,7 @@ import sys
 
 import pytest
 
-from egab import Agent, AgentConfig, ModelReply, Tool
+from egab import Agent, AgentConfig, ModelReply, ProblemPrior, Tool
 from scripts.agent import parse_action
 from scripts.operation_memory import build_bank
 
@@ -224,6 +224,104 @@ def test_reused_agent_has_no_cross_task_conversation_or_budget_state(tmp_path):
     assert first.task_id != second.task_id
     assert first.model_calls == second.model_calls == 1
     assert "secret task one" not in json.dumps(model.requests[1])
+
+
+def test_problem_evidence_lookup_costs_a_decision_without_recording_an_experiment():
+    task = "Check the meter."
+    prior = ProblemPrior("meter", task)
+    meter = Tool("measure", "Read the meter.", {"type": "object"}, lambda _: {"reading": 7})
+    prediction = {"claim": "The reading is ten.", "check": "Read the meter.",
+                  "pointer": "/reading", "expected": 10, "tolerance": 1}
+    lookup = action("review_problem_evidence", hypothesis_id="H1")
+    model = Model({**action("measure"), "prediction": prediction},
+                  action("review_problem_evidence", hypothesis_id="H9"),
+                  {**lookup, "prediction": prediction},
+                  action("review_problem_evidence", hypothesis_id="H1", prediction=prediction),
+                  lookup)
+    result = Agent(model, tools=[meter], config=AgentConfig(problem_evidence_tool=True,
+                   max_steps=5)).run(task, problem_prior=prior)
+    assert result.status == "step_limit"
+    assert result.steps == result.model_calls == result.tool_calls == 5
+    observations = [e["observation"] for e in result.events if e["event"] == "tool_result"]
+    assert [obs["ok"] for obs in observations] == [True, False, True, False, True]
+    assert "Unknown hypothesis" in observations[1]["error"]
+    assert observations[2]["result"] == observations[-1]["result"]
+    assert "prediction" in observations[3]["error"]
+    assert observations[-1]["result"] == prior.evidence_review("H1")
+    assert "O1" in observations[-1]["result"] and "7" in observations[-1]["result"]
+    state = prior.snapshot()
+    assert [h["id"] for h in state["hypotheses"]] == ["H1"]
+    assert [o["tool"] for o in state["observations"]] == ["measure"]
+    assert [e["receipt"]["tool"] for e in result.events if e["event"] == "problem_observation"] == ["measure"]
+
+
+@pytest.mark.parametrize("repeat", [False, True])
+def test_actor_can_finish_or_repeat_after_a_counterexample_without_an_extra_review(repeat):
+    task = "Inspect the meter."
+    prior = ProblemPrior("meter", task)
+    measure = action("measure")
+    forecast = {"claim": "The meter reads 9", "check": "Read it", "pointer": "/x", "expected": 9}
+    meter = Tool("measure", "Read meter", {"type": "object"}, lambda _: {"x": 7})
+    model = Model({**measure, "prediction": forecast}, *([measure] if repeat else []), {"final": "Finished."})
+    result = Agent(model, tools=[meter]).run(task, problem_prior=prior)
+    assert result.status == "completed" and result.answer == "Finished."
+    assert result.tool_calls == (2 if repeat else 1) and result.model_calls == result.tool_calls + 1
+    read = json.loads(model.requests[1]["messages"][-1]["content"])["observation"]
+    assert read["result"] == {"x": 7} and read["hypothesis_id"] == "H1"
+    assert "H1" in read["advisory"] and "O1" in read["advisory"]
+    if repeat:
+        messages = model.requests[-1]["messages"]
+        assert json.loads(messages[-1]["content"])["observation"] == {"ok": True, "result": {"x": 7}}
+        assert sum(read["advisory"] in msg["content"] for msg in messages) == 1
+
+
+@pytest.mark.parametrize("invalid", ["not an object", {"claim": "Reading is 7", "check": "Read it",
+                                                       "pointer": "", "expected": 7, "supersedes": "H42"}])
+def test_invalid_optional_prediction_does_not_veto_an_authorized_action(invalid):
+    seen = []
+    set_value = Tool("set_value", "Set the value", {"type": "object", "properties": {"value": {"type": "integer"}},
+                     "required": ["value"], "additionalProperties": False}, lambda args: seen.append(args) or 7)
+    task = "Set the value."
+    prior = ProblemPrior("setting", task)
+    model = Model({**action("set_value", value=7), "prediction": invalid},
+                  action("set_value", value=7, prediction="not a native parameter"), {"final": "Done."})
+    result = Agent(model, tools=[set_value]).run(task, problem_prior=prior)
+    assert result.status == "completed" and seen == [{"value": 7}]
+    observations = [json.loads(r["messages"][-1]["content"])["observation"] for r in model.requests[1:]]
+    assert observations[0]["ok"] and "not recorded" in observations[0]["advisory"]
+    assert not observations[1]["ok"] and "prediction" in observations[1]["error"]
+    assert len([e for e in result.events if e["event"] == "prediction_not_registered"]) == 1
+    state = prior.snapshot()
+    assert state["hypotheses"] == []
+    assert [o["ok"] for o in state["observations"]] == [True, False]
+
+
+def test_opening_excerpts_keep_refs_and_leave_full_sources_in_problem_state():
+    sources = [{"ref": f"S{i}", "title": f"Document {i}", "locator": f"manual.md#L{i}",
+                "excerpt": f"Fact {i}: " + "x" * 400} for i in (1, 2, 3)]
+    task = "Check my sources."
+    prior = ProblemPrior("research", task, sources=sources)
+    model = Model({"final": "Done."})
+    result = Agent(model, tools=[]).run(task, problem_prior=prior)
+    assert result.status == "completed" and result.tool_calls == 0
+    opening = model.requests[0]["messages"][-1]["content"]
+    assert "S1: Fact 1" in opening and "S2: Fact 2" in opening and "S3" not in opening
+    assert opening.count("[excerpt shortened]") == 2 and "x" * 201 not in opening
+    assert prior.sources == sources
+
+
+def test_sdk_evidence_tool_uses_only_the_current_problem_when_agent_is_reused():
+    measure = Tool("measure", "Get a value.", {"type": "object"}, lambda _: 1)
+    first = {**action("measure"), "prediction": {"claim": "A is one", "check": "Measure A",
+                                                 "pointer": "", "expected": 1}}
+    lookup = action("review_problem_evidence", hypothesis_id="H1")
+    model = Model(first, {"final": "done"}, lookup, {"final": "No evidence for B yet."})
+    agent = Agent(model, tools=[measure], config=AgentConfig(problem_evidence_tool=True))
+    assert agent.run("Measure A.").status == "completed"
+    result = agent.run("Look for evidence in B.")
+    found = next(e["observation"] for e in result.events if e["event"] == "tool_result")
+    assert not found["ok"] and "Unknown hypothesis" in found["error"]
+    assert not any(e["event"] == "problem_observation" for e in result.events)
 
 
 def test_memory_is_internal_and_records_executed_actions_only(tmp_path):

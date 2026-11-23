@@ -1,0 +1,10 @@
+On the complete AppWorld test splits, receipts raise Qwen3.5-27B
+completion over an explicit pagination instruction from 115 to 128
+of 168 Normal tasks and from 204 to 226 of 417 Challenge tasks.
+Adding only successor indices to the query history increases
+Challenge completion from 213 to 226. Independent Qwen3.5-4B
+rollouts improve by 8.33 points on Normal, with an uncertain gain
+on Challenge. On Dev, receipts help three Qwen checkpoints reach the
+listed pages within three GET
+attempts. Across ten evaluated checkpoints, task gains vary and
+often come with more API attempts.

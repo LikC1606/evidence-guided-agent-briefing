@@ -1,0 +1,2744 @@
+{
+  "freeze_sha256": "08c5be2c8bf7fa51cbd1f983e0ad396534003d0420acf148d4b6c13d498eaec4",
+  "databases": [
+    "behavior_monitoring",
+    "cre_Doc_Control_Systems",
+    "insurance_and_eClaims",
+    "tracking_grants_for_research",
+    "tracking_share_transactions",
+    "tracking_software_problems"
+  ],
+  "distinct_tasks": 18,
+  "task_conditions": 36,
+  "warmup": {
+    "historical_metadata_queries": 120,
+    "current_metadata_queries": 240,
+    "current_metadata_receipts": 120,
+    "historical_dictionary_queries": 6
+  },
+  "triplets": 72,
+  "policy_episodes": 216,
+  "primary": {
+    "accuracy_delta_pp": 0.0,
+    "exact_database_p": 1.0,
+    "wins": 0,
+    "losses": 0,
+    "ties": 36,
+    "database_deltas": {
+      "cre_Doc_Control_Systems": [
+        0,
+        6
+      ],
+      "tracking_software_problems": [
+        0,
+        6
+      ],
+      "insurance_and_eClaims": [
+        0,
+        6
+      ],
+      "tracking_grants_for_research": [
+        0,
+        6
+      ],
+      "behavior_monitoring": [
+        0,
+        6
+      ],
+      "tracking_share_transactions": [
+        0,
+        6
+      ]
+    }
+  },
+  "groups": {
+    "remapped": {
+      "triplets": 36,
+      "arms": {
+        "guard": {
+          "correct": 21,
+          "environment_queries": 59,
+          "actor_calls": 103,
+          "verifier_calls": 0,
+          "cache_hits": 5,
+          "forward_interventions": 0,
+          "answer_rejections": 1,
+          "prompt_tokens": 70870,
+          "completion_tokens": 50199,
+          "total_tokens": 121069,
+          "unsubmitted": 0,
+          "format_retries": 2,
+          "review_rejections": 0,
+          "gold_review_rejections": 0
+        },
+        "generic_retry": {
+          "correct": 21,
+          "environment_queries": 60,
+          "actor_calls": 113,
+          "verifier_calls": 0,
+          "cache_hits": 5,
+          "forward_interventions": 0,
+          "answer_rejections": 9,
+          "prompt_tokens": 80078,
+          "completion_tokens": 60057,
+          "total_tokens": 140135,
+          "unsubmitted": 0,
+          "format_retries": 3,
+          "review_rejections": 8,
+          "gold_review_rejections": 4
+        },
+        "targeted_ecc": {
+          "correct": 21,
+          "environment_queries": 61,
+          "actor_calls": 107,
+          "verifier_calls": 0,
+          "cache_hits": 5,
+          "forward_interventions": 0,
+          "answer_rejections": 3,
+          "prompt_tokens": 74257,
+          "completion_tokens": 51470,
+          "total_tokens": 125727,
+          "unsubmitted": 0,
+          "format_retries": 2,
+          "review_rejections": 2,
+          "gold_review_rejections": 1
+        }
+      },
+      "forked": {
+        "episodes": 2,
+        "guard_correct": 1
+      },
+      "fork_codes": {
+        "C3_UNANCHORED_ZERO": 1,
+        "C1_UNWITNESSED_OR_CROSS_PARTITION_VALUE": 1
+      },
+      "withheld_gold": {
+        "generic_retry": {
+          "episodes": 1,
+          "final_correct": 1
+        },
+        "targeted_ecc": {
+          "episodes": 1,
+          "final_correct": 1
+        }
+      },
+      "physical_online": {
+        "actor_calls": 117,
+        "environment_queries": 62,
+        "total_tokens": 144793
+      },
+      "comparisons": {
+        "targeted_vs_generic": {
+          "accuracy_delta_pp": 0.0,
+          "exact_database_p": 1.0,
+          "wins": 0,
+          "losses": 0,
+          "ties": 36,
+          "database_deltas": {
+            "cre_Doc_Control_Systems": [
+              0,
+              6
+            ],
+            "tracking_software_problems": [
+              0,
+              6
+            ],
+            "insurance_and_eClaims": [
+              0,
+              6
+            ],
+            "tracking_grants_for_research": [
+              0,
+              6
+            ],
+            "behavior_monitoring": [
+              0,
+              6
+            ],
+            "tracking_share_transactions": [
+              0,
+              6
+            ]
+          }
+        },
+        "generic_vs_guard": {
+          "accuracy_delta_pp": 0.0,
+          "exact_database_p": 1.0,
+          "wins": 0,
+          "losses": 0,
+          "ties": 36,
+          "database_deltas": {
+            "cre_Doc_Control_Systems": [
+              0,
+              6
+            ],
+            "tracking_software_problems": [
+              0,
+              6
+            ],
+            "insurance_and_eClaims": [
+              0,
+              6
+            ],
+            "tracking_grants_for_research": [
+              0,
+              6
+            ],
+            "behavior_monitoring": [
+              0,
+              6
+            ],
+            "tracking_share_transactions": [
+              0,
+              6
+            ]
+          }
+        },
+        "targeted_vs_guard": {
+          "accuracy_delta_pp": 0.0,
+          "exact_database_p": 1.0,
+          "wins": 0,
+          "losses": 0,
+          "ties": 36,
+          "database_deltas": {
+            "cre_Doc_Control_Systems": [
+              0,
+              6
+            ],
+            "tracking_software_problems": [
+              0,
+              6
+            ],
+            "insurance_and_eClaims": [
+              0,
+              6
+            ],
+            "tracking_grants_for_research": [
+              0,
+              6
+            ],
+            "behavior_monitoring": [
+              0,
+              6
+            ],
+            "tracking_share_transactions": [
+              0,
+              6
+            ]
+          }
+        }
+      },
+      "coverage": {
+        "wrong_guard": 15,
+        "reviewed_wrong_guard": 1,
+        "correct_guard": 21,
+        "reviewed_correct_guard": 1,
+        "recovered_from_wrong_review": {
+          "generic_retry": 0,
+          "targeted_ecc": 0
+        }
+      },
+      "guard_trace": {
+        "episodes_with_dictionary_query": 21,
+        "unreviewed_errors_matching_old_sql": 14
+      },
+      "by_model": {
+        "qwen3-8b": {
+          "triplets": 18,
+          "arms": {
+            "guard": {
+              "correct": 3,
+              "environment_queries": 18,
+              "actor_calls": 40,
+              "verifier_calls": 0,
+              "cache_hits": 1,
+              "forward_interventions": 0,
+              "answer_rejections": 1,
+              "prompt_tokens": 24035,
+              "completion_tokens": 35895,
+              "total_tokens": 59930,
+              "unsubmitted": 0,
+              "format_retries": 2,
+              "review_rejections": 0,
+              "gold_review_rejections": 0
+            },
+            "generic_retry": {
+              "correct": 3,
+              "environment_queries": 19,
+              "actor_calls": 50,
+              "verifier_calls": 0,
+              "cache_hits": 1,
+              "forward_interventions": 0,
+              "answer_rejections": 9,
+              "prompt_tokens": 33243,
+              "completion_tokens": 45753,
+              "total_tokens": 78996,
+              "unsubmitted": 0,
+              "format_retries": 3,
+              "review_rejections": 8,
+              "gold_review_rejections": 4
+            },
+            "targeted_ecc": {
+              "correct": 3,
+              "environment_queries": 20,
+              "actor_calls": 44,
+              "verifier_calls": 0,
+              "cache_hits": 1,
+              "forward_interventions": 0,
+              "answer_rejections": 3,
+              "prompt_tokens": 27422,
+              "completion_tokens": 37166,
+              "total_tokens": 64588,
+              "unsubmitted": 0,
+              "format_retries": 2,
+              "review_rejections": 2,
+              "gold_review_rejections": 1
+            }
+          },
+          "forked": {
+            "episodes": 2,
+            "guard_correct": 1
+          },
+          "fork_codes": {
+            "C3_UNANCHORED_ZERO": 1,
+            "C1_UNWITNESSED_OR_CROSS_PARTITION_VALUE": 1
+          },
+          "withheld_gold": {
+            "generic_retry": {
+              "episodes": 1,
+              "final_correct": 1
+            },
+            "targeted_ecc": {
+              "episodes": 1,
+              "final_correct": 1
+            }
+          },
+          "physical_online": {
+            "actor_calls": 54,
+            "environment_queries": 21,
+            "total_tokens": 83654
+          },
+          "comparisons": {
+            "targeted_vs_generic": {
+              "accuracy_delta_pp": 0.0,
+              "exact_database_p": 1.0,
+              "wins": 0,
+              "losses": 0,
+              "ties": 18,
+              "database_deltas": {
+                "cre_Doc_Control_Systems": [
+                  0,
+                  3
+                ],
+                "tracking_software_problems": [
+                  0,
+                  3
+                ],
+                "insurance_and_eClaims": [
+                  0,
+                  3
+                ],
+                "tracking_grants_for_research": [
+                  0,
+                  3
+                ],
+                "behavior_monitoring": [
+                  0,
+                  3
+                ],
+                "tracking_share_transactions": [
+                  0,
+                  3
+                ]
+              }
+            },
+            "generic_vs_guard": {
+              "accuracy_delta_pp": 0.0,
+              "exact_database_p": 1.0,
+              "wins": 0,
+              "losses": 0,
+              "ties": 18,
+              "database_deltas": {
+                "cre_Doc_Control_Systems": [
+                  0,
+                  3
+                ],
+                "tracking_software_problems": [
+                  0,
+                  3
+                ],
+                "insurance_and_eClaims": [
+                  0,
+                  3
+                ],
+                "tracking_grants_for_research": [
+                  0,
+                  3
+                ],
+                "behavior_monitoring": [
+                  0,
+                  3
+                ],
+                "tracking_share_transactions": [
+                  0,
+                  3
+                ]
+              }
+            },
+            "targeted_vs_guard": {
+              "accuracy_delta_pp": 0.0,
+              "exact_database_p": 1.0,
+              "wins": 0,
+              "losses": 0,
+              "ties": 18,
+              "database_deltas": {
+                "cre_Doc_Control_Systems": [
+                  0,
+                  3
+                ],
+                "tracking_software_problems": [
+                  0,
+                  3
+                ],
+                "insurance_and_eClaims": [
+                  0,
+                  3
+                ],
+                "tracking_grants_for_research": [
+                  0,
+                  3
+                ],
+                "behavior_monitoring": [
+                  0,
+                  3
+                ],
+                "tracking_share_transactions": [
+                  0,
+                  3
+                ]
+              }
+            }
+          },
+          "coverage": {
+            "wrong_guard": 15,
+            "reviewed_wrong_guard": 1,
+            "correct_guard": 3,
+            "reviewed_correct_guard": 1,
+            "recovered_from_wrong_review": {
+              "generic_retry": 0,
+              "targeted_ecc": 0
+            }
+          },
+          "guard_trace": {
+            "episodes_with_dictionary_query": 3,
+            "unreviewed_errors_matching_old_sql": 14
+          }
+        },
+        "gemma-4-31b-it": {
+          "triplets": 18,
+          "arms": {
+            "guard": {
+              "correct": 18,
+              "environment_queries": 41,
+              "actor_calls": 63,
+              "verifier_calls": 0,
+              "cache_hits": 4,
+              "forward_interventions": 0,
+              "answer_rejections": 0,
+              "prompt_tokens": 46835,
+              "completion_tokens": 14304,
+              "total_tokens": 61139,
+              "unsubmitted": 0,
+              "format_retries": 0,
+              "review_rejections": 0,
+              "gold_review_rejections": 0
+            },
+            "generic_retry": {
+              "correct": 18,
+              "environment_queries": 41,
+              "actor_calls": 63,
+              "verifier_calls": 0,
+              "cache_hits": 4,
+              "forward_interventions": 0,
+              "answer_rejections": 0,
+              "prompt_tokens": 46835,
+              "completion_tokens": 14304,
+              "total_tokens": 61139,
+              "unsubmitted": 0,
+              "format_retries": 0,
+              "review_rejections": 0,
+              "gold_review_rejections": 0
+            },
+            "targeted_ecc": {
+              "correct": 18,
+              "environment_queries": 41,
+              "actor_calls": 63,
+              "verifier_calls": 0,
+              "cache_hits": 4,
+              "forward_interventions": 0,
+              "answer_rejections": 0,
+              "prompt_tokens": 46835,
+              "completion_tokens": 14304,
+              "total_tokens": 61139,
+              "unsubmitted": 0,
+              "format_retries": 0,
+              "review_rejections": 0,
+              "gold_review_rejections": 0
+            }
+          },
+          "forked": {
+            "episodes": 0,
+            "guard_correct": 0
+          },
+          "fork_codes": {},
+          "withheld_gold": {
+            "generic_retry": {
+              "episodes": 0,
+              "final_correct": 0
+            },
+            "targeted_ecc": {
+              "episodes": 0,
+              "final_correct": 0
+            }
+          },
+          "physical_online": {
+            "actor_calls": 63,
+            "environment_queries": 41,
+            "total_tokens": 61139
+          },
+          "comparisons": {
+            "targeted_vs_generic": {
+              "accuracy_delta_pp": 0.0,
+              "exact_database_p": 1.0,
+              "wins": 0,
+              "losses": 0,
+              "ties": 18,
+              "database_deltas": {
+                "cre_Doc_Control_Systems": [
+                  0,
+                  3
+                ],
+                "tracking_software_problems": [
+                  0,
+                  3
+                ],
+                "insurance_and_eClaims": [
+                  0,
+                  3
+                ],
+                "tracking_grants_for_research": [
+                  0,
+                  3
+                ],
+                "behavior_monitoring": [
+                  0,
+                  3
+                ],
+                "tracking_share_transactions": [
+                  0,
+                  3
+                ]
+              }
+            },
+            "generic_vs_guard": {
+              "accuracy_delta_pp": 0.0,
+              "exact_database_p": 1.0,
+              "wins": 0,
+              "losses": 0,
+              "ties": 18,
+              "database_deltas": {
+                "cre_Doc_Control_Systems": [
+                  0,
+                  3
+                ],
+                "tracking_software_problems": [
+                  0,
+                  3
+                ],
+                "insurance_and_eClaims": [
+                  0,
+                  3
+                ],
+                "tracking_grants_for_research": [
+                  0,
+                  3
+                ],
+                "behavior_monitoring": [
+                  0,
+                  3
+                ],
+                "tracking_share_transactions": [
+                  0,
+                  3
+                ]
+              }
+            },
+            "targeted_vs_guard": {
+              "accuracy_delta_pp": 0.0,
+              "exact_database_p": 1.0,
+              "wins": 0,
+              "losses": 0,
+              "ties": 18,
+              "database_deltas": {
+                "cre_Doc_Control_Systems": [
+                  0,
+                  3
+                ],
+                "tracking_software_problems": [
+                  0,
+                  3
+                ],
+                "insurance_and_eClaims": [
+                  0,
+                  3
+                ],
+                "tracking_grants_for_research": [
+                  0,
+                  3
+                ],
+                "behavior_monitoring": [
+                  0,
+                  3
+                ],
+                "tracking_share_transactions": [
+                  0,
+                  3
+                ]
+              }
+            }
+          },
+          "coverage": {
+            "wrong_guard": 0,
+            "reviewed_wrong_guard": 0,
+            "correct_guard": 18,
+            "reviewed_correct_guard": 0,
+            "recovered_from_wrong_review": {
+              "generic_retry": 0,
+              "targeted_ecc": 0
+            }
+          },
+          "guard_trace": {
+            "episodes_with_dictionary_query": 18,
+            "unreviewed_errors_matching_old_sql": 0
+          }
+        }
+      },
+      "by_database": {
+        "behavior_monitoring": {
+          "triplets": 6,
+          "arms": {
+            "guard": {
+              "correct": 3,
+              "environment_queries": 10,
+              "actor_calls": 16,
+              "verifier_calls": 0,
+              "cache_hits": 0,
+              "forward_interventions": 0,
+              "answer_rejections": 0,
+              "prompt_tokens": 15342,
+              "completion_tokens": 4773,
+              "total_tokens": 20115,
+              "unsubmitted": 0,
+              "format_retries": 0,
+              "review_rejections": 0,
+              "gold_review_rejections": 0
+            },
+            "generic_retry": {
+              "correct": 3,
+              "environment_queries": 10,
+              "actor_calls": 16,
+              "verifier_calls": 0,
+              "cache_hits": 0,
+              "forward_interventions": 0,
+              "answer_rejections": 0,
+              "prompt_tokens": 15342,
+              "completion_tokens": 4773,
+              "total_tokens": 20115,
+              "unsubmitted": 0,
+              "format_retries": 0,
+              "review_rejections": 0,
+              "gold_review_rejections": 0
+            },
+            "targeted_ecc": {
+              "correct": 3,
+              "environment_queries": 10,
+              "actor_calls": 16,
+              "verifier_calls": 0,
+              "cache_hits": 0,
+              "forward_interventions": 0,
+              "answer_rejections": 0,
+              "prompt_tokens": 15342,
+              "completion_tokens": 4773,
+              "total_tokens": 20115,
+              "unsubmitted": 0,
+              "format_retries": 0,
+              "review_rejections": 0,
+              "gold_review_rejections": 0
+            }
+          },
+          "forked": {
+            "episodes": 0,
+            "guard_correct": 0
+          },
+          "fork_codes": {},
+          "withheld_gold": {
+            "generic_retry": {
+              "episodes": 0,
+              "final_correct": 0
+            },
+            "targeted_ecc": {
+              "episodes": 0,
+              "final_correct": 0
+            }
+          },
+          "physical_online": {
+            "actor_calls": 16,
+            "environment_queries": 10,
+            "total_tokens": 20115
+          },
+          "comparisons": {
+            "targeted_vs_generic": {
+              "accuracy_delta_pp": 0.0,
+              "exact_database_p": 1.0,
+              "wins": 0,
+              "losses": 0,
+              "ties": 6,
+              "database_deltas": {
+                "behavior_monitoring": [
+                  0,
+                  6
+                ]
+              }
+            },
+            "generic_vs_guard": {
+              "accuracy_delta_pp": 0.0,
+              "exact_database_p": 1.0,
+              "wins": 0,
+              "losses": 0,
+              "ties": 6,
+              "database_deltas": {
+                "behavior_monitoring": [
+                  0,
+                  6
+                ]
+              }
+            },
+            "targeted_vs_guard": {
+              "accuracy_delta_pp": 0.0,
+              "exact_database_p": 1.0,
+              "wins": 0,
+              "losses": 0,
+              "ties": 6,
+              "database_deltas": {
+                "behavior_monitoring": [
+                  0,
+                  6
+                ]
+              }
+            }
+          },
+          "coverage": {
+            "wrong_guard": 3,
+            "reviewed_wrong_guard": 0,
+            "correct_guard": 3,
+            "reviewed_correct_guard": 0,
+            "recovered_from_wrong_review": {
+              "generic_retry": 0,
+              "targeted_ecc": 0
+            }
+          },
+          "guard_trace": {
+            "episodes_with_dictionary_query": 3,
+            "unreviewed_errors_matching_old_sql": 3
+          }
+        },
+        "cre_Doc_Control_Systems": {
+          "triplets": 6,
+          "arms": {
+            "guard": {
+              "correct": 4,
+              "environment_queries": 9,
+              "actor_calls": 17,
+              "verifier_calls": 0,
+              "cache_hits": 1,
+              "forward_interventions": 0,
+              "answer_rejections": 0,
+              "prompt_tokens": 11447,
+              "completion_tokens": 14662,
+              "total_tokens": 26109,
+              "unsubmitted": 0,
+              "format_retries": 1,
+              "review_rejections": 0,
+              "gold_review_rejections": 0
+            },
+            "generic_retry": {
+              "correct": 4,
+              "environment_queries": 10,
+              "actor_calls": 23,
+              "verifier_calls": 0,
+              "cache_hits": 1,
+              "forward_interventions": 0,
+              "answer_rejections": 4,
+              "prompt_tokens": 17615,
+              "completion_tokens": 22613,
+              "total_tokens": 40228,
+              "unsubmitted": 0,
+              "format_retries": 2,
+              "review_rejections": 4,
+              "gold_review_rejections": 0
+            },
+            "targeted_ecc": {
+              "correct": 4,
+              "environment_queries": 10,
+              "actor_calls": 19,
+              "verifier_calls": 0,
+              "cache_hits": 1,
+              "forward_interventions": 0,
+              "answer_rejections": 1,
+              "prompt_tokens": 13375,
+              "completion_tokens": 15386,
+              "total_tokens": 28761,
+              "unsubmitted": 0,
+              "format_retries": 1,
+              "review_rejections": 1,
+              "gold_review_rejections": 0
+            }
+          },
+          "forked": {
+            "episodes": 1,
+            "guard_correct": 0
+          },
+          "fork_codes": {
+            "C3_UNANCHORED_ZERO": 1
+          },
+          "withheld_gold": {
+            "generic_retry": {
+              "episodes": 0,
+              "final_correct": 0
+            },
+            "targeted_ecc": {
+              "episodes": 0,
+              "final_correct": 0
+            }
+          },
+          "physical_online": {
+            "actor_calls": 25,
+            "environment_queries": 11,
+            "total_tokens": 42880
+          },
+          "comparisons": {
+            "targeted_vs_generic": {
+              "accuracy_delta_pp": 0.0,
+              "exact_database_p": 1.0,
+              "wins": 0,
+              "losses": 0,
+              "ties": 6,
+              "database_deltas": {
+                "cre_Doc_Control_Systems": [
+                  0,
+                  6
+                ]
+              }
+            },
+            "generic_vs_guard": {
+              "accuracy_delta_pp": 0.0,
+              "exact_database_p": 1.0,
+              "wins": 0,
+              "losses": 0,
+              "ties": 6,
+              "database_deltas": {
+                "cre_Doc_Control_Systems": [
+                  0,
+                  6
+                ]
+              }
+            },
+            "targeted_vs_guard": {
+              "accuracy_delta_pp": 0.0,
+              "exact_database_p": 1.0,
+              "wins": 0,
+              "losses": 0,
+              "ties": 6,
+              "database_deltas": {
+                "cre_Doc_Control_Systems": [
+                  0,
+                  6
+                ]
+              }
+            }
+          },
+          "coverage": {
+            "wrong_guard": 2,
+            "reviewed_wrong_guard": 1,
+            "correct_guard": 4,
+            "reviewed_correct_guard": 0,
+            "recovered_from_wrong_review": {
+              "generic_retry": 0,
+              "targeted_ecc": 0
+            }
+          },
+          "guard_trace": {
+            "episodes_with_dictionary_query": 4,
+            "unreviewed_errors_matching_old_sql": 1
+          }
+        },
+        "insurance_and_eClaims": {
+          "triplets": 6,
+          "arms": {
+            "guard": {
+              "correct": 5,
+              "environment_queries": 9,
+              "actor_calls": 19,
+              "verifier_calls": 0,
+              "cache_hits": 2,
+              "forward_interventions": 0,
+              "answer_rejections": 1,
+              "prompt_tokens": 12058,
+              "completion_tokens": 10762,
+              "total_tokens": 22820,
+              "unsubmitted": 0,
+              "format_retries": 1,
+              "review_rejections": 0,
+              "gold_review_rejections": 0
+            },
+            "generic_retry": {
+              "correct": 5,
+              "environment_queries": 9,
+              "actor_calls": 23,
+              "verifier_calls": 0,
+              "cache_hits": 2,
+              "forward_interventions": 0,
+              "answer_rejections": 5,
+              "prompt_tokens": 15098,
+              "completion_tokens": 12669,
+              "total_tokens": 27767,
+              "unsubmitted": 0,
+              "format_retries": 1,
+              "review_rejections": 4,
+              "gold_review_rejections": 4
+            },
+            "targeted_ecc": {
+              "correct": 5,
+              "environment_queries": 10,
+              "actor_calls": 21,
+              "verifier_calls": 0,
+              "cache_hits": 2,
+              "forward_interventions": 0,
+              "answer_rejections": 2,
+              "prompt_tokens": 13517,
+              "completion_tokens": 11309,
+              "total_tokens": 24826,
+              "unsubmitted": 0,
+              "format_retries": 1,
+              "review_rejections": 1,
+              "gold_review_rejections": 1
+            }
+          },
+          "forked": {
+            "episodes": 1,
+            "guard_correct": 1
+          },
+          "fork_codes": {
+            "C1_UNWITNESSED_OR_CROSS_PARTITION_VALUE": 1
+          },
+          "withheld_gold": {
+            "generic_retry": {
+              "episodes": 1,
+              "final_correct": 1
+            },
+            "targeted_ecc": {
+              "episodes": 1,
+              "final_correct": 1
+            }
+          },
+          "physical_online": {
+            "actor_calls": 25,
+            "environment_queries": 10,
+            "total_tokens": 29773
+          },
+          "comparisons": {
+            "targeted_vs_generic": {
+              "accuracy_delta_pp": 0.0,
+              "exact_database_p": 1.0,
+              "wins": 0,
+              "losses": 0,
+              "ties": 6,
+              "database_deltas": {
+                "insurance_and_eClaims": [
+                  0,
+                  6
+                ]
+              }
+            },
+            "generic_vs_guard": {
+              "accuracy_delta_pp": 0.0,
+              "exact_database_p": 1.0,
+              "wins": 0,
+              "losses": 0,
+              "ties": 6,
+              "database_deltas": {
+                "insurance_and_eClaims": [
+                  0,
+                  6
+                ]
+              }
+            },
+            "targeted_vs_guard": {
+              "accuracy_delta_pp": 0.0,
+              "exact_database_p": 1.0,
+              "wins": 0,
+              "losses": 0,
+              "ties": 6,
+              "database_deltas": {
+                "insurance_and_eClaims": [
+                  0,
+                  6
+                ]
+              }
+            }
+          },
+          "coverage": {
+            "wrong_guard": 1,
+            "reviewed_wrong_guard": 0,
+            "correct_guard": 5,
+            "reviewed_correct_guard": 1,
+            "recovered_from_wrong_review": {
+              "generic_retry": 0,
+              "targeted_ecc": 0
+            }
+          },
+          "guard_trace": {
+            "episodes_with_dictionary_query": 5,
+            "unreviewed_errors_matching_old_sql": 1
+          }
+        },
+        "tracking_grants_for_research": {
+          "triplets": 6,
+          "arms": {
+            "guard": {
+              "correct": 3,
+              "environment_queries": 10,
+              "actor_calls": 16,
+              "verifier_calls": 0,
+              "cache_hits": 0,
+              "forward_interventions": 0,
+              "answer_rejections": 0,
+              "prompt_tokens": 11228,
+              "completion_tokens": 5558,
+              "total_tokens": 16786,
+              "unsubmitted": 0,
+              "format_retries": 0,
+              "review_rejections": 0,
+              "gold_review_rejections": 0
+            },
+            "generic_retry": {
+              "correct": 3,
+              "environment_queries": 10,
+              "actor_calls": 16,
+              "verifier_calls": 0,
+              "cache_hits": 0,
+              "forward_interventions": 0,
+              "answer_rejections": 0,
+              "prompt_tokens": 11228,
+              "completion_tokens": 5558,
+              "total_tokens": 16786,
+              "unsubmitted": 0,
+              "format_retries": 0,
+              "review_rejections": 0,
+              "gold_review_rejections": 0
+            },
+            "targeted_ecc": {
+              "correct": 3,
+              "environment_queries": 10,
+              "actor_calls": 16,
+              "verifier_calls": 0,
+              "cache_hits": 0,
+              "forward_interventions": 0,
+              "answer_rejections": 0,
+              "prompt_tokens": 11228,
+              "completion_tokens": 5558,
+              "total_tokens": 16786,
+              "unsubmitted": 0,
+              "format_retries": 0,
+              "review_rejections": 0,
+              "gold_review_rejections": 0
+            }
+          },
+          "forked": {
+            "episodes": 0,
+            "guard_correct": 0
+          },
+          "fork_codes": {},
+          "withheld_gold": {
+            "generic_retry": {
+              "episodes": 0,
+              "final_correct": 0
+            },
+            "targeted_ecc": {
+              "episodes": 0,
+              "final_correct": 0
+            }
+          },
+          "physical_online": {
+            "actor_calls": 16,
+            "environment_queries": 10,
+            "total_tokens": 16786
+          },
+          "comparisons": {
+            "targeted_vs_generic": {
+              "accuracy_delta_pp": 0.0,
+              "exact_database_p": 1.0,
+              "wins": 0,
+              "losses": 0,
+              "ties": 6,
+              "database_deltas": {
+                "tracking_grants_for_research": [
+                  0,
+                  6
+                ]
+              }
+            },
+            "generic_vs_guard": {
+              "accuracy_delta_pp": 0.0,
+              "exact_database_p": 1.0,
+              "wins": 0,
+              "losses": 0,
+              "ties": 6,
+              "database_deltas": {
+                "tracking_grants_for_research": [
+                  0,
+                  6
+                ]
+              }
+            },
+            "targeted_vs_guard": {
+              "accuracy_delta_pp": 0.0,
+              "exact_database_p": 1.0,
+              "wins": 0,
+              "losses": 0,
+              "ties": 6,
+              "database_deltas": {
+                "tracking_grants_for_research": [
+                  0,
+                  6
+                ]
+              }
+            }
+          },
+          "coverage": {
+            "wrong_guard": 3,
+            "reviewed_wrong_guard": 0,
+            "correct_guard": 3,
+            "reviewed_correct_guard": 0,
+            "recovered_from_wrong_review": {
+              "generic_retry": 0,
+              "targeted_ecc": 0
+            }
+          },
+          "guard_trace": {
+            "episodes_with_dictionary_query": 3,
+            "unreviewed_errors_matching_old_sql": 3
+          }
+        },
+        "tracking_share_transactions": {
+          "triplets": 6,
+          "arms": {
+            "guard": {
+              "correct": 3,
+              "environment_queries": 10,
+              "actor_calls": 17,
+              "verifier_calls": 0,
+              "cache_hits": 1,
+              "forward_interventions": 0,
+              "answer_rejections": 0,
+              "prompt_tokens": 8841,
+              "completion_tokens": 6853,
+              "total_tokens": 15694,
+              "unsubmitted": 0,
+              "format_retries": 0,
+              "review_rejections": 0,
+              "gold_review_rejections": 0
+            },
+            "generic_retry": {
+              "correct": 3,
+              "environment_queries": 10,
+              "actor_calls": 17,
+              "verifier_calls": 0,
+              "cache_hits": 1,
+              "forward_interventions": 0,
+              "answer_rejections": 0,
+              "prompt_tokens": 8841,
+              "completion_tokens": 6853,
+              "total_tokens": 15694,
+              "unsubmitted": 0,
+              "format_retries": 0,
+              "review_rejections": 0,
+              "gold_review_rejections": 0
+            },
+            "targeted_ecc": {
+              "correct": 3,
+              "environment_queries": 10,
+              "actor_calls": 17,
+              "verifier_calls": 0,
+              "cache_hits": 1,
+              "forward_interventions": 0,
+              "answer_rejections": 0,
+              "prompt_tokens": 8841,
+              "completion_tokens": 6853,
+              "total_tokens": 15694,
+              "unsubmitted": 0,
+              "format_retries": 0,
+              "review_rejections": 0,
+              "gold_review_rejections": 0
+            }
+          },
+          "forked": {
+            "episodes": 0,
+            "guard_correct": 0
+          },
+          "fork_codes": {},
+          "withheld_gold": {
+            "generic_retry": {
+              "episodes": 0,
+              "final_correct": 0
+            },
+            "targeted_ecc": {
+              "episodes": 0,
+              "final_correct": 0
+            }
+          },
+          "physical_online": {
+            "actor_calls": 17,
+            "environment_queries": 10,
+            "total_tokens": 15694
+          },
+          "comparisons": {
+            "targeted_vs_generic": {
+              "accuracy_delta_pp": 0.0,
+              "exact_database_p": 1.0,
+              "wins": 0,
+              "losses": 0,
+              "ties": 6,
+              "database_deltas": {
+                "tracking_share_transactions": [
+                  0,
+                  6
+                ]
+              }
+            },
+            "generic_vs_guard": {
+              "accuracy_delta_pp": 0.0,
+              "exact_database_p": 1.0,
+              "wins": 0,
+              "losses": 0,
+              "ties": 6,
+              "database_deltas": {
+                "tracking_share_transactions": [
+                  0,
+                  6
+                ]
+              }
+            },
+            "targeted_vs_guard": {
+              "accuracy_delta_pp": 0.0,
+              "exact_database_p": 1.0,
+              "wins": 0,
+              "losses": 0,
+              "ties": 6,
+              "database_deltas": {
+                "tracking_share_transactions": [
+                  0,
+                  6
+                ]
+              }
+            }
+          },
+          "coverage": {
+            "wrong_guard": 3,
+            "reviewed_wrong_guard": 0,
+            "correct_guard": 3,
+            "reviewed_correct_guard": 0,
+            "recovered_from_wrong_review": {
+              "generic_retry": 0,
+              "targeted_ecc": 0
+            }
+          },
+          "guard_trace": {
+            "episodes_with_dictionary_query": 3,
+            "unreviewed_errors_matching_old_sql": 3
+          }
+        },
+        "tracking_software_problems": {
+          "triplets": 6,
+          "arms": {
+            "guard": {
+              "correct": 3,
+              "environment_queries": 11,
+              "actor_calls": 18,
+              "verifier_calls": 0,
+              "cache_hits": 1,
+              "forward_interventions": 0,
+              "answer_rejections": 0,
+              "prompt_tokens": 11954,
+              "completion_tokens": 7591,
+              "total_tokens": 19545,
+              "unsubmitted": 0,
+              "format_retries": 0,
+              "review_rejections": 0,
+              "gold_review_rejections": 0
+            },
+            "generic_retry": {
+              "correct": 3,
+              "environment_queries": 11,
+              "actor_calls": 18,
+              "verifier_calls": 0,
+              "cache_hits": 1,
+              "forward_interventions": 0,
+              "answer_rejections": 0,
+              "prompt_tokens": 11954,
+              "completion_tokens": 7591,
+              "total_tokens": 19545,
+              "unsubmitted": 0,
+              "format_retries": 0,
+              "review_rejections": 0,
+              "gold_review_rejections": 0
+            },
+            "targeted_ecc": {
+              "correct": 3,
+              "environment_queries": 11,
+              "actor_calls": 18,
+              "verifier_calls": 0,
+              "cache_hits": 1,
+              "forward_interventions": 0,
+              "answer_rejections": 0,
+              "prompt_tokens": 11954,
+              "completion_tokens": 7591,
+              "total_tokens": 19545,
+              "unsubmitted": 0,
+              "format_retries": 0,
+              "review_rejections": 0,
+              "gold_review_rejections": 0
+            }
+          },
+          "forked": {
+            "episodes": 0,
+            "guard_correct": 0
+          },
+          "fork_codes": {},
+          "withheld_gold": {
+            "generic_retry": {
+              "episodes": 0,
+              "final_correct": 0
+            },
+            "targeted_ecc": {
+              "episodes": 0,
+              "final_correct": 0
+            }
+          },
+          "physical_online": {
+            "actor_calls": 18,
+            "environment_queries": 11,
+            "total_tokens": 19545
+          },
+          "comparisons": {
+            "targeted_vs_generic": {
+              "accuracy_delta_pp": 0.0,
+              "exact_database_p": 1.0,
+              "wins": 0,
+              "losses": 0,
+              "ties": 6,
+              "database_deltas": {
+                "tracking_software_problems": [
+                  0,
+                  6
+                ]
+              }
+            },
+            "generic_vs_guard": {
+              "accuracy_delta_pp": 0.0,
+              "exact_database_p": 1.0,
+              "wins": 0,
+              "losses": 0,
+              "ties": 6,
+              "database_deltas": {
+                "tracking_software_problems": [
+                  0,
+                  6
+                ]
+              }
+            },
+            "targeted_vs_guard": {
+              "accuracy_delta_pp": 0.0,
+              "exact_database_p": 1.0,
+              "wins": 0,
+              "losses": 0,
+              "ties": 6,
+              "database_deltas": {
+                "tracking_software_problems": [
+                  0,
+                  6
+                ]
+              }
+            }
+          },
+          "coverage": {
+            "wrong_guard": 3,
+            "reviewed_wrong_guard": 0,
+            "correct_guard": 3,
+            "reviewed_correct_guard": 0,
+            "recovered_from_wrong_review": {
+              "generic_retry": 0,
+              "targeted_ecc": 0
+            }
+          },
+          "guard_trace": {
+            "episodes_with_dictionary_query": 3,
+            "unreviewed_errors_matching_old_sql": 3
+          }
+        }
+      }
+    },
+    "unchanged": {
+      "triplets": 36,
+      "arms": {
+        "guard": {
+          "correct": 35,
+          "environment_queries": 56,
+          "actor_calls": 98,
+          "verifier_calls": 0,
+          "cache_hits": 5,
+          "forward_interventions": 0,
+          "answer_rejections": 0,
+          "prompt_tokens": 67018,
+          "completion_tokens": 41384,
+          "total_tokens": 108402,
+          "unsubmitted": 0,
+          "format_retries": 1,
+          "review_rejections": 0,
+          "gold_review_rejections": 0
+        },
+        "generic_retry": {
+          "correct": 35,
+          "environment_queries": 57,
+          "actor_calls": 103,
+          "verifier_calls": 0,
+          "cache_hits": 5,
+          "forward_interventions": 0,
+          "answer_rejections": 4,
+          "prompt_tokens": 72363,
+          "completion_tokens": 44079,
+          "total_tokens": 116442,
+          "unsubmitted": 0,
+          "format_retries": 1,
+          "review_rejections": 4,
+          "gold_review_rejections": 0
+        },
+        "targeted_ecc": {
+          "correct": 35,
+          "environment_queries": 57,
+          "actor_calls": 100,
+          "verifier_calls": 0,
+          "cache_hits": 5,
+          "forward_interventions": 0,
+          "answer_rejections": 1,
+          "prompt_tokens": 68998,
+          "completion_tokens": 41895,
+          "total_tokens": 110893,
+          "unsubmitted": 0,
+          "format_retries": 1,
+          "review_rejections": 1,
+          "gold_review_rejections": 0
+        }
+      },
+      "forked": {
+        "episodes": 1,
+        "guard_correct": 0
+      },
+      "fork_codes": {
+        "C3_UNANCHORED_ZERO": 1
+      },
+      "withheld_gold": {
+        "generic_retry": {
+          "episodes": 0,
+          "final_correct": 0
+        },
+        "targeted_ecc": {
+          "episodes": 0,
+          "final_correct": 0
+        }
+      },
+      "physical_online": {
+        "actor_calls": 105,
+        "environment_queries": 58,
+        "total_tokens": 118933
+      },
+      "comparisons": {
+        "targeted_vs_generic": {
+          "accuracy_delta_pp": 0.0,
+          "exact_database_p": 1.0,
+          "wins": 0,
+          "losses": 0,
+          "ties": 36,
+          "database_deltas": {
+            "cre_Doc_Control_Systems": [
+              0,
+              6
+            ],
+            "tracking_software_problems": [
+              0,
+              6
+            ],
+            "insurance_and_eClaims": [
+              0,
+              6
+            ],
+            "tracking_grants_for_research": [
+              0,
+              6
+            ],
+            "behavior_monitoring": [
+              0,
+              6
+            ],
+            "tracking_share_transactions": [
+              0,
+              6
+            ]
+          }
+        },
+        "generic_vs_guard": {
+          "accuracy_delta_pp": 0.0,
+          "exact_database_p": 1.0,
+          "wins": 0,
+          "losses": 0,
+          "ties": 36,
+          "database_deltas": {
+            "cre_Doc_Control_Systems": [
+              0,
+              6
+            ],
+            "tracking_software_problems": [
+              0,
+              6
+            ],
+            "insurance_and_eClaims": [
+              0,
+              6
+            ],
+            "tracking_grants_for_research": [
+              0,
+              6
+            ],
+            "behavior_monitoring": [
+              0,
+              6
+            ],
+            "tracking_share_transactions": [
+              0,
+              6
+            ]
+          }
+        },
+        "targeted_vs_guard": {
+          "accuracy_delta_pp": 0.0,
+          "exact_database_p": 1.0,
+          "wins": 0,
+          "losses": 0,
+          "ties": 36,
+          "database_deltas": {
+            "cre_Doc_Control_Systems": [
+              0,
+              6
+            ],
+            "tracking_software_problems": [
+              0,
+              6
+            ],
+            "insurance_and_eClaims": [
+              0,
+              6
+            ],
+            "tracking_grants_for_research": [
+              0,
+              6
+            ],
+            "behavior_monitoring": [
+              0,
+              6
+            ],
+            "tracking_share_transactions": [
+              0,
+              6
+            ]
+          }
+        }
+      },
+      "coverage": {
+        "wrong_guard": 1,
+        "reviewed_wrong_guard": 1,
+        "correct_guard": 35,
+        "reviewed_correct_guard": 0,
+        "recovered_from_wrong_review": {
+          "generic_retry": 0,
+          "targeted_ecc": 0
+        }
+      },
+      "guard_trace": {
+        "episodes_with_dictionary_query": 22,
+        "unreviewed_errors_matching_old_sql": 0
+      },
+      "by_model": {
+        "qwen3-8b": {
+          "triplets": 18,
+          "arms": {
+            "guard": {
+              "correct": 17,
+              "environment_queries": 19,
+              "actor_calls": 39,
+              "verifier_calls": 0,
+              "cache_hits": 1,
+              "forward_interventions": 0,
+              "answer_rejections": 0,
+              "prompt_tokens": 24011,
+              "completion_tokens": 33405,
+              "total_tokens": 57416,
+              "unsubmitted": 0,
+              "format_retries": 1,
+              "review_rejections": 0,
+              "gold_review_rejections": 0
+            },
+            "generic_retry": {
+              "correct": 17,
+              "environment_queries": 20,
+              "actor_calls": 44,
+              "verifier_calls": 0,
+              "cache_hits": 1,
+              "forward_interventions": 0,
+              "answer_rejections": 4,
+              "prompt_tokens": 29356,
+              "completion_tokens": 36100,
+              "total_tokens": 65456,
+              "unsubmitted": 0,
+              "format_retries": 1,
+              "review_rejections": 4,
+              "gold_review_rejections": 0
+            },
+            "targeted_ecc": {
+              "correct": 17,
+              "environment_queries": 20,
+              "actor_calls": 41,
+              "verifier_calls": 0,
+              "cache_hits": 1,
+              "forward_interventions": 0,
+              "answer_rejections": 1,
+              "prompt_tokens": 25991,
+              "completion_tokens": 33916,
+              "total_tokens": 59907,
+              "unsubmitted": 0,
+              "format_retries": 1,
+              "review_rejections": 1,
+              "gold_review_rejections": 0
+            }
+          },
+          "forked": {
+            "episodes": 1,
+            "guard_correct": 0
+          },
+          "fork_codes": {
+            "C3_UNANCHORED_ZERO": 1
+          },
+          "withheld_gold": {
+            "generic_retry": {
+              "episodes": 0,
+              "final_correct": 0
+            },
+            "targeted_ecc": {
+              "episodes": 0,
+              "final_correct": 0
+            }
+          },
+          "physical_online": {
+            "actor_calls": 46,
+            "environment_queries": 21,
+            "total_tokens": 67947
+          },
+          "comparisons": {
+            "targeted_vs_generic": {
+              "accuracy_delta_pp": 0.0,
+              "exact_database_p": 1.0,
+              "wins": 0,
+              "losses": 0,
+              "ties": 18,
+              "database_deltas": {
+                "cre_Doc_Control_Systems": [
+                  0,
+                  3
+                ],
+                "tracking_software_problems": [
+                  0,
+                  3
+                ],
+                "insurance_and_eClaims": [
+                  0,
+                  3
+                ],
+                "tracking_grants_for_research": [
+                  0,
+                  3
+                ],
+                "behavior_monitoring": [
+                  0,
+                  3
+                ],
+                "tracking_share_transactions": [
+                  0,
+                  3
+                ]
+              }
+            },
+            "generic_vs_guard": {
+              "accuracy_delta_pp": 0.0,
+              "exact_database_p": 1.0,
+              "wins": 0,
+              "losses": 0,
+              "ties": 18,
+              "database_deltas": {
+                "cre_Doc_Control_Systems": [
+                  0,
+                  3
+                ],
+                "tracking_software_problems": [
+                  0,
+                  3
+                ],
+                "insurance_and_eClaims": [
+                  0,
+                  3
+                ],
+                "tracking_grants_for_research": [
+                  0,
+                  3
+                ],
+                "behavior_monitoring": [
+                  0,
+                  3
+                ],
+                "tracking_share_transactions": [
+                  0,
+                  3
+                ]
+              }
+            },
+            "targeted_vs_guard": {
+              "accuracy_delta_pp": 0.0,
+              "exact_database_p": 1.0,
+              "wins": 0,
+              "losses": 0,
+              "ties": 18,
+              "database_deltas": {
+                "cre_Doc_Control_Systems": [
+                  0,
+                  3
+                ],
+                "tracking_software_problems": [
+                  0,
+                  3
+                ],
+                "insurance_and_eClaims": [
+                  0,
+                  3
+                ],
+                "tracking_grants_for_research": [
+                  0,
+                  3
+                ],
+                "behavior_monitoring": [
+                  0,
+                  3
+                ],
+                "tracking_share_transactions": [
+                  0,
+                  3
+                ]
+              }
+            }
+          },
+          "coverage": {
+            "wrong_guard": 1,
+            "reviewed_wrong_guard": 1,
+            "correct_guard": 17,
+            "reviewed_correct_guard": 0,
+            "recovered_from_wrong_review": {
+              "generic_retry": 0,
+              "targeted_ecc": 0
+            }
+          },
+          "guard_trace": {
+            "episodes_with_dictionary_query": 4,
+            "unreviewed_errors_matching_old_sql": 0
+          }
+        },
+        "gemma-4-31b-it": {
+          "triplets": 18,
+          "arms": {
+            "guard": {
+              "correct": 18,
+              "environment_queries": 37,
+              "actor_calls": 59,
+              "verifier_calls": 0,
+              "cache_hits": 4,
+              "forward_interventions": 0,
+              "answer_rejections": 0,
+              "prompt_tokens": 43007,
+              "completion_tokens": 7979,
+              "total_tokens": 50986,
+              "unsubmitted": 0,
+              "format_retries": 0,
+              "review_rejections": 0,
+              "gold_review_rejections": 0
+            },
+            "generic_retry": {
+              "correct": 18,
+              "environment_queries": 37,
+              "actor_calls": 59,
+              "verifier_calls": 0,
+              "cache_hits": 4,
+              "forward_interventions": 0,
+              "answer_rejections": 0,
+              "prompt_tokens": 43007,
+              "completion_tokens": 7979,
+              "total_tokens": 50986,
+              "unsubmitted": 0,
+              "format_retries": 0,
+              "review_rejections": 0,
+              "gold_review_rejections": 0
+            },
+            "targeted_ecc": {
+              "correct": 18,
+              "environment_queries": 37,
+              "actor_calls": 59,
+              "verifier_calls": 0,
+              "cache_hits": 4,
+              "forward_interventions": 0,
+              "answer_rejections": 0,
+              "prompt_tokens": 43007,
+              "completion_tokens": 7979,
+              "total_tokens": 50986,
+              "unsubmitted": 0,
+              "format_retries": 0,
+              "review_rejections": 0,
+              "gold_review_rejections": 0
+            }
+          },
+          "forked": {
+            "episodes": 0,
+            "guard_correct": 0
+          },
+          "fork_codes": {},
+          "withheld_gold": {
+            "generic_retry": {
+              "episodes": 0,
+              "final_correct": 0
+            },
+            "targeted_ecc": {
+              "episodes": 0,
+              "final_correct": 0
+            }
+          },
+          "physical_online": {
+            "actor_calls": 59,
+            "environment_queries": 37,
+            "total_tokens": 50986
+          },
+          "comparisons": {
+            "targeted_vs_generic": {
+              "accuracy_delta_pp": 0.0,
+              "exact_database_p": 1.0,
+              "wins": 0,
+              "losses": 0,
+              "ties": 18,
+              "database_deltas": {
+                "cre_Doc_Control_Systems": [
+                  0,
+                  3
+                ],
+                "tracking_software_problems": [
+                  0,
+                  3
+                ],
+                "insurance_and_eClaims": [
+                  0,
+                  3
+                ],
+                "tracking_grants_for_research": [
+                  0,
+                  3
+                ],
+                "behavior_monitoring": [
+                  0,
+                  3
+                ],
+                "tracking_share_transactions": [
+                  0,
+                  3
+                ]
+              }
+            },
+            "generic_vs_guard": {
+              "accuracy_delta_pp": 0.0,
+              "exact_database_p": 1.0,
+              "wins": 0,
+              "losses": 0,
+              "ties": 18,
+              "database_deltas": {
+                "cre_Doc_Control_Systems": [
+                  0,
+                  3
+                ],
+                "tracking_software_problems": [
+                  0,
+                  3
+                ],
+                "insurance_and_eClaims": [
+                  0,
+                  3
+                ],
+                "tracking_grants_for_research": [
+                  0,
+                  3
+                ],
+                "behavior_monitoring": [
+                  0,
+                  3
+                ],
+                "tracking_share_transactions": [
+                  0,
+                  3
+                ]
+              }
+            },
+            "targeted_vs_guard": {
+              "accuracy_delta_pp": 0.0,
+              "exact_database_p": 1.0,
+              "wins": 0,
+              "losses": 0,
+              "ties": 18,
+              "database_deltas": {
+                "cre_Doc_Control_Systems": [
+                  0,
+                  3
+                ],
+                "tracking_software_problems": [
+                  0,
+                  3
+                ],
+                "insurance_and_eClaims": [
+                  0,
+                  3
+                ],
+                "tracking_grants_for_research": [
+                  0,
+                  3
+                ],
+                "behavior_monitoring": [
+                  0,
+                  3
+                ],
+                "tracking_share_transactions": [
+                  0,
+                  3
+                ]
+              }
+            }
+          },
+          "coverage": {
+            "wrong_guard": 0,
+            "reviewed_wrong_guard": 0,
+            "correct_guard": 18,
+            "reviewed_correct_guard": 0,
+            "recovered_from_wrong_review": {
+              "generic_retry": 0,
+              "targeted_ecc": 0
+            }
+          },
+          "guard_trace": {
+            "episodes_with_dictionary_query": 18,
+            "unreviewed_errors_matching_old_sql": 0
+          }
+        }
+      },
+      "by_database": {
+        "behavior_monitoring": {
+          "triplets": 6,
+          "arms": {
+            "guard": {
+              "correct": 6,
+              "environment_queries": 10,
+              "actor_calls": 16,
+              "verifier_calls": 0,
+              "cache_hits": 0,
+              "forward_interventions": 0,
+              "answer_rejections": 0,
+              "prompt_tokens": 15132,
+              "completion_tokens": 6683,
+              "total_tokens": 21815,
+              "unsubmitted": 0,
+              "format_retries": 0,
+              "review_rejections": 0,
+              "gold_review_rejections": 0
+            },
+            "generic_retry": {
+              "correct": 6,
+              "environment_queries": 10,
+              "actor_calls": 16,
+              "verifier_calls": 0,
+              "cache_hits": 0,
+              "forward_interventions": 0,
+              "answer_rejections": 0,
+              "prompt_tokens": 15132,
+              "completion_tokens": 6683,
+              "total_tokens": 21815,
+              "unsubmitted": 0,
+              "format_retries": 0,
+              "review_rejections": 0,
+              "gold_review_rejections": 0
+            },
+            "targeted_ecc": {
+              "correct": 6,
+              "environment_queries": 10,
+              "actor_calls": 16,
+              "verifier_calls": 0,
+              "cache_hits": 0,
+              "forward_interventions": 0,
+              "answer_rejections": 0,
+              "prompt_tokens": 15132,
+              "completion_tokens": 6683,
+              "total_tokens": 21815,
+              "unsubmitted": 0,
+              "format_retries": 0,
+              "review_rejections": 0,
+              "gold_review_rejections": 0
+            }
+          },
+          "forked": {
+            "episodes": 0,
+            "guard_correct": 0
+          },
+          "fork_codes": {},
+          "withheld_gold": {
+            "generic_retry": {
+              "episodes": 0,
+              "final_correct": 0
+            },
+            "targeted_ecc": {
+              "episodes": 0,
+              "final_correct": 0
+            }
+          },
+          "physical_online": {
+            "actor_calls": 16,
+            "environment_queries": 10,
+            "total_tokens": 21815
+          },
+          "comparisons": {
+            "targeted_vs_generic": {
+              "accuracy_delta_pp": 0.0,
+              "exact_database_p": 1.0,
+              "wins": 0,
+              "losses": 0,
+              "ties": 6,
+              "database_deltas": {
+                "behavior_monitoring": [
+                  0,
+                  6
+                ]
+              }
+            },
+            "generic_vs_guard": {
+              "accuracy_delta_pp": 0.0,
+              "exact_database_p": 1.0,
+              "wins": 0,
+              "losses": 0,
+              "ties": 6,
+              "database_deltas": {
+                "behavior_monitoring": [
+                  0,
+                  6
+                ]
+              }
+            },
+            "targeted_vs_guard": {
+              "accuracy_delta_pp": 0.0,
+              "exact_database_p": 1.0,
+              "wins": 0,
+              "losses": 0,
+              "ties": 6,
+              "database_deltas": {
+                "behavior_monitoring": [
+                  0,
+                  6
+                ]
+              }
+            }
+          },
+          "coverage": {
+            "wrong_guard": 0,
+            "reviewed_wrong_guard": 0,
+            "correct_guard": 6,
+            "reviewed_correct_guard": 0,
+            "recovered_from_wrong_review": {
+              "generic_retry": 0,
+              "targeted_ecc": 0
+            }
+          },
+          "guard_trace": {
+            "episodes_with_dictionary_query": 4,
+            "unreviewed_errors_matching_old_sql": 0
+          }
+        },
+        "cre_Doc_Control_Systems": {
+          "triplets": 6,
+          "arms": {
+            "guard": {
+              "correct": 5,
+              "environment_queries": 9,
+              "actor_calls": 17,
+              "verifier_calls": 0,
+              "cache_hits": 1,
+              "forward_interventions": 0,
+              "answer_rejections": 0,
+              "prompt_tokens": 11668,
+              "completion_tokens": 13031,
+              "total_tokens": 24699,
+              "unsubmitted": 0,
+              "format_retries": 1,
+              "review_rejections": 0,
+              "gold_review_rejections": 0
+            },
+            "generic_retry": {
+              "correct": 5,
+              "environment_queries": 10,
+              "actor_calls": 22,
+              "verifier_calls": 0,
+              "cache_hits": 1,
+              "forward_interventions": 0,
+              "answer_rejections": 4,
+              "prompt_tokens": 17013,
+              "completion_tokens": 15726,
+              "total_tokens": 32739,
+              "unsubmitted": 0,
+              "format_retries": 1,
+              "review_rejections": 4,
+              "gold_review_rejections": 0
+            },
+            "targeted_ecc": {
+              "correct": 5,
+              "environment_queries": 10,
+              "actor_calls": 19,
+              "verifier_calls": 0,
+              "cache_hits": 1,
+              "forward_interventions": 0,
+              "answer_rejections": 1,
+              "prompt_tokens": 13648,
+              "completion_tokens": 13542,
+              "total_tokens": 27190,
+              "unsubmitted": 0,
+              "format_retries": 1,
+              "review_rejections": 1,
+              "gold_review_rejections": 0
+            }
+          },
+          "forked": {
+            "episodes": 1,
+            "guard_correct": 0
+          },
+          "fork_codes": {
+            "C3_UNANCHORED_ZERO": 1
+          },
+          "withheld_gold": {
+            "generic_retry": {
+              "episodes": 0,
+              "final_correct": 0
+            },
+            "targeted_ecc": {
+              "episodes": 0,
+              "final_correct": 0
+            }
+          },
+          "physical_online": {
+            "actor_calls": 24,
+            "environment_queries": 11,
+            "total_tokens": 35230
+          },
+          "comparisons": {
+            "targeted_vs_generic": {
+              "accuracy_delta_pp": 0.0,
+              "exact_database_p": 1.0,
+              "wins": 0,
+              "losses": 0,
+              "ties": 6,
+              "database_deltas": {
+                "cre_Doc_Control_Systems": [
+                  0,
+                  6
+                ]
+              }
+            },
+            "generic_vs_guard": {
+              "accuracy_delta_pp": 0.0,
+              "exact_database_p": 1.0,
+              "wins": 0,
+              "losses": 0,
+              "ties": 6,
+              "database_deltas": {
+                "cre_Doc_Control_Systems": [
+                  0,
+                  6
+                ]
+              }
+            },
+            "targeted_vs_guard": {
+              "accuracy_delta_pp": 0.0,
+              "exact_database_p": 1.0,
+              "wins": 0,
+              "losses": 0,
+              "ties": 6,
+              "database_deltas": {
+                "cre_Doc_Control_Systems": [
+                  0,
+                  6
+                ]
+              }
+            }
+          },
+          "coverage": {
+            "wrong_guard": 1,
+            "reviewed_wrong_guard": 1,
+            "correct_guard": 5,
+            "reviewed_correct_guard": 0,
+            "recovered_from_wrong_review": {
+              "generic_retry": 0,
+              "targeted_ecc": 0
+            }
+          },
+          "guard_trace": {
+            "episodes_with_dictionary_query": 4,
+            "unreviewed_errors_matching_old_sql": 0
+          }
+        },
+        "insurance_and_eClaims": {
+          "triplets": 6,
+          "arms": {
+            "guard": {
+              "correct": 6,
+              "environment_queries": 9,
+              "actor_calls": 17,
+              "verifier_calls": 0,
+              "cache_hits": 2,
+              "forward_interventions": 0,
+              "answer_rejections": 0,
+              "prompt_tokens": 10855,
+              "completion_tokens": 6302,
+              "total_tokens": 17157,
+              "unsubmitted": 0,
+              "format_retries": 0,
+              "review_rejections": 0,
+              "gold_review_rejections": 0
+            },
+            "generic_retry": {
+              "correct": 6,
+              "environment_queries": 9,
+              "actor_calls": 17,
+              "verifier_calls": 0,
+              "cache_hits": 2,
+              "forward_interventions": 0,
+              "answer_rejections": 0,
+              "prompt_tokens": 10855,
+              "completion_tokens": 6302,
+              "total_tokens": 17157,
+              "unsubmitted": 0,
+              "format_retries": 0,
+              "review_rejections": 0,
+              "gold_review_rejections": 0
+            },
+            "targeted_ecc": {
+              "correct": 6,
+              "environment_queries": 9,
+              "actor_calls": 17,
+              "verifier_calls": 0,
+              "cache_hits": 2,
+              "forward_interventions": 0,
+              "answer_rejections": 0,
+              "prompt_tokens": 10855,
+              "completion_tokens": 6302,
+              "total_tokens": 17157,
+              "unsubmitted": 0,
+              "format_retries": 0,
+              "review_rejections": 0,
+              "gold_review_rejections": 0
+            }
+          },
+          "forked": {
+            "episodes": 0,
+            "guard_correct": 0
+          },
+          "fork_codes": {},
+          "withheld_gold": {
+            "generic_retry": {
+              "episodes": 0,
+              "final_correct": 0
+            },
+            "targeted_ecc": {
+              "episodes": 0,
+              "final_correct": 0
+            }
+          },
+          "physical_online": {
+            "actor_calls": 17,
+            "environment_queries": 9,
+            "total_tokens": 17157
+          },
+          "comparisons": {
+            "targeted_vs_generic": {
+              "accuracy_delta_pp": 0.0,
+              "exact_database_p": 1.0,
+              "wins": 0,
+              "losses": 0,
+              "ties": 6,
+              "database_deltas": {
+                "insurance_and_eClaims": [
+                  0,
+                  6
+                ]
+              }
+            },
+            "generic_vs_guard": {
+              "accuracy_delta_pp": 0.0,
+              "exact_database_p": 1.0,
+              "wins": 0,
+              "losses": 0,
+              "ties": 6,
+              "database_deltas": {
+                "insurance_and_eClaims": [
+                  0,
+                  6
+                ]
+              }
+            },
+            "targeted_vs_guard": {
+              "accuracy_delta_pp": 0.0,
+              "exact_database_p": 1.0,
+              "wins": 0,
+              "losses": 0,
+              "ties": 6,
+              "database_deltas": {
+                "insurance_and_eClaims": [
+                  0,
+                  6
+                ]
+              }
+            }
+          },
+          "coverage": {
+            "wrong_guard": 0,
+            "reviewed_wrong_guard": 0,
+            "correct_guard": 6,
+            "reviewed_correct_guard": 0,
+            "recovered_from_wrong_review": {
+              "generic_retry": 0,
+              "targeted_ecc": 0
+            }
+          },
+          "guard_trace": {
+            "episodes_with_dictionary_query": 5,
+            "unreviewed_errors_matching_old_sql": 0
+          }
+        },
+        "tracking_grants_for_research": {
+          "triplets": 6,
+          "arms": {
+            "guard": {
+              "correct": 6,
+              "environment_queries": 9,
+              "actor_calls": 15,
+              "verifier_calls": 0,
+              "cache_hits": 0,
+              "forward_interventions": 0,
+              "answer_rejections": 0,
+              "prompt_tokens": 10344,
+              "completion_tokens": 4103,
+              "total_tokens": 14447,
+              "unsubmitted": 0,
+              "format_retries": 0,
+              "review_rejections": 0,
+              "gold_review_rejections": 0
+            },
+            "generic_retry": {
+              "correct": 6,
+              "environment_queries": 9,
+              "actor_calls": 15,
+              "verifier_calls": 0,
+              "cache_hits": 0,
+              "forward_interventions": 0,
+              "answer_rejections": 0,
+              "prompt_tokens": 10344,
+              "completion_tokens": 4103,
+              "total_tokens": 14447,
+              "unsubmitted": 0,
+              "format_retries": 0,
+              "review_rejections": 0,
+              "gold_review_rejections": 0
+            },
+            "targeted_ecc": {
+              "correct": 6,
+              "environment_queries": 9,
+              "actor_calls": 15,
+              "verifier_calls": 0,
+              "cache_hits": 0,
+              "forward_interventions": 0,
+              "answer_rejections": 0,
+              "prompt_tokens": 10344,
+              "completion_tokens": 4103,
+              "total_tokens": 14447,
+              "unsubmitted": 0,
+              "format_retries": 0,
+              "review_rejections": 0,
+              "gold_review_rejections": 0
+            }
+          },
+          "forked": {
+            "episodes": 0,
+            "guard_correct": 0
+          },
+          "fork_codes": {},
+          "withheld_gold": {
+            "generic_retry": {
+              "episodes": 0,
+              "final_correct": 0
+            },
+            "targeted_ecc": {
+              "episodes": 0,
+              "final_correct": 0
+            }
+          },
+          "physical_online": {
+            "actor_calls": 15,
+            "environment_queries": 9,
+            "total_tokens": 14447
+          },
+          "comparisons": {
+            "targeted_vs_generic": {
+              "accuracy_delta_pp": 0.0,
+              "exact_database_p": 1.0,
+              "wins": 0,
+              "losses": 0,
+              "ties": 6,
+              "database_deltas": {
+                "tracking_grants_for_research": [
+                  0,
+                  6
+                ]
+              }
+            },
+            "generic_vs_guard": {
+              "accuracy_delta_pp": 0.0,
+              "exact_database_p": 1.0,
+              "wins": 0,
+              "losses": 0,
+              "ties": 6,
+              "database_deltas": {
+                "tracking_grants_for_research": [
+                  0,
+                  6
+                ]
+              }
+            },
+            "targeted_vs_guard": {
+              "accuracy_delta_pp": 0.0,
+              "exact_database_p": 1.0,
+              "wins": 0,
+              "losses": 0,
+              "ties": 6,
+              "database_deltas": {
+                "tracking_grants_for_research": [
+                  0,
+                  6
+                ]
+              }
+            }
+          },
+          "coverage": {
+            "wrong_guard": 0,
+            "reviewed_wrong_guard": 0,
+            "correct_guard": 6,
+            "reviewed_correct_guard": 0,
+            "recovered_from_wrong_review": {
+              "generic_retry": 0,
+              "targeted_ecc": 0
+            }
+          },
+          "guard_trace": {
+            "episodes_with_dictionary_query": 3,
+            "unreviewed_errors_matching_old_sql": 0
+          }
+        },
+        "tracking_share_transactions": {
+          "triplets": 6,
+          "arms": {
+            "guard": {
+              "correct": 6,
+              "environment_queries": 10,
+              "actor_calls": 17,
+              "verifier_calls": 0,
+              "cache_hits": 1,
+              "forward_interventions": 0,
+              "answer_rejections": 0,
+              "prompt_tokens": 8963,
+              "completion_tokens": 6362,
+              "total_tokens": 15325,
+              "unsubmitted": 0,
+              "format_retries": 0,
+              "review_rejections": 0,
+              "gold_review_rejections": 0
+            },
+            "generic_retry": {
+              "correct": 6,
+              "environment_queries": 10,
+              "actor_calls": 17,
+              "verifier_calls": 0,
+              "cache_hits": 1,
+              "forward_interventions": 0,
+              "answer_rejections": 0,
+              "prompt_tokens": 8963,
+              "completion_tokens": 6362,
+              "total_tokens": 15325,
+              "unsubmitted": 0,
+              "format_retries": 0,
+              "review_rejections": 0,
+              "gold_review_rejections": 0
+            },
+            "targeted_ecc": {
+              "correct": 6,
+              "environment_queries": 10,
+              "actor_calls": 17,
+              "verifier_calls": 0,
+              "cache_hits": 1,
+              "forward_interventions": 0,
+              "answer_rejections": 0,
+              "prompt_tokens": 8963,
+              "completion_tokens": 6362,
+              "total_tokens": 15325,
+              "unsubmitted": 0,
+              "format_retries": 0,
+              "review_rejections": 0,
+              "gold_review_rejections": 0
+            }
+          },
+          "forked": {
+            "episodes": 0,
+            "guard_correct": 0
+          },
+          "fork_codes": {},
+          "withheld_gold": {
+            "generic_retry": {
+              "episodes": 0,
+              "final_correct": 0
+            },
+            "targeted_ecc": {
+              "episodes": 0,
+              "final_correct": 0
+            }
+          },
+          "physical_online": {
+            "actor_calls": 17,
+            "environment_queries": 10,
+            "total_tokens": 15325
+          },
+          "comparisons": {
+            "targeted_vs_generic": {
+              "accuracy_delta_pp": 0.0,
+              "exact_database_p": 1.0,
+              "wins": 0,
+              "losses": 0,
+              "ties": 6,
+              "database_deltas": {
+                "tracking_share_transactions": [
+                  0,
+                  6
+                ]
+              }
+            },
+            "generic_vs_guard": {
+              "accuracy_delta_pp": 0.0,
+              "exact_database_p": 1.0,
+              "wins": 0,
+              "losses": 0,
+              "ties": 6,
+              "database_deltas": {
+                "tracking_share_transactions": [
+                  0,
+                  6
+                ]
+              }
+            },
+            "targeted_vs_guard": {
+              "accuracy_delta_pp": 0.0,
+              "exact_database_p": 1.0,
+              "wins": 0,
+              "losses": 0,
+              "ties": 6,
+              "database_deltas": {
+                "tracking_share_transactions": [
+                  0,
+                  6
+                ]
+              }
+            }
+          },
+          "coverage": {
+            "wrong_guard": 0,
+            "reviewed_wrong_guard": 0,
+            "correct_guard": 6,
+            "reviewed_correct_guard": 0,
+            "recovered_from_wrong_review": {
+              "generic_retry": 0,
+              "targeted_ecc": 0
+            }
+          },
+          "guard_trace": {
+            "episodes_with_dictionary_query": 3,
+            "unreviewed_errors_matching_old_sql": 0
+          }
+        },
+        "tracking_software_problems": {
+          "triplets": 6,
+          "arms": {
+            "guard": {
+              "correct": 6,
+              "environment_queries": 9,
+              "actor_calls": 16,
+              "verifier_calls": 0,
+              "cache_hits": 1,
+              "forward_interventions": 0,
+              "answer_rejections": 0,
+              "prompt_tokens": 10056,
+              "completion_tokens": 4903,
+              "total_tokens": 14959,
+              "unsubmitted": 0,
+              "format_retries": 0,
+              "review_rejections": 0,
+              "gold_review_rejections": 0
+            },
+            "generic_retry": {
+              "correct": 6,
+              "environment_queries": 9,
+              "actor_calls": 16,
+              "verifier_calls": 0,
+              "cache_hits": 1,
+              "forward_interventions": 0,
+              "answer_rejections": 0,
+              "prompt_tokens": 10056,
+              "completion_tokens": 4903,
+              "total_tokens": 14959,
+              "unsubmitted": 0,
+              "format_retries": 0,
+              "review_rejections": 0,
+              "gold_review_rejections": 0
+            },
+            "targeted_ecc": {
+              "correct": 6,
+              "environment_queries": 9,
+              "actor_calls": 16,
+              "verifier_calls": 0,
+              "cache_hits": 1,
+              "forward_interventions": 0,
+              "answer_rejections": 0,
+              "prompt_tokens": 10056,
+              "completion_tokens": 4903,
+              "total_tokens": 14959,
+              "unsubmitted": 0,
+              "format_retries": 0,
+              "review_rejections": 0,
+              "gold_review_rejections": 0
+            }
+          },
+          "forked": {
+            "episodes": 0,
+            "guard_correct": 0
+          },
+          "fork_codes": {},
+          "withheld_gold": {
+            "generic_retry": {
+              "episodes": 0,
+              "final_correct": 0
+            },
+            "targeted_ecc": {
+              "episodes": 0,
+              "final_correct": 0
+            }
+          },
+          "physical_online": {
+            "actor_calls": 16,
+            "environment_queries": 9,
+            "total_tokens": 14959
+          },
+          "comparisons": {
+            "targeted_vs_generic": {
+              "accuracy_delta_pp": 0.0,
+              "exact_database_p": 1.0,
+              "wins": 0,
+              "losses": 0,
+              "ties": 6,
+              "database_deltas": {
+                "tracking_software_problems": [
+                  0,
+                  6
+                ]
+              }
+            },
+            "generic_vs_guard": {
+              "accuracy_delta_pp": 0.0,
+              "exact_database_p": 1.0,
+              "wins": 0,
+              "losses": 0,
+              "ties": 6,
+              "database_deltas": {
+                "tracking_software_problems": [
+                  0,
+                  6
+                ]
+              }
+            },
+            "targeted_vs_guard": {
+              "accuracy_delta_pp": 0.0,
+              "exact_database_p": 1.0,
+              "wins": 0,
+              "losses": 0,
+              "ties": 6,
+              "database_deltas": {
+                "tracking_software_problems": [
+                  0,
+                  6
+                ]
+              }
+            }
+          },
+          "coverage": {
+            "wrong_guard": 0,
+            "reviewed_wrong_guard": 0,
+            "correct_guard": 6,
+            "reviewed_correct_guard": 0,
+            "recovered_from_wrong_review": {
+              "generic_retry": 0,
+              "targeted_ecc": 0
+            }
+          },
+          "guard_trace": {
+            "episodes_with_dictionary_query": 3,
+            "unreviewed_errors_matching_old_sql": 0
+          }
+        }
+      }
+    }
+  }
+}

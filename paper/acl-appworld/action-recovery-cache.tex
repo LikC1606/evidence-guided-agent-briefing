@@ -1,0 +1,60 @@
+\section{Recovery from unusable actions and response reuse}
+\label{sec:action-recovery-cache}
+
+The receipt agent can use a model turn without obtaining an executable
+cell. On receiving a reply without a complete Python block, the
+recovery policy leaves the world unchanged and asks for a short
+executable cell. It keeps the last tool observation and omits the
+unusable reply from the history. The turn counts against the usual
+episode budget. In the Qwen3.5-9B comparison, both arms use the same
+receipt policy and inference service. They share the episode prefix
+through the first unusable reply and regenerate live after it. The
+control continues with the ordinary execution loop. Episodes without
+an unusable reply retain their recorded actions. We grade every task
+in both official test splits.
+
+We then reexecute the Qwen3.5-4B and 9B action recovery trajectories
+from the original worlds with response reuse. The cache serves identical documentation queries,
+eligible page and detail responses, and previously confirmed
+duplicate write rejections. It also keeps successful GETs for two
+supervisor records that stay fixed within a task in the pinned
+simulator. Hits consume the original request budgets and appear in the
+native logical request log. Across 1,170 test episodes, execution
+preserves the recorded actor replies, tool observations, logical
+request logs, terminal database bytes, and native task grades.
+
+\begin{table*}[t]
+\centering
+\small
+\begin{tabular}{@{}lrrlrrr@{}}
+\toprule
+& \multicolumn{2}{c}{Tasks completed} & & \multicolumn{3}{c}{Native API dispatches} \\
+\cmidrule(lr){2-3}\cmidrule(lr){5-7}
+Split & Control & Recovery & Gain [95\% interval] & Control & Recovery & Recovery + cache \\
+\midrule
+Normal & 82/168 & 90/168 & $+4.76$ [$1.19$, $10.12$] & 5,291 & 5,409 & 5,116 \\
+Challenge & 131/417 & 138/417 & $+1.68$ [$0.72$, $2.88$] & 14,455 & 14,299 & 13,053 \\
+\bottomrule
+\end{tabular}
+\caption{Qwen3.5-9B action recovery and cache reuse on the complete
+official AppWorld test splits. Completion gains are percentage points
+from the live paired comparison. Intervals resample scenarios. The
+last column counts dispatches when the recovered trajectories are
+replayed with the cache.}
+\label{tab:action-recovery-cache}
+\end{table*}
+
+Table~\ref{tab:action-recovery-cache} shows eight additional passes on
+Normal and seven on Challenge. With caches, the recovered trajectories
+make 18,169 native dispatches across the two splits, compared with
+19,746 in the live control. This measures a 7.99\% reduction in tool
+dispatches under the recorded simulation conditions. The comparison
+uses one generation seed and the cache replay measures dispatch
+counts at fixed actor decisions.
+
+For 4B, caching reduces dispatches from 6,011 to 5,305 on Normal
+and from 13,294 to 12,112 on Challenge. The replay preserves
+61/168 and 84/417 task completions. Across both models and both
+complete test splits, the cache reduces dispatches from 39,013 to
+35,586 (8.78\%) relative to the same recovery trajectories without
+response reuse.

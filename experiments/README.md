@@ -1,6 +1,6 @@
 # EGAB 实验记录
 
-整理日期：2026-11-13。本页包含 SQLite 双向认知覆盖契约（`ECC v2.1`）双模型家族评测、十代理共同设计、两轮十方向创新发现、五方向筛选、7B受控说明位置及已完成14B复现；执行日期、模型、预算和源码身份以各轮冻结记录为准。
+整理日期：2026-11-18。本页包含 SQLite 双向认知覆盖契约（`ECC v2.1`）双模型评测、标识符改名、语义迁移和复核提示对照，以及十代理设计、创新筛选和 ALFWorld 说明位置实验。执行日期、模型、预算和源码身份以各轮冻结记录为准。
 
 项目入口：[双向认知覆盖契约论文](../paper/epistemic-coverage-contracts.md)、[论文当前稿](../paper/manuscript.md)、[论文工作区](../paper/README.md)、[研究状态](../docs/RESEARCH_STATUS.md)、[系统说明](../docs/system.md)、[使用方式](../docs/quickstart.md)。
 
@@ -8,7 +8,16 @@
 
 | 研究 | 冻结设计与结果 | 证据范围 |
 | --- | --- | --- |
-| SQLite 双向认知覆盖契约（`ECC v2.1`），2026-11-14 | [方法论文](../paper/epistemic-coverage-contracts.md)、[离线复算结果](../paper/results/epistemic-coverage-contract-20261113.md)：`390` 道独立 SQLite 题（`44` 个数据库：CL-BENCH 两阶段迁移 `40` 题 + Spider `250` 题 + BIRD-SQL Mini-Dev 企业库 `100` 题）× 双模型家族（`Qwen/Qwen3-8B` Thinking 与 `google/gemma-4-31B-it` Thinking，`N=780` 成对评测）；全量 44 库 Step-0 E2E 成功：**ECC `575/780`（73.72%，`0` 次验证器调用）** vs Native `491/780`、执行门控 `562/780`、自由 LLM 验证器 `557/780`（`1,067` 次调用）；34 库子集 **`470/580`** vs `399`/`454`/`446` | 全量 44 库显著优于 Native（`p=1.01e-15`）与自由 LLM 验证器（`p=0.0328`），34 库相对三基线均 `p<=0.0009`；`Gemma-4-31B` CL-BENCH 8 臂正交消融中 `Backward+Stage` 达 `25/40`（`62.5%`，`p=0.0215` vs Native），`Full ECC v2.1` 达 `20/40`（SQL 降 `40.92%`，token 降 `55.11%`）。`N=780` 为 `2×390` 成对评测（含 20,000 次分层任务簇 bootstrap）；仅覆盖结构化 SQLite 回执，不改变 ScienceWorld/ALFWorld 负面结论 |
+| BIRD 官方开发集全量，2026-11-19 | 11 库，1,534 道原题。执行检查、通用复核、ECC 定向复核、独立复核分别为 **65.19%、67.73%、68.06%、69.49%**。[协议](../paper/ecc-bird-full-protocol.md) · [结果和复算](../paper/results/ecc-bird-full-20261119.md) | 同触发下定向比通用净增 5 题（按库检验 p=0.1875）。独立复核得分最高，也使用最多模型调用和 SQL。 |
+| ACL 强基线，2026-11-19 | 同一批 232 条首答。金额缩放后独立复核 **36/80**、直接改写 **80/80**。类别换码后分别为 **21/36、36/36**。[协议](../paper/ecc-strong-baselines-protocol.md) · [结果和复算](../paper/results/ecc-strong-baselines-20261119.md) | 直接改写使用可见的配对金额列和字典，追加 SQL，无需模型续答 |
+| ACS 职业拆分留出，2026-11-18 | [协议](../paper/ecc-occupation-holdout-protocol.md) · [结果和复算](../paper/results/ecc-occupation-holdout-20261118.md)。自然作答四组为 11/14、11/14、13/14、13/14 | 固定错误 SQL 后，定向反馈和直接改写恢复 8/8，通用复核恢复 4/8。直接改写无需模型续答 |
+| 官方统计字典检查，2026-11-18 | [协议](../paper/ecc-domain-followup-protocol.md) · [结果和复算](../paper/results/ecc-domain-followup-20261118.md)。12 道 LOCuST 新题的三组均命中 11/24，字典规则未触发。去掉主动暂缓提示后，Qwen 三组各命中 1/12，11 个错答中 1 个触发复核 | 新题检验触发覆盖，旧错例续跑验证定向组能修对 2/3。ACS 诊断中的三个州共享一次职业分类调整 |
+| 年度与职业码覆盖，2026-11-18 | [协议](../paper/ecc-domain-coverage-protocol.md) · [结果和复算](../paper/results/ecc-domain-coverage-20261118.md)。12 道 LOCuST 原题加 6 道 ACS 诊断题，两模型三组各答对 21/36、21/36、24/36 | 冻结规则检出 3/15 个错误首答，0/21 个正确首答触发。定向组修对两处漏年和一处拆分漏计 |
+| 按答案选证据预检，2026-11-18 | [冻结协议](../paper/answer-sensitive-evidence-protocol.md)、[结果](../paper/results/answer-sensitive-evidence-20261118.md)：240 个构造场景。一查预算下答对数从 96 提至 120；两查预算下与固定顺序均答对 144 项，累计少查 72 次 | 预先给定查询计划和候选口径，无模型调用；两字段均影响答案时未观察到收益，候选缺失可导致误答 |
+| ECC：定向反馈与通用复核，2026-11-18 | [冻结协议](../paper/ecc-retry-control-protocol.md)、[结果](../paper/results/ecc-retry-control-20261118.md)：10 个新库，40 道题，160 个三组配对全部完成。迁移组执行检查 / 通用复核 / 定向反馈为 `13/80、38/80、59/80`；单位不变时均 `80/80` | 两种复核共用退回规则和预算上限；定向反馈相对通用复核高 26.25 个百分点（数据库级 `p=0.015625`），增益主要来自 Qwen3-8B |
+| ECC：语义迁移对照，2026-11-18 | [冻结协议](../paper/ecc-semantic-migration-protocol.md)、[结果](../paper/results/ecc-semantic-migration-20261118.md)：两组保留同一执行检查，首次规则分歧前共享模型动作。加 ECC 后，BIRD 迁移复评 `29/60→41/60`，美元转美分先导 `9/24→24/24`，保留单位均 `24/24`。108 对全部完成，零基础设施错误 | BIRD 六个已评测过的数据库，精确检验 `p=0.0625`；单位先导只有两个库。三组均增加 SQL 和 token，未测分区迁移 |
+| ECC：同阶段证据对照，2026-11-18 | [冻结协议](../paper/ecc-matched-stage-protocol.md)、[结果](../paper/results/ecc-matched-stage-20261118.md)：20 个未用于原评测的 Spider 开发集数据库、111 道标量题、两个模型，444/444 回合无基础设施错误。缓存＋执行检查 `195/222`，缓存＋ECC `190/222`；ECC 多用 10.28% SQL、28.53% token | 两组从相同迁移后 schema 和缓存出发。准确率差 −2.25 个百分点，数据库级精确检验 `p=0.125`；未达到准确率或 SQL 效率判据。只测试标识符改名，与原 390 题分开报告 |
+| SQLite 双向认知覆盖契约（`ECC v2.1`），2026-11-14 | [方法论文](../paper/epistemic-coverage-contracts.md)、[离线复算结果](../paper/results/epistemic-coverage-contract-20261113.md)：390 道 SQLite 题、44 个库、两个模型，共 780 个成对评测。混合协议（CL-BENCH/BIRD 从第 0 步跑，Spider 共享前缀）下，**ECC `575/780`**，Native `491/780`，执行检查 `562/780`，LLM 验证器 `557/780`（1,067 次验证器调用）；34 库子集为 `470/580` vs `399`/`454`/`446` | 全量相对 Native 和 LLM 验证器的原账本检验分别为 `p=1.01e-15`、`p=0.0328`，相对执行检查为 `p=0.0919`。Gemma 在 CL-BENCH 的 8 臂对照中，`Backward+Stage` 答对 `25/40`，完整 ECC 答对 `20/40`，后者比 Native 少用 40.92% SQL 和 55.11% token |
 | 十代理共同设计与交叉复议，2026-11-11 | [四方向规格](../paper/collaborative-frontier-20261111.md)、[讨论修订与公开CPU入口](../artifacts/collaborative-frontier-20261111/README.md)：40题87配对、29对单人范围审查；三历史state的7次唯一reset/34动作；有限编译及构造接口检查 | A证据支持编译、B宿主静默修复实证优先，D/C条件备选；无新评测模型调用或任务收益。普通规划/lazy后端追平，编译器仍需强对照；非法direct分支不作两个合法策略对比 |
 | 第二轮十代理创新筛选，2026-11-11 | [综合报告](../paper/novelty-discovery-ten-r2-20261111.md)、[十份报告与公开重放](../artifacts/novelty-ten-r2-20261111/README.md)：真实40题记忆序列、原始SQL开发轨迹及既有回执审计；零新增评测模型调用 | 记忆暴露竞争与SQL测量问题仅条件保留；未验证新方法或完整任务收益。7次放置→加热为宿主提案改写，不能直接作为模型目标遗忘证据 |
 | 十代理创新发现，2026-11-11 | [综合报告](../paper/novelty-discovery-ten-20261111.md)、[十份报告与筛选证据](../artifacts/novelty-ten-20261111/README.md)：零新增模型调用；216份旧回执来源审计、6条源轨迹的13次唯一CPU重置/83动作，以及SQLite构造例 | A02/A03仅条件保留，尚无新颖性或收益通过验证；其余方向有文献、数据或强简单对照阻断。原生回放和构造例不计成完整新任务评测 |
@@ -38,6 +47,11 @@
 
 | 记录 | 仓库内入口 |
 | --- | --- |
+| ECC 状态码换义对照，2026-11-18 | [冻结协议](../paper/ecc-code-remapping-protocol.md)、[结果](../paper/results/ecc-code-remapping-20261118.md)、[统计 JSON](../paper/results/ecc-code-remapping-20261118.json)、[逐题指标](../paper/results/ecc-code-remapping-20261118-inputs.json)、[运行器](../paper/analysis/ecc_code_remapping.py)、[复算脚本](../paper/analysis/ecc_code_remapping_results.py) |
+| 按答案选证据预检，2026-11-18 | [冻结协议](../paper/answer-sensitive-evidence-protocol.md)、[结果](../paper/results/answer-sensitive-evidence-20261118.md)、[统计 JSON](../paper/results/answer-sensitive-evidence-20261118.json)、[构造与复算脚本](../paper/analysis/answer_sensitive_evidence.py) |
+| ECC 复核提示对照，2026-11-18 | [冻结协议](../paper/ecc-retry-control-protocol.md)、[结果](../paper/results/ecc-retry-control-20261118.md)、[统计 JSON](../paper/results/ecc-retry-control-20261118.json)、[逐题指标](../paper/results/ecc-retry-control-20261118-inputs.json)、[运行器](../paper/analysis/ecc_retry_control.py)、[复算脚本](../paper/analysis/ecc_retry_control_results.py) |
+| ECC 语义迁移对照，2026-11-18 | [冻结协议](../paper/ecc-semantic-migration-protocol.md)、[结果](../paper/results/ecc-semantic-migration-20261118.md)、[统计 JSON](../paper/results/ecc-semantic-migration-20261118.json)、[逐对指标](../paper/results/ecc-semantic-migration-20261118-inputs.json)、[运行器](../paper/analysis/ecc_semantic_migration.py)、[复算脚本](../paper/analysis/ecc_semantic_migration_results.py) |
+| ECC 同阶段证据对照，2026-11-18 | [冻结协议](../paper/ecc-matched-stage-protocol.md)、[结果](../paper/results/ecc-matched-stage-20261118.md)、[统计 JSON](../paper/results/ecc-matched-stage-20261118.json)、[逐对指标与回执哈希](../paper/results/ecc-matched-stage-20261118-inputs.json)、[复算脚本](../paper/analysis/ecc_matched_stage_results.py) |
 | SQLite 双向认知覆盖契约（ECC v2.1），2026-11-13 | [方法与实验论文](../paper/epistemic-coverage-contracts.md)、[统计账本](../paper/results/epistemic-coverage-contract-20261113.md)、[统计JSON](../paper/results/epistemic-coverage-contract-20261113.json)、[离线输入向量与SHA256包](../paper/results/epistemic-coverage-contract-20261113-inputs.json)、[复算脚本](../paper/analysis/epistemic_coverage_contract.py) |
 | 同任务14B复现，2026-11-11 | [结果与费用](../paper/results/notice-position-replication-14b-20261111.md)、[完整统计JSON](../paper/results/notice-position-replication-14b-20261111.json)、[smoke与正式回执归档](../artifacts/notice-position-replication-20261110/README.md) |
 | 受控说明位置，2026-11-10 | [结果及费用](../paper/results/notice-position-control-20261110.md)、[完整统计JSON](../paper/results/notice-position-control-20261110.json)、[各阶段归档与清单](../artifacts/notice-position-control-20261110/README.md) |
@@ -55,10 +69,19 @@
 
 ## 离线核对
 
-SQLite 双向认知覆盖契约（`ECC v2.1`）全部成对检验与 20,000 次分层任务簇 bootstrap 只需标准库 Python 直接核对：
+SQLite 双向认知覆盖契约的主账本及后续对照均可用 Python 标准库离线复算：
 
 ```bash
 python paper/analysis/epistemic_coverage_contract.py --check
+python -B paper/analysis/ecc_matched_stage_results.py \
+  --inputs paper/results/ecc-matched-stage-20261118-inputs.json \
+  --check paper/results/ecc-matched-stage-20261118.json
+python -B paper/analysis/ecc_semantic_migration_results.py \
+  --inputs paper/results/ecc-semantic-migration-20261118-inputs.json \
+  --check paper/results/ecc-semantic-migration-20261118.json
+python -B paper/analysis/ecc_retry_control_results.py \
+  --inputs paper/results/ecc-retry-control-20261118-inputs.json \
+  --check paper/results/ecc-retry-control-20261118.json
 ```
 
 14B同任务复现的完整分析同样只需标准库Python，参考与新模型仍按36个任务配对；输出目录须尚不存在：

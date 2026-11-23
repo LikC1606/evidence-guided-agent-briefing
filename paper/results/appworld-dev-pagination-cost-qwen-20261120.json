@@ -1,0 +1,536 @@
+{
+  "split": "dev",
+  "native_grades_audited": 171,
+  "settings": {
+    "data_version": "0.1.0",
+    "split_sha256": "9fa976589300ea8905708257144d801d1604b06d85fb0181e381df8a3ba85001",
+    "prompt_sha256": "c41f7852217d46586047a38f68e88b827cb9dcbe624e9651f9db8301547a534b",
+    "image": "sha256:a56f4c0b4707ce2846ea4a0c372bc0f5c012fd8665ac2152cd20860f49b5cbb4",
+    "model": "qwen3.5-27b",
+    "thinking": false,
+    "seed": 42,
+    "steps": 30,
+    "apis": 800,
+    "step_apis": 200,
+    "output_tokens": 1536
+  },
+  "driver_sha256": {
+    "guided": "a0dd5f67455dd600faad011616ccd7bed5cfb69e7a934e87dd39dd403c8dd5f3",
+    "commit-page-check": "d5ca2613540735f1dcb3287a91589971e7a7e4a5a0d8ca667e7d4cd81405050d",
+    "commit-page-check-receipt": "d5ca2613540735f1dcb3287a91589971e7a7e4a5a0d8ca667e7d4cd81405050d"
+  },
+  "results_sha256": {
+    "guided": "8a727210ca40b402603f4bedfb9b79a4083f675ebfccb5cff2b5d1e6171f2444",
+    "commit-page-check": "23fe426bcad30aed47db5895451b31c12413b14fdfad6c28372a28689eed2c95",
+    "commit-page-check-receipt": "bcf0a7f8081e72c3821ae33116b7ec33432cbf4ed7addb5e6e4e59fc6c6156dd"
+  },
+  "matched_selective_first_checkpoints": {
+    "no_review": 32,
+    "submit": 8,
+    "write": 17
+  },
+  "arms": {
+    "guided": {
+      "coverage": {
+        "full_split": true,
+        "scored": 57,
+        "missing_task_ids": [],
+        "errors": {}
+      },
+      "tgc": {
+        "successes": 32,
+        "count": 57,
+        "pct": 56.1
+      },
+      "sgc": {
+        "successes": 8,
+        "count": 19,
+        "pct": 42.1
+      },
+      "triggered": 0,
+      "api_attempts": {
+        "total": 2722,
+        "per_scored_task": 47.75438596491228
+      },
+      "model_calls": {
+        "total": 689,
+        "per_scored_task": 12.087719298245615
+      },
+      "api_calls": {
+        "total": 2722,
+        "per_scored_task": 47.75438596491228
+      },
+      "new_model_calls": {
+        "total": 689,
+        "per_scored_task": 12.087719298245615
+      },
+      "prompt_tokens": {
+        "total": 5467863,
+        "per_scored_task": 95927.42105263157
+      },
+      "completion_tokens": {
+        "total": 95899,
+        "per_scored_task": 1682.438596491228
+      },
+      "probe_api_calls": {
+        "total": 0,
+        "per_scored_task": 0.0
+      },
+      "reused_api_calls": {
+        "total": 0,
+        "per_scored_task": 0.0
+      },
+      "budgets": {
+        "ended_with_complete_task": 56,
+        "at_turn_cap": 1,
+        "at_api_attempt_cap": 0,
+        "with_truncated_generation": 1,
+        "ended_incomplete_at_turn_cap": 1
+      },
+      "review_checkpoints": {}
+    },
+    "commit-page-check": {
+      "coverage": {
+        "full_split": true,
+        "scored": 57,
+        "missing_task_ids": [],
+        "errors": {}
+      },
+      "tgc": {
+        "successes": 35,
+        "count": 57,
+        "pct": 61.4
+      },
+      "sgc": {
+        "successes": 9,
+        "count": 19,
+        "pct": 47.4
+      },
+      "triggered": 25,
+      "api_attempts": {
+        "total": 2856,
+        "per_scored_task": 50.10526315789474
+      },
+      "model_calls": {
+        "total": 780,
+        "per_scored_task": 13.68421052631579
+      },
+      "api_calls": {
+        "total": 2856,
+        "per_scored_task": 50.10526315789474
+      },
+      "new_model_calls": {
+        "total": 146,
+        "per_scored_task": 2.56140350877193
+      },
+      "prompt_tokens": {
+        "total": 6543569,
+        "per_scored_task": 114799.45614035087
+      },
+      "completion_tokens": {
+        "total": 114153,
+        "per_scored_task": 2002.6842105263158
+      },
+      "probe_api_calls": {
+        "total": 0,
+        "per_scored_task": 0.0
+      },
+      "reused_api_calls": {
+        "total": 0,
+        "per_scored_task": 0.0
+      },
+      "budgets": {
+        "ended_with_complete_task": 55,
+        "at_turn_cap": 2,
+        "at_api_attempt_cap": 0,
+        "with_truncated_generation": 2,
+        "ended_incomplete_at_turn_cap": 2
+      },
+      "review_checkpoints": {
+        "submit": 24,
+        "write": 20
+      }
+    },
+    "commit-page-check-receipt": {
+      "coverage": {
+        "full_split": true,
+        "scored": 57,
+        "missing_task_ids": [],
+        "errors": {}
+      },
+      "tgc": {
+        "successes": 44,
+        "count": 57,
+        "pct": 77.2
+      },
+      "sgc": {
+        "successes": 12,
+        "count": 19,
+        "pct": 63.2
+      },
+      "triggered": 25,
+      "api_attempts": {
+        "total": 3289,
+        "per_scored_task": 57.70175438596491
+      },
+      "model_calls": {
+        "total": 782,
+        "per_scored_task": 13.719298245614034
+      },
+      "api_calls": {
+        "total": 3289,
+        "per_scored_task": 57.70175438596491
+      },
+      "new_model_calls": {
+        "total": 148,
+        "per_scored_task": 2.5964912280701755
+      },
+      "prompt_tokens": {
+        "total": 6521117,
+        "per_scored_task": 114405.56140350878
+      },
+      "completion_tokens": {
+        "total": 111353,
+        "per_scored_task": 1953.561403508772
+      },
+      "probe_api_calls": {
+        "total": 0,
+        "per_scored_task": 0.0
+      },
+      "reused_api_calls": {
+        "total": 0,
+        "per_scored_task": 0.0
+      },
+      "budgets": {
+        "ended_with_complete_task": 56,
+        "at_turn_cap": 1,
+        "at_api_attempt_cap": 0,
+        "with_truncated_generation": 1,
+        "ended_incomplete_at_turn_cap": 1
+      },
+      "review_checkpoints": {
+        "submit": 22,
+        "write": 18
+      }
+    }
+  },
+  "comparisons": {
+    "commit-page-check-receipt_vs_commit-page-check": {
+      "bootstrap_samples": 10000,
+      "bootstrap_seed": 20261119,
+      "tgc": {
+        "pairs": 57,
+        "scenario_clusters": 19,
+        "wins": 9,
+        "losses": 0,
+        "ties": 48,
+        "delta_pp": 15.789473684210526,
+        "ci95_pp": [
+          3.5087719298245608,
+          31.57894736842105
+        ]
+      },
+      "sgc": {
+        "pairs": 19,
+        "scenario_clusters": 19,
+        "wins": 3,
+        "losses": 0,
+        "ties": 16,
+        "delta_pp": 15.789473684210526,
+        "ci95_pp": [
+          0.0,
+          31.57894736842105
+        ]
+      }
+    },
+    "commit-page-check_vs_guided": {
+      "bootstrap_samples": 10000,
+      "bootstrap_seed": 20261119,
+      "tgc": {
+        "pairs": 57,
+        "scenario_clusters": 19,
+        "wins": 4,
+        "losses": 1,
+        "ties": 52,
+        "delta_pp": 5.2631578947368425,
+        "ci95_pp": [
+          -3.5087719298245608,
+          17.54385964912281
+        ]
+      },
+      "sgc": {
+        "pairs": 19,
+        "scenario_clusters": 19,
+        "wins": 1,
+        "losses": 0,
+        "ties": 18,
+        "delta_pp": 5.2631578947368425,
+        "ci95_pp": [
+          0.0,
+          15.789473684210526
+        ]
+      }
+    },
+    "commit-page-check-receipt_vs_guided": {
+      "bootstrap_samples": 10000,
+      "bootstrap_seed": 20261119,
+      "tgc": {
+        "pairs": 57,
+        "scenario_clusters": 19,
+        "wins": 12,
+        "losses": 0,
+        "ties": 45,
+        "delta_pp": 21.05263157894737,
+        "ci95_pp": [
+          5.2631578947368425,
+          38.59649122807018
+        ]
+      },
+      "sgc": {
+        "pairs": 19,
+        "scenario_clusters": 19,
+        "wins": 4,
+        "losses": 0,
+        "ties": 15,
+        "delta_pp": 21.05263157894737,
+        "ci95_pp": [
+          5.2631578947368425,
+          42.10526315789474
+        ]
+      }
+    }
+  },
+  "cross_app": {
+    "tasks": 21,
+    "scenarios": 7,
+    "arms": {
+      "guided": {
+        "tgc": {
+          "successes": 11,
+          "count": 21,
+          "pct": 52.4
+        },
+        "sgc": {
+          "successes": 2,
+          "count": 7,
+          "pct": 28.6
+        }
+      },
+      "commit-page-check": {
+        "tgc": {
+          "successes": 11,
+          "count": 21,
+          "pct": 52.4
+        },
+        "sgc": {
+          "successes": 2,
+          "count": 7,
+          "pct": 28.6
+        }
+      },
+      "commit-page-check-receipt": {
+        "tgc": {
+          "successes": 14,
+          "count": 21,
+          "pct": 66.7
+        },
+        "sgc": {
+          "successes": 3,
+          "count": 7,
+          "pct": 42.9
+        }
+      }
+    },
+    "comparisons": {
+      "commit-page-check-receipt_vs_commit-page-check": {
+        "bootstrap_samples": 10000,
+        "bootstrap_seed": 20261119,
+        "tgc": {
+          "pairs": 21,
+          "scenario_clusters": 7,
+          "wins": 3,
+          "losses": 0,
+          "ties": 18,
+          "delta_pp": 14.285714285714286,
+          "ci95_pp": [
+            0.0,
+            33.33333333333333
+          ]
+        },
+        "sgc": {
+          "pairs": 7,
+          "scenario_clusters": 7,
+          "wins": 1,
+          "losses": 0,
+          "ties": 6,
+          "delta_pp": 14.285714285714286,
+          "ci95_pp": [
+            0.0,
+            42.857142857142854
+          ]
+        }
+      },
+      "commit-page-check_vs_guided": {
+        "bootstrap_samples": 10000,
+        "bootstrap_seed": 20261119,
+        "tgc": {
+          "pairs": 21,
+          "scenario_clusters": 7,
+          "wins": 1,
+          "losses": 1,
+          "ties": 19,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            -14.285714285714288,
+            14.285714285714288
+          ]
+        },
+        "sgc": {
+          "pairs": 7,
+          "scenario_clusters": 7,
+          "wins": 0,
+          "losses": 0,
+          "ties": 7,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "commit-page-check-receipt_vs_guided": {
+        "bootstrap_samples": 10000,
+        "bootstrap_seed": 20261119,
+        "tgc": {
+          "pairs": 21,
+          "scenario_clusters": 7,
+          "wins": 3,
+          "losses": 0,
+          "ties": 18,
+          "delta_pp": 14.285714285714286,
+          "ci95_pp": [
+            0.0,
+            33.33333333333333
+          ]
+        },
+        "sgc": {
+          "pairs": 7,
+          "scenario_clusters": 7,
+          "wins": 1,
+          "losses": 0,
+          "ties": 6,
+          "delta_pp": 14.285714285714286,
+          "ci95_pp": [
+            0.0,
+            42.857142857142854
+          ]
+        }
+      }
+    }
+  },
+  "dev_first_checkpoint_followup": {
+    "first_checkpoints": {
+      "submit": 8,
+      "write": 17
+    },
+    "listed_successor_pages": 68,
+    "arms": {
+      "commit-page-check": {
+        "episodes_without_action": 1,
+        "episodes_read_then_acted": 1,
+        "pages_read_then_acted": 3,
+        "nonempty_pages_read_then_acted": 3
+      },
+      "commit-page-check-receipt": {
+        "episodes_without_action": 0,
+        "episodes_read_then_acted": 11,
+        "pages_read_then_acted": 26,
+        "nonempty_pages_read_then_acted": 25
+      }
+    },
+    "episodes_with_a_read_before_action": {
+      "both": 1,
+      "neither": 14,
+      "receipt_only": 10,
+      "control_only": 0
+    }
+  },
+  "dev_api_costs": {
+    "native_logs_aligned": 114,
+    "arms": {
+      "commit-page-check": {
+        "shared_prefix": {
+          "successful_reads": 1427,
+          "successful_writes": 542,
+          "unconfirmed_reads": 30,
+          "unconfirmed_writes": 15,
+          "repeated_confirmed_like_rejections": 0,
+          "cell_limit_rejections": 0,
+          "other_attempts": 347,
+          "attempts": 2361
+        },
+        "after_checkpoint": {
+          "successful_reads": 124,
+          "successful_writes": 221,
+          "unconfirmed_reads": 2,
+          "unconfirmed_writes": 36,
+          "repeated_confirmed_like_rejections": 59,
+          "cell_limit_rejections": 0,
+          "other_attempts": 53,
+          "attempts": 495
+        }
+      },
+      "commit-page-check-receipt": {
+        "shared_prefix": {
+          "successful_reads": 1427,
+          "successful_writes": 542,
+          "unconfirmed_reads": 30,
+          "unconfirmed_writes": 15,
+          "repeated_confirmed_like_rejections": 0,
+          "cell_limit_rejections": 0,
+          "other_attempts": 347,
+          "attempts": 2361
+        },
+        "after_checkpoint": {
+          "successful_reads": 285,
+          "successful_writes": 375,
+          "unconfirmed_reads": 1,
+          "unconfirmed_writes": 37,
+          "repeated_confirmed_like_rejections": 191,
+          "cell_limit_rejections": 0,
+          "other_attempts": 39,
+          "attempts": 928
+        }
+      }
+    },
+    "after_checkpoint_receipt_minus_instruction": {
+      "successful_reads": 161,
+      "successful_writes": 154,
+      "unconfirmed_reads": -1,
+      "unconfirmed_writes": 1,
+      "repeated_confirmed_like_rejections": 132,
+      "cell_limit_rejections": 0,
+      "other_attempts": -14,
+      "attempts": 433
+    },
+    "after_checkpoint_successful_read_deltas_by_endpoint": {
+      "phone.search_contacts": 8,
+      "spotify.search_songs": 29,
+      "spotify.show_album": 0,
+      "spotify.show_album_library": 2,
+      "spotify.show_downloaded_songs": 14,
+      "spotify.show_following_artists": 4,
+      "spotify.show_liked_albums": 9,
+      "spotify.show_liked_songs": 23,
+      "spotify.show_playlist": 0,
+      "spotify.show_playlist_library": 1,
+      "spotify.show_song_library": 5,
+      "venmo.search_friends": 4,
+      "venmo.search_users": 40,
+      "venmo.show_payment_cards": 0,
+      "venmo.show_sent_payment_requests": 22
+    },
+    "largest_episode_increase": 149,
+    "largest_episode_decrease": -14
+  }
+}

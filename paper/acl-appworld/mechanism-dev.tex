@@ -1,0 +1,118 @@
+\subsection{What the successor indices add}
+\label{sec:mechanism-dev}
+We run a component ablation on all 57 Dev tasks. Scope history shows
+the same query scopes, page sizes, and observed item counts as the full
+receipt, omitting the computed successor indices. Guided ReAct,
+instruction alone, scope history, and full receipts complete 32, 35,
+37, and 44 tasks, respectively. Adding the indices yields seven wins
+and zero losses over scope history ($+12.28$ points, 95\% scenario
+interval $[3.51,24.56]$). Scope history uses 800 model calls and 3,022
+API attempts. The full receipt uses 782 and 3,289.
+
+On the complete test splits, adding scope history to the instruction
+increases task completion by $2.98$ points on Normal
+($[0.00,6.55]$) and $2.16$ on Challenge ($[0.24,4.32]$).
+Adding the successor indices to scope history gives 13 wins and
+five losses on Normal ($+4.76$ points, $[-0.60,11.31]$), and 21
+wins and eight losses on Challenge ($+3.12$, $[0.48,6.24]$).
+It also raises Challenge scenario completion from 54 to 59 of 139.
+The full receipt uses 35 and 67 additional model calls and 378 and
+1,992 additional API attempts on Normal and Challenge.
+
+In a leave-one-scenario-out check from the anonymous paired counts,
+the exact bootstrap interval for full receipts versus instruction
+stays above zero for every omission on both Qwen test splits. For
+successor indices versus scope history, it includes zero when four
+of the 139 Challenge scenarios are omitted individually. The effect
+estimate stays positive for each omission.
+
+\paragraph{Follow-up reads on Dev.}
+At the first shared checkpoint, we reconstruct the unchecked successors listed
+in the full receipt. We count observations between that checkpoint and
+the next attempted application write or submission in each arm.
+A match requires a successful list response to the same endpoint,
+path, scope digest, page size, and page index. Login and logout do
+not end this window. Each listed page counts at most once. A
+successful empty response confirms that the page was checked.
+
+Of the 57 Qwen Dev tasks, 25 reach the shared checkpoint. Their
+receipts list 68 distinct successors across episodes. The actor reads
+an exact listed successor and then attempts the next action in one,
+five, and 11 tasks with the instruction alone, scope history, and full
+receipts, respectively. These arms check three, 13, and 26 listed
+successors. Twenty-five of the 26 responses in the full-receipt arm
+contain items.
+
+In an exploratory check, we also count a read with a different page
+size when, under stable ordering, its returned range covers the target
+page or reaches the end of the collection within it. The endpoint,
+path, and query scope must match. This changes the task counts to
+five, 12, and 17. In four of the seven cases that the full receipt
+wins over scope history, only the receipt actor covers a listed
+successor before acting. Both cover one in two cases and neither in
+one case. These observations measure follow-up reads. The contribution
+of individual records to the resulting action remains unmeasured.
+
+\paragraph{How early actors reach the gap.}
+Table~\ref{tab:first-get} counts any hit within a fixed prefix of logged
+GET attempts after the first review and before the next write attempt
+or submission. Failed and non-pagination GETs consume a position in
+the prefix. Every episode with a shared first review contributes to
+the denominator, including episodes with zero follow-up attempts.
+With scope history, 27B makes more exact matches on the first attempt.
+By three GET attempts, receipts yield more exact matches and greater
+positional coverage for all three checkpoints. These are descriptive
+Dev comparisons. End-to-end runs still use different numbers of calls.
+
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+& \multicolumn{2}{c}{Exact page} & \multicolumn{2}{c}{Position covered} \\
+\cmidrule(lr){2-3}\cmidrule(l){4-5}
+Qwen3.5 & First GET & First 3 & First GET & First 3 \\
+\midrule
+27B ($n{=}25$) & $4\to2$ & $5\to11$ & $6\to7$ & $12\to17$ \\
+4B ($n{=}37$) & $1\to2$ & $5\to11$ & $5\to7$ & $11\to16$ \\
+9B ($n{=}25$) & $3\to4$ & $4\to5$ & $3\to9$ & $4\to10$ \\
+\bottomrule
+\end{tabular}
+\caption{Dev episodes that reach a listed successor within the first
+one or three logged GET attempts. Arrows go from scope history to full
+receipts. The 4B and 9B comparisons use action recovery in both arms.}
+\label{tab:first-get}
+\end{table}
+
+\paragraph{Example.}
+Across three Dev variants of the artist-following request, both arms
+initially read five liked songs and five liked albums. The explicit
+instruction arm proceeds to follow artists without reading either
+second page. The receipt arm reads both second pages and continues
+until it reaches shorter pages. It issues 19--20 follow requests
+across variants, versus 11--12 in the control, and passes all six
+native checks in each variant. The control passes three or four.
+In a Dev payment-reminder task, the receipt actor continues the
+original Venmo query, reads more Phone contacts, and sends 16
+reminders. The instruction actor paginates a different Venmo scope
+and sends nine. The native checks passed rise from three of eight
+to eight of eight.
+
+The Gemma comparison with the counts control shows one in 16
+triggered tasks with a matched read versus three with the receipt.
+Its total Dev task completion falls by one. Equivalent rows can be
+obtained with a different page size or query. The exact metric can miss
+those reads.
+
+\paragraph{Cost after the first checkpoint.}
+The Qwen instruction and receipt arms share 2,361 API attempts before
+their first checkpoint, including all calls on tasks without one. The
+remaining attempts rise from 495 to 928. The increase includes 161
+successful reads, 154 successful writes, and 132 additional rejections
+of identical requests to like a song already liked in the episode.
+Other attempts fall by 14. For Gemma the two arms share 3,871 attempts
+and the remaining attempts rise from 89 to 158. One failed continuation
+accounts for 65 additional reads from a broad text search and six
+additional writes. The first checkpoint metric measures a specific
+read decision, while the ledger covers all attempts in the episode.

@@ -1,0 +1,94 @@
+{
+  "driver_sha256": "f30b0bb923636a46b48790f68766a373c269c381ed28e66a8cd7e84f66186288",
+  "replay_sha256": "5432686f7a71166c9951a969f923480f1924838a9f89fe73b90e09662da6988a",
+  "models": {
+    "qwen": {
+      "dev": {
+        "tasks": 57,
+        "passed": 44,
+        "identical_final_states": 57,
+        "logical_attempts": 3289,
+        "native_dispatches_before": 3289,
+        "native_dispatches_after": 3113,
+        "tasks_with_reuse": 18,
+        "avoided_dispatches": 176,
+        "historical_assertion_differences": 0,
+        "matched_pair_regrades": 0,
+        "reused_observed_pages": 62,
+        "reused_observed_details": 114
+      },
+      "test_normal": {
+        "tasks": 168,
+        "passed": 128,
+        "identical_final_states": 168,
+        "logical_attempts": 5057,
+        "native_dispatches_before": 5057,
+        "native_dispatches_after": 4587,
+        "tasks_with_reuse": 42,
+        "avoided_dispatches": 470,
+        "historical_assertion_differences": 0,
+        "matched_pair_regrades": 0,
+        "reused_observed_pages": 120,
+        "reused_observed_details": 350
+      },
+      "test_challenge": {
+        "tasks": 417,
+        "passed": 226,
+        "identical_final_states": 417,
+        "logical_attempts": 14830,
+        "native_dispatches_before": 14707,
+        "native_dispatches_after": 13767,
+        "tasks_with_reuse": 68,
+        "avoided_dispatches": 940,
+        "historical_assertion_differences": 0,
+        "matched_pair_regrades": 0,
+        "reused_observed_pages": 281,
+        "reused_observed_details": 659
+      }
+    },
+    "gemma": {
+      "dev": {
+        "tasks": 57,
+        "passed": 45,
+        "identical_final_states": 57,
+        "logical_attempts": 4029,
+        "native_dispatches_before": 4027,
+        "native_dispatches_after": 3396,
+        "tasks_with_reuse": 13,
+        "avoided_dispatches": 631,
+        "historical_assertion_differences": 0,
+        "matched_pair_regrades": 0,
+        "reused_observed_pages": 12,
+        "reused_observed_details": 619
+      },
+      "test_normal": {
+        "tasks": 168,
+        "passed": 107,
+        "identical_final_states": 168,
+        "logical_attempts": 5576,
+        "native_dispatches_before": 5574,
+        "native_dispatches_after": 5257,
+        "tasks_with_reuse": 29,
+        "avoided_dispatches": 317,
+        "historical_assertion_differences": 0,
+        "matched_pair_regrades": 0,
+        "reused_observed_pages": 150,
+        "reused_observed_details": 167
+      },
+      "test_challenge": {
+        "tasks": 417,
+        "passed": 196,
+        "identical_final_states": 417,
+        "logical_attempts": 18550,
+        "native_dispatches_before": 18208,
+        "native_dispatches_after": 16502,
+        "tasks_with_reuse": 95,
+        "avoided_dispatches": 1706,
+        "historical_assertion_differences": 1,
+        "matched_pair_regrades": 1,
+        "reused_observed_pages": 629,
+        "reused_observed_details": 1077
+      }
+    }
+  }
+}

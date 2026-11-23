@@ -1,0 +1,168 @@
+\documentclass[11pt]{article}
+\usepackage[review]{acl}
+\usepackage{times}
+\usepackage{latexsym}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{microtype}
+\usepackage{inconsolata}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\input{results.tex}
+
+\title{When to Review Executable SQL Under a Fixed Budget}
+\author{Anonymous}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A model can correct an executable SQL draft during review. It can also spoil a correct one. We compare ways to allocate a fixed review budget on the complete BIRD development and Spider test splits. With Gemma-4-31B-it and one extra call per four eligible drafts, prioritizing empty results, singleton zeros, and singleton \texttt{NULL}s yields \PrimaryBirdUniform{} and \PrimarySpiderUniform{} percentage points more execution accuracy than random allocation, respectively. On BIRD it gains \PrimaryBirdECC{} points over the evidence coverage trigger. Predicting signed review gain yields more corrections than predicting draft error on BIRD and fewer on Spider Test. Giving the generator live database values reduces the number of repairs made by the same reviewer. \FreshAbstract
+\end{abstract}
+
+\section{Introduction}
+
+A text-to-SQL system can run a query and still answer the wrong question. A filter on \texttt{'F'} may return no rows when the database uses \texttt{'Female'}. A reviewer can identify this error by looking up the column values. An empty result can also come from a valid query for a category absent from the database. Revising it can replace a correct answer with a wrong one. The system has to decide how much work to spend on each executable draft before it sees a review outcome.
+
+Prior work develops database-aware SQL repair and semantic verification \citep{gong2025sqlens,tian-zhang-2026-pv,xu-etal-2025-ts}. Selective prediction studies ask which drafts should be withheld when the system is unsure \citep{richardson2026correctness}. Allocation has a different objective. An error may persist after review and a correct draft may be harmed. Even a system that identifies which drafts are wrong still has to decide which ones are worth reviewing \citep{jitkrittum2023confidence,damani2025thinking}.
+
+We use the same first executable SQL draft and independent reviewer within each allocation comparison. Running the reviewer from every eligible prefix gives us paired outcomes. We can then vary which drafts receive review under a common budget and count both repairs and regressions. We test the full BIRD development split and the full public Spider 1.0 test split \citep{li2023bird,yu-etal-2018-spider}. We compare plain prompts with prompts that include matching values from the database. \FreshIntro
+
+Three questions guide the study. First, how much review benefit is concentrated in cheap signals from the database? Second, does a model trained to predict review benefit allocate a fixed budget better than one trained to predict draft errors? Third, what changes when the generator has already seen relevant database values? Our comparisons identify which gains survive an independently acting reviewer and how much of the initial opportunity grounding has already used.
+
+\section{Budgeted SQL Review}
+
+Let \(d_i\) be the first executable SQL for question \(i\) and \(r_i\) be the final SQL from the reviewer on the same generation history. The reviewer can keep \(d_i\). Let \(D_i\) and \(R_i\) be the execution correctness of those statements. The effect of a completed review is
+\[
+    \Delta_i=R_i-D_i \in \{-1,0,1\}.
+\]
+These values represent regressions, unchanged correctness, and repairs. A policy that completes the set \(S\) of reviews gains \(\sum_{i\in S}\Delta_i\) correct answers. With \(x_i\) denoting information available at the fork, the conditional gain is
+\begin{align*}
+&\operatorname{E}[\Delta_i \mid x_i]\\
+&\quad=P(D_i=0\mid x_i)\, P(R_i=1\mid D_i=0,x_i)\\
+&\qquad-P(D_i=1\mid x_i)\, P(R_i=0\mid D_i=1,x_i).
+\end{align*}
+Draft error measures the first factor. The remaining factors capture the reviewer's ability to repair an error or preserve a correct draft. Sorting by the expected gain maximizes expected correctness under an equal cost per item and a fixed number of reviews \citep{jitkrittum2023confidence}. Actual continuations vary in cost, so we assess the resulting ranking under both a call cap and a review-start cap.
+
+\paragraph{Information available for ranking.}
+The system already executes the draft as part of its execution guard. Its receipt shows a header, up to eight rows, and a notice if more rows are available. We prioritize receipts with no rows, one displayed zero in a single cell, or one displayed \texttt{NULL} in a single cell. The rule treats those outputs as cues about the likely usefulness of another look. It uses no extra model calls or SQL. For example, a singleton \texttt{NULL} can result from an aggregate over an empty filtered input even when the SQL produces one row. It can also be the correct output for a missing value.
+
+\paragraph{Learned rankings.}
+A multinomial logistic model, \textsc{Signed Gain}, predicts the probability of a repair minus the probability of a regression. A binary logistic model, \textsc{Draft Error}, predicts \(P(D_i=0\mid x_i)\) using the same inputs. Inputs include question length and form, SQL structure, earlier execution errors, and the draft's output shape. We also train both models with the receipt features removed. The learned rankings test whether supervising review outcomes adds value under the same feature and review access.
+
+\paragraph{Comparators.}
+We order proposals uniformly, by descending SQL length, or by one of two receipt rules. The simpler rule prioritizes empty results and singleton zeros. The broader rule adds singleton \texttt{NULL}s. On BIRD we also prioritize the recorded Epistemic Coverage Contract (ECC) trigger, which checks whether the actor has inspected values and columns needed to support its draft. Each binary rule fills unused slots uniformly. We report the first draft with no review and the final result when every eligible draft is reviewed. An error oracle prioritizes known wrong drafts uniformly. A fix oracle spends only on known repairs and takes the cheapest ones first. The oracles use reference-based outcomes.
+
+\section{Experimental Setup}
+
+\paragraph{Benchmarks and initialization.}
+We use all 1,534 BIRD Dev questions across 11 SQLite databases from the 2024-06-27 release, including the provided evidence. We also use all 2,147 Spider 1.0 public Test questions across 40 original SQLite databases. All questions stay in the denominator. BIRD uses the published execution comparison, with one reference timeout marked incorrect for every policy. Spider uses the result comparator from the official test-suite code on the original databases, preserving row multiplicity and honoring reference ordering \citep{zhong-etal-2020-semantic}. This measures execution accuracy on those snapshots. \FreshSetup
+
+For both original archives the actor and reviewer use Gemma-4-31B-it with thinking disabled and greedy decoding. The plain generator reads the schema, question, and any benchmark evidence. The lookup generator also sees matching strings from live database columns when lookup finds them, with guidance on applying those values. The lookup condition tests this combined change to initial generation. Within each condition, every allocation policy shares the same draft and reviewer.
+
+\paragraph{Rollout and scoring.}
+The agent can issue a read-only SQL query or submit an answer. An answer becomes eligible for review after it executes successfully, provided at least one model call remains. The independent reviewer sees the original history and receives a general instruction to check the query against the question and live data. It may query the database, revise, or retain the draft. Both stages share a cap of six model calls and five SQL executions per question. A review that runs out of budget preserves the draft if there is no executable replacement. We compare the submitted SQL with the benchmark reference on the full results.
+
+\paragraph{Allocation and cost.}
+The main budget is \(\lfloor N_{\mathrm{eligible}}/4\rfloor\) additional model calls, apportioned by database using the largest fractional remainders. Each database processes proposals in ranked order. When a cap interrupts a continuation, the replay charges the partial calls and preserves the initial SQL. We also report a quota of 25\% of eligible drafts by review starts, along with the actual costs. A model call count treats all calls as one unit. Input and output tokens and executed SQL statements are counted separately. We average 512 seeded tie orders for tied priorities. We report paired database bootstrap intervals and, on BIRD, exact sign flips of database-level score differences. The comparisons on the existing archives are exploratory.
+
+\paragraph{Training and transfer.}
+We hold out every BIRD database in turn, fitting both models on the other plain-prompt databases. Then we score the held-out database in both generator conditions. We train once on all BIRD plain-prompt records and carry those models and features unchanged to Spider. Neither model sees database IDs, benchmark difficulty labels, reference SQL, or reviewer actions at prediction time. The archived BIRD and Spider Test episodes informed development. \FreshTraining
+
+\section{Results}
+
+\begin{table*}[t]
+\centering
+\small
+\setlength{\tabcolsep}{4.8pt}
+\input{main-table.tex}
+\caption{Net gain in correct answers at one extra review call per four eligible drafts. Fractional counts average seeded tie orders. Draft and review-all rows give the correct counts before and after independent review. In the Spider Dev columns, Q and G denote Qwen and Gemma. The first letter gives the generator and the second the reviewer.}
+\label{tab:primary}
+\end{table*}
+
+\paragraph{Execution receipts concentrate the useful reviews.}
+Table~\ref{tab:primary} compares the ranked queues at the same number of additional model calls. On plain BIRD, the empty/zero/\texttt{NULL} priority gains \BirdGateNet{} correct answers on average, against \BirdUniformNet{} with uniform ordering and \BirdECCNet{} with the ECC trigger. The paired advantage over ECC is \PrimaryBirdECC{} percentage points (95\% database bootstrap interval \BirdECCCI{}, exact \(p=\BirdECCP\)). This holds the review instruction fixed. Adding \texttt{NULL} to the empty-or-zero rule has a smaller effect of \BirdNullDelta{} points. The same broad rule gains \SpiderGateNet{} answers on plain Spider Test, against \SpiderUniformNet{} for uniform ordering. The aid from receipt ordering declines on the Spider lookup condition.
+
+\begin{table*}[t]
+\centering
+\small
+\setlength{\tabcolsep}{4.5pt}
+\input{cost-table.tex}
+\caption{Cost and correctness transitions when reviewing only flagged receipts or reviewing all eligible drafts. Wrong / flagged gives the number of draft errors among the flagged receipts. Calls and tokens are additional to initial generation.}
+\label{tab:cost}
+\end{table*}
+
+Table~\ref{tab:cost} shows a policy that reviews only drafts with the three receipt signals. It captures 51 of the 66 net corrections from always reviewing on plain BIRD using 361 of 1,792 additional calls. On plain Spider Test it gains 20 of 28 net corrections using 140 of 2,208 calls. Among initially wrong drafts in the flagged group, the reviewer fixes 51/139 on plain BIRD and 26/38 on Spider Test. In the remaining eligible group it fixes 30/392 and 18/253, respectively. Receipt shape is therefore associated with repair among incorrect drafts. Flagged drafts can also be correct. On plain Spider Test, the flag selects 43 correct drafts and the reviewer breaks six of them. Figure~\ref{fig:frontier} shows how the policy differences change with additional compute.
+
+\FreshResults
+\CrossResults
+
+One Spider Dev regression concerns a count of flights into ATO. The draft compares the airport code literally and returns zero, consistent with the published reference. The Gemma reviewer trims spaces before comparing the code and returns seven. Single-snapshot scoring counts this change as a regression. The receipt reveals a value-format distinction, while the reference fixes how that distinction is scored.
+
+\paragraph{Predicting review gain transfers unevenly.}
+On plain BIRD, the signed-gain model produces 43 net corrections at the main call cap. The draft-error model produces 34 and the receipt rule produces \BirdGateNet{}. Removing the preview features from the signed model reduces the count to 15. The paired difference between the two supervised objectives is 0.59 points on plain BIRD (exact \(p=0.125\)). On plain Spider Test the signed model trained on BIRD gains 16 answers versus 21 for draft-error prediction and \SpiderGateNet{} for the receipt rule. The ranking objectives trade places across conditions. On plain BIRD, knowing the draft's correctness and ordering verified errors uniformly yields 37.7 net repairs at the same call cap. The fix oracle obtains 81. The gap reflects how uneven the recorded reviewer's ability and cost are across errors.
+
+\paragraph{Grounding changes where the review budget pays off.}
+With live-value context, BIRD initial correctness rises from 1,000 to 1,040 and the number of review repairs falls from 81 to 63. On Spider Test the counts change from 1,854 to 1,877 and from 44 repairs to 22. On Spider Test, \SpiderFixOverlap{} of the 44 repairs performed by the plain reviewer are already correct in the grounded draft. For example, one plain draft filters on \texttt{'F'} and returns no rows. The reviewer probes the customer table and changes the value to \texttt{'Female'}. The grounded generator uses the stored value in its first draft. Across the full Test split, both generators score 1,882 after review. At the quarter-call budget the receipt rule yields \SpiderGateNet{} net correct answers beyond the plain draft and \SpiderLookupNet{} beyond the stronger grounded draft.
+
+\BassSection
+
+\paragraph{Testing ECC feedback separately from selection.}
+In a paired BIRD comparison, generic and targeted ECC feedback share the same trigger on 141 drafts. Targeted feedback scores 1,044/1,534 versus 1,039/1,534 for a generic retry, with seven wins and two losses (exact database sign-flip \(p=0.1875\)). Independent review on every eligible draft scores 1,066 at higher cost. This comparison isolates the message under the ECC trigger. Table~\ref{tab:primary} measures the trigger with the independent reviewer fixed. The three receipt patterns are more effective than the original trigger at choosing which proposals this reviewer should see.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.98\textwidth]{frontier.pdf}
+\caption{Net execution accuracy in percentage points over the first draft, against additional model tokens per question. Each queue is run at several hard caps on additional calls. The markers show the quarter-call cap, reviewing only flagged receipts, and reviewing every eligible draft.}
+\label{fig:frontier}
+\end{figure*}
+
+\section{Related Work}
+
+\paragraph{SQL execution and repair.}
+Execution-guided decoding filters partial SQL with database feedback \citep{wang2018execution}, and MAC-SQL passes unusable outputs including empty results to a bounded refining agent \citep{wang-etal-2025-mac}. SQLens aggregates model and database signals for clause-level correction and reports both repair and regression counts \citep{gong2025sqlens}. TS-SQL generates test observations to verify candidate semantics \citep{xu-etal-2025-ts}. PV-SQL explicitly probes the database and returns rule-based violations \citep{tian-zhang-2026-pv}. We keep the feedback and tools fixed to measure which draft cues make better use of a review budget. PASCAL schedules evidence acquisition before SQL generation \citep{yan-etal-2026-bottleneck}. Our grounded condition shows how information supplied before generation changes the opportunity left for review.
+
+\paragraph{Compute allocation and semantic confidence.}
+Cascades can defer based on the expected correctness difference between models \citep{jitkrittum2023confidence}. Adaptive generation methods predict how additional decoding will help each item \citep{damani2025thinking}. Recent work also compares selective triggers for intrinsic self-correction \citep{zhang2026revisions}. BASS uses a semantic verifier to score executable SQL within a structured search \citep{zheng-etal-2026-bass}. \citet{richardson2026correctness} evaluate which signals predict SQL correctness for abstention. Our setting has a database-aware reviewer of a fixed first proposal, with a shared cost budget and both kinds of correctness transitions observable. We use a draft-error ranker to measure how far an abstention signal can serve that decision.
+
+\section{Conclusion}
+
+Prioritizing three execution-result patterns recovers many of the fixes from independent review using fewer model calls on the plain BIRD and Spider Test pipelines. The gains shrink after value grounding, and supervising signed review benefit does not consistently improve transfer. Review efficiency depends on which errors remain after generation and how often the reviewer can repair those errors. Paired evaluation measures these effects without conflating changes to the draft, the reviewer, and the allocation policy.
+
+\section*{Limitations}
+
+Execution accuracy on a single database can credit queries that coincide on this instance and disagree on another \citep{zhong-etal-2020-semantic}. These public splits may have appeared in model training data. The archived Gemma experiments use separate prompt conditions and one recorded trajectory per condition with greedy settings. \FreshLimitations
+
+The call replay assumes that one question's review neither changes another question's evidence nor shares its SQL cache. Quotas operate on batches whose draft receipts are already available within each database. A streaming deployment would need a way to allocate calls over time. Our cost counts measure calls, tokens, and SQL executions rather than wall-clock latency. The receipt heuristic was developed from existing archives. Its error association and transfer depend on the generator and reviewer, and our learned models use few positive and negative transitions relative to the number of training items.
+
+\section*{Ethical Considerations}
+
+We use the released benchmark databases with read-only query access. Query outputs can reveal sensitive information in a deployment and would need to obey the consumers' data-access policies. Correctness on benchmark snapshots does not establish query correctness on future data.
+
+\bibliography{references,allocation}
+
+\appendix
+
+\section{Replay and Feature Details}
+
+The reviewer receives the question, original schema and available evidence, prior tool outputs, current SQL and its preview, and remaining calls. Its instructions cover the selected columns, filters, join and aggregation grain, and value and unit encodings. It returns a new query, an answer statement, or an instruction to keep the draft. Invalid attempts consume model calls. Repeated SQL can use the same question's result cache. The cost counts include all consumed model calls and count only executed SQL, excluding cache hits. The lookup prepass executes 370 read-only statements on BIRD and 450 on Spider Test. Those queries occur before initial generation and are excluded from incremental review cost.
+
+The serving configuration uses bfloat16 weights, temperature zero, disabled thinking, seed 42, and a 1,024-token generation limit per call. The agent uses SQLite 3.45.1. Interactive queries have a ten-second timeout, and evaluation of full results uses a thirty-second timeout.
+
+A draft enters the queue after an executable statement and with remaining model calls. The parser reads the displayed column separator, rows, and truncation notice. Displayed text \texttt{NULL} or \texttt{0} might be a stored string. The rule acts on the receipt that the reviewer can see. The learner represents questions by length and indicators for counts, rankings, arithmetic, negation, and numerals. It counts common SQL operators, aggregations, comparisons, and literals after masking quoted text, and includes the number of generation calls, queries, and execution errors. Receipt features capture emptiness, zero and null singletons, any displayed nulls, row and column counts, duplicate displayed rows, and truncation. We standardize features on each training split and fit logistic models with L2 regularization and \(C=1\).
+
+\begin{table*}[t]
+\centering
+\small
+\setlength{\tabcolsep}{4.8pt}
+\input{starts-table.tex}
+\caption{Net gain under a quota of 25\% of eligible review starts. The continuations consume different numbers of calls. Q and G denote Qwen and Gemma, with the generator followed by the reviewer.}
+\label{tab:starts}
+\end{table*}
+
+Under a matched review-start count (Table~\ref{tab:starts}), policies can use different numbers of model calls. We also tabulate the review-call cap with partial costs, accepting only finished continuations for accuracy. The fix oracle leaves calls unused once it selects all repairs available within its quota. Policy comparisons resample databases within the tested split, pairing the results of the policies on every database. Confidence intervals summarize sampling variation across those databases. We report exploratory contrasts without a correction for multiple testing.
+
+\BassAppendix
+
+\end{document}

@@ -1,9 +1,196 @@
 # EGAB paper workspace
 
-Target: a full conference manuscript in four to six weeks, starting 2026-10-18.
-This is the current working draft; it is not a submission or a validated method.
+The research objective is to improve agent task completion through
+feedback tied to actual tool evidence. The current AppWorld manuscript
+establishes a controlled result for one form of that feedback.
+[Research decision](../research/decisions/0011-evidence-guided-agent-feedback.md)
+· [Evaluation and experiments](../research/evidence-guided-feedback.md)
+· [Independent benchmark comparison](../research/evidence-feedback-benchmarks.md)
 
-Repository navigation (updated 2026-11-13): [Bidirectional Epistemic Coverage Contracts paper](epistemic-coverage-contracts.md),
+The primary paper studies an end-to-end cross-app agent on the original
+AppWorld benchmark. At the same review checkpoint and with the same
+pagination instruction, adding page receipts increases Qwen3.5-27B
+completion from 115/168 to 128/168 on Test Normal and from 204/417 to
+226/417 on Test Challenge. The scope-history arm completes 120 and 213.
+The full Dev trace audit checks whether the actor reads the indicated
+page before acting.
+[Audited results](results/appworld-agent-pagination-instruction-20261120.md) ·
+[Primary protocol](../research/appworld-pagination-prompt.md) ·
+[Manuscript](acl-appworld/main.tex) · [Reproduction guide](acl-appworld/REPRODUCE.md)
+
+Four smaller Qwen checkpoints run the same matched comparison on every
+task in Dev, Test Normal, and Test Challenge. The size and generation
+comparisons report task and scenario completion, review coverage, and
+API and model costs. [Small Qwen results](results/appworld-small-qwen-20261120.md)
+
+Four further checkpoints extend this comparison across Qwen, Gemma, and
+Ministral on the same three complete splits. Gemma 4 E4B on Challenge
+passes 37 tasks with the receipt, 28 with the pagination instruction,
+and 31 with scope history. The eight held-out contrasts against scope
+history have scenario intervals that include zero.
+[Additional small-model results](results/appworld-additional-small-models-20261121.md) ·
+[Execution protocol](../research/appworld-additional-checkpoints.md)
+
+On the complete Dev split, fresh original, compact and omitted example
+runs pass 0, 0 and 0 of 57 tasks for Qwen3.5-2B and 2, 2 and 1 for
+Qwen2.5-7B-Instruct. The 2B compact arm saves 8.3% of input tokens and
+generates 58.6% more output tokens. Automatic successor reads return 24
+items across five triggered 2B tasks, all of which repeat the original
+action on the next turn.
+[Dev controls, trace audit and reproduction](../research/appworld-small-model-runtime.md)
+
+The main receipt policy also runs with page and detail response reuse.
+Fixed actor replay on both official test splits and both backbones reduces
+native dispatches from 43,546 to 40,113. The actor observations, final
+database bytes and task pass flags match across all paired runs.
+[Runner and cost evidence](../research/appworld-selective-pages.md#reusing-reads-with-the-explicit-pagination-receipt-policy)
+
+In a separate comparison with a request-count control, page receipts
+increase completion from 113/168 to 130/168 on Normal and from 202/417 to
+228/417 on Challenge. With the same receipt, reviewing only when a gap
+is visible saves 101 and 183 model calls relative to reviewing every
+eligible stage and adds 69 and 772 API attempts.
+[Selective test results](results/appworld-agent-selective-test-20261119.md)
+
+The runnable `selective-pages` policy combines merged pagination review
+with response reuse. The complete replay saves 440 native dispatches
+on the two test splits while preserving every task grade of the merged
+policy. [Runner and audited results](results/appworld-agent-selective-pages-20261119.md)
+
+Reusing previously read pages saves 121 native dispatches on Normal
+and 328 on Challenge with fixed actor decisions. All 642 official tasks
+across Dev and the two test splits match their original selective
+review observations, API attempts and native grades. [Page reuse replay](results/appworld-agent-observed-pages-20261119.md)
+
+The earlier comparison uses the original AppWorld ReAct code prompt to
+study automatic evidence acquisition and response reuse. Automatic reads
+with reuse complete five more tasks than generic review on Normal and
+two fewer on Challenge. Fixed-code replay isolates 37 and 235 saved API
+dispatches, respectively.
+
+[ACL draft](acl-appworld/README.md) ·
+[Research decision](../research/decisions/0007-study-cross-app-agents.md) ·
+[Frozen protocol](../research/PROTOCOL.md) ·
+[Development results](results/appworld-agent-dev-20261119.md) ·
+[Test Normal](results/appworld-agent-test-normal-20261119.md) ·
+[Test Challenge](results/appworld-agent-test-challenge-20261119.md)
+
+On the complete Dev split, adding page gaps to request counts improves
+completion from 32 to 41 tasks, and adding app-level write/read information
+scores 31. Selective review with page gaps passes 42 of 57 tasks and 14 of
+21 in the cross-app subset. The same trigger with counts alone passes 31
+and 10. Compared with always reviewing with page gaps, selective review
+saves 42 model calls and adds 37 native API calls. The nine-arm exploratory
+comparison includes 513 native grades. [Receipt ablation and selective review](results/appworld-agent-selective-dev-20261119.md)
+
+The [Dev follow-up](results/appworld-agent-commit-dev-20261119.md)
+uses a stronger shared ReAct prompt on all 57 original tasks. Adding
+page gaps and information about reads after writes raises native task
+completion from 32 to 40 against both review controls. The cross-app
+subset improves from 12 to 14 out of 21 against plain review. The
+[audited results](results/appworld-agent-commit-dev-20261119.json) report
+paired differences and observed cost.
+
+The [ECC submission decision](../research/decisions/0001-target-acl-for-ecc.md)
+prioritizes ACL 2027, including Findings consideration. The official
+[call for papers](https://2027.aclweb.org/calls/main/) lists January 4, 2027
+(AoE) as the ARR deadline. The procedural-experience manuscript remains a
+separate study; its original schedule is retained below.
+
+The ACL review draft compares review policies on all 1,534 questions of
+the official BIRD development split. The execution guard, generic review,
+targeted ECC, and independent review achieve 65.19%, 67.73%, 68.06%, and
+69.49% execution accuracy. Targeted versus generic gives seven wins and
+two losses under the shared trigger (database-level p = 0.1875).
+[ACL review draft](acl-feedback/README.md) · [BIRD results](results/ecc-bird-full-20261119.md)
+
+The [budgeted SQL review draft](acl-review-allocation/README.md) uses the
+complete BIRD Dev, Spider Test and Spider Dev splits to separate the effect
+of allocating review from changes to the reviewer. Receipt priority helps
+on the plain BIRD and Spider Test pipelines and loses that advantage on
+Qwen drafts in the Spider Dev transfer. The draft includes a BASS rubric
+control and same-draft comparisons between the Qwen and Gemma reviewers.
+[Protocol](review-allocation-protocol.md) · [Results](results/sql-review-allocation-20261119.md)
+
+The SQLite skill study uses the same complete BIRD split. The installed
+skill uses the evidence to filter matches for literal values in the
+current database. It scores 1,040 correct answers out of 1,534 in
+initial generation, up from 1,036 for the previous lookup. With the
+same independent review prompt it scores 1,083 against 1,076
+(paired database sign-flip p = 0.39). The optional compact schema scores
+1,078 after review and uses 20.47% fewer tokens than the full schema.
+The study archives the comparison with timestamp lookup and focused
+review as well as the earlier skill variants.
+[Skill results](results/bird-sql-skill-20261119.md)
+
+The controlled scale and remapping studies reuse all 232 first proposals
+for the follow-up comparison. Independent model review
+scores 36/80 after scaling and 21/36 after remapping. Direct rewrite with
+the available amount column or lookup dictionary scores 80/80 and 36/36
+with additional SQL and no follow-up model calls. [Results](results/ecc-strong-baselines-20261119.md)
+
+The held-out ACS study catches two naturally occurring crosswalk subquery
+errors on seven new questions. Targeted feedback and direct repair score
+13/14, compared with 11/14 for both the guard and generic review. On eight
+fixed faulty proposals, the two methods recover all eight counts, while
+generic review recovers four. Direct repair returns the checker count
+without asking the actor again. [Results](results/ecc-occupation-holdout-20261118.md)
+
+The scope diagnostic adds 12 LOCuST questions and six ACS PUMS questions.
+It checks whether filling in an omitted year or occupation code changes
+the answer. The guard and generic policies score 21/36, and targeted
+feedback corrects three further answers for 24/36. The rule flags 3/15
+wrong guard answers and 0/21 correct ones. [Results](results/ecc-domain-coverage-20261118.md)
+
+The [official statistics pilot](results/ecc-domain-followup-20261118.md)
+tests a dictionary check without a migration notice. All three policies
+match 11/24 reference answers on 12 new LOCuST questions, with no reviews.
+A follow-up on Qwen flags one wrong answer and partially repairs it.
+On three earlier mistakes selected for development, targeted feedback
+recovers two answers. The study includes ACS samples covering one
+published change to the occupation classification.
+
+The code remapping study adds six Spider databases and 18 questions. All
+three policies score 21/36 after the swap and 35/36 with the original
+codes. Fourteen of the 15 wrong guard answers after the swap match
+historical predicates and pass without review. See the
+[results](results/ecc-code-remapping-20261118.md) and
+[frozen protocol](ecc-code-remapping-protocol.md).
+
+The [evidence selection preflight](results/answer-sensitive-evidence-20261118.md)
+tests a separate mechanism: given the query plan and candidate field meanings,
+choose the lookup most likely to settle the answer. In 240 constructed
+scenarios, it answered 120 rather than 96 with one lookup and matched the
+144 answers available with two lookups while making 72 fewer lookups than
+fixed order checking. The preflight makes no model calls and does not test
+where the candidate meanings come from.
+
+The [retry control](results/ecc-retry-control-20261118.md) extends the unit
+change to ten Spider databases outside the prior EGAB pools. After scaling,
+the guard, generic retry, and targeted ECC scored 13/80, 38/80, and 59/80.
+Generic and targeted feedback use the same trigger and budget limits. The
+targeted gain is 26.25 points (database-level exact `p = 0.015625`), mostly
+from Qwen3-8B. Without scaling, all three arms scored 80/80.
+
+The [semantic migration comparison](results/ecc-semantic-migration-20261118.md)
+adds ECC to a shared cache and execution guard, with identical actor actions
+until the first policy intervention. Accuracy rose from 29/60 to 41/60 on
+the previously evaluated BIRD migration tasks (six databases, exact
+`p = 0.0625`) and from 9/24 to 24/24 on a two-database dollars-to-cents pilot.
+The pilot control that retained the original units stayed at 24/24 in both
+arms. All three conditions used more actor tokens with ECC.
+
+The earlier [identifier-only comparison](results/ecc-matched-stage-20261118.md)
+replaced the guard with ECC and ran the two arms independently. It found
+190/222 versus 195/222 under the same starting evidence, with actor actions
+already differing before policy feedback in four of the five losses. The
+[ECC draft](epistemic-coverage-contracts.md) reports the studies separately.
+
+The repository contains the offline analysis inputs and rollout runner. A
+submission package still needs anonymized materials to reproduce the rollouts;
+the original evaluation data and full trajectories are in the local run archive.
+
+Repository navigation (updated 2026-11-18): [Bidirectional Epistemic Coverage Contracts paper](epistemic-coverage-contracts.md),
 [current procedural-experience manuscript](manuscript.md),
 [experiment records](../experiments/README.md), and
 [current collaboration system](../docs/system.md). The experiment index also
@@ -20,11 +207,12 @@ schema-migration CL-BENCH tasks + `250` Spider tasks across `33` DBs + `100`
 BIRD-SQL Mini-Dev enterprise tasks across `10` DBs) evaluated symmetrically on
 `Qwen/Qwen3-8B` (Thinking) and `google/gemma-4-31B-it` (Thinking) (`N = 780` =
 `2 x 390` paired evaluations), frozen `ECC v2.1` reaches `575/780` (`73.72%`)
-with `0` verifier LLM calls under Step-0 E2E + Spider + BIRD, outperforming
+with `0` verifier LLM calls under the mixed protocol, outperforming
 Native (`491/780`, `p = 1.01e-15`), Free LLM Verifier (`557/780`, `1,067` extra
-calls, `p = 0.0328`), and Execution Guard (`562/780`; and `470/580` vs `454/580`,
-`p = 0.0009` across the 34-DB CL-BENCH + Spider pool). In an 8-arm orthogonal E2E
-factorial on `Gemma-4-31B`, `Backward + Stage` reaches `25/40` (`62.5%`,
+calls, `p = 0.0328`), and scoring above the Execution Guard numerically
+(`562/780`, `p = 0.0919`). CL-BENCH and BIRD start from step 0 in this pool;
+Spider continues from a shared prefix. In an 8-arm E2E comparison on
+`Gemma-4-31B`, `Backward + Stage` reaches `25/40` (`62.5%`,
 `p = 0.0215` vs Native), while `Full ECC v2.1` cuts SQL queries by `40.92%` and
 model tokens by `55.11%` (`20/40`). Every statistic is verifiable offline via
 `python paper/analysis/epistemic_coverage_contract.py --check` from the

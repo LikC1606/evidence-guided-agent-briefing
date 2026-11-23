@@ -1,0 +1,103 @@
+\section{Reusing pages already observed by the actor}
+\label{sec:observed-pages}
+
+We store successful list responses from documented paginated GETs in
+the selective review arm. A repeated request can use the stored response
+if the app, endpoint, path, arguments, and page position match. A write
+or a read that could change app state clears the cache. Each hit consumes
+one episode API attempt and is charged by AppWorld's native cell tracker.
+We count dispatches at the native HTTP client.
+
+We reexecute all 57 Dev, 168 Normal and 417 Challenge trajectories from
+the original states with the recorded actor outputs. The transcript,
+native request log, API attempts, and native grades match on all 642
+episodes. The table counts dispatched calls. The 1 Normal and 123
+Challenge attempts rejected before dispatch by the cell limit are
+excluded from both columns. The comparison measures dispatch savings
+at fixed actor decisions.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{lrrr}
+\toprule
+Split & Original & With reuse & Saved \\
+\midrule
+Dev & 3,069 & 3,010 & 59 \\
+Test Normal & 5,031 & 4,910 & 121 \\
+Test Challenge & 15,774 & 15,446 & 328 \\
+\bottomrule
+\end{tabular}
+\caption{Native dispatches with fixed actor decisions, before and after
+reusing pages already read in the episode.}
+\label{tab:observed-pages}
+\end{table}
+
+\paragraph{Reusing detail responses.}
+The runtime can also retain successful responses from eight documented
+read-only detail endpoints, covering email, notes, music, products,
+and files. A match requires the same endpoint, path, arguments and
+credentials within the episode. Requests that can change state clear
+both caches. We add detail reuse to the actor with page-size coverage,
+page reuse, and empty-cell recovery. Across all 642 recorded episodes
+the replay gives matching observations, request logs, decisions, and
+native grades. With detail reuse, actual dispatches go from 2,968 to
+2,854 on Dev, from 4,861 to 4,595 on Normal, and from 15,499 to 14,412
+on Challenge. These are 6.65\% fewer dispatches across the two test
+splits. Logical requests still spend the ordinary API budget.
+
+\paragraph{Reuse with the explicit pagination receipt.}
+We replay the full receipt arm with both caches enabled, on all three
+official splits for each of the two backbones. Recorded model replies
+are reused only at matching inputs. All 1,284 replays preserve actor
+observations, native request logs, final database bytes and task pass
+flags. One historical partial assertion count differs, and native
+regrading of the paired final states in the same environment agrees.
+Table~\ref{tab:receipt-cache} reports dispatches. Across the two test
+splits, observed pages account for 1,180 of the 3,433 saved dispatches
+and detail responses account for 2,253.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{llrr}
+\toprule
+Model & Split & Original & Cached \\
+\midrule
+Qwen & Dev & 3,289 & 3,113 \\
+Qwen & Normal & 5,057 & 4,587 \\
+Qwen & Challenge & 14,707 & 13,767 \\
+Gemma & Dev & 4,027 & 3,396 \\
+Gemma & Normal & 5,574 & 5,257 \\
+Gemma & Challenge & 18,208 & 16,502 \\
+\bottomrule
+\end{tabular}
+\caption{Native dispatches with the explicit pagination receipt, with
+recorded actor replies held fixed. API attempts are charged in both arms.}
+\label{tab:receipt-cache}
+\end{table}
+
+\paragraph{Reusing empty pages.}
+For nine documented endpoints that return a slice of a complete
+collection, a short page establishes that later pages with the same
+query and page size are empty. The optional runtime policy serves an
+empty result within the same cell and discards the short-page record
+when a request can change state. The same 642-episode replay reproduces
+the actor observations, request logs, and native grades. Adding this
+policy to page and detail reuse saves 35 of 19,007 native dispatches
+on the two test splits (0.18\%).
+
+\paragraph{Reusing a previous review.}
+An optional policy skips a submission review when the actor proposes
+an argument-free completion call, the current gaps match those in a
+prior write review, and the actor has completed at least one successful
+write since that review with no failed writes or further reads of the
+affected scopes. We replay the observed-response reuse agent with
+page-size coverage and empty-cell recovery enabled, serving recorded
+model replies only when their prompts match. In all 642 official
+episodes the task pass flag agrees with the control. The policy skips
+54 reviews on Normal and 85 on Challenge, using 149 fewer model calls
+and 2.07 million fewer input tokens across those test splits. In one
+episode the earlier submission changes the partial test count by one
+and the task stays unsuccessful. This replay measures the savings on
+the recorded replies.

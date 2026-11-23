@@ -1,0 +1,107 @@
+{
+  "split": "test_challenge",
+  "native_grades_audited": 2085,
+  "scenarios": 139,
+  "match": {
+    "matching_triggered_tasks": 112,
+    "unchanged_tasks": 305
+  },
+  "trigger_stage": {
+    "submission": 29,
+    "write": 83
+  },
+  "automatic_read_results": {
+    "tasks_with_new_rows": 111,
+    "rows_returned": 5969
+  },
+  "native_test_counts_among_triggered": {
+    "reuse_passed_more_tests": 13,
+    "targeted_passed_more_tests": 12,
+    "equal_test_counts_passed": 87
+  },
+  "by_required_app_count": {
+    "one_app": {
+      "tasks": 156,
+      "triggered": 20,
+      "passed": {
+        "react": 45,
+        "generic": 48,
+        "receipt": 47,
+        "probe": 47,
+        "reuse": 47
+      }
+    },
+    "multiple_apps": {
+      "tasks": 261,
+      "triggered": 92,
+      "passed": {
+        "react": 37,
+        "generic": 37,
+        "receipt": 37,
+        "probe": 38,
+        "reuse": 36
+      }
+    }
+  },
+  "budgets": {
+    "react": {
+      "completion_calls": 364,
+      "tasks_at_model_turn_cap": 57,
+      "tasks_with_truncated_generation": 0,
+      "tasks_at_api_attempt_cap": 0
+    },
+    "generic": {
+      "completion_calls": 359,
+      "tasks_at_model_turn_cap": 64,
+      "tasks_with_truncated_generation": 0,
+      "tasks_at_api_attempt_cap": 0
+    },
+    "receipt": {
+      "completion_calls": 356,
+      "tasks_at_model_turn_cap": 69,
+      "tasks_with_truncated_generation": 0,
+      "tasks_at_api_attempt_cap": 0
+    },
+    "probe": {
+      "completion_calls": 359,
+      "tasks_at_model_turn_cap": 64,
+      "tasks_with_truncated_generation": 0,
+      "tasks_at_api_attempt_cap": 0
+    },
+    "reuse": {
+      "completion_calls": 356,
+      "tasks_at_model_turn_cap": 67,
+      "tasks_with_truncated_generation": 0,
+      "tasks_at_api_attempt_cap": 0
+    }
+  },
+  "observed_episode_seconds": {
+    "react": {
+      "sum": 137499.223,
+      "median": 283.645
+    },
+    "generic": {
+      "sum": 20663.979,
+      "median": 9.665
+    },
+    "receipt": {
+      "sum": 22017.568,
+      "median": 9.771
+    },
+    "probe": {
+      "sum": 22010.09,
+      "median": 9.748
+    },
+    "reuse": {
+      "sum": 22180.342,
+      "median": 9.81
+    }
+  },
+  "results_sha256": {
+    "react": "baca2cc73d752c29eaf4f8abc89ed19a8592711f95b8258979963eaa226eab6a",
+    "generic": "c43e33f69586e4176aa7fbea6a895c2273313217f23d380c350abca14dcbfa78",
+    "receipt": "2257de18c051ea9ef0f52948f182a02cbda774743fcc533be07d9394ac48dd9a",
+    "probe": "67e146e358a3d84d86cfc4811ed91b906a259d2823d05465ed32b724db4334fe",
+    "reuse": "07bd5281366797aa12174bdf35d82256bdbcb377203c9ffd2839663b1db9e3ef"
+  }
+}

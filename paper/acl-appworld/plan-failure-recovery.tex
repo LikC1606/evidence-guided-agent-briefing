@@ -1,0 +1,71 @@
+\section{Recovery after action plan preparation fails}
+\label{app:plan-failure-recovery}
+
+We test a runtime that can use an explicit program to turn collected
+records into native call arguments. At a held write or submission, a
+planning call specifies the reads and computations. The runtime stages
+the resulting calls and executes them after preparation succeeds. It
+allows one repair attempt after a preparation error. Across the two test
+splits, 41 of the 386 tasks that attempted planning produced a usable
+plan. Direct execution completed 42/168 and 52/417 tasks on Test Normal
+and Test Challenge. Redrafting completed 40/168 and 50/417. Independent
+review of the same prepared arguments and records completed 41/168 and
+53/417. The paired intervals for direct execution against redraft or
+review included zero on both splits.
+
+We use two controls to examine what happens when preparation fails. In
+the first, we reserve the number of planning and repair turns used by
+execution for each task. We keep the recorded receipt actor replies and
+replay them up to the reduced turn limit. We grade the resulting state
+with the native AppWorld evaluator when the limit cuts the trajectory.
+This replay measures the effect of a shorter fixed sequence of actions.
+
+In the second, two live continuations start after the final failed
+preparation attempt. One retains the planner replies and diagnostics.
+The other restores the actor conversation from before planning. The
+two runs share the held action, planner replies, and preparation
+requests. Both keep the tool ledger and charge the planning turns and
+requests. They replay the archived episode in full when the plan is
+prepared or planning is never attempted. We added the live retention
+control after observing the initial Normal comparison with archived
+execution. Both runs use Qwen3.5-4B, generation seed 42, and a budget
+of 30 model turns and 800 API attempts per task.
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrrrr}
+\toprule
+Split & Receipt & Reserve & Execute & Retain & Restore \\
+\midrule
+Dev & 21 & 21 & 20 & 23 & 23 \\
+Normal & 56 & 54 & 42 & 42 & 59 \\
+Challenge & 79 & 76 & 52 & 58 & 80 \\
+\bottomrule
+\end{tabular}
+\caption{Native task completions on the complete AppWorld splits.
+Dev, Test Normal, and Test Challenge have 57, 168, and 417 tasks.
+Receipt and Execute are archived runs. Reserve shortens the fixed
+receipt trajectory. Retain and Restore generate fresh replies after
+failed preparation.}
+\label{tab:plan-failure-recovery}
+\end{table}
+
+Reserving the planning turns preserves 53 of the 58 receipt successes
+that direct execution loses across the two test splits. On Test Normal,
+restoring the conversation gains 20 tasks and loses three against live
+retention, a difference of 10.12 percentage points with a paired 95\%
+scenario bootstrap interval of [4.17, 16.67]. On Test Challenge,
+restoration gains 27 tasks and loses five, a difference of 5.28 points
+with an interval of [2.40, 8.63]. The number of scenarios completed in
+full increases from 6 to 13 of 56 on Normal and from 4 to 9 of 139 on
+Challenge. The differences against the archived receipt policy are 1.79
+points on Normal [$-3.57$, 7.74] and 0.24 points on Challenge
+[$-1.92$, 2.40].
+
+Both live arms complete 23 Dev tasks. The concurrency limits on Dev
+are 12 for restoration and 18 for retention. The test arms share a
+limit of 18 and run at different times. The conversation intervention
+changes the planner messages and prompt length together. The intervals
+capture variation across scenarios with one checkpoint and generation seed.

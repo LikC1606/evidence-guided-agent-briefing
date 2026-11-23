@@ -1,0 +1,65 @@
+\subsection{When to hold a proposal}
+\label{sec:selective-results}
+
+The Dev ablations select pagination receipts and the page-gap trigger
+(Appendix~\ref{sec:completion-dev}). We freeze four policies for the
+two official test splits. Guided ReAct executes each proposed cell.
+Selective counts holds a cell at the page-gap trigger and shows request
+counts. Selective pagination also shows the page receipts. Always
+reviewing with page receipts holds the first eligible cell at each
+stage even if no gap is visible. The selective policies reach the
+same first checkpoint on 115 of 168 Normal tasks and on 321 of 417
+Challenge tasks. The remaining tasks replay Guided ReAct to termination.
+
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+& \multicolumn{2}{c}{Test Normal} & \multicolumn{2}{c}{Test Challenge} \\
+\cmidrule(lr){2-3}\cmidrule(l){4-5}
+Policy & TGC & SGC & TGC & SGC \\
+\midrule
+Guided ReAct & 117 & 31 & 203 & 52 \\
+Selective counts & 113 & 29 & 202 & 51 \\
+Always review, pages & 130 & 35 & 226 & 60 \\
+Selective pages & 130 & 35 & 228 & 60 \\
+\bottomrule
+\end{tabular}
+\caption{Native counts on the complete Normal (168 tasks, 56 scenarios)
+and Challenge (417 tasks, 139 scenarios) splits. All four policies
+use the guided prompt.}
+\label{tab:selective}
+\end{table}
+
+Under the matched trigger, adding page receipts yields 18 wins and
+one loss on Normal and 29 wins and three losses on Challenge.
+Task completion gains are $10.12$ points (95\% scenario bootstrap
+interval $[3.57,17.86]$) and $6.24$ points ($[3.12,9.59]$).
+For tasks with multiple required apps, counts and page receipts
+complete 51 and 61 out of 90 on Normal, and 123 and 138 out of 261
+on Challenge. Against Guided ReAct, selective pagination gains
+$7.74$ points ($[1.19,15.48]$) and $6.00$ points ($[2.64,9.59]$).
+
+Selective pagination holds 198 cells on Normal and 544 on Challenge,
+compared with 301 and 721 when always reviewing with the same receipts.
+It uses 101 and 183 fewer model calls and reduces prompt tokens by
+4.8\% and 2.3\%. API attempts increase by 69 and 772. The task
+completion differences are zero and two tasks, with scenario intervals
+of $[-1.79,1.79]$ and $[-0.72,1.92]$ points. Relative to selective
+counts, selective pagination adds 31 and 144 model calls and 666 and
+3,315 API attempts.
+
+The native scorer grades all 2,340 episodes. On Challenge, 56 selective
+pagination episodes end at the model turn limit without completing, and
+two reach the episode API limit. Counts alone has 49 episodes end at
+the turn limit without completing and none reach the episode API limit.
+On Normal both selective policies have two unfinished episodes at the
+turn limit and none at the episode API limit. API attempts include calls
+blocked by AppWorld's per-cell limit before dispatch.
+
+Replaying all 585 selective-pagination trajectories with reuse of
+previously observed pages saves 121 native dispatches on Normal and 328
+on Challenge. The grades, actor observations and API attempt counts
+match the original runs (Appendix~\ref{sec:observed-pages}).

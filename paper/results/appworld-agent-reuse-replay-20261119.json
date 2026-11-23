@@ -1,0 +1,114 @@
+[
+  {
+    "task_id": "fac291d_1",
+    "success": true,
+    "probe_calls": 5,
+    "api_calls_no_reuse": 22,
+    "api_calls_reuse": 17,
+    "reused_api_calls": 5
+  },
+  {
+    "task_id": "fac291d_2",
+    "success": true,
+    "probe_calls": 4,
+    "api_calls_no_reuse": 17,
+    "api_calls_reuse": 17,
+    "reused_api_calls": 0
+  },
+  {
+    "task_id": "fac291d_3",
+    "success": true,
+    "probe_calls": 5,
+    "api_calls_no_reuse": 23,
+    "api_calls_reuse": 18,
+    "reused_api_calls": 5
+  },
+  {
+    "task_id": "d4e9306_1",
+    "success": true,
+    "probe_calls": 3,
+    "api_calls_no_reuse": 35,
+    "api_calls_reuse": 32,
+    "reused_api_calls": 3
+  },
+  {
+    "task_id": "d4e9306_2",
+    "success": true,
+    "probe_calls": 4,
+    "api_calls_no_reuse": 38,
+    "api_calls_reuse": 34,
+    "reused_api_calls": 4
+  },
+  {
+    "task_id": "d4e9306_3",
+    "success": true,
+    "probe_calls": 4,
+    "api_calls_no_reuse": 38,
+    "api_calls_reuse": 34,
+    "reused_api_calls": 4
+  },
+  {
+    "task_id": "3ab5b8b_1",
+    "success": false,
+    "probe_calls": 7,
+    "api_calls_no_reuse": 66,
+    "api_calls_reuse": 59,
+    "reused_api_calls": 7
+  },
+  {
+    "task_id": "3ab5b8b_3",
+    "success": false,
+    "probe_calls": 4,
+    "api_calls_no_reuse": 40,
+    "api_calls_reuse": 36,
+    "reused_api_calls": 4
+  },
+  {
+    "task_id": "57c3486_2",
+    "success": false,
+    "probe_calls": 2,
+    "api_calls_no_reuse": 155,
+    "api_calls_reuse": 155,
+    "reused_api_calls": 0
+  },
+  {
+    "task_id": "396c5a2_1",
+    "success": false,
+    "probe_calls": 7,
+    "api_calls_no_reuse": 18,
+    "api_calls_reuse": 18,
+    "reused_api_calls": 0
+  },
+  {
+    "task_id": "396c5a2_2",
+    "success": false,
+    "probe_calls": 7,
+    "api_calls_no_reuse": 18,
+    "api_calls_reuse": 18,
+    "reused_api_calls": 0
+  },
+  {
+    "task_id": "396c5a2_3",
+    "success": false,
+    "probe_calls": 7,
+    "api_calls_no_reuse": 18,
+    "api_calls_reuse": 18,
+    "reused_api_calls": 0
+  },
+  {
+    "task_id": "4fab96f_1",
+    "success": false,
+    "probe_calls": 8,
+    "api_calls_no_reuse": 23,
+    "api_calls_reuse": 23,
+    "reused_api_calls": 0
+  },
+  {
+    "task_id": "4fab96f_2",
+    "success": false,
+    "probe_calls": 8,
+    "api_calls_no_reuse": 23,
+    "api_calls_reuse": 23,
+    "reused_api_calls": 0
+  }
+]

@@ -1,0 +1,82 @@
+{
+  "driver_sha256": "4c91a596773c0a6936da084639457cb41d7d1641482f1b5e51b488279a9dbd11",
+  "replay_sha256": "67cda13c1eb6613faf6ddf578675bb97db4ba0a2d5fedf412fc5a6d07478b0b4",
+  "models": {
+    "qwen": {
+      "dev": {
+        "tasks": 57,
+        "passed": 44,
+        "identical_final_states": 57,
+        "logical_attempts": 3289,
+        "native_dispatches_before": 3289,
+        "native_dispatches_after": 3063,
+        "tasks_with_reuse": 8,
+        "avoided_dispatches": 226,
+        "historical_assertion_differences": 0,
+        "matched_pair_regrades": 0
+      },
+      "test_normal": {
+        "tasks": 168,
+        "passed": 128,
+        "identical_final_states": 168,
+        "logical_attempts": 5057,
+        "native_dispatches_before": 5057,
+        "native_dispatches_after": 5057,
+        "tasks_with_reuse": 0,
+        "avoided_dispatches": 0,
+        "historical_assertion_differences": 0,
+        "matched_pair_regrades": 0
+      },
+      "test_challenge": {
+        "tasks": 417,
+        "passed": 226,
+        "identical_final_states": 417,
+        "logical_attempts": 14830,
+        "native_dispatches_before": 14707,
+        "native_dispatches_after": 14699,
+        "tasks_with_reuse": 1,
+        "avoided_dispatches": 8,
+        "historical_assertion_differences": 1,
+        "matched_pair_regrades": 1
+      }
+    },
+    "gemma": {
+      "dev": {
+        "tasks": 57,
+        "passed": 45,
+        "identical_final_states": 57,
+        "logical_attempts": 4029,
+        "native_dispatches_before": 4027,
+        "native_dispatches_after": 3917,
+        "tasks_with_reuse": 4,
+        "avoided_dispatches": 110,
+        "historical_assertion_differences": 0,
+        "matched_pair_regrades": 0
+      },
+      "test_normal": {
+        "tasks": 168,
+        "passed": 107,
+        "identical_final_states": 168,
+        "logical_attempts": 5576,
+        "native_dispatches_before": 5574,
+        "native_dispatches_after": 5574,
+        "tasks_with_reuse": 0,
+        "avoided_dispatches": 0,
+        "historical_assertion_differences": 0,
+        "matched_pair_regrades": 0
+      },
+      "test_challenge": {
+        "tasks": 417,
+        "passed": 196,
+        "identical_final_states": 417,
+        "logical_attempts": 18550,
+        "native_dispatches_before": 18208,
+        "native_dispatches_after": 18208,
+        "tasks_with_reuse": 0,
+        "avoided_dispatches": 0,
+        "historical_assertion_differences": 1,
+        "matched_pair_regrades": 1
+      }
+    }
+  }
+}

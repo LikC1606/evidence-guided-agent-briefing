@@ -1,0 +1,64 @@
+{
+  "estimand": "Native HTTP dispatches saved at fixed actor outputs",
+  "appworld_data": "0.1.0",
+  "appworld_engine": "0.1.3.post1",
+  "engine_image": "sha256:a56f4c0b4707ce2846ea4a0c372bc0f5c012fd8665ac2152cd20860f49b5cbb4",
+  "driver_sha256": "505cd6525f2dc46541d3c859e676d98b35f97cfed0e42965e73cd752c6313d84",
+  "replay_audit_sha256": "69cc1d48ffded138d9900e61c0383e439e43d2f587d9a5146543e3b839ff8382",
+  "protocol_sha256": "ab615e80f91eb70963b6114de2666e90b33d49a8e7c9714c31b166e840d5b783",
+  "splits": {
+    "dev": {
+      "episodes": 57,
+      "completed": 42,
+      "logical_model_calls": 786,
+      "logical_api_attempts": 3069,
+      "rejected_by_cell_cap": 0,
+      "native_dispatches_original": 3069,
+      "native_dispatches_with_reuse": 3010,
+      "native_dispatches_saved": 59,
+      "percent_dispatches_saved": 1.9225,
+      "episodes_with_cache_hits": 15,
+      "mismatched_episodes": 0,
+      "archived_always_review_native_dispatches": 3032,
+      "equivalence_sha256": "01e522fa0a722bd3c390d57771a5ab7b9953e19de1799b7ab8455cb7e081d74a"
+    },
+    "test_normal": {
+      "episodes": 168,
+      "completed": 130,
+      "logical_model_calls": 2420,
+      "logical_api_attempts": 5032,
+      "rejected_by_cell_cap": 1,
+      "native_dispatches_original": 5031,
+      "native_dispatches_with_reuse": 4910,
+      "native_dispatches_saved": 121,
+      "percent_dispatches_saved": 2.4051,
+      "episodes_with_cache_hits": 35,
+      "mismatched_episodes": 0,
+      "archived_always_review_native_dispatches": 4962,
+      "equivalence_sha256": "4059f66286ba382cf3bec98adefffa8dcb3f164c0d44ad8116af2987a181e30f"
+    },
+    "test_challenge": {
+      "episodes": 417,
+      "completed": 228,
+      "logical_model_calls": 8059,
+      "logical_api_attempts": 15897,
+      "rejected_by_cell_cap": 123,
+      "native_dispatches_original": 15774,
+      "native_dispatches_with_reuse": 15446,
+      "native_dispatches_saved": 328,
+      "percent_dispatches_saved": 2.0794,
+      "episodes_with_cache_hits": 55,
+      "mismatched_episodes": 0,
+      "archived_always_review_native_dispatches": 15002,
+      "equivalence_sha256": "e91b62e6a4de97d957cadaf9097668bb06fc143413484dcf6441eb548f2a5dc2"
+    }
+  },
+  "test_splits_combined": {
+    "episodes": 585,
+    "completed": 358,
+    "native_dispatches_original": 20805,
+    "native_dispatches_with_reuse": 20356,
+    "native_dispatches_saved": 449,
+    "percent_dispatches_saved": 2.1581
+  }
+}

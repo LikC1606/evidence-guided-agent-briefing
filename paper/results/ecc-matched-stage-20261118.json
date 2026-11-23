@@ -1,0 +1,158 @@
+{
+  "freeze_sha256": "a0987839bec94486a5d459f27979649edbafa9550009442ba69756a08fa7cffd",
+  "unique_tasks": 111,
+  "database_count": 20,
+  "shared_stage_metadata_receipts": 100,
+  "shared_stage_metadata_queries": 200,
+  "paired_model_tasks": 222,
+  "episodes": 444,
+  "overall": {
+    "pairs": 222,
+    "accuracy_delta_pp": -2.2522522522522523,
+    "accuracy_ci95_pp": [
+      -4.504504504504505,
+      -0.44642857142857145
+    ],
+    "database_sign_flip_p": 0.125,
+    "sql_savings_percent": -10.280373831775691,
+    "sql_savings_ci95_percent": [
+      -15.405444688874919,
+      -4.237219124385817
+    ],
+    "token_savings_percent": -28.530811166858207,
+    "ecc_wins": 0,
+    "ecc_losses": 5,
+    "accuracy_superiority_met": false,
+    "efficiency_met": false,
+    "arms": {
+      "cache_guard": {
+        "environment_queries": 321,
+        "actor_calls": 563,
+        "verifier_calls": 0,
+        "cache_hits": 0,
+        "forward_interventions": 0,
+        "answer_rejections": 10,
+        "prompt_tokens": 275161,
+        "completion_tokens": 295671,
+        "total_tokens": 570832,
+        "correct": 195,
+        "unsubmitted": 0,
+        "format_retries": 10
+      },
+      "cache_ecc": {
+        "environment_queries": 354,
+        "actor_calls": 641,
+        "verifier_calls": 0,
+        "cache_hits": 3,
+        "forward_interventions": 4,
+        "answer_rejections": 48,
+        "prompt_tokens": 365857,
+        "completion_tokens": 367838,
+        "total_tokens": 733695,
+        "correct": 190,
+        "unsubmitted": 0,
+        "format_retries": 10
+      }
+    }
+  },
+  "by_model": {
+    "qwen3-8b": {
+      "pairs": 111,
+      "accuracy_delta_pp": -1.8018018018018018,
+      "accuracy_ci95_pp": [
+        -4.424778761061947,
+        0.0
+      ],
+      "database_sign_flip_p": 0.5,
+      "sql_savings_percent": -10.526315789473696,
+      "sql_savings_ci95_percent": [
+        -21.36752136752136,
+        -1.8018018018018056
+      ],
+      "token_savings_percent": -21.57826639825906,
+      "ecc_wins": 0,
+      "ecc_losses": 2,
+      "accuracy_superiority_met": false,
+      "efficiency_met": false,
+      "arms": {
+        "cache_guard": {
+          "environment_queries": 114,
+          "actor_calls": 240,
+          "verifier_calls": 0,
+          "cache_hits": 0,
+          "forward_interventions": 0,
+          "answer_rejections": 8,
+          "prompt_tokens": 92449,
+          "completion_tokens": 177290,
+          "total_tokens": 269739,
+          "correct": 99,
+          "unsubmitted": 0,
+          "format_retries": 7
+        },
+        "cache_ecc": {
+          "environment_queries": 126,
+          "actor_calls": 276,
+          "verifier_calls": 0,
+          "cache_hits": 0,
+          "forward_interventions": 0,
+          "answer_rejections": 32,
+          "prompt_tokens": 116863,
+          "completion_tokens": 211081,
+          "total_tokens": 327944,
+          "correct": 97,
+          "unsubmitted": 0,
+          "format_retries": 7
+        }
+      }
+    },
+    "gemma-4-31b-it": {
+      "pairs": 111,
+      "accuracy_delta_pp": -2.7027027027027026,
+      "accuracy_ci95_pp": [
+        -7.017543859649122,
+        0.0
+      ],
+      "database_sign_flip_p": 0.5,
+      "sql_savings_percent": -10.144927536231885,
+      "sql_savings_ci95_percent": [
+        -16.5991902834008,
+        -3.0701081691960006
+      ],
+      "token_savings_percent": -34.75936006483047,
+      "ecc_wins": 0,
+      "ecc_losses": 3,
+      "accuracy_superiority_met": false,
+      "efficiency_met": false,
+      "arms": {
+        "cache_guard": {
+          "environment_queries": 207,
+          "actor_calls": 323,
+          "verifier_calls": 0,
+          "cache_hits": 0,
+          "forward_interventions": 0,
+          "answer_rejections": 2,
+          "prompt_tokens": 182712,
+          "completion_tokens": 118381,
+          "total_tokens": 301093,
+          "correct": 96,
+          "unsubmitted": 0,
+          "format_retries": 3
+        },
+        "cache_ecc": {
+          "environment_queries": 228,
+          "actor_calls": 365,
+          "verifier_calls": 0,
+          "cache_hits": 3,
+          "forward_interventions": 4,
+          "answer_rejections": 16,
+          "prompt_tokens": 248994,
+          "completion_tokens": 156757,
+          "total_tokens": 405751,
+          "correct": 93,
+          "unsubmitted": 0,
+          "format_retries": 3
+        }
+      }
+    }
+  }
+}

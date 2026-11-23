@@ -1,0 +1,50 @@
+\subsection{Receipts with action recovery in both arms}
+\label{sec:recovery-receipts}
+
+Small actors can spend a turn without proposing an executable cell.
+We enable recovery from such replies in both scope-history and receipt
+policies (Appendix~\ref{sec:action-recovery-cache}), with caches off.
+We first give both policies the same held proposal and generate new
+replies for each continuation. Then we run both 4B policies from the
+initial state with live generation throughout and 12 workers per arm
+sharing one H200. In both designs, the two policies receive the same
+review instruction and query history. Only the receipt lists the
+unchecked successor indices.
+
+\begin{table*}[t]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llrrlrr@{}}
+\toprule
+Model & Split & History TGC & Receipt TGC & Change [95\% CI] & Scenarios & API attempts \\
+\midrule
+\multicolumn{7}{@{}l}{\textit{Shared first proposal}} \\
+4B & Normal & 49/168 & 56/168 & $+4.17$ [$0.00$, $8.93$] & $6\to9$ & $5{,}147\to6{,}173$ \\
+4B & Challenge & 72/417 & 79/417 & $+1.68$ [$-0.96$, $4.56$] & $7\to6$ & $13{,}041\to14{,}225$ \\
+9B & Normal & 80/168 & 89/168 & $+5.36$ [$1.19$, $10.12$] & $14\to16$ & $4{,}411\to5{,}006$ \\
+9B & Challenge & 134/417 & 141/417 & $+1.68$ [$-0.48$, $4.08$] & $26\to25$ & $11{,}778\to15{,}042$ \\
+\midrule
+\multicolumn{7}{@{}l}{\textit{Independent rollouts}} \\
+4B & Normal & 55/168 & 69/168 & $+8.33$ [$2.38$, $14.29$] & $6\to11$ & $5{,}673\to5{,}761$ \\
+4B & Challenge & 69/417 & 76/417 & $+1.68$ [$-1.68$, $5.28$] & $6\to7$ & $13{,}357\to13{,}984$ \\
+\bottomrule
+\end{tabular}
+\caption{Adding successor indices when both Qwen3.5 policies recover
+unusable responses. Task completion changes are in percentage points.
+Normal and Challenge have 56 and 139 scenarios. Intervals resample
+paired scenarios.}
+\label{tab:recovery-receipts}
+\end{table*}
+
+After the shared proposal, 9B gains nine tasks on Normal. On Challenge,
+both models gain seven tasks and lose one complete scenario. Both
+Challenge intervals include zero. Receipts increase API attempts in all
+four comparisons, by up to 27.7\% on 9B Challenge.
+
+The independent 4B rollouts gain 14 tasks on Normal and seven on
+Challenge. The Challenge interval spans zero. API attempts rise by
+1.6\% and 4.7\%, respectively. Among episodes reviewed in both arms,
+17 of 111 on Normal and 10 of 234 on Challenge match in model input,
+pending code, and request ledger at first review. The independently
+generated scores reflect variation before review as well as after it.

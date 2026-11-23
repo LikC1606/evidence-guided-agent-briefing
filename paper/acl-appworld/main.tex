@@ -1,0 +1,377 @@
+\documentclass[11pt]{article}
+\usepackage[review]{acl}
+\usepackage{times}
+\renewcommand{\ttdefault}{lmtt}
+\usepackage{latexsym}
+\usepackage[T1]{fontenc}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{graphicx}
+
+\title{Pagination Receipts for Selective Review of App Agents}
+\author{Anonymous submission}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+An app agent can successfully act on every record it saw and still omit
+records on later pages. We introduce pagination receipts that identify
+where the agent's observed API responses leave an unchecked page. The
+runtime shows these receipts before a proposed write or submission, and
+the agent decides whether to read further, revise, or proceed. To measure
+the effect of the receipt, we compare two agents that pause at the
+same first proposal and receive the same pagination instructions.
+\input{heldout-abstract}
+\end{abstract}
+
+\section{Introduction}
+Agents that act through application APIs observe parts of the application
+state through tool calls \citep{yao2023react,trivedi2024appworld}. Consider
+a user who asks an agent to follow artists across every liked song and
+album. The agent can follow every artist observed on the first pages and
+still omit artists from later pages. Each individual write can succeed.
+The same information gap can corrupt a count without any writes.
+
+The AppWorld ReAct prompt already tells agents to process all pages
+\citep{trivedi2024appworld}. Pagination checks also appear in
+model-based verification \citep{jiang2026accord} and learned harness
+instructions \citep{zhang2026selfharness}. These checks depend on the
+model noticing a gap in the trajectory, even when earlier API calls
+took place inside Python code. This raises a question that a comparison
+of complete agent systems cannot answer directly. Does pointing out
+the unchecked page help an actor that already knows to check pagination?
+
+Our runtime keeps a ledger of paginated reads by request scope. When
+the actor proposes a write or completion, it can report which full
+pages have unchecked successors. The report draws on native requests,
+including calls inside Python loops whose responses the actor did not
+print. The actor still has to decide which query matters and whether
+its results support the task. Computing the receipt requires no model
+call or additional API request.
+
+We test the receipt on both complete AppWorld test splits. Two controls
+share the first proposed action, the review trigger, and the pagination
+instruction. The scope-history control also shows the same observed
+pages and item counts. It lets us measure the contribution of explicitly
+listing the successor indices. On Dev, we examine whether agents reach
+those pages within their first few requests. Across ten checkpoints we
+report how task completion, scenario completion, and request costs vary
+when actors receive the receipt.
+
+\section{Related Work}
+\citet{yao2023react} interleave reasoning, actions, and observations.
+AppWorld implements this pattern through Python cells that call application
+APIs \citep{trivedi2024appworld}. Its template asks agents to iterate through
+each collection and verify changes before executing irreversible actions.
+FullCodeRefl retries generated programs in response to execution errors.
+A missing page can leave no error message.
+
+\citet[Appendix B.3]{zhang2026selfharness} derive AppWorld harness
+instructions from failed rollouts, including instructions to exhaust
+paginated collections and check the final target set. We hold the
+pagination instruction fixed and vary the evidence shown at a pending
+action. \citet{petrova2026paginate} study a pagination boundary where
+a middleware splits one tool response into chunks. Their controlled
+experiment reorders the first chunk for file localization. We study
+successive application API calls and score complete interactive tasks.
+
+ACCORD uses a model to verify proposed writes against earlier observations
+and read-only probes. Its AppWorld guidance tells the verifier to requery
+when the actor leaves pagination incomplete \citep[Appendix A.5]{jiang2026accord}.
+BlackSwan prompts a verifier to formulate and test specific ways an action
+might fail, including missing members of a target set and omissions at
+task completion \citep[Appendix B.1]{oh2026blackswan}. Our receipt locates
+one kind of incompleteness from the API ledger. It can inform a model
+that reviews its own action or a separate probing reviewer. We evaluate
+the receipt by changing the evidence given to each reviewer while
+keeping its instruction and budget fixed.
+
+\citet{lee2026symbolic} derive tool constraints from API documentation
+and execution traces, then check for violations at runtime. Their
+warnings and repairs address tool call failures and invalid arguments.
+Our runtime derives an unchecked page from successful responses in the
+current episode. A valid call can still leave a collection incomplete.
+
+\citet[PDF Tables~1 and~8]{oh2026blackswan} report mean task completion of
+70.0\% and 48.0\% for ReAct on Normal and Challenge. Their ACCORD
+reproduction reaches 76.2\% and 55.0\%, and BlackSwan reaches 84.1\%
+and 81.5\%, over three runs per configuration. These comparisons
+disable thinking and use FP8 Qwen3.5-27B with one demonstration.
+Their ACCORD adaptation uses an ACE-derived actor prompt
+and allows generations within a 262k-token context
+\citep[Appendix C]{oh2026blackswan}. Our comparisons use a shared
+ReAct prompt and bounded episode budgets to estimate the effect of
+showing the receipt.
+
+\citet{ye2026speculative} execute predicted tool calls in parallel and
+reuse matching results to reduce latency. Pagination receipts summarize
+reads the actor already made. The automatic-read variant fetches
+unchecked pages for the actor before its next action
+(Appendix~\ref{sec:automatic-reads}). We measure the effect of response
+reuse with the actor's code held fixed, checking observations, stored
+state, and native grades as distinct replay targets
+\citep{liu2026replay}. \citet{pakhomov2026cleaning} use matched
+AppWorld continuations to study how records of completed writes interact
+with the actual state. Our comparisons begin before a pending action and
+vary what the actor learns about earlier reads.
+
+\section{Agent}
+The actor runs a persistent Python session. Each round generates a cell
+from the user request and earlier observations. The environment executes
+it and returns its output. A call to the native completion API ends the
+episode and can submit an answer. The native tests check the resulting
+application state and whether the completion argument matches the
+requested deliverable.
+
+\paragraph{Observed pagination.}
+For each successful GET that returns a list from an endpoint that documents
+pagination, we retain the concrete path, a digest of the request arguments
+apart from pagination, the effective page size $m$, the index $i$, and
+the item count $n_i$. The documented defaults supply omitted page arguments.
+A scope includes the endpoint, path, argument digest, and page size.
+The digest includes filters and authentication arguments without
+exposing their values. Let $\mathcal{I}_s$ be the indices observed in
+scope $s$, with $n_i$ from the last response for index $i$. The unchecked
+successors are
+\[
+  G_s = \{i+1 \mid i \in \mathcal{I}_s,\quad n_i \ge m,\quad
+                    i+1 \notin \mathcal{I}_s\}.
+\]
+An unchecked successor may contain zero or more items. The actor judges
+whether these items could affect the proposed action.
+
+\paragraph{Selective review.}
+The runtime can hold one proposed write and one proposed completion per
+episode. It checks earlier reads across apps and requests review if any
+scope has an unchecked successor and at least two model turns remain
+after the proposal. It detects a write by matching direct calls in the
+Python cell to documented mutation endpoints, excluding authentication.
+The feedback includes the pending cell, the original request, and counts
+of native requests by endpoint and status. A page receipt adds up to
+12 affected scopes, each with its endpoint, short scope digest, page
+size, up to four observed pages with item counts, and up to four
+unchecked successor indices. The actor then chooses whether to read,
+revise, or proceed.
+
+For the main comparison, both variants also get the same explicit
+instruction to check relevant pagination, continue with the original
+filters and ordering, and stop when further pages cannot affect the
+action. Figure~\ref{fig:receipt} shows the information added by the full
+receipt and by the scope-history control. A query to the same
+endpoint under different filters leaves the original gap open.
+
+\begin{figure}[t]
+\centering
+\fbox{\parbox{0.91\columnwidth}{\small\raggedright
+\textbf{Observed read}\quad A query for matching records returns five
+items on page 0 with a limit of five. The actor proposes archiving the
+records it saw.\\[3pt]
+\textbf{Shared review}\quad Check relevant pagination before acting.\\[3pt]
+\textbf{Scope history adds}\quad \texttt{mail.search}, scope
+\texttt{a91}, limit 5, page 0 returned 5 items.\\[3pt]
+\textbf{Full receipt also adds}\quad Unchecked successor [1].
+}}
+\caption{Illustrative example of the information supplied at a shared
+review checkpoint. The full receipt points to page 1 of the same query.}
+\label{fig:receipt}
+\end{figure}
+
+\paragraph{Independent review.}
+A second model role can inspect the proposed code and prior observations
+and run read-only probes in the actor's environment. We compare this
+reviewer with and without page
+receipts. The reviewer sees the same pagination instruction in both
+arms and may pass a specific rejection back for the actor to address.
+The reviewer reads the actor's recent code and outputs. The runtime
+restricts its API calls to documented reads, excluding known stateful
+reads. We count all actor and reviewer calls against the same episode
+budget.
+
+\section{Evaluation}
+We use the original English AppWorld tasks and initial states from data
+release 0.1.0, with the native API environment and scorer from package
+0.1.3.post1. The official development split contains 57 tasks. The
+held-out Test Normal and Test Challenge splits contain 168 and 417 tasks.
+Task Goal Completion (TGC) counts tasks that pass every native terminal
+test. Scenario Goal Completion (SGC) counts scenarios in which every task
+variant passes. We record input and output tokens, model calls, API
+attempts, and requests routed through AppWorld's native requester.
+
+The main comparison uses Qwen3.5-27B \citep{qwen2026checkpoint}.
+We repeat the comparison against the explicit pagination instruction
+and the counts-only control with Gemma 4 31B IT \citep{google2026gemma}.
+We repeat the matched pagination comparison with eight smaller
+checkpoints from Qwen, Gemma, and Mistral
+(Appendices~\ref{sec:small-qwen} and~\ref{sec:additional-small-models}).
+We serve the checkpoints in BF16 on NVIDIA
+H200 GPUs with vLLM 0.25.0 and a 32,768-token context. Each replica uses
+one GPU. We keep the released checkpoints fixed and disable thinking.
+Appendix~\ref{sec:compute} reports run costs. The actors share
+budgets of 30 model turns and 800 API attempts
+per task. Each turn uses temperature zero and seed 42 and can generate
+up to 1,536 tokens. The runtime retains the initial prompt and trims
+recent history at 42,000 characters. A code cell can make up to
+200 tracked API requests. The actor operates in an isolated world with the
+original API documentation and observations. The evaluator loads task
+tests after the world closes.
+The selective-review comparison adds a public endpoint index to the
+official ReAct prompt and demonstrates completing an action-only task
+with an empty answer. All actors in the comparison share that prompt.
+
+We run ReAct from the initial state on every task. For each intervention,
+we replay ReAct's cells in a fresh world up to its first eligible
+proposal and verify that the observations match. Policies that share
+a trigger get the same first proposal. Prefix actions and model usage
+count toward every policy's budget. These totals include replayed
+prefixes and omit transport failures with no recorded response. An
+intervention with no eligible proposal executes the same cells as its
+ReAct reference. We compute paired changes on each full split and
+resample entire scenarios 10,000 times for 95\% intervals. These
+intervals capture variation across scenarios under the recorded
+configuration and shared seed.
+The main matched comparisons reuse the recorded prefix. We also
+run both Qwen3.5-4B policies independently from each task's initial
+state to measure how the two configurations perform with live
+generation throughout (Section~\ref{sec:recovery-receipts}).
+The supplement contains anonymous scenario counts for the primary
+held-out comparisons and code that reconstructs the bootstrap
+distribution from these counts. The intervals are computed separately
+for each model, split, and contrast.
+
+\section{Results}
+\input{instruction-results}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{checkpoint-effects.pdf}
+\caption{Effect of adding full pagination receipts to an explicit
+pagination instruction across ten checkpoints on both complete AppWorld
+test splits. Each pair shares its first reviewed proposal. Intervals
+resample complete scenarios.}
+\label{fig:checkpoint-effects}
+\end{figure*}
+\input{selective-results}
+\input{mechanism-dev}
+\input{recovery-receipt-results}
+\input{reviewer-results}
+
+\section{Discussion}
+With Qwen, receipts improve completion against both the explicit
+pagination instruction and the request-count control on both test
+splits. Adding receipts to either control increases API attempts. With
+the receipt format fixed, selective review uses fewer model calls than
+reviewing at every eligible stage. These contrasts separate the cost of
+acquiring more evidence from the choice of when to prompt for review.
+The scope-history contrast changes only the explicit successor indices
+in the review message. The estimated gain from adding indices is
+positive on both splits. The Normal interval includes zero. The Dev
+follow-up shows that displaying the indices changes which pages the
+actor checks before acting.
+
+Gemma shows smaller gains than Qwen on both splits under either
+control. On Challenge, the interval against the pagination instruction
+reaches zero, while API attempts increase by 21.2\%. The interval against
+the request-count control spans zero, and both variants in that comparison
+complete 117 of the 261 cross-app tasks.
+Figure~\ref{fig:checkpoint-effects} shows how much the receipt adds to
+the same pagination instruction across the evaluated checkpoints.
+
+With Qwen3.5-4B and 9B on Normal, receipts add 15 and 10 completions
+over the pagination instruction. On Challenge, 4B gains 17 completions
+over the instruction and its nine-task gain over scope history has an
+interval that includes zero. With unusable-action recovery in both arms,
+9B gains on Normal with an interval above zero. The two smaller
+checkpoints show uncertain Challenge gains relative to scope history
+and each completes one fewer scenario. The four additional small
+checkpoints have intervals that include zero against scope history
+on both splits.
+With Qwen3.5-2B, only 2 Normal and 14 Challenge tasks reach the first
+review. All four policies complete zero tasks for this checkpoint on
+both test splits. Appendix~\ref{sec:small-qwen} reports the full
+comparison and costs.
+
+An earlier harness experiment issues follow-up reads automatically
+(Appendix~\ref{sec:automatic-reads}). It retrieves additional records
+but on Challenge all automatic policies finish within two tasks of
+generic review. The actor can start from the wrong collection or use
+the retrieved records incorrectly. This study used a different trigger
+and prompt. In the explicit pagination receipt
+arm, serving repeated page and detail requests from the episode cache
+reduces native dispatches by 7.88\% across the two models and test
+splits at fixed actor decisions. The cache preserves the actor's
+observations and the logical request budget
+(Appendix~\ref{sec:observed-pages}).
+
+For Qwen3.5-9B, recovering from a reply without a complete Python
+cell improves completion in a matched live comparison on both test
+splits. Reexecuting the recovered trajectories with response reuse
+preserves their native grades and reduces actual tool dispatches
+(Appendix~\ref{sec:action-recovery-cache}).
+
+\section{Conclusion}
+Runtime observations can help an app agent locate gaps it did not
+resolve during exploration. AppWorld exposes this effect when the
+agent starts from the same pending action and receives the same
+pagination instruction. The actor still determines relevance, chooses
+what to read, and executes the resulting action. Receipts improve
+completion in some configurations and can incur extra requests with
+little or no gain in others.
+
+\section{Limitations}
+A full page can trigger review when the task needs only the first items.
+The gate can also miss a relevant gap if the actor uses the wrong endpoint,
+skips page zero, or never queries the relevant collection. Direct API
+matching misses some calls made through aliases or helper functions.
+A cell that reads and writes can make changes before its observations
+contribute to a check. The initial automatic-read rules consider earlier
+reads to the destination app before a write, so a gap in a different app
+may be detected only at final submission.
+Each receipt describes request history under one query and page size.
+The actor must recover the arguments from its history. Intervening
+writes can invalidate earlier page boundaries. The mechanism assumes
+that the filters and ordering describe the intended collection and
+that pagination remains stable between reads. The replay experiments
+measure native dispatches in isolated episodes. Review policies share
+resource limits. Their completion contrasts include any changes in
+realized token and API costs that follow from seeing the receipt.
+The live results depend on the actor backbone, prompt, and decoding
+configuration, and the scenario intervals condition on one seed.
+We extended the Dev scope-history control to the test splits after
+inspecting aggregate results of the primary comparison. It used fewer
+concurrent workers on Dev and the same concurrency as the other arms
+on both test splits. Serving schedules can affect continuations even
+at temperature zero. We evaluate one benchmark of simulated apps.
+
+AppWorld's development guidance reserves the test splits for aggregate
+evaluation \citep{appworlddevelopment}. The selective policies and
+controls were specified from Dev. In the earlier automatic-read
+comparison we inspected selected held-out trajectories after freezing
+its policies. We present that comparison as separate harness evidence.
+
+\section*{Ethical considerations}
+AppWorld provides simulated applications and fictitious users. We run
+all actor cells in isolated environments with no network access and
+load the task tests separately. A receipt makes an unchecked page
+visible before acting. An actor can still make an incorrect change
+after reviewing it. The supplement provides code and anonymous
+aggregates. We use AppWorld's official distribution for protected
+assets.
+
+\section*{Acknowledgements}
+We used an AI coding assistant for implementation, evaluation scripts,
+literature retrieval, analysis, and drafting and editing parts of the
+manuscript. Task scores come from AppWorld's native evaluator.
+
+\bibliography{references}
+\clearpage
+\appendix
+\input{compute-budget}
+\input{automatic-reads}
+\input{usage-results}
+\input{observed-pages}
+\input{commit-dev}
+\input{small-qwen-results}
+\input{additional-small-models}
+\input{action-recovery-cache}
+\input{plan-failure-recovery}
+\end{document}

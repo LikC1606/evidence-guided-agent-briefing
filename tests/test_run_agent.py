@@ -153,3 +153,64 @@ def test_cli_requires_model_configuration_without_creating_a_run(tmp_path, cli_e
     assert process.returncode == 2
     assert "EGAB_BASE_URL" in process.stderr
     assert not (tmp_path / ".egab").exists()
+
+
+def test_problem_notes_reach_actor_before_measurement_and_survive_restart(tmp_path, cli_env):
+    (tmp_path / "protocol.md").write_text("# Sensor calibration\n\nCompare a reading at fixed temperature.\n")
+    (tmp_path / "sample.txt").write_text("19")
+    (tmp_path / "second.txt").write_text("19")
+    def respond(body, turn):
+        notes = body["messages"][-1]["content"]
+        assert "review_problem_evidence" not in body["messages"][0]["content"]
+        if turn == 1:
+            assert "Compare a reading at fixed temperature." in notes
+            return {"tool": "read_file", "arguments": {"path": "sample.txt"},
+                    "prediction": {"claim": "Sensor returns twenty", "check": "Read the first sensor",
+                                   "pointer": "/content", "expected": "20"}}
+        if turn == 2:  # first actor call in a new process
+            assert "H1" in notes and "O1" in notes and "19" in notes
+            return {"tool": "read_file", "arguments": {"path": "second.txt"},
+                    "prediction": {"claim": "Second sensor reads nineteen",
+                                   "check": "Read a different sensor", "pointer": "/content",
+                                   "expected": "19", "refs": ["O1"], "supersedes": "H1"}}
+        observation = json.loads(notes)["observation"]
+        assert observation["hypothesis_id"] == "H2" and observation["result"]["content"] == "19"
+        return {"final": "The first sensor contradicted twenty, and a separate sensor returned nineteen."}
+    with endpoint(respond) as (url, calls):
+        args = ["Sensor calibration", "--base-url", url, "--model", "fixture", "--task-id", "sensor",
+                "--problem-state", "notes.json"]
+        one = cli([*args, "--problem-source", "protocol.md", "--max-model-calls", "1"],
+                  tmp_path, cli_env)
+        assert one.returncode == 1 and len(calls) == 1, one.stderr
+        two = cli(args, tmp_path, cli_env)
+        assert two.returncode == 0 and len(calls) == 3, two.stderr
+        saved = json.loads((tmp_path / "notes.json").read_text())
+        assert [(h["supporting"], h["contradicting"]) for h in saved["hypotheses"]] == [
+            ([], ["O1"]), (["O2"], [])]
+        other = cli(["Unrelated problem", *args[1:]], tmp_path, cli_env)
+        assert other.returncode == 2 and len(calls) == 3
+        assert json.loads((tmp_path / "notes.json").read_text()) == saved
+
+
+def test_cli_problem_evidence_tool_enables_notes_and_returns_recorded_observation(tmp_path, cli_env):
+    (tmp_path / "meter.txt").write_text("19")
+    def respond(body, turn):
+        if turn == 1:
+            assert "review_problem_evidence" in body["messages"][0]["content"]
+            return {"tool": "read_file", "arguments": {"path": "meter.txt"},
+                    "prediction": {"claim": "Meter reads 20", "check": "Read the meter file",
+                                   "pointer": "/content", "expected": "20"}}
+        if turn == 2:
+            return {"tool": "review_problem_evidence", "arguments": {"hypothesis_id": "H1"}}
+        observed = json.loads(body["messages"][-1]["content"])["observation"]
+        assert observed["ok"] and "H1" in observed["result"] and "19" in observed["result"]
+        return {"final": "The meter read 19."}
+
+    with endpoint(respond) as (url, _requests):
+        result = cli(["Check the meter", "--problem-evidence-tool", "--out", "result",
+                      "--base-url", url, "--model", "fixture", "--json"], tmp_path, cli_env)
+    assert result.returncode == 0, result.stderr
+    payload = json.loads(result.stdout)
+    assert (payload["steps"], payload["model_calls"], payload["tool_calls"]) == (3, 3, 2)
+    saved = json.loads(Path(payload["problem_prior"]).read_text())
+    assert [o["tool"] for o in saved["observations"]] == ["read_file"]

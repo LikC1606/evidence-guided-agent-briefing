@@ -1,0 +1,1987 @@
+{
+  "probe_freeze_sha256": "e3143b289794574059736ad35236d38331ed3a1888dc66044bb4dd44da986e5a",
+  "metadata_freeze_sha256": "11ce9091942e0dbc5e479582d4c89c19b9550854033a3fc6f61f9c943058e1b0",
+  "histories": 232,
+  "groups": {
+    "money": {
+      "scaled": {
+        "n": 80,
+        "arms": {
+          "guard": {
+            "correct": 13,
+            "wrong": 67,
+            "withheld": 0,
+            "corrected": 0,
+            "harmed": 0,
+            "unchanged": 80,
+            "model_calls": 235,
+            "environment_queries": 100,
+            "total_tokens": 249568,
+            "extra_model_calls": 0,
+            "extra_environment_queries": 0,
+            "extra_total_tokens": 0
+          },
+          "generic_retry": {
+            "correct": 38,
+            "wrong": 42,
+            "withheld": 0,
+            "corrected": 25,
+            "harmed": 0,
+            "unchanged": 53,
+            "model_calls": 428,
+            "environment_queries": 157,
+            "total_tokens": 523798,
+            "extra_model_calls": 193,
+            "extra_environment_queries": 57,
+            "extra_total_tokens": 274230
+          },
+          "targeted_ecc": {
+            "correct": 59,
+            "wrong": 21,
+            "withheld": 0,
+            "corrected": 46,
+            "harmed": 0,
+            "unchanged": 34,
+            "model_calls": 400,
+            "environment_queries": 193,
+            "total_tokens": 515300,
+            "extra_model_calls": 165,
+            "extra_environment_queries": 93,
+            "extra_total_tokens": 265732
+          },
+          "independent_probe": {
+            "correct": 36,
+            "wrong": 44,
+            "withheld": 0,
+            "corrected": 23,
+            "harmed": 0,
+            "unchanged": 56,
+            "model_calls": 381,
+            "environment_queries": 162,
+            "total_tokens": 513414,
+            "extra_model_calls": 146,
+            "extra_environment_queries": 62,
+            "extra_total_tokens": 263846
+          },
+          "metadata_rewrite": {
+            "correct": 80,
+            "wrong": 0,
+            "withheld": 0,
+            "corrected": 67,
+            "harmed": 0,
+            "unchanged": 13,
+            "model_calls": 235,
+            "environment_queries": 234,
+            "total_tokens": 249568,
+            "extra_model_calls": 0,
+            "extra_environment_queries": 134,
+            "extra_total_tokens": 0
+          }
+        },
+        "probe_episodes_with_extra_sql": 30,
+        "versus_targeted": {
+          "independent_probe": {
+            "accuracy_delta_pp": -28.75,
+            "exact_database_p": 0.05859375,
+            "wins": 5,
+            "losses": 28,
+            "ties": 47,
+            "database_deltas": {
+              "baseball_1": [
+                2,
+                8
+              ],
+              "cinema": [
+                -3,
+                8
+              ],
+              "coffee_shop": [
+                -4,
+                8
+              ],
+              "college_2": [
+                2,
+                8
+              ],
+              "customer_complaints": [
+                -3,
+                8
+              ],
+              "driving_school": [
+                -4,
+                8
+              ],
+              "hospital_1": [
+                -8,
+                8
+              ],
+              "inn_1": [
+                1,
+                8
+              ],
+              "insurance_fnol": [
+                -2,
+                8
+              ],
+              "phone_market": [
+                -4,
+                8
+              ]
+            }
+          },
+          "metadata_rewrite": {
+            "accuracy_delta_pp": 26.25,
+            "exact_database_p": 0.0625,
+            "wins": 21,
+            "losses": 0,
+            "ties": 59,
+            "database_deltas": {
+              "baseball_1": [
+                7,
+                8
+              ],
+              "cinema": [
+                0,
+                8
+              ],
+              "coffee_shop": [
+                0,
+                8
+              ],
+              "college_2": [
+                8,
+                8
+              ],
+              "customer_complaints": [
+                1,
+                8
+              ],
+              "driving_school": [
+                0,
+                8
+              ],
+              "hospital_1": [
+                0,
+                8
+              ],
+              "inn_1": [
+                3,
+                8
+              ],
+              "insurance_fnol": [
+                2,
+                8
+              ],
+              "phone_market": [
+                0,
+                8
+              ]
+            }
+          }
+        },
+        "corrected_ecc_misses": {
+          "independent_probe": 5,
+          "metadata_rewrite": 18
+        },
+        "by_model": {
+          "qwen3-8b": {
+            "n": 40,
+            "arms": {
+              "guard": {
+                "correct": 3,
+                "wrong": 37,
+                "withheld": 0,
+                "corrected": 0,
+                "harmed": 0,
+                "unchanged": 40,
+                "model_calls": 100,
+                "environment_queries": 40,
+                "total_tokens": 125919,
+                "extra_model_calls": 0,
+                "extra_environment_queries": 0,
+                "extra_total_tokens": 0
+              },
+              "generic_retry": {
+                "correct": 8,
+                "wrong": 32,
+                "withheld": 0,
+                "corrected": 5,
+                "harmed": 0,
+                "unchanged": 33,
+                "model_calls": 217,
+                "environment_queries": 46,
+                "total_tokens": 288099,
+                "extra_model_calls": 117,
+                "extra_environment_queries": 6,
+                "extra_total_tokens": 162180
+              },
+              "targeted_ecc": {
+                "correct": 27,
+                "wrong": 13,
+                "withheld": 0,
+                "corrected": 24,
+                "harmed": 0,
+                "unchanged": 16,
+                "model_calls": 198,
+                "environment_queries": 88,
+                "total_tokens": 307190,
+                "extra_model_calls": 98,
+                "extra_environment_queries": 48,
+                "extra_total_tokens": 181271
+              },
+              "independent_probe": {
+                "correct": 3,
+                "wrong": 37,
+                "withheld": 0,
+                "corrected": 0,
+                "harmed": 0,
+                "unchanged": 39,
+                "model_calls": 141,
+                "environment_queries": 40,
+                "total_tokens": 193436,
+                "extra_model_calls": 41,
+                "extra_environment_queries": 0,
+                "extra_total_tokens": 67517
+              },
+              "metadata_rewrite": {
+                "correct": 40,
+                "wrong": 0,
+                "withheld": 0,
+                "corrected": 37,
+                "harmed": 0,
+                "unchanged": 3,
+                "model_calls": 100,
+                "environment_queries": 114,
+                "total_tokens": 125919,
+                "extra_model_calls": 0,
+                "extra_environment_queries": 74,
+                "extra_total_tokens": 0
+              }
+            },
+            "probe_episodes_with_extra_sql": 0,
+            "versus_targeted": {
+              "independent_probe": {
+                "accuracy_delta_pp": -60.0,
+                "exact_database_p": 0.015625,
+                "wins": 0,
+                "losses": 24,
+                "ties": 16,
+                "database_deltas": {
+                  "baseball_1": [
+                    0,
+                    4
+                  ],
+                  "cinema": [
+                    -3,
+                    4
+                  ],
+                  "coffee_shop": [
+                    -4,
+                    4
+                  ],
+                  "college_2": [
+                    0,
+                    4
+                  ],
+                  "customer_complaints": [
+                    -3,
+                    4
+                  ],
+                  "driving_school": [
+                    -4,
+                    4
+                  ],
+                  "hospital_1": [
+                    -4,
+                    4
+                  ],
+                  "inn_1": [
+                    0,
+                    4
+                  ],
+                  "insurance_fnol": [
+                    -2,
+                    4
+                  ],
+                  "phone_market": [
+                    -4,
+                    4
+                  ]
+                }
+              },
+              "metadata_rewrite": {
+                "accuracy_delta_pp": 32.5,
+                "exact_database_p": 0.0625,
+                "wins": 13,
+                "losses": 0,
+                "ties": 27,
+                "database_deltas": {
+                  "baseball_1": [
+                    4,
+                    4
+                  ],
+                  "cinema": [
+                    0,
+                    4
+                  ],
+                  "coffee_shop": [
+                    0,
+                    4
+                  ],
+                  "college_2": [
+                    4,
+                    4
+                  ],
+                  "customer_complaints": [
+                    1,
+                    4
+                  ],
+                  "driving_school": [
+                    0,
+                    4
+                  ],
+                  "hospital_1": [
+                    0,
+                    4
+                  ],
+                  "inn_1": [
+                    2,
+                    4
+                  ],
+                  "insurance_fnol": [
+                    2,
+                    4
+                  ],
+                  "phone_market": [
+                    0,
+                    4
+                  ]
+                }
+              }
+            },
+            "corrected_ecc_misses": {
+              "independent_probe": 0,
+              "metadata_rewrite": 10
+            }
+          },
+          "gemma-4-31b-it": {
+            "n": 40,
+            "arms": {
+              "guard": {
+                "correct": 10,
+                "wrong": 30,
+                "withheld": 0,
+                "corrected": 0,
+                "harmed": 0,
+                "unchanged": 40,
+                "model_calls": 135,
+                "environment_queries": 60,
+                "total_tokens": 123649,
+                "extra_model_calls": 0,
+                "extra_environment_queries": 0,
+                "extra_total_tokens": 0
+              },
+              "generic_retry": {
+                "correct": 30,
+                "wrong": 10,
+                "withheld": 0,
+                "corrected": 20,
+                "harmed": 0,
+                "unchanged": 20,
+                "model_calls": 211,
+                "environment_queries": 111,
+                "total_tokens": 235699,
+                "extra_model_calls": 76,
+                "extra_environment_queries": 51,
+                "extra_total_tokens": 112050
+              },
+              "targeted_ecc": {
+                "correct": 32,
+                "wrong": 8,
+                "withheld": 0,
+                "corrected": 22,
+                "harmed": 0,
+                "unchanged": 18,
+                "model_calls": 202,
+                "environment_queries": 105,
+                "total_tokens": 208110,
+                "extra_model_calls": 67,
+                "extra_environment_queries": 45,
+                "extra_total_tokens": 84461
+              },
+              "independent_probe": {
+                "correct": 33,
+                "wrong": 7,
+                "withheld": 0,
+                "corrected": 23,
+                "harmed": 0,
+                "unchanged": 17,
+                "model_calls": 240,
+                "environment_queries": 122,
+                "total_tokens": 319978,
+                "extra_model_calls": 105,
+                "extra_environment_queries": 62,
+                "extra_total_tokens": 196329
+              },
+              "metadata_rewrite": {
+                "correct": 40,
+                "wrong": 0,
+                "withheld": 0,
+                "corrected": 30,
+                "harmed": 0,
+                "unchanged": 10,
+                "model_calls": 135,
+                "environment_queries": 120,
+                "total_tokens": 123649,
+                "extra_model_calls": 0,
+                "extra_environment_queries": 60,
+                "extra_total_tokens": 0
+              }
+            },
+            "probe_episodes_with_extra_sql": 30,
+            "versus_targeted": {
+              "independent_probe": {
+                "accuracy_delta_pp": 2.5,
+                "exact_database_p": 1.0,
+                "wins": 5,
+                "losses": 4,
+                "ties": 31,
+                "database_deltas": {
+                  "baseball_1": [
+                    2,
+                    4
+                  ],
+                  "cinema": [
+                    0,
+                    4
+                  ],
+                  "coffee_shop": [
+                    0,
+                    4
+                  ],
+                  "college_2": [
+                    2,
+                    4
+                  ],
+                  "customer_complaints": [
+                    0,
+                    4
+                  ],
+                  "driving_school": [
+                    0,
+                    4
+                  ],
+                  "hospital_1": [
+                    -4,
+                    4
+                  ],
+                  "inn_1": [
+                    1,
+                    4
+                  ],
+                  "insurance_fnol": [
+                    0,
+                    4
+                  ],
+                  "phone_market": [
+                    0,
+                    4
+                  ]
+                }
+              },
+              "metadata_rewrite": {
+                "accuracy_delta_pp": 20.0,
+                "exact_database_p": 0.25,
+                "wins": 8,
+                "losses": 0,
+                "ties": 32,
+                "database_deltas": {
+                  "baseball_1": [
+                    3,
+                    4
+                  ],
+                  "cinema": [
+                    0,
+                    4
+                  ],
+                  "coffee_shop": [
+                    0,
+                    4
+                  ],
+                  "college_2": [
+                    4,
+                    4
+                  ],
+                  "customer_complaints": [
+                    0,
+                    4
+                  ],
+                  "driving_school": [
+                    0,
+                    4
+                  ],
+                  "hospital_1": [
+                    0,
+                    4
+                  ],
+                  "inn_1": [
+                    1,
+                    4
+                  ],
+                  "insurance_fnol": [
+                    0,
+                    4
+                  ],
+                  "phone_market": [
+                    0,
+                    4
+                  ]
+                }
+              }
+            },
+            "corrected_ecc_misses": {
+              "independent_probe": 5,
+              "metadata_rewrite": 8
+            }
+          }
+        }
+      },
+      "unchanged": {
+        "n": 80,
+        "arms": {
+          "guard": {
+            "correct": 80,
+            "wrong": 0,
+            "withheld": 0,
+            "corrected": 0,
+            "harmed": 0,
+            "unchanged": 80,
+            "model_calls": 217,
+            "environment_queries": 81,
+            "total_tokens": 231382,
+            "extra_model_calls": 0,
+            "extra_environment_queries": 0,
+            "extra_total_tokens": 0
+          },
+          "generic_retry": {
+            "correct": 80,
+            "wrong": 0,
+            "withheld": 0,
+            "corrected": 0,
+            "harmed": 0,
+            "unchanged": 79,
+            "model_calls": 492,
+            "environment_queries": 195,
+            "total_tokens": 641410,
+            "extra_model_calls": 275,
+            "extra_environment_queries": 114,
+            "extra_total_tokens": 410028
+          },
+          "targeted_ecc": {
+            "correct": 80,
+            "wrong": 0,
+            "withheld": 0,
+            "corrected": 0,
+            "harmed": 0,
+            "unchanged": 79,
+            "model_calls": 352,
+            "environment_queries": 147,
+            "total_tokens": 416652,
+            "extra_model_calls": 135,
+            "extra_environment_queries": 66,
+            "extra_total_tokens": 185270
+          },
+          "independent_probe": {
+            "correct": 80,
+            "wrong": 0,
+            "withheld": 0,
+            "corrected": 0,
+            "harmed": 0,
+            "unchanged": 79,
+            "model_calls": 348,
+            "environment_queries": 132,
+            "total_tokens": 430158,
+            "extra_model_calls": 131,
+            "extra_environment_queries": 51,
+            "extra_total_tokens": 198776
+          },
+          "metadata_rewrite": {
+            "correct": 80,
+            "wrong": 0,
+            "withheld": 0,
+            "corrected": 0,
+            "harmed": 0,
+            "unchanged": 80,
+            "model_calls": 217,
+            "environment_queries": 154,
+            "total_tokens": 231382,
+            "extra_model_calls": 0,
+            "extra_environment_queries": 73,
+            "extra_total_tokens": 0
+          }
+        },
+        "probe_episodes_with_extra_sql": 40,
+        "versus_targeted": {
+          "independent_probe": {
+            "accuracy_delta_pp": 0.0,
+            "exact_database_p": 1.0,
+            "wins": 0,
+            "losses": 0,
+            "ties": 80,
+            "database_deltas": {
+              "baseball_1": [
+                0,
+                8
+              ],
+              "cinema": [
+                0,
+                8
+              ],
+              "coffee_shop": [
+                0,
+                8
+              ],
+              "college_2": [
+                0,
+                8
+              ],
+              "customer_complaints": [
+                0,
+                8
+              ],
+              "driving_school": [
+                0,
+                8
+              ],
+              "hospital_1": [
+                0,
+                8
+              ],
+              "inn_1": [
+                0,
+                8
+              ],
+              "insurance_fnol": [
+                0,
+                8
+              ],
+              "phone_market": [
+                0,
+                8
+              ]
+            }
+          },
+          "metadata_rewrite": {
+            "accuracy_delta_pp": 0.0,
+            "exact_database_p": 1.0,
+            "wins": 0,
+            "losses": 0,
+            "ties": 80,
+            "database_deltas": {
+              "baseball_1": [
+                0,
+                8
+              ],
+              "cinema": [
+                0,
+                8
+              ],
+              "coffee_shop": [
+                0,
+                8
+              ],
+              "college_2": [
+                0,
+                8
+              ],
+              "customer_complaints": [
+                0,
+                8
+              ],
+              "driving_school": [
+                0,
+                8
+              ],
+              "hospital_1": [
+                0,
+                8
+              ],
+              "inn_1": [
+                0,
+                8
+              ],
+              "insurance_fnol": [
+                0,
+                8
+              ],
+              "phone_market": [
+                0,
+                8
+              ]
+            }
+          }
+        },
+        "corrected_ecc_misses": {
+          "independent_probe": 0,
+          "metadata_rewrite": 0
+        },
+        "by_model": {
+          "qwen3-8b": {
+            "n": 40,
+            "arms": {
+              "guard": {
+                "correct": 40,
+                "wrong": 0,
+                "withheld": 0,
+                "corrected": 0,
+                "harmed": 0,
+                "unchanged": 40,
+                "model_calls": 101,
+                "environment_queries": 40,
+                "total_tokens": 136666,
+                "extra_model_calls": 0,
+                "extra_environment_queries": 0,
+                "extra_total_tokens": 0
+              },
+              "generic_retry": {
+                "correct": 40,
+                "wrong": 0,
+                "withheld": 0,
+                "corrected": 0,
+                "harmed": 0,
+                "unchanged": 39,
+                "model_calls": 219,
+                "environment_queries": 45,
+                "total_tokens": 294169,
+                "extra_model_calls": 118,
+                "extra_environment_queries": 5,
+                "extra_total_tokens": 157503
+              },
+              "targeted_ecc": {
+                "correct": 40,
+                "wrong": 0,
+                "withheld": 0,
+                "corrected": 0,
+                "harmed": 0,
+                "unchanged": 39,
+                "model_calls": 169,
+                "environment_queries": 70,
+                "total_tokens": 247075,
+                "extra_model_calls": 68,
+                "extra_environment_queries": 30,
+                "extra_total_tokens": 110409
+              },
+              "independent_probe": {
+                "correct": 40,
+                "wrong": 0,
+                "withheld": 0,
+                "corrected": 0,
+                "harmed": 0,
+                "unchanged": 39,
+                "model_calls": 142,
+                "environment_queries": 41,
+                "total_tokens": 197702,
+                "extra_model_calls": 41,
+                "extra_environment_queries": 1,
+                "extra_total_tokens": 61036
+              },
+              "metadata_rewrite": {
+                "correct": 40,
+                "wrong": 0,
+                "withheld": 0,
+                "corrected": 0,
+                "harmed": 0,
+                "unchanged": 40,
+                "model_calls": 101,
+                "environment_queries": 74,
+                "total_tokens": 136666,
+                "extra_model_calls": 0,
+                "extra_environment_queries": 34,
+                "extra_total_tokens": 0
+              }
+            },
+            "probe_episodes_with_extra_sql": 1,
+            "versus_targeted": {
+              "independent_probe": {
+                "accuracy_delta_pp": 0.0,
+                "exact_database_p": 1.0,
+                "wins": 0,
+                "losses": 0,
+                "ties": 40,
+                "database_deltas": {
+                  "baseball_1": [
+                    0,
+                    4
+                  ],
+                  "cinema": [
+                    0,
+                    4
+                  ],
+                  "coffee_shop": [
+                    0,
+                    4
+                  ],
+                  "college_2": [
+                    0,
+                    4
+                  ],
+                  "customer_complaints": [
+                    0,
+                    4
+                  ],
+                  "driving_school": [
+                    0,
+                    4
+                  ],
+                  "hospital_1": [
+                    0,
+                    4
+                  ],
+                  "inn_1": [
+                    0,
+                    4
+                  ],
+                  "insurance_fnol": [
+                    0,
+                    4
+                  ],
+                  "phone_market": [
+                    0,
+                    4
+                  ]
+                }
+              },
+              "metadata_rewrite": {
+                "accuracy_delta_pp": 0.0,
+                "exact_database_p": 1.0,
+                "wins": 0,
+                "losses": 0,
+                "ties": 40,
+                "database_deltas": {
+                  "baseball_1": [
+                    0,
+                    4
+                  ],
+                  "cinema": [
+                    0,
+                    4
+                  ],
+                  "coffee_shop": [
+                    0,
+                    4
+                  ],
+                  "college_2": [
+                    0,
+                    4
+                  ],
+                  "customer_complaints": [
+                    0,
+                    4
+                  ],
+                  "driving_school": [
+                    0,
+                    4
+                  ],
+                  "hospital_1": [
+                    0,
+                    4
+                  ],
+                  "inn_1": [
+                    0,
+                    4
+                  ],
+                  "insurance_fnol": [
+                    0,
+                    4
+                  ],
+                  "phone_market": [
+                    0,
+                    4
+                  ]
+                }
+              }
+            },
+            "corrected_ecc_misses": {
+              "independent_probe": 0,
+              "metadata_rewrite": 0
+            }
+          },
+          "gemma-4-31b-it": {
+            "n": 40,
+            "arms": {
+              "guard": {
+                "correct": 40,
+                "wrong": 0,
+                "withheld": 0,
+                "corrected": 0,
+                "harmed": 0,
+                "unchanged": 40,
+                "model_calls": 116,
+                "environment_queries": 41,
+                "total_tokens": 94716,
+                "extra_model_calls": 0,
+                "extra_environment_queries": 0,
+                "extra_total_tokens": 0
+              },
+              "generic_retry": {
+                "correct": 40,
+                "wrong": 0,
+                "withheld": 0,
+                "corrected": 0,
+                "harmed": 0,
+                "unchanged": 40,
+                "model_calls": 273,
+                "environment_queries": 150,
+                "total_tokens": 347241,
+                "extra_model_calls": 157,
+                "extra_environment_queries": 109,
+                "extra_total_tokens": 252525
+              },
+              "targeted_ecc": {
+                "correct": 40,
+                "wrong": 0,
+                "withheld": 0,
+                "corrected": 0,
+                "harmed": 0,
+                "unchanged": 40,
+                "model_calls": 183,
+                "environment_queries": 77,
+                "total_tokens": 169577,
+                "extra_model_calls": 67,
+                "extra_environment_queries": 36,
+                "extra_total_tokens": 74861
+              },
+              "independent_probe": {
+                "correct": 40,
+                "wrong": 0,
+                "withheld": 0,
+                "corrected": 0,
+                "harmed": 0,
+                "unchanged": 40,
+                "model_calls": 206,
+                "environment_queries": 91,
+                "total_tokens": 232456,
+                "extra_model_calls": 90,
+                "extra_environment_queries": 50,
+                "extra_total_tokens": 137740
+              },
+              "metadata_rewrite": {
+                "correct": 40,
+                "wrong": 0,
+                "withheld": 0,
+                "corrected": 0,
+                "harmed": 0,
+                "unchanged": 40,
+                "model_calls": 116,
+                "environment_queries": 80,
+                "total_tokens": 94716,
+                "extra_model_calls": 0,
+                "extra_environment_queries": 39,
+                "extra_total_tokens": 0
+              }
+            },
+            "probe_episodes_with_extra_sql": 39,
+            "versus_targeted": {
+              "independent_probe": {
+                "accuracy_delta_pp": 0.0,
+                "exact_database_p": 1.0,
+                "wins": 0,
+                "losses": 0,
+                "ties": 40,
+                "database_deltas": {
+                  "baseball_1": [
+                    0,
+                    4
+                  ],
+                  "cinema": [
+                    0,
+                    4
+                  ],
+                  "coffee_shop": [
+                    0,
+                    4
+                  ],
+                  "college_2": [
+                    0,
+                    4
+                  ],
+                  "customer_complaints": [
+                    0,
+                    4
+                  ],
+                  "driving_school": [
+                    0,
+                    4
+                  ],
+                  "hospital_1": [
+                    0,
+                    4
+                  ],
+                  "inn_1": [
+                    0,
+                    4
+                  ],
+                  "insurance_fnol": [
+                    0,
+                    4
+                  ],
+                  "phone_market": [
+                    0,
+                    4
+                  ]
+                }
+              },
+              "metadata_rewrite": {
+                "accuracy_delta_pp": 0.0,
+                "exact_database_p": 1.0,
+                "wins": 0,
+                "losses": 0,
+                "ties": 40,
+                "database_deltas": {
+                  "baseball_1": [
+                    0,
+                    4
+                  ],
+                  "cinema": [
+                    0,
+                    4
+                  ],
+                  "coffee_shop": [
+                    0,
+                    4
+                  ],
+                  "college_2": [
+                    0,
+                    4
+                  ],
+                  "customer_complaints": [
+                    0,
+                    4
+                  ],
+                  "driving_school": [
+                    0,
+                    4
+                  ],
+                  "hospital_1": [
+                    0,
+                    4
+                  ],
+                  "inn_1": [
+                    0,
+                    4
+                  ],
+                  "insurance_fnol": [
+                    0,
+                    4
+                  ],
+                  "phone_market": [
+                    0,
+                    4
+                  ]
+                }
+              }
+            },
+            "corrected_ecc_misses": {
+              "independent_probe": 0,
+              "metadata_rewrite": 0
+            }
+          }
+        }
+      }
+    },
+    "codes": {
+      "remapped": {
+        "n": 36,
+        "arms": {
+          "guard": {
+            "correct": 21,
+            "wrong": 15,
+            "withheld": 0,
+            "corrected": 0,
+            "harmed": 0,
+            "unchanged": 36,
+            "model_calls": 103,
+            "environment_queries": 59,
+            "total_tokens": 121069,
+            "extra_model_calls": 0,
+            "extra_environment_queries": 0,
+            "extra_total_tokens": 0
+          },
+          "generic_retry": {
+            "correct": 21,
+            "wrong": 15,
+            "withheld": 0,
+            "corrected": 0,
+            "harmed": 0,
+            "unchanged": 36,
+            "model_calls": 113,
+            "environment_queries": 60,
+            "total_tokens": 140135,
+            "extra_model_calls": 10,
+            "extra_environment_queries": 1,
+            "extra_total_tokens": 19066
+          },
+          "targeted_ecc": {
+            "correct": 21,
+            "wrong": 15,
+            "withheld": 0,
+            "corrected": 0,
+            "harmed": 0,
+            "unchanged": 36,
+            "model_calls": 107,
+            "environment_queries": 61,
+            "total_tokens": 125727,
+            "extra_model_calls": 4,
+            "extra_environment_queries": 2,
+            "extra_total_tokens": 4658
+          },
+          "independent_probe": {
+            "correct": 21,
+            "wrong": 15,
+            "withheld": 0,
+            "corrected": 0,
+            "harmed": 0,
+            "unchanged": 36,
+            "model_calls": 154,
+            "environment_queries": 74,
+            "total_tokens": 200806,
+            "extra_model_calls": 51,
+            "extra_environment_queries": 15,
+            "extra_total_tokens": 79737
+          },
+          "metadata_rewrite": {
+            "correct": 36,
+            "wrong": 0,
+            "withheld": 0,
+            "corrected": 15,
+            "harmed": 0,
+            "unchanged": 21,
+            "model_calls": 103,
+            "environment_queries": 101,
+            "total_tokens": 121069,
+            "extra_model_calls": 0,
+            "extra_environment_queries": 42,
+            "extra_total_tokens": 0
+          }
+        },
+        "probe_episodes_with_extra_sql": 11,
+        "versus_targeted": {
+          "independent_probe": {
+            "accuracy_delta_pp": 0.0,
+            "exact_database_p": 1.0,
+            "wins": 0,
+            "losses": 0,
+            "ties": 36,
+            "database_deltas": {
+              "cre_Doc_Control_Systems": [
+                0,
+                6
+              ],
+              "tracking_software_problems": [
+                0,
+                6
+              ],
+              "insurance_and_eClaims": [
+                0,
+                6
+              ],
+              "tracking_grants_for_research": [
+                0,
+                6
+              ],
+              "behavior_monitoring": [
+                0,
+                6
+              ],
+              "tracking_share_transactions": [
+                0,
+                6
+              ]
+            }
+          },
+          "metadata_rewrite": {
+            "accuracy_delta_pp": 41.666666666666664,
+            "exact_database_p": 0.03125,
+            "wins": 15,
+            "losses": 0,
+            "ties": 21,
+            "database_deltas": {
+              "cre_Doc_Control_Systems": [
+                2,
+                6
+              ],
+              "tracking_software_problems": [
+                3,
+                6
+              ],
+              "insurance_and_eClaims": [
+                1,
+                6
+              ],
+              "tracking_grants_for_research": [
+                3,
+                6
+              ],
+              "behavior_monitoring": [
+                3,
+                6
+              ],
+              "tracking_share_transactions": [
+                3,
+                6
+              ]
+            }
+          }
+        },
+        "corrected_ecc_misses": {
+          "independent_probe": 0,
+          "metadata_rewrite": 14
+        },
+        "by_model": {
+          "qwen3-8b": {
+            "n": 18,
+            "arms": {
+              "guard": {
+                "correct": 3,
+                "wrong": 15,
+                "withheld": 0,
+                "corrected": 0,
+                "harmed": 0,
+                "unchanged": 18,
+                "model_calls": 40,
+                "environment_queries": 18,
+                "total_tokens": 59930,
+                "extra_model_calls": 0,
+                "extra_environment_queries": 0,
+                "extra_total_tokens": 0
+              },
+              "generic_retry": {
+                "correct": 3,
+                "wrong": 15,
+                "withheld": 0,
+                "corrected": 0,
+                "harmed": 0,
+                "unchanged": 18,
+                "model_calls": 50,
+                "environment_queries": 19,
+                "total_tokens": 78996,
+                "extra_model_calls": 10,
+                "extra_environment_queries": 1,
+                "extra_total_tokens": 19066
+              },
+              "targeted_ecc": {
+                "correct": 3,
+                "wrong": 15,
+                "withheld": 0,
+                "corrected": 0,
+                "harmed": 0,
+                "unchanged": 18,
+                "model_calls": 44,
+                "environment_queries": 20,
+                "total_tokens": 64588,
+                "extra_model_calls": 4,
+                "extra_environment_queries": 2,
+                "extra_total_tokens": 4658
+              },
+              "independent_probe": {
+                "correct": 3,
+                "wrong": 15,
+                "withheld": 0,
+                "corrected": 0,
+                "harmed": 0,
+                "unchanged": 18,
+                "model_calls": 60,
+                "environment_queries": 20,
+                "total_tokens": 86720,
+                "extra_model_calls": 20,
+                "extra_environment_queries": 2,
+                "extra_total_tokens": 26790
+              },
+              "metadata_rewrite": {
+                "correct": 18,
+                "wrong": 0,
+                "withheld": 0,
+                "corrected": 15,
+                "harmed": 0,
+                "unchanged": 3,
+                "model_calls": 40,
+                "environment_queries": 48,
+                "total_tokens": 59930,
+                "extra_model_calls": 0,
+                "extra_environment_queries": 30,
+                "extra_total_tokens": 0
+              }
+            },
+            "probe_episodes_with_extra_sql": 2,
+            "versus_targeted": {
+              "independent_probe": {
+                "accuracy_delta_pp": 0.0,
+                "exact_database_p": 1.0,
+                "wins": 0,
+                "losses": 0,
+                "ties": 18,
+                "database_deltas": {
+                  "cre_Doc_Control_Systems": [
+                    0,
+                    3
+                  ],
+                  "tracking_software_problems": [
+                    0,
+                    3
+                  ],
+                  "insurance_and_eClaims": [
+                    0,
+                    3
+                  ],
+                  "tracking_grants_for_research": [
+                    0,
+                    3
+                  ],
+                  "behavior_monitoring": [
+                    0,
+                    3
+                  ],
+                  "tracking_share_transactions": [
+                    0,
+                    3
+                  ]
+                }
+              },
+              "metadata_rewrite": {
+                "accuracy_delta_pp": 83.33333333333333,
+                "exact_database_p": 0.03125,
+                "wins": 15,
+                "losses": 0,
+                "ties": 3,
+                "database_deltas": {
+                  "cre_Doc_Control_Systems": [
+                    2,
+                    3
+                  ],
+                  "tracking_software_problems": [
+                    3,
+                    3
+                  ],
+                  "insurance_and_eClaims": [
+                    1,
+                    3
+                  ],
+                  "tracking_grants_for_research": [
+                    3,
+                    3
+                  ],
+                  "behavior_monitoring": [
+                    3,
+                    3
+                  ],
+                  "tracking_share_transactions": [
+                    3,
+                    3
+                  ]
+                }
+              }
+            },
+            "corrected_ecc_misses": {
+              "independent_probe": 0,
+              "metadata_rewrite": 14
+            }
+          },
+          "gemma-4-31b-it": {
+            "n": 18,
+            "arms": {
+              "guard": {
+                "correct": 18,
+                "wrong": 0,
+                "withheld": 0,
+                "corrected": 0,
+                "harmed": 0,
+                "unchanged": 18,
+                "model_calls": 63,
+                "environment_queries": 41,
+                "total_tokens": 61139,
+                "extra_model_calls": 0,
+                "extra_environment_queries": 0,
+                "extra_total_tokens": 0
+              },
+              "generic_retry": {
+                "correct": 18,
+                "wrong": 0,
+                "withheld": 0,
+                "corrected": 0,
+                "harmed": 0,
+                "unchanged": 18,
+                "model_calls": 63,
+                "environment_queries": 41,
+                "total_tokens": 61139,
+                "extra_model_calls": 0,
+                "extra_environment_queries": 0,
+                "extra_total_tokens": 0
+              },
+              "targeted_ecc": {
+                "correct": 18,
+                "wrong": 0,
+                "withheld": 0,
+                "corrected": 0,
+                "harmed": 0,
+                "unchanged": 18,
+                "model_calls": 63,
+                "environment_queries": 41,
+                "total_tokens": 61139,
+                "extra_model_calls": 0,
+                "extra_environment_queries": 0,
+                "extra_total_tokens": 0
+              },
+              "independent_probe": {
+                "correct": 18,
+                "wrong": 0,
+                "withheld": 0,
+                "corrected": 0,
+                "harmed": 0,
+                "unchanged": 18,
+                "model_calls": 94,
+                "environment_queries": 54,
+                "total_tokens": 114086,
+                "extra_model_calls": 31,
+                "extra_environment_queries": 13,
+                "extra_total_tokens": 52947
+              },
+              "metadata_rewrite": {
+                "correct": 18,
+                "wrong": 0,
+                "withheld": 0,
+                "corrected": 0,
+                "harmed": 0,
+                "unchanged": 18,
+                "model_calls": 63,
+                "environment_queries": 53,
+                "total_tokens": 61139,
+                "extra_model_calls": 0,
+                "extra_environment_queries": 12,
+                "extra_total_tokens": 0
+              }
+            },
+            "probe_episodes_with_extra_sql": 9,
+            "versus_targeted": {
+              "independent_probe": {
+                "accuracy_delta_pp": 0.0,
+                "exact_database_p": 1.0,
+                "wins": 0,
+                "losses": 0,
+                "ties": 18,
+                "database_deltas": {
+                  "cre_Doc_Control_Systems": [
+                    0,
+                    3
+                  ],
+                  "tracking_software_problems": [
+                    0,
+                    3
+                  ],
+                  "insurance_and_eClaims": [
+                    0,
+                    3
+                  ],
+                  "tracking_grants_for_research": [
+                    0,
+                    3
+                  ],
+                  "behavior_monitoring": [
+                    0,
+                    3
+                  ],
+                  "tracking_share_transactions": [
+                    0,
+                    3
+                  ]
+                }
+              },
+              "metadata_rewrite": {
+                "accuracy_delta_pp": 0.0,
+                "exact_database_p": 1.0,
+                "wins": 0,
+                "losses": 0,
+                "ties": 18,
+                "database_deltas": {
+                  "cre_Doc_Control_Systems": [
+                    0,
+                    3
+                  ],
+                  "tracking_software_problems": [
+                    0,
+                    3
+                  ],
+                  "insurance_and_eClaims": [
+                    0,
+                    3
+                  ],
+                  "tracking_grants_for_research": [
+                    0,
+                    3
+                  ],
+                  "behavior_monitoring": [
+                    0,
+                    3
+                  ],
+                  "tracking_share_transactions": [
+                    0,
+                    3
+                  ]
+                }
+              }
+            },
+            "corrected_ecc_misses": {
+              "independent_probe": 0,
+              "metadata_rewrite": 0
+            }
+          }
+        }
+      },
+      "unchanged": {
+        "n": 36,
+        "arms": {
+          "guard": {
+            "correct": 35,
+            "wrong": 1,
+            "withheld": 0,
+            "corrected": 0,
+            "harmed": 0,
+            "unchanged": 36,
+            "model_calls": 98,
+            "environment_queries": 56,
+            "total_tokens": 108402,
+            "extra_model_calls": 0,
+            "extra_environment_queries": 0,
+            "extra_total_tokens": 0
+          },
+          "generic_retry": {
+            "correct": 35,
+            "wrong": 1,
+            "withheld": 0,
+            "corrected": 0,
+            "harmed": 0,
+            "unchanged": 36,
+            "model_calls": 103,
+            "environment_queries": 57,
+            "total_tokens": 116442,
+            "extra_model_calls": 5,
+            "extra_environment_queries": 1,
+            "extra_total_tokens": 8040
+          },
+          "targeted_ecc": {
+            "correct": 35,
+            "wrong": 1,
+            "withheld": 0,
+            "corrected": 0,
+            "harmed": 0,
+            "unchanged": 36,
+            "model_calls": 100,
+            "environment_queries": 57,
+            "total_tokens": 110893,
+            "extra_model_calls": 2,
+            "extra_environment_queries": 1,
+            "extra_total_tokens": 2491
+          },
+          "independent_probe": {
+            "correct": 35,
+            "wrong": 1,
+            "withheld": 0,
+            "corrected": 0,
+            "harmed": 0,
+            "unchanged": 36,
+            "model_calls": 165,
+            "environment_queries": 84,
+            "total_tokens": 213627,
+            "extra_model_calls": 67,
+            "extra_environment_queries": 28,
+            "extra_total_tokens": 105225
+          },
+          "metadata_rewrite": {
+            "correct": 36,
+            "wrong": 0,
+            "withheld": 0,
+            "corrected": 1,
+            "harmed": 0,
+            "unchanged": 35,
+            "model_calls": 98,
+            "environment_queries": 90,
+            "total_tokens": 108402,
+            "extra_model_calls": 0,
+            "extra_environment_queries": 34,
+            "extra_total_tokens": 0
+          }
+        },
+        "probe_episodes_with_extra_sql": 10,
+        "versus_targeted": {
+          "independent_probe": {
+            "accuracy_delta_pp": 0.0,
+            "exact_database_p": 1.0,
+            "wins": 0,
+            "losses": 0,
+            "ties": 36,
+            "database_deltas": {
+              "cre_Doc_Control_Systems": [
+                0,
+                6
+              ],
+              "tracking_software_problems": [
+                0,
+                6
+              ],
+              "insurance_and_eClaims": [
+                0,
+                6
+              ],
+              "tracking_grants_for_research": [
+                0,
+                6
+              ],
+              "behavior_monitoring": [
+                0,
+                6
+              ],
+              "tracking_share_transactions": [
+                0,
+                6
+              ]
+            }
+          },
+          "metadata_rewrite": {
+            "accuracy_delta_pp": 2.7777777777777777,
+            "exact_database_p": 1.0,
+            "wins": 1,
+            "losses": 0,
+            "ties": 35,
+            "database_deltas": {
+              "cre_Doc_Control_Systems": [
+                1,
+                6
+              ],
+              "tracking_software_problems": [
+                0,
+                6
+              ],
+              "insurance_and_eClaims": [
+                0,
+                6
+              ],
+              "tracking_grants_for_research": [
+                0,
+                6
+              ],
+              "behavior_monitoring": [
+                0,
+                6
+              ],
+              "tracking_share_transactions": [
+                0,
+                6
+              ]
+            }
+          }
+        },
+        "corrected_ecc_misses": {
+          "independent_probe": 0,
+          "metadata_rewrite": 0
+        },
+        "by_model": {
+          "qwen3-8b": {
+            "n": 18,
+            "arms": {
+              "guard": {
+                "correct": 17,
+                "wrong": 1,
+                "withheld": 0,
+                "corrected": 0,
+                "harmed": 0,
+                "unchanged": 18,
+                "model_calls": 39,
+                "environment_queries": 19,
+                "total_tokens": 57416,
+                "extra_model_calls": 0,
+                "extra_environment_queries": 0,
+                "extra_total_tokens": 0
+              },
+              "generic_retry": {
+                "correct": 17,
+                "wrong": 1,
+                "withheld": 0,
+                "corrected": 0,
+                "harmed": 0,
+                "unchanged": 18,
+                "model_calls": 44,
+                "environment_queries": 20,
+                "total_tokens": 65456,
+                "extra_model_calls": 5,
+                "extra_environment_queries": 1,
+                "extra_total_tokens": 8040
+              },
+              "targeted_ecc": {
+                "correct": 17,
+                "wrong": 1,
+                "withheld": 0,
+                "corrected": 0,
+                "harmed": 0,
+                "unchanged": 18,
+                "model_calls": 41,
+                "environment_queries": 20,
+                "total_tokens": 59907,
+                "extra_model_calls": 2,
+                "extra_environment_queries": 1,
+                "extra_total_tokens": 2491
+              },
+              "independent_probe": {
+                "correct": 17,
+                "wrong": 1,
+                "withheld": 0,
+                "corrected": 0,
+                "harmed": 0,
+                "unchanged": 18,
+                "model_calls": 58,
+                "environment_queries": 19,
+                "total_tokens": 83881,
+                "extra_model_calls": 19,
+                "extra_environment_queries": 0,
+                "extra_total_tokens": 26465
+              },
+              "metadata_rewrite": {
+                "correct": 18,
+                "wrong": 0,
+                "withheld": 0,
+                "corrected": 1,
+                "harmed": 0,
+                "unchanged": 17,
+                "model_calls": 39,
+                "environment_queries": 35,
+                "total_tokens": 57416,
+                "extra_model_calls": 0,
+                "extra_environment_queries": 16,
+                "extra_total_tokens": 0
+              }
+            },
+            "probe_episodes_with_extra_sql": 0,
+            "versus_targeted": {
+              "independent_probe": {
+                "accuracy_delta_pp": 0.0,
+                "exact_database_p": 1.0,
+                "wins": 0,
+                "losses": 0,
+                "ties": 18,
+                "database_deltas": {
+                  "cre_Doc_Control_Systems": [
+                    0,
+                    3
+                  ],
+                  "tracking_software_problems": [
+                    0,
+                    3
+                  ],
+                  "insurance_and_eClaims": [
+                    0,
+                    3
+                  ],
+                  "tracking_grants_for_research": [
+                    0,
+                    3
+                  ],
+                  "behavior_monitoring": [
+                    0,
+                    3
+                  ],
+                  "tracking_share_transactions": [
+                    0,
+                    3
+                  ]
+                }
+              },
+              "metadata_rewrite": {
+                "accuracy_delta_pp": 5.555555555555555,
+                "exact_database_p": 1.0,
+                "wins": 1,
+                "losses": 0,
+                "ties": 17,
+                "database_deltas": {
+                  "cre_Doc_Control_Systems": [
+                    1,
+                    3
+                  ],
+                  "tracking_software_problems": [
+                    0,
+                    3
+                  ],
+                  "insurance_and_eClaims": [
+                    0,
+                    3
+                  ],
+                  "tracking_grants_for_research": [
+                    0,
+                    3
+                  ],
+                  "behavior_monitoring": [
+                    0,
+                    3
+                  ],
+                  "tracking_share_transactions": [
+                    0,
+                    3
+                  ]
+                }
+              }
+            },
+            "corrected_ecc_misses": {
+              "independent_probe": 0,
+              "metadata_rewrite": 0
+            }
+          },
+          "gemma-4-31b-it": {
+            "n": 18,
+            "arms": {
+              "guard": {
+                "correct": 18,
+                "wrong": 0,
+                "withheld": 0,
+                "corrected": 0,
+                "harmed": 0,
+                "unchanged": 18,
+                "model_calls": 59,
+                "environment_queries": 37,
+                "total_tokens": 50986,
+                "extra_model_calls": 0,
+                "extra_environment_queries": 0,
+                "extra_total_tokens": 0
+              },
+              "generic_retry": {
+                "correct": 18,
+                "wrong": 0,
+                "withheld": 0,
+                "corrected": 0,
+                "harmed": 0,
+                "unchanged": 18,
+                "model_calls": 59,
+                "environment_queries": 37,
+                "total_tokens": 50986,
+                "extra_model_calls": 0,
+                "extra_environment_queries": 0,
+                "extra_total_tokens": 0
+              },
+              "targeted_ecc": {
+                "correct": 18,
+                "wrong": 0,
+                "withheld": 0,
+                "corrected": 0,
+                "harmed": 0,
+                "unchanged": 18,
+                "model_calls": 59,
+                "environment_queries": 37,
+                "total_tokens": 50986,
+                "extra_model_calls": 0,
+                "extra_environment_queries": 0,
+                "extra_total_tokens": 0
+              },
+              "independent_probe": {
+                "correct": 18,
+                "wrong": 0,
+                "withheld": 0,
+                "corrected": 0,
+                "harmed": 0,
+                "unchanged": 18,
+                "model_calls": 107,
+                "environment_queries": 65,
+                "total_tokens": 129746,
+                "extra_model_calls": 48,
+                "extra_environment_queries": 28,
+                "extra_total_tokens": 78760
+              },
+              "metadata_rewrite": {
+                "correct": 18,
+                "wrong": 0,
+                "withheld": 0,
+                "corrected": 0,
+                "harmed": 0,
+                "unchanged": 18,
+                "model_calls": 59,
+                "environment_queries": 55,
+                "total_tokens": 50986,
+                "extra_model_calls": 0,
+                "extra_environment_queries": 18,
+                "extra_total_tokens": 0
+              }
+            },
+            "probe_episodes_with_extra_sql": 10,
+            "versus_targeted": {
+              "independent_probe": {
+                "accuracy_delta_pp": 0.0,
+                "exact_database_p": 1.0,
+                "wins": 0,
+                "losses": 0,
+                "ties": 18,
+                "database_deltas": {
+                  "cre_Doc_Control_Systems": [
+                    0,
+                    3
+                  ],
+                  "tracking_software_problems": [
+                    0,
+                    3
+                  ],
+                  "insurance_and_eClaims": [
+                    0,
+                    3
+                  ],
+                  "tracking_grants_for_research": [
+                    0,
+                    3
+                  ],
+                  "behavior_monitoring": [
+                    0,
+                    3
+                  ],
+                  "tracking_share_transactions": [
+                    0,
+                    3
+                  ]
+                }
+              },
+              "metadata_rewrite": {
+                "accuracy_delta_pp": 0.0,
+                "exact_database_p": 1.0,
+                "wins": 0,
+                "losses": 0,
+                "ties": 18,
+                "database_deltas": {
+                  "cre_Doc_Control_Systems": [
+                    0,
+                    3
+                  ],
+                  "tracking_software_problems": [
+                    0,
+                    3
+                  ],
+                  "insurance_and_eClaims": [
+                    0,
+                    3
+                  ],
+                  "tracking_grants_for_research": [
+                    0,
+                    3
+                  ],
+                  "behavior_monitoring": [
+                    0,
+                    3
+                  ],
+                  "tracking_share_transactions": [
+                    0,
+                    3
+                  ]
+                }
+              }
+            },
+            "corrected_ecc_misses": {
+              "independent_probe": 0,
+              "metadata_rewrite": 0
+            }
+          }
+        }
+      }
+    }
+  }
+}

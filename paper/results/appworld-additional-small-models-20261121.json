@@ -1,0 +1,1640 @@
+{
+  "data_version": "0.1.0",
+  "preview": false,
+  "native_grades_audited": 10272,
+  "rows": [
+    {
+      "model": "qwen2.5-7b-instruct",
+      "split": "dev",
+      "tasks": 57,
+      "scenarios": 19,
+      "native_grades_audited": 228,
+      "matched_selective_first_checkpoints": {
+        "no_review": 36,
+        "submit": 16,
+        "write": 5
+      },
+      "arms": {
+        "guided": {
+          "tgc": {
+            "successes": 4,
+            "count": 57,
+            "pct": 7.0
+          },
+          "sgc": {
+            "successes": 0,
+            "count": 19,
+            "pct": 0.0
+          },
+          "model_calls": 1047,
+          "prompt_tokens": 9509428,
+          "completion_tokens": 316830,
+          "api_attempts": 2679
+        },
+        "commit-page-check": {
+          "tgc": {
+            "successes": 5,
+            "count": 57,
+            "pct": 8.8
+          },
+          "sgc": {
+            "successes": 0,
+            "count": 19,
+            "pct": 0.0
+          },
+          "model_calls": 1099,
+          "prompt_tokens": 10229952,
+          "completion_tokens": 340586,
+          "api_attempts": 2831
+        },
+        "commit-page-check-history": {
+          "tgc": {
+            "successes": 5,
+            "count": 57,
+            "pct": 8.8
+          },
+          "sgc": {
+            "successes": 0,
+            "count": 19,
+            "pct": 0.0
+          },
+          "model_calls": 1085,
+          "prompt_tokens": 9926517,
+          "completion_tokens": 339336,
+          "api_attempts": 2931
+        },
+        "commit-page-check-receipt": {
+          "tgc": {
+            "successes": 4,
+            "count": 57,
+            "pct": 7.0
+          },
+          "sgc": {
+            "successes": 0,
+            "count": 19,
+            "pct": 0.0
+          },
+          "model_calls": 1126,
+          "prompt_tokens": 10544921,
+          "completion_tokens": 362263,
+          "api_attempts": 3917
+        }
+      },
+      "cross_app": {
+        "tasks": 21,
+        "scenarios": 7,
+        "arms": {
+          "guided": {
+            "tgc": {
+              "successes": 0,
+              "count": 21,
+              "pct": 0.0
+            },
+            "sgc": {
+              "successes": 0,
+              "count": 7,
+              "pct": 0.0
+            }
+          },
+          "commit-page-check": {
+            "tgc": {
+              "successes": 1,
+              "count": 21,
+              "pct": 4.8
+            },
+            "sgc": {
+              "successes": 0,
+              "count": 7,
+              "pct": 0.0
+            }
+          },
+          "commit-page-check-receipt": {
+            "tgc": {
+              "successes": 0,
+              "count": 21,
+              "pct": 0.0
+            },
+            "sgc": {
+              "successes": 0,
+              "count": 7,
+              "pct": 0.0
+            }
+          },
+          "commit-page-check-history": {
+            "tgc": {
+              "successes": 0,
+              "count": 21,
+              "pct": 0.0
+            },
+            "sgc": {
+              "successes": 0,
+              "count": 7,
+              "pct": 0.0
+            }
+          }
+        }
+      },
+      "audit_sha256": "72bdacf1ac1082958ec02caa0b316ac401cf53ce9584d00301a10cc6a12fafc1",
+      "dev_followup": {
+        "commit-page-check": 2,
+        "commit-page-check-receipt": 5,
+        "commit-page-check-history": 5
+      },
+      "dev_guided": {
+        "incomplete_at_turn_cap": 25,
+        "repeated_cell_and_error_ge_15": 17
+      }
+    },
+    {
+      "model": "qwen2.5-7b-instruct",
+      "split": "test_normal",
+      "tasks": 168,
+      "scenarios": 56,
+      "native_grades_audited": 672,
+      "matched_selective_first_checkpoints": {
+        "no_review": 102,
+        "write": 32,
+        "submit": 34
+      },
+      "arms": {
+        "guided": {
+          "tgc": {
+            "successes": 5,
+            "count": 168,
+            "pct": 3.0
+          },
+          "sgc": {
+            "successes": 0,
+            "count": 56,
+            "pct": 0.0
+          },
+          "model_calls": 3402,
+          "prompt_tokens": 30544857,
+          "completion_tokens": 933703,
+          "api_attempts": 5459
+        },
+        "commit-page-check": {
+          "tgc": {
+            "successes": 5,
+            "count": 168,
+            "pct": 3.0
+          },
+          "sgc": {
+            "successes": 0,
+            "count": 56,
+            "pct": 0.0
+          },
+          "model_calls": 3517,
+          "prompt_tokens": 32001098,
+          "completion_tokens": 991180,
+          "api_attempts": 7078
+        },
+        "commit-page-check-history": {
+          "tgc": {
+            "successes": 6,
+            "count": 168,
+            "pct": 3.6
+          },
+          "sgc": {
+            "successes": 0,
+            "count": 56,
+            "pct": 0.0
+          },
+          "model_calls": 3513,
+          "prompt_tokens": 32216859,
+          "completion_tokens": 999035,
+          "api_attempts": 7831
+        },
+        "commit-page-check-receipt": {
+          "tgc": {
+            "successes": 7,
+            "count": 168,
+            "pct": 4.2
+          },
+          "sgc": {
+            "successes": 0,
+            "count": 56,
+            "pct": 0.0
+          },
+          "model_calls": 3504,
+          "prompt_tokens": 31977285,
+          "completion_tokens": 1008755,
+          "api_attempts": 7930
+        }
+      },
+      "cross_app": {
+        "tasks": 90,
+        "scenarios": 30,
+        "arms": {
+          "guided": {
+            "tgc": {
+              "successes": 1,
+              "count": 90,
+              "pct": 1.1
+            },
+            "sgc": {
+              "successes": 0,
+              "count": 30,
+              "pct": 0.0
+            }
+          },
+          "commit-page-check": {
+            "tgc": {
+              "successes": 1,
+              "count": 90,
+              "pct": 1.1
+            },
+            "sgc": {
+              "successes": 0,
+              "count": 30,
+              "pct": 0.0
+            }
+          },
+          "commit-page-check-receipt": {
+            "tgc": {
+              "successes": 1,
+              "count": 90,
+              "pct": 1.1
+            },
+            "sgc": {
+              "successes": 0,
+              "count": 30,
+              "pct": 0.0
+            }
+          },
+          "commit-page-check-history": {
+            "tgc": {
+              "successes": 1,
+              "count": 90,
+              "pct": 1.1
+            },
+            "sgc": {
+              "successes": 0,
+              "count": 30,
+              "pct": 0.0
+            }
+          }
+        }
+      },
+      "audit_sha256": "292a2c960368ad2fa65a57fade5d27757c419fe43be36651551c6aa84912e345"
+    },
+    {
+      "model": "qwen2.5-7b-instruct",
+      "split": "test_challenge",
+      "tasks": 417,
+      "scenarios": 139,
+      "native_grades_audited": 1668,
+      "matched_selective_first_checkpoints": {
+        "no_review": 195,
+        "write": 140,
+        "submit": 82
+      },
+      "arms": {
+        "guided": {
+          "tgc": {
+            "successes": 6,
+            "count": 417,
+            "pct": 1.4
+          },
+          "sgc": {
+            "successes": 0,
+            "count": 139,
+            "pct": 0.0
+          },
+          "model_calls": 9428,
+          "prompt_tokens": 87251256,
+          "completion_tokens": 2593533,
+          "api_attempts": 12656
+        },
+        "commit-page-check": {
+          "tgc": {
+            "successes": 9,
+            "count": 417,
+            "pct": 2.2
+          },
+          "sgc": {
+            "successes": 0,
+            "count": 139,
+            "pct": 0.0
+          },
+          "model_calls": 9788,
+          "prompt_tokens": 93166744,
+          "completion_tokens": 2740563,
+          "api_attempts": 15923
+        },
+        "commit-page-check-history": {
+          "tgc": {
+            "successes": 11,
+            "count": 417,
+            "pct": 2.6
+          },
+          "sgc": {
+            "successes": 0,
+            "count": 139,
+            "pct": 0.0
+          },
+          "model_calls": 9818,
+          "prompt_tokens": 94342714,
+          "completion_tokens": 2829595,
+          "api_attempts": 16572
+        },
+        "commit-page-check-receipt": {
+          "tgc": {
+            "successes": 10,
+            "count": 417,
+            "pct": 2.4
+          },
+          "sgc": {
+            "successes": 1,
+            "count": 139,
+            "pct": 0.7
+          },
+          "model_calls": 9690,
+          "prompt_tokens": 92494810,
+          "completion_tokens": 2802749,
+          "api_attempts": 22477
+        }
+      },
+      "cross_app": {
+        "tasks": 261,
+        "scenarios": 87,
+        "arms": {
+          "guided": {
+            "tgc": {
+              "successes": 0,
+              "count": 261,
+              "pct": 0.0
+            },
+            "sgc": {
+              "successes": 0,
+              "count": 87,
+              "pct": 0.0
+            }
+          },
+          "commit-page-check": {
+            "tgc": {
+              "successes": 2,
+              "count": 261,
+              "pct": 0.8
+            },
+            "sgc": {
+              "successes": 0,
+              "count": 87,
+              "pct": 0.0
+            }
+          },
+          "commit-page-check-receipt": {
+            "tgc": {
+              "successes": 0,
+              "count": 261,
+              "pct": 0.0
+            },
+            "sgc": {
+              "successes": 0,
+              "count": 87,
+              "pct": 0.0
+            }
+          },
+          "commit-page-check-history": {
+            "tgc": {
+              "successes": 1,
+              "count": 261,
+              "pct": 0.4
+            },
+            "sgc": {
+              "successes": 0,
+              "count": 87,
+              "pct": 0.0
+            }
+          }
+        }
+      },
+      "audit_sha256": "3263bd1264926307b52f97ee06bba8538c3fb44730d1fa34272976d1a1a628b3"
+    },
+    {
+      "model": "qwen3-4b-instruct-2507",
+      "split": "dev",
+      "tasks": 57,
+      "scenarios": 19,
+      "native_grades_audited": 228,
+      "matched_selective_first_checkpoints": {
+        "submit": 14,
+        "no_review": 22,
+        "write": 21
+      },
+      "arms": {
+        "guided": {
+          "tgc": {
+            "successes": 10,
+            "count": 57,
+            "pct": 17.5
+          },
+          "sgc": {
+            "successes": 2,
+            "count": 19,
+            "pct": 10.5
+          },
+          "model_calls": 598,
+          "prompt_tokens": 4452560,
+          "completion_tokens": 79432,
+          "api_attempts": 1402
+        },
+        "commit-page-check": {
+          "tgc": {
+            "successes": 10,
+            "count": 57,
+            "pct": 17.5
+          },
+          "sgc": {
+            "successes": 2,
+            "count": 19,
+            "pct": 10.5
+          },
+          "model_calls": 604,
+          "prompt_tokens": 4556478,
+          "completion_tokens": 80565,
+          "api_attempts": 1265
+        },
+        "commit-page-check-history": {
+          "tgc": {
+            "successes": 13,
+            "count": 57,
+            "pct": 22.8
+          },
+          "sgc": {
+            "successes": 2,
+            "count": 19,
+            "pct": 10.5
+          },
+          "model_calls": 642,
+          "prompt_tokens": 4991536,
+          "completion_tokens": 88144,
+          "api_attempts": 1837
+        },
+        "commit-page-check-receipt": {
+          "tgc": {
+            "successes": 14,
+            "count": 57,
+            "pct": 24.6
+          },
+          "sgc": {
+            "successes": 3,
+            "count": 19,
+            "pct": 15.8
+          },
+          "model_calls": 648,
+          "prompt_tokens": 5052733,
+          "completion_tokens": 90374,
+          "api_attempts": 2224
+        }
+      },
+      "cross_app": {
+        "tasks": 21,
+        "scenarios": 7,
+        "arms": {
+          "guided": {
+            "tgc": {
+              "successes": 0,
+              "count": 21,
+              "pct": 0.0
+            },
+            "sgc": {
+              "successes": 0,
+              "count": 7,
+              "pct": 0.0
+            }
+          },
+          "commit-page-check": {
+            "tgc": {
+              "successes": 0,
+              "count": 21,
+              "pct": 0.0
+            },
+            "sgc": {
+              "successes": 0,
+              "count": 7,
+              "pct": 0.0
+            }
+          },
+          "commit-page-check-receipt": {
+            "tgc": {
+              "successes": 1,
+              "count": 21,
+              "pct": 4.8
+            },
+            "sgc": {
+              "successes": 0,
+              "count": 7,
+              "pct": 0.0
+            }
+          },
+          "commit-page-check-history": {
+            "tgc": {
+              "successes": 0,
+              "count": 21,
+              "pct": 0.0
+            },
+            "sgc": {
+              "successes": 0,
+              "count": 7,
+              "pct": 0.0
+            }
+          }
+        }
+      },
+      "audit_sha256": "bc0308f3c6526698f976458fc312b14bf0156c4fa3bb2d358a53c4fe6a0f495f",
+      "dev_followup": {
+        "commit-page-check": 0,
+        "commit-page-check-receipt": 15,
+        "commit-page-check-history": 6
+      },
+      "dev_guided": {
+        "incomplete_at_turn_cap": 0,
+        "repeated_cell_and_error_ge_15": 0
+      }
+    },
+    {
+      "model": "qwen3-4b-instruct-2507",
+      "split": "test_normal",
+      "tasks": 168,
+      "scenarios": 56,
+      "native_grades_audited": 672,
+      "matched_selective_first_checkpoints": {
+        "write": 77,
+        "no_review": 51,
+        "submit": 40
+      },
+      "arms": {
+        "guided": {
+          "tgc": {
+            "successes": 26,
+            "count": 168,
+            "pct": 15.5
+          },
+          "sgc": {
+            "successes": 2,
+            "count": 56,
+            "pct": 3.6
+          },
+          "model_calls": 2133,
+          "prompt_tokens": 16345743,
+          "completion_tokens": 245755,
+          "api_attempts": 2978
+        },
+        "commit-page-check": {
+          "tgc": {
+            "successes": 24,
+            "count": 168,
+            "pct": 14.3
+          },
+          "sgc": {
+            "successes": 2,
+            "count": 56,
+            "pct": 3.6
+          },
+          "model_calls": 2255,
+          "prompt_tokens": 17855086,
+          "completion_tokens": 265428,
+          "api_attempts": 2866
+        },
+        "commit-page-check-history": {
+          "tgc": {
+            "successes": 26,
+            "count": 168,
+            "pct": 15.5
+          },
+          "sgc": {
+            "successes": 1,
+            "count": 56,
+            "pct": 1.8
+          },
+          "model_calls": 2266,
+          "prompt_tokens": 17955189,
+          "completion_tokens": 271421,
+          "api_attempts": 3678
+        },
+        "commit-page-check-receipt": {
+          "tgc": {
+            "successes": 30,
+            "count": 168,
+            "pct": 17.9
+          },
+          "sgc": {
+            "successes": 2,
+            "count": 56,
+            "pct": 3.6
+          },
+          "model_calls": 2331,
+          "prompt_tokens": 18688776,
+          "completion_tokens": 280157,
+          "api_attempts": 3337
+        }
+      },
+      "cross_app": {
+        "tasks": 90,
+        "scenarios": 30,
+        "arms": {
+          "guided": {
+            "tgc": {
+              "successes": 4,
+              "count": 90,
+              "pct": 4.4
+            },
+            "sgc": {
+              "successes": 0,
+              "count": 30,
+              "pct": 0.0
+            }
+          },
+          "commit-page-check": {
+            "tgc": {
+              "successes": 3,
+              "count": 90,
+              "pct": 3.3
+            },
+            "sgc": {
+              "successes": 0,
+              "count": 30,
+              "pct": 0.0
+            }
+          },
+          "commit-page-check-receipt": {
+            "tgc": {
+              "successes": 4,
+              "count": 90,
+              "pct": 4.4
+            },
+            "sgc": {
+              "successes": 0,
+              "count": 30,
+              "pct": 0.0
+            }
+          },
+          "commit-page-check-history": {
+            "tgc": {
+              "successes": 3,
+              "count": 90,
+              "pct": 3.3
+            },
+            "sgc": {
+              "successes": 0,
+              "count": 30,
+              "pct": 0.0
+            }
+          }
+        }
+      },
+      "audit_sha256": "debb650cc48a7614c861f00ef8a5ab64ec67c2111ddbce2e2b5b955f79793584"
+    },
+    {
+      "model": "qwen3-4b-instruct-2507",
+      "split": "test_challenge",
+      "tasks": 417,
+      "scenarios": 139,
+      "native_grades_audited": 1668,
+      "matched_selective_first_checkpoints": {
+        "write": 213,
+        "no_review": 142,
+        "submit": 62
+      },
+      "arms": {
+        "guided": {
+          "tgc": {
+            "successes": 32,
+            "count": 417,
+            "pct": 7.7
+          },
+          "sgc": {
+            "successes": 1,
+            "count": 139,
+            "pct": 0.7
+          },
+          "model_calls": 5794,
+          "prompt_tokens": 48809131,
+          "completion_tokens": 746554,
+          "api_attempts": 6334
+        },
+        "commit-page-check": {
+          "tgc": {
+            "successes": 28,
+            "count": 417,
+            "pct": 6.7
+          },
+          "sgc": {
+            "successes": 1,
+            "count": 139,
+            "pct": 0.7
+          },
+          "model_calls": 6022,
+          "prompt_tokens": 52100942,
+          "completion_tokens": 769904,
+          "api_attempts": 5913
+        },
+        "commit-page-check-history": {
+          "tgc": {
+            "successes": 31,
+            "count": 417,
+            "pct": 7.4
+          },
+          "sgc": {
+            "successes": 2,
+            "count": 139,
+            "pct": 1.4
+          },
+          "model_calls": 6110,
+          "prompt_tokens": 53358349,
+          "completion_tokens": 796459,
+          "api_attempts": 6129
+        },
+        "commit-page-check-receipt": {
+          "tgc": {
+            "successes": 30,
+            "count": 417,
+            "pct": 7.2
+          },
+          "sgc": {
+            "successes": 1,
+            "count": 139,
+            "pct": 0.7
+          },
+          "model_calls": 6127,
+          "prompt_tokens": 53674249,
+          "completion_tokens": 802533,
+          "api_attempts": 6451
+        }
+      },
+      "cross_app": {
+        "tasks": 261,
+        "scenarios": 87,
+        "arms": {
+          "guided": {
+            "tgc": {
+              "successes": 9,
+              "count": 261,
+              "pct": 3.5
+            },
+            "sgc": {
+              "successes": 0,
+              "count": 87,
+              "pct": 0.0
+            }
+          },
+          "commit-page-check": {
+            "tgc": {
+              "successes": 7,
+              "count": 261,
+              "pct": 2.7
+            },
+            "sgc": {
+              "successes": 0,
+              "count": 87,
+              "pct": 0.0
+            }
+          },
+          "commit-page-check-receipt": {
+            "tgc": {
+              "successes": 7,
+              "count": 261,
+              "pct": 2.7
+            },
+            "sgc": {
+              "successes": 0,
+              "count": 87,
+              "pct": 0.0
+            }
+          },
+          "commit-page-check-history": {
+            "tgc": {
+              "successes": 7,
+              "count": 261,
+              "pct": 2.7
+            },
+            "sgc": {
+              "successes": 1,
+              "count": 87,
+              "pct": 1.1
+            }
+          }
+        }
+      },
+      "audit_sha256": "c3e65b1206e37e57bdc29bbd234cd1c369b4509685ca11ce7ef6e1eecfe0e3a8"
+    },
+    {
+      "model": "gemma-4-e4b-it",
+      "split": "dev",
+      "tasks": 57,
+      "scenarios": 19,
+      "native_grades_audited": 228,
+      "matched_selective_first_checkpoints": {
+        "submit": 13,
+        "no_review": 28,
+        "write": 16
+      },
+      "arms": {
+        "guided": {
+          "tgc": {
+            "successes": 14,
+            "count": 57,
+            "pct": 24.6
+          },
+          "sgc": {
+            "successes": 2,
+            "count": 19,
+            "pct": 10.5
+          },
+          "model_calls": 619,
+          "prompt_tokens": 5693046,
+          "completion_tokens": 126014,
+          "api_attempts": 1335
+        },
+        "commit-page-check": {
+          "tgc": {
+            "successes": 12,
+            "count": 57,
+            "pct": 21.1
+          },
+          "sgc": {
+            "successes": 2,
+            "count": 19,
+            "pct": 10.5
+          },
+          "model_calls": 632,
+          "prompt_tokens": 5801470,
+          "completion_tokens": 125929,
+          "api_attempts": 1345
+        },
+        "commit-page-check-history": {
+          "tgc": {
+            "successes": 12,
+            "count": 57,
+            "pct": 21.1
+          },
+          "sgc": {
+            "successes": 2,
+            "count": 19,
+            "pct": 10.5
+          },
+          "model_calls": 647,
+          "prompt_tokens": 6082917,
+          "completion_tokens": 135319,
+          "api_attempts": 1356
+        },
+        "commit-page-check-receipt": {
+          "tgc": {
+            "successes": 15,
+            "count": 57,
+            "pct": 26.3
+          },
+          "sgc": {
+            "successes": 3,
+            "count": 19,
+            "pct": 15.8
+          },
+          "model_calls": 684,
+          "prompt_tokens": 6583991,
+          "completion_tokens": 138019,
+          "api_attempts": 1526
+        }
+      },
+      "cross_app": {
+        "tasks": 21,
+        "scenarios": 7,
+        "arms": {
+          "guided": {
+            "tgc": {
+              "successes": 2,
+              "count": 21,
+              "pct": 9.5
+            },
+            "sgc": {
+              "successes": 0,
+              "count": 7,
+              "pct": 0.0
+            }
+          },
+          "commit-page-check": {
+            "tgc": {
+              "successes": 1,
+              "count": 21,
+              "pct": 4.8
+            },
+            "sgc": {
+              "successes": 0,
+              "count": 7,
+              "pct": 0.0
+            }
+          },
+          "commit-page-check-receipt": {
+            "tgc": {
+              "successes": 2,
+              "count": 21,
+              "pct": 9.5
+            },
+            "sgc": {
+              "successes": 0,
+              "count": 7,
+              "pct": 0.0
+            }
+          },
+          "commit-page-check-history": {
+            "tgc": {
+              "successes": 1,
+              "count": 21,
+              "pct": 4.8
+            },
+            "sgc": {
+              "successes": 0,
+              "count": 7,
+              "pct": 0.0
+            }
+          }
+        }
+      },
+      "audit_sha256": "83a7f63a45ff18fe23bcbf48a945392c3fec8dc2bee9a0d1219b202c84421b72",
+      "dev_followup": {
+        "commit-page-check": 0,
+        "commit-page-check-receipt": 9,
+        "commit-page-check-history": 0
+      },
+      "dev_guided": {
+        "incomplete_at_turn_cap": 0,
+        "repeated_cell_and_error_ge_15": 0
+      }
+    },
+    {
+      "model": "gemma-4-e4b-it",
+      "split": "test_normal",
+      "tasks": 168,
+      "scenarios": 56,
+      "native_grades_audited": 672,
+      "matched_selective_first_checkpoints": {
+        "write": 79,
+        "no_review": 63,
+        "submit": 26
+      },
+      "arms": {
+        "guided": {
+          "tgc": {
+            "successes": 41,
+            "count": 168,
+            "pct": 24.4
+          },
+          "sgc": {
+            "successes": 5,
+            "count": 56,
+            "pct": 8.9
+          },
+          "model_calls": 2252,
+          "prompt_tokens": 22598815,
+          "completion_tokens": 432942,
+          "api_attempts": 3817
+        },
+        "commit-page-check": {
+          "tgc": {
+            "successes": 37,
+            "count": 168,
+            "pct": 22.0
+          },
+          "sgc": {
+            "successes": 4,
+            "count": 56,
+            "pct": 7.1
+          },
+          "model_calls": 2493,
+          "prompt_tokens": 25971383,
+          "completion_tokens": 460962,
+          "api_attempts": 3696
+        },
+        "commit-page-check-history": {
+          "tgc": {
+            "successes": 35,
+            "count": 168,
+            "pct": 20.8
+          },
+          "sgc": {
+            "successes": 5,
+            "count": 56,
+            "pct": 8.9
+          },
+          "model_calls": 2459,
+          "prompt_tokens": 25578493,
+          "completion_tokens": 464886,
+          "api_attempts": 4548
+        },
+        "commit-page-check-receipt": {
+          "tgc": {
+            "successes": 35,
+            "count": 168,
+            "pct": 20.8
+          },
+          "sgc": {
+            "successes": 4,
+            "count": 56,
+            "pct": 7.1
+          },
+          "model_calls": 2503,
+          "prompt_tokens": 26375902,
+          "completion_tokens": 488559,
+          "api_attempts": 4658
+        }
+      },
+      "cross_app": {
+        "tasks": 90,
+        "scenarios": 30,
+        "arms": {
+          "guided": {
+            "tgc": {
+              "successes": 9,
+              "count": 90,
+              "pct": 10.0
+            },
+            "sgc": {
+              "successes": 0,
+              "count": 30,
+              "pct": 0.0
+            }
+          },
+          "commit-page-check": {
+            "tgc": {
+              "successes": 6,
+              "count": 90,
+              "pct": 6.7
+            },
+            "sgc": {
+              "successes": 0,
+              "count": 30,
+              "pct": 0.0
+            }
+          },
+          "commit-page-check-receipt": {
+            "tgc": {
+              "successes": 3,
+              "count": 90,
+              "pct": 3.3
+            },
+            "sgc": {
+              "successes": 0,
+              "count": 30,
+              "pct": 0.0
+            }
+          },
+          "commit-page-check-history": {
+            "tgc": {
+              "successes": 3,
+              "count": 90,
+              "pct": 3.3
+            },
+            "sgc": {
+              "successes": 0,
+              "count": 30,
+              "pct": 0.0
+            }
+          }
+        }
+      },
+      "audit_sha256": "ce864435fbe3822940948fe8b77f329d323f0d15ad9456df35dc3dc5a97af29e"
+    },
+    {
+      "model": "gemma-4-e4b-it",
+      "split": "test_challenge",
+      "tasks": 417,
+      "scenarios": 139,
+      "native_grades_audited": 1668,
+      "matched_selective_first_checkpoints": {
+        "no_review": 169,
+        "write": 186,
+        "submit": 62
+      },
+      "arms": {
+        "guided": {
+          "tgc": {
+            "successes": 38,
+            "count": 417,
+            "pct": 9.1
+          },
+          "sgc": {
+            "successes": 3,
+            "count": 139,
+            "pct": 2.2
+          },
+          "model_calls": 5526,
+          "prompt_tokens": 58016710,
+          "completion_tokens": 983693,
+          "api_attempts": 6446
+        },
+        "commit-page-check": {
+          "tgc": {
+            "successes": 28,
+            "count": 417,
+            "pct": 6.7
+          },
+          "sgc": {
+            "successes": 2,
+            "count": 139,
+            "pct": 1.4
+          },
+          "model_calls": 6182,
+          "prompt_tokens": 68497193,
+          "completion_tokens": 1000453,
+          "api_attempts": 6195
+        },
+        "commit-page-check-history": {
+          "tgc": {
+            "successes": 31,
+            "count": 417,
+            "pct": 7.4
+          },
+          "sgc": {
+            "successes": 2,
+            "count": 139,
+            "pct": 1.4
+          },
+          "model_calls": 6279,
+          "prompt_tokens": 70545327,
+          "completion_tokens": 1014275,
+          "api_attempts": 6343
+        },
+        "commit-page-check-receipt": {
+          "tgc": {
+            "successes": 37,
+            "count": 417,
+            "pct": 8.9
+          },
+          "sgc": {
+            "successes": 2,
+            "count": 139,
+            "pct": 1.4
+          },
+          "model_calls": 6430,
+          "prompt_tokens": 72161309,
+          "completion_tokens": 1032630,
+          "api_attempts": 6884
+        }
+      },
+      "cross_app": {
+        "tasks": 261,
+        "scenarios": 87,
+        "arms": {
+          "guided": {
+            "tgc": {
+              "successes": 14,
+              "count": 261,
+              "pct": 5.4
+            },
+            "sgc": {
+              "successes": 1,
+              "count": 87,
+              "pct": 1.1
+            }
+          },
+          "commit-page-check": {
+            "tgc": {
+              "successes": 7,
+              "count": 261,
+              "pct": 2.7
+            },
+            "sgc": {
+              "successes": 0,
+              "count": 87,
+              "pct": 0.0
+            }
+          },
+          "commit-page-check-receipt": {
+            "tgc": {
+              "successes": 8,
+              "count": 261,
+              "pct": 3.1
+            },
+            "sgc": {
+              "successes": 0,
+              "count": 87,
+              "pct": 0.0
+            }
+          },
+          "commit-page-check-history": {
+            "tgc": {
+              "successes": 9,
+              "count": 261,
+              "pct": 3.5
+            },
+            "sgc": {
+              "successes": 0,
+              "count": 87,
+              "pct": 0.0
+            }
+          }
+        }
+      },
+      "audit_sha256": "7a23bba0b97a0bc46f60ae9873e97d2c7b0fc117ca97dc047f26512e1105630f"
+    },
+    {
+      "model": "ministral-3-8b-instruct-2512",
+      "split": "dev",
+      "tasks": 57,
+      "scenarios": 19,
+      "native_grades_audited": 228,
+      "matched_selective_first_checkpoints": {
+        "submit": 15,
+        "write": 28,
+        "no_review": 14
+      },
+      "arms": {
+        "guided": {
+          "tgc": {
+            "successes": 9,
+            "count": 57,
+            "pct": 15.8
+          },
+          "sgc": {
+            "successes": 2,
+            "count": 19,
+            "pct": 10.5
+          },
+          "model_calls": 958,
+          "prompt_tokens": 7848435,
+          "completion_tokens": 113819,
+          "api_attempts": 1308
+        },
+        "commit-page-check": {
+          "tgc": {
+            "successes": 11,
+            "count": 57,
+            "pct": 19.3
+          },
+          "sgc": {
+            "successes": 2,
+            "count": 19,
+            "pct": 10.5
+          },
+          "model_calls": 1086,
+          "prompt_tokens": 9341450,
+          "completion_tokens": 134829,
+          "api_attempts": 1849
+        },
+        "commit-page-check-history": {
+          "tgc": {
+            "successes": 16,
+            "count": 57,
+            "pct": 28.1
+          },
+          "sgc": {
+            "successes": 3,
+            "count": 19,
+            "pct": 15.8
+          },
+          "model_calls": 1065,
+          "prompt_tokens": 9089524,
+          "completion_tokens": 132104,
+          "api_attempts": 1595
+        },
+        "commit-page-check-receipt": {
+          "tgc": {
+            "successes": 13,
+            "count": 57,
+            "pct": 22.8
+          },
+          "sgc": {
+            "successes": 2,
+            "count": 19,
+            "pct": 10.5
+          },
+          "model_calls": 1097,
+          "prompt_tokens": 9481091,
+          "completion_tokens": 142777,
+          "api_attempts": 3502
+        }
+      },
+      "cross_app": {
+        "tasks": 21,
+        "scenarios": 7,
+        "arms": {
+          "guided": {
+            "tgc": {
+              "successes": 1,
+              "count": 21,
+              "pct": 4.8
+            },
+            "sgc": {
+              "successes": 0,
+              "count": 7,
+              "pct": 0.0
+            }
+          },
+          "commit-page-check": {
+            "tgc": {
+              "successes": 1,
+              "count": 21,
+              "pct": 4.8
+            },
+            "sgc": {
+              "successes": 0,
+              "count": 7,
+              "pct": 0.0
+            }
+          },
+          "commit-page-check-receipt": {
+            "tgc": {
+              "successes": 1,
+              "count": 21,
+              "pct": 4.8
+            },
+            "sgc": {
+              "successes": 0,
+              "count": 7,
+              "pct": 0.0
+            }
+          },
+          "commit-page-check-history": {
+            "tgc": {
+              "successes": 1,
+              "count": 21,
+              "pct": 4.8
+            },
+            "sgc": {
+              "successes": 0,
+              "count": 7,
+              "pct": 0.0
+            }
+          }
+        }
+      },
+      "audit_sha256": "0d7bd00ff9edb84141da6d4828a8d144944555178cb51125a25a485a87c8df53",
+      "dev_followup": {
+        "commit-page-check": 2,
+        "commit-page-check-receipt": 24,
+        "commit-page-check-history": 10
+      },
+      "dev_guided": {
+        "incomplete_at_turn_cap": 6,
+        "repeated_cell_and_error_ge_15": 0
+      }
+    },
+    {
+      "model": "ministral-3-8b-instruct-2512",
+      "split": "test_normal",
+      "tasks": 168,
+      "scenarios": 56,
+      "native_grades_audited": 672,
+      "matched_selective_first_checkpoints": {
+        "write": 94,
+        "no_review": 42,
+        "submit": 32
+      },
+      "arms": {
+        "guided": {
+          "tgc": {
+            "successes": 33,
+            "count": 168,
+            "pct": 19.6
+          },
+          "sgc": {
+            "successes": 2,
+            "count": 56,
+            "pct": 3.6
+          },
+          "model_calls": 3198,
+          "prompt_tokens": 28146506,
+          "completion_tokens": 449644,
+          "api_attempts": 4306
+        },
+        "commit-page-check": {
+          "tgc": {
+            "successes": 33,
+            "count": 168,
+            "pct": 19.6
+          },
+          "sgc": {
+            "successes": 3,
+            "count": 56,
+            "pct": 5.4
+          },
+          "model_calls": 3330,
+          "prompt_tokens": 30017570,
+          "completion_tokens": 481608,
+          "api_attempts": 4591
+        },
+        "commit-page-check-history": {
+          "tgc": {
+            "successes": 36,
+            "count": 168,
+            "pct": 21.4
+          },
+          "sgc": {
+            "successes": 4,
+            "count": 56,
+            "pct": 7.1
+          },
+          "model_calls": 3370,
+          "prompt_tokens": 30508533,
+          "completion_tokens": 487674,
+          "api_attempts": 4684
+        },
+        "commit-page-check-receipt": {
+          "tgc": {
+            "successes": 36,
+            "count": 168,
+            "pct": 21.4
+          },
+          "sgc": {
+            "successes": 3,
+            "count": 56,
+            "pct": 5.4
+          },
+          "model_calls": 3463,
+          "prompt_tokens": 31919174,
+          "completion_tokens": 516642,
+          "api_attempts": 5474
+        }
+      },
+      "cross_app": {
+        "tasks": 90,
+        "scenarios": 30,
+        "arms": {
+          "guided": {
+            "tgc": {
+              "successes": 7,
+              "count": 90,
+              "pct": 7.8
+            },
+            "sgc": {
+              "successes": 0,
+              "count": 30,
+              "pct": 0.0
+            }
+          },
+          "commit-page-check": {
+            "tgc": {
+              "successes": 4,
+              "count": 90,
+              "pct": 4.4
+            },
+            "sgc": {
+              "successes": 0,
+              "count": 30,
+              "pct": 0.0
+            }
+          },
+          "commit-page-check-receipt": {
+            "tgc": {
+              "successes": 6,
+              "count": 90,
+              "pct": 6.7
+            },
+            "sgc": {
+              "successes": 0,
+              "count": 30,
+              "pct": 0.0
+            }
+          },
+          "commit-page-check-history": {
+            "tgc": {
+              "successes": 4,
+              "count": 90,
+              "pct": 4.4
+            },
+            "sgc": {
+              "successes": 0,
+              "count": 30,
+              "pct": 0.0
+            }
+          }
+        }
+      },
+      "audit_sha256": "22b819be6ba44c09f02c3f63115c54098bd134f13c20866e2a6195f312a27212"
+    },
+    {
+      "model": "ministral-3-8b-instruct-2512",
+      "split": "test_challenge",
+      "tasks": 417,
+      "scenarios": 139,
+      "native_grades_audited": 1668,
+      "matched_selective_first_checkpoints": {
+        "no_review": 136,
+        "write": 238,
+        "submit": 43
+      },
+      "arms": {
+        "guided": {
+          "tgc": {
+            "successes": 42,
+            "count": 417,
+            "pct": 10.1
+          },
+          "sgc": {
+            "successes": 2,
+            "count": 139,
+            "pct": 1.4
+          },
+          "model_calls": 9428,
+          "prompt_tokens": 91255919,
+          "completion_tokens": 1391357,
+          "api_attempts": 10425
+        },
+        "commit-page-check": {
+          "tgc": {
+            "successes": 35,
+            "count": 417,
+            "pct": 8.4
+          },
+          "sgc": {
+            "successes": 3,
+            "count": 139,
+            "pct": 2.2
+          },
+          "model_calls": 10006,
+          "prompt_tokens": 100852148,
+          "completion_tokens": 1536896,
+          "api_attempts": 11294
+        },
+        "commit-page-check-history": {
+          "tgc": {
+            "successes": 40,
+            "count": 417,
+            "pct": 9.6
+          },
+          "sgc": {
+            "successes": 2,
+            "count": 139,
+            "pct": 1.4
+          },
+          "model_calls": 9996,
+          "prompt_tokens": 100995474,
+          "completion_tokens": 1555852,
+          "api_attempts": 11480
+        },
+        "commit-page-check-receipt": {
+          "tgc": {
+            "successes": 42,
+            "count": 417,
+            "pct": 10.1
+          },
+          "sgc": {
+            "successes": 3,
+            "count": 139,
+            "pct": 2.2
+          },
+          "model_calls": 10097,
+          "prompt_tokens": 103426441,
+          "completion_tokens": 1606041,
+          "api_attempts": 14642
+        }
+      },
+      "cross_app": {
+        "tasks": 261,
+        "scenarios": 87,
+        "arms": {
+          "guided": {
+            "tgc": {
+              "successes": 19,
+              "count": 261,
+              "pct": 7.3
+            },
+            "sgc": {
+              "successes": 0,
+              "count": 87,
+              "pct": 0.0
+            }
+          },
+          "commit-page-check": {
+            "tgc": {
+              "successes": 10,
+              "count": 261,
+              "pct": 3.8
+            },
+            "sgc": {
+              "successes": 1,
+              "count": 87,
+              "pct": 1.1
+            }
+          },
+          "commit-page-check-receipt": {
+            "tgc": {
+              "successes": 12,
+              "count": 261,
+              "pct": 4.6
+            },
+            "sgc": {
+              "successes": 0,
+              "count": 87,
+              "pct": 0.0
+            }
+          },
+          "commit-page-check-history": {
+            "tgc": {
+              "successes": 11,
+              "count": 261,
+              "pct": 4.2
+            },
+            "sgc": {
+              "successes": 0,
+              "count": 87,
+              "pct": 0.0
+            }
+          }
+        }
+      },
+      "audit_sha256": "16391283ea409e61faa9e27b26adafc5e033453b53999b897fc2b45490c65950"
+    }
+  ],
+  "pending": []
+}

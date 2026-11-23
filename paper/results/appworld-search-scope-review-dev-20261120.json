@@ -1,0 +1,554 @@
+{
+  "models": {
+    "qwen3.5-27b": {
+      "split": "dev",
+      "model": "qwen3.5-27b",
+      "native_grades_audited": 171,
+      "matched_first_search_scope_checks": {
+        "no_scope_check": 45,
+        "write": 9,
+        "submit": 3
+      },
+      "arms": {
+        "control": {
+          "coverage": {
+            "full_split": true,
+            "scored": 57,
+            "missing_task_ids": [],
+            "errors": {}
+          },
+          "tgc": {
+            "successes": 44,
+            "count": 57,
+            "pct": 77.2
+          },
+          "sgc": {
+            "successes": 12,
+            "count": 19,
+            "pct": 63.2
+          },
+          "triggered": 25,
+          "api_attempts": {
+            "total": 3289,
+            "per_scored_task": 57.70175438596491
+          },
+          "model_calls": {
+            "total": 782,
+            "per_scored_task": 13.719298245614034
+          },
+          "api_calls": {
+            "total": 3289,
+            "per_scored_task": 57.70175438596491
+          },
+          "new_model_calls": {
+            "total": 148,
+            "per_scored_task": 2.5964912280701755
+          },
+          "prompt_tokens": {
+            "total": 6521117,
+            "per_scored_task": 114405.56140350878
+          },
+          "completion_tokens": {
+            "total": 111353,
+            "per_scored_task": 1953.561403508772
+          },
+          "probe_api_calls": {
+            "total": 0,
+            "per_scored_task": 0.0
+          },
+          "reused_api_calls": {
+            "total": 0,
+            "per_scored_task": 0.0
+          },
+          "scope_checks": {
+            "native_logs_aligned": 57,
+            "episodes_with_eligible_review": 12,
+            "eligible_reviews": 22,
+            "post_intervention_attempts": 156,
+            "episodes_using_live_model": 0,
+            "live_model_calls": 0
+          }
+        },
+        "instruction": {
+          "coverage": {
+            "full_split": true,
+            "scored": 57,
+            "missing_task_ids": [],
+            "errors": {}
+          },
+          "tgc": {
+            "successes": 43,
+            "count": 57,
+            "pct": 75.4
+          },
+          "sgc": {
+            "successes": 11,
+            "count": 19,
+            "pct": 57.9
+          },
+          "triggered": 25,
+          "api_attempts": {
+            "total": 3407,
+            "per_scored_task": 59.771929824561404
+          },
+          "model_calls": {
+            "total": 787,
+            "per_scored_task": 13.807017543859649
+          },
+          "api_calls": {
+            "total": 3407,
+            "per_scored_task": 59.771929824561404
+          },
+          "new_model_calls": {
+            "total": 77,
+            "per_scored_task": 1.3508771929824561
+          },
+          "prompt_tokens": {
+            "total": 6586303,
+            "per_scored_task": 115549.17543859649
+          },
+          "completion_tokens": {
+            "total": 111137,
+            "per_scored_task": 1949.7719298245613
+          },
+          "probe_api_calls": {
+            "total": 0,
+            "per_scored_task": 0.0
+          },
+          "reused_api_calls": {
+            "total": 0,
+            "per_scored_task": 0.0
+          },
+          "scope_checks": {
+            "native_logs_aligned": 57,
+            "episodes_with_eligible_review": 12,
+            "eligible_reviews": 22,
+            "post_intervention_attempts": 274,
+            "episodes_using_live_model": 12,
+            "live_model_calls": 77
+          }
+        },
+        "receipts": {
+          "coverage": {
+            "full_split": true,
+            "scored": 57,
+            "missing_task_ids": [],
+            "errors": {}
+          },
+          "tgc": {
+            "successes": 44,
+            "count": 57,
+            "pct": 77.2
+          },
+          "sgc": {
+            "successes": 12,
+            "count": 19,
+            "pct": 63.2
+          },
+          "triggered": 25,
+          "api_attempts": {
+            "total": 3445,
+            "per_scored_task": 60.43859649122807
+          },
+          "model_calls": {
+            "total": 789,
+            "per_scored_task": 13.842105263157896
+          },
+          "api_calls": {
+            "total": 3445,
+            "per_scored_task": 60.43859649122807
+          },
+          "new_model_calls": {
+            "total": 79,
+            "per_scored_task": 1.3859649122807018
+          },
+          "prompt_tokens": {
+            "total": 6637627,
+            "per_scored_task": 116449.59649122808
+          },
+          "completion_tokens": {
+            "total": 111341,
+            "per_scored_task": 1953.3508771929824
+          },
+          "probe_api_calls": {
+            "total": 0,
+            "per_scored_task": 0.0
+          },
+          "reused_api_calls": {
+            "total": 0,
+            "per_scored_task": 0.0
+          },
+          "scope_checks": {
+            "native_logs_aligned": 57,
+            "episodes_with_eligible_review": 12,
+            "eligible_reviews": 24,
+            "post_intervention_attempts": 312,
+            "episodes_using_live_model": 12,
+            "live_model_calls": 79
+          }
+        }
+      },
+      "comparisons": {
+        "instruction_vs_control": {
+          "bootstrap_samples": 10000,
+          "bootstrap_seed": 20261119,
+          "tgc": {
+            "pairs": 57,
+            "scenario_clusters": 19,
+            "wins": 0,
+            "losses": 1,
+            "ties": 56,
+            "delta_pp": -1.7543859649122806,
+            "ci95_pp": [
+              -5.2631578947368425,
+              0.0
+            ]
+          },
+          "sgc": {
+            "pairs": 19,
+            "scenario_clusters": 19,
+            "wins": 0,
+            "losses": 1,
+            "ties": 18,
+            "delta_pp": -5.2631578947368425,
+            "ci95_pp": [
+              -15.789473684210526,
+              0.0
+            ]
+          }
+        },
+        "receipts_vs_control": {
+          "bootstrap_samples": 10000,
+          "bootstrap_seed": 20261119,
+          "tgc": {
+            "pairs": 57,
+            "scenario_clusters": 19,
+            "wins": 1,
+            "losses": 1,
+            "ties": 55,
+            "delta_pp": 0.0,
+            "ci95_pp": [
+              0.0,
+              0.0
+            ]
+          },
+          "sgc": {
+            "pairs": 19,
+            "scenario_clusters": 19,
+            "wins": 0,
+            "losses": 0,
+            "ties": 19,
+            "delta_pp": 0.0,
+            "ci95_pp": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "receipts_vs_instruction": {
+          "bootstrap_samples": 10000,
+          "bootstrap_seed": 20261119,
+          "tgc": {
+            "pairs": 57,
+            "scenario_clusters": 19,
+            "wins": 2,
+            "losses": 1,
+            "ties": 54,
+            "delta_pp": 1.7543859649122806,
+            "ci95_pp": [
+              0.0,
+              5.2631578947368425
+            ]
+          },
+          "sgc": {
+            "pairs": 19,
+            "scenario_clusters": 19,
+            "wins": 1,
+            "losses": 0,
+            "ties": 18,
+            "delta_pp": 5.2631578947368425,
+            "ci95_pp": [
+              0.0,
+              15.789473684210526
+            ]
+          }
+        }
+      }
+    },
+    "gemma-4-31b-it": {
+      "split": "dev",
+      "model": "gemma-4-31b-it",
+      "native_grades_audited": 171,
+      "matched_first_search_scope_checks": {
+        "no_scope_check": 44,
+        "write": 5,
+        "submit": 8
+      },
+      "arms": {
+        "control": {
+          "coverage": {
+            "full_split": true,
+            "scored": 57,
+            "missing_task_ids": [],
+            "errors": {}
+          },
+          "tgc": {
+            "successes": 45,
+            "count": 57,
+            "pct": 79.0
+          },
+          "sgc": {
+            "successes": 11,
+            "count": 19,
+            "pct": 57.9
+          },
+          "triggered": 16,
+          "api_attempts": {
+            "total": 4029,
+            "per_scored_task": 70.6842105263158
+          },
+          "model_calls": {
+            "total": 542,
+            "per_scored_task": 9.508771929824562
+          },
+          "api_calls": {
+            "total": 4029,
+            "per_scored_task": 70.6842105263158
+          },
+          "new_model_calls": {
+            "total": 46,
+            "per_scored_task": 0.8070175438596491
+          },
+          "prompt_tokens": {
+            "total": 4623174,
+            "per_scored_task": 81108.31578947368
+          },
+          "completion_tokens": {
+            "total": 76516,
+            "per_scored_task": 1342.3859649122808
+          },
+          "probe_api_calls": {
+            "total": 0,
+            "per_scored_task": 0.0
+          },
+          "reused_api_calls": {
+            "total": 0,
+            "per_scored_task": 0.0
+          },
+          "scope_checks": {
+            "native_logs_aligned": 57,
+            "episodes_with_eligible_review": 13,
+            "eligible_reviews": 18,
+            "post_intervention_attempts": 121,
+            "episodes_using_live_model": 0,
+            "live_model_calls": 0
+          }
+        },
+        "instruction": {
+          "coverage": {
+            "full_split": true,
+            "scored": 57,
+            "missing_task_ids": [],
+            "errors": {}
+          },
+          "tgc": {
+            "successes": 44,
+            "count": 57,
+            "pct": 77.2
+          },
+          "sgc": {
+            "successes": 11,
+            "count": 19,
+            "pct": 57.9
+          },
+          "triggered": 16,
+          "api_attempts": {
+            "total": 4184,
+            "per_scored_task": 73.40350877192982
+          },
+          "model_calls": {
+            "total": 547,
+            "per_scored_task": 9.596491228070175
+          },
+          "api_calls": {
+            "total": 4184,
+            "per_scored_task": 73.40350877192982
+          },
+          "new_model_calls": {
+            "total": 48,
+            "per_scored_task": 0.8421052631578947
+          },
+          "prompt_tokens": {
+            "total": 4707244,
+            "per_scored_task": 82583.22807017544
+          },
+          "completion_tokens": {
+            "total": 79749,
+            "per_scored_task": 1399.1052631578948
+          },
+          "probe_api_calls": {
+            "total": 0,
+            "per_scored_task": 0.0
+          },
+          "reused_api_calls": {
+            "total": 0,
+            "per_scored_task": 0.0
+          },
+          "scope_checks": {
+            "native_logs_aligned": 57,
+            "episodes_with_eligible_review": 13,
+            "eligible_reviews": 18,
+            "post_intervention_attempts": 276,
+            "episodes_using_live_model": 13,
+            "live_model_calls": 48
+          }
+        },
+        "receipts": {
+          "coverage": {
+            "full_split": true,
+            "scored": 57,
+            "missing_task_ids": [],
+            "errors": {}
+          },
+          "tgc": {
+            "successes": 43,
+            "count": 57,
+            "pct": 75.4
+          },
+          "sgc": {
+            "successes": 11,
+            "count": 19,
+            "pct": 57.9
+          },
+          "triggered": 16,
+          "api_attempts": {
+            "total": 4177,
+            "per_scored_task": 73.28070175438596
+          },
+          "model_calls": {
+            "total": 547,
+            "per_scored_task": 9.596491228070175
+          },
+          "api_calls": {
+            "total": 4177,
+            "per_scored_task": 73.28070175438596
+          },
+          "new_model_calls": {
+            "total": 48,
+            "per_scored_task": 0.8421052631578947
+          },
+          "prompt_tokens": {
+            "total": 4714257,
+            "per_scored_task": 82706.26315789473
+          },
+          "completion_tokens": {
+            "total": 80265,
+            "per_scored_task": 1408.157894736842
+          },
+          "probe_api_calls": {
+            "total": 0,
+            "per_scored_task": 0.0
+          },
+          "reused_api_calls": {
+            "total": 0,
+            "per_scored_task": 0.0
+          },
+          "scope_checks": {
+            "native_logs_aligned": 57,
+            "episodes_with_eligible_review": 13,
+            "eligible_reviews": 18,
+            "post_intervention_attempts": 269,
+            "episodes_using_live_model": 13,
+            "live_model_calls": 48
+          }
+        }
+      },
+      "comparisons": {
+        "instruction_vs_control": {
+          "bootstrap_samples": 10000,
+          "bootstrap_seed": 20261119,
+          "tgc": {
+            "pairs": 57,
+            "scenario_clusters": 19,
+            "wins": 0,
+            "losses": 1,
+            "ties": 56,
+            "delta_pp": -1.7543859649122806,
+            "ci95_pp": [
+              -5.2631578947368425,
+              0.0
+            ]
+          },
+          "sgc": {
+            "pairs": 19,
+            "scenario_clusters": 19,
+            "wins": 0,
+            "losses": 0,
+            "ties": 19,
+            "delta_pp": 0.0,
+            "ci95_pp": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "receipts_vs_control": {
+          "bootstrap_samples": 10000,
+          "bootstrap_seed": 20261119,
+          "tgc": {
+            "pairs": 57,
+            "scenario_clusters": 19,
+            "wins": 0,
+            "losses": 2,
+            "ties": 55,
+            "delta_pp": -3.508771929824561,
+            "ci95_pp": [
+              -8.771929824561404,
+              0.0
+            ]
+          },
+          "sgc": {
+            "pairs": 19,
+            "scenario_clusters": 19,
+            "wins": 0,
+            "losses": 0,
+            "ties": 19,
+            "delta_pp": 0.0,
+            "ci95_pp": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "receipts_vs_instruction": {
+          "bootstrap_samples": 10000,
+          "bootstrap_seed": 20261119,
+          "tgc": {
+            "pairs": 57,
+            "scenario_clusters": 19,
+            "wins": 0,
+            "losses": 1,
+            "ties": 56,
+            "delta_pp": -1.7543859649122806,
+            "ci95_pp": [
+              -5.2631578947368425,
+              0.0
+            ]
+          },
+          "sgc": {
+            "pairs": 19,
+            "scenario_clusters": 19,
+            "wins": 0,
+            "losses": 0,
+            "ties": 19,
+            "delta_pp": 0.0,
+            "ci95_pp": [
+              0.0,
+              0.0
+            ]
+          }
+        }
+      }
+    }
+  }
+}

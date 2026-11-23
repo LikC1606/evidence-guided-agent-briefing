@@ -1,0 +1,44 @@
+\section{Four additional small checkpoints}
+\label{sec:additional-small-models}
+
+We include four exploratory comparisons under the same first-proposal
+design. Table~\ref{tab:additional-small-models} covers all tasks in each
+test split. Each review arm shares a Guided ReAct prefix and the same
+pagination instruction within a comparison. The full receipt logs more
+API attempts than the instruction on all eight model and split pairs.
+Every interval for adding successor indices to scope history includes
+zero. On Dev, for example, Ministral reads an exact listed page before
+the next action in 24 of 43 triggered episodes with receipts and ten with
+scope history. It completes 13 tasks with receipts and 16 with history.
+Reading a listed page and applying its results to the task are separate
+steps.
+
+\begin{table*}[t]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llrrrrl@{}}
+\toprule
+Checkpoint & Split & ReAct & Instruction & History & Receipt & Receipt vs.\ history [95\% CI] \\
+\midrule
+Qwen2.5-7B-Instruct & Normal & 5 & 5 & 6 & 7 & $+0.60$ [$0.00$, $1.79$] \\
+ & Challenge & 6 & 9 & 11 & 10 & $-0.24$ [$-1.20$, $0.48$] \\
+Qwen3-4B-Instruct-2507 & Normal & 26 & 24 & 26 & 30 & $+2.38$ [$-1.19$, $7.14$] \\
+ & Challenge & 32 & 28 & 31 & 30 & $-0.24$ [$-1.20$, $0.72$] \\
+Gemma 4 E4B IT & Normal & 41 & 37 & 35 & 35 & $+0.00$ [$-2.38$, $2.38$] \\
+ & Challenge & 38 & 28 & 31 & 37 & $+1.44$ [$-0.24$, $3.36$] \\
+Ministral 3 8B Instruct & Normal & 33 & 33 & 36 & 36 & $+0.00$ [$-4.76$, $4.17$] \\
+ & Challenge & 42 & 35 & 40 & 42 & $+0.48$ [$-1.68$, $2.64$] \\
+\bottomrule
+\end{tabular}
+\caption{Native task completions on all 168 Normal and 417 Challenge
+tasks. Paired scenario bootstrap intervals are in percentage points.}
+\label{tab:additional-small-models}
+\end{table*}
+
+We used one seed for each checkpoint. The Gemma service changed its
+memory allocation between the Normal reference and continuations.
+Ministral used eight workers per arm on Normal. On Challenge, two
+identical replicas shared the continuations and all three review arms
+for a task used the same replica. The reproduction guide specifies
+the checkpoint revisions and serving settings.

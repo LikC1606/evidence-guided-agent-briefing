@@ -1,0 +1,62 @@
+\section{Inference compute}
+\label{sec:compute}
+
+We run Qwen3.5-27B and Gemma 4 31B IT without fine-tuning.
+The host has two NVIDIA H200 GPUs and a 128-thread AMD EPYC CPU.
+The earlier Qwen selective campaign used two model replicas.
+The Qwen instruction, scope-history, and independent review experiments
+each used one replica. The Gemma request-count comparison used one replica
+on Dev and Normal. It started Challenge with one replica and added a second.
+Each task's continuations shared its assigned replica. One Guided ReAct
+episode resumed after a context rejection. It replayed 26 recorded turns
+and dropped older action and observation pairs at rejected requests.
+The matched Gemma instruction comparison reused the archived Guided ReAct
+grades and ran both continuations of each task on one assigned replica.
+It used one replica on Dev and two on each test split. The reproduction
+guide specifies the server image, model revisions, and budgets.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}lr@{}}
+\toprule
+Recorded experiment windows & H200 h \\
+\midrule
+Automatic reads (tests) & 2.00 \\
+Earlier selective campaign (tests) & 2.47 \\
+Instruction and history (Dev) & 0.66 \\
+Instruction and history (tests) & 2.18 \\
+Independent reviewer (Dev) & 1.25 \\
+Gemma count control (Dev and Normal) & 2.31 \\
+Gemma count control (Challenge) & 8.63 \\
+Gemma instruction control (all splits) & 5.49 \\
+Small Qwen checkpoints (all splits) & 6.88 \\
+Independent 4B rollouts (tests) & 1.14 \\
+Portable reproduction (Dev) & 0.32 \\
+\bottomrule
+\end{tabular}
+\caption{Elapsed GPU time estimated from recorded rollout windows.
+Shared references and overlapping runs count once per physical GPU.}
+\label{tab:compute}
+\end{table}
+
+We estimate hours from the saved run and results timestamps for each
+replica. The Gemma count control on Challenge includes the initial
+single-GPU window and the elapsed time through each replica's final task
+after the switch. The Gemma instruction control counts only its new
+rollout windows. For the small Qwen campaign, each shared GPU contributes
+the time from its first rollout through its last split audit. The estimates
+include world execution, inference waits and timeout recovery. The
+independent 4B arms share one H200 for both complete test splits.
+Earlier exploratory work with incomplete timing records is excluded.
+Fixed actor reply replays use native execution on CPU.
+
+\paragraph{Reproduction on Dev.}
+We extracted the supplement into a fresh directory, downloaded the
+official data, and used the portable engine from the reproduction
+guide. Guided ReAct, instruction alone, scope history, and full receipts
+completed 30, 36, 39, and 42 of 57 tasks. The audit checked all 228
+native grades and 27 matched first checkpoints. The receipt gained
+6 tasks over instruction ($+10.53$ points, 95\% scenario interval
+$[-5.26,28.07]$). The earlier run used archived Guided ReAct prefixes
+and a different serving schedule.

@@ -1,0 +1,37 @@
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{lrrrr}
+\toprule
+Policy & TGC & SGC & Model & API \\
+\midrule
+ReAct & 82 & 18 & 8,213 & 13,012 \\
+Generic review & 85 & 19 & 8,368 & 13,529 \\
+Targeted review & 84 & 18 & 8,479 & 14,389 \\
+Automatic reads & 85 & 18 & 8,394 & 15,738 \\
+Reads with reuse & 83 & 18 & 8,404 & 15,811 \\
+\bottomrule
+\end{tabular}
+\caption{Test Challenge. TGC and SGC give successful counts out of 417
+tasks and 139 scenarios. The last row counts cache hits against the
+per-cell budget in a replay of the live actor.}
+\label{tab:challenge}
+\end{table}
+
+\paragraph{Test Challenge.}
+Review triggers on 112 of 417 tasks, including 92 that require multiple
+apps according to AppWorld's metadata. Reuse wins two and loses four
+tasks against generic review. The paired change in TGC is $-0.48$
+percentage points (95\% scenario bootstrap interval, $-1.68$ to $0.72$).
+Automatic reads without reuse pass one more task than targeted review
+(four wins, three losses). Across the 261 tasks involving multiple apps,
+generic review passes 37, automatic reads pass 38, and reads with reuse
+pass 36. The runtime obtains additional rows on 111 of 112 triggered
+tasks.
+
+With the corrected budget accounting, the live reuse trajectory serves
+232 repeated requests from the acquired pages. Its actor attempts 305
+more requests than the automatic read actor, so it dispatches 73 more
+calls in total. Replaying the identical actor cells from all 112
+triggered automatic read trajectories reduces native dispatches from
+5,904 to 5,669 and preserves all actor observations and task success flags.

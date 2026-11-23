@@ -1,0 +1,98 @@
+{
+  "frozen_driver_sha256": "e657002f43583084cc771a95e24df753afd95354cd89f0a894b6dd464a2b7cec",
+  "corrected_driver_sha256": "f9150a31d32030188aa10e1ade4114338539851441970d79030a5280dde488e4",
+  "stopped_after_fixed_code": true,
+  "splits": {
+    "test_normal": {
+      "original_probe_replayed_with_corrected_reuse": {
+        "tasks": 29,
+        "tasks_with_reuse": 11,
+        "differences": {},
+        "api_calls_no_reuse": 992,
+        "api_calls_reuse": 955,
+        "reused_api_calls": 37,
+        "probe_calls": 139,
+        "report_sha256": "d2efa96035eefbf2fd1d954f37e019ff33b2a311de9c2144e8762f7c22348361"
+      },
+      "original_reuse_replayed_with_corrected_reuse": {
+        "tasks": 29,
+        "tasks_with_reuse": 10,
+        "differences": {},
+        "api_calls_original": 974,
+        "api_calls_reuse": 974,
+        "reused_api_calls": 34,
+        "probe_calls": 139,
+        "report_sha256": "57b62f2709939439a800c8d585438056d79d18dfef1ee8414b15dd3dc810b58d"
+      },
+      "full_reuse_after_accounting_fix": {
+        "tasks": 168,
+        "task_successes": 62,
+        "native_api_calls": 4646,
+        "api_attempts": 4680
+      }
+    },
+    "test_challenge": {
+      "original_probe_replayed_with_corrected_reuse": {
+        "tasks": 112,
+        "tasks_with_reuse": 44,
+        "differences": {
+          "tests_passed": 1
+        },
+        "api_calls_no_reuse": 5904,
+        "api_calls_reuse": 5669,
+        "reused_api_calls": 235,
+        "probe_calls": 707,
+        "report_sha256": "ba74b7267609afb92dda2f3b666b1a2a83821b5fe4f25d2d91a17fabe5fe2c44"
+      },
+      "original_reuse_replayed_with_corrected_reuse": {
+        "tasks": 112,
+        "tasks_with_reuse": 44,
+        "differences": {
+          "api_receipts": 3,
+          "remaining_apis": 3,
+          "tests_passed": 1
+        },
+        "api_calls_original": 5988,
+        "api_calls_reuse": 5977,
+        "reused_api_calls": 232,
+        "probe_calls": 707,
+        "report_sha256": "ba09cafcbd2d0fe2a94b69b7ed58bcc8d3e96d6d4e3537edfaf62e0b910e13eb"
+      },
+      "full_reuse_after_accounting_fix": {
+        "tasks": 417,
+        "task_successes": 83,
+        "native_api_calls": 15811,
+        "api_attempts": 16043
+      },
+      "original_probe_replayed_with_frozen_reuse": {
+        "tasks": 112,
+        "tasks_with_reuse": 44,
+        "differences": {
+          "api_receipts": 3,
+          "api_savings": 3,
+          "remaining_apis": 3,
+          "tests_passed": 3
+        },
+        "api_calls_no_reuse": 5904,
+        "api_calls_reuse": 5680,
+        "reused_api_calls": 235,
+        "probe_calls": 707,
+        "report_sha256": "3594420fcd38aeba8a16ad3baf37bf601dbe301702aed445bc7cd15c84d4219e"
+      }
+    }
+  },
+  "native_partial_score_recheck": {
+    "identical_database_files": true,
+    "assertions_passed_across_scorer_hash_seeds_1_to_6": [
+      8,
+      8,
+      8,
+      8,
+      8,
+      9
+    ],
+    "assertions_total": 11,
+    "full_successes": 0,
+    "report_sha256": "418e4b4a6cde363bb94be865f96e47a162c08f0ed891221e8087847f2f31c218"
+  }
+}

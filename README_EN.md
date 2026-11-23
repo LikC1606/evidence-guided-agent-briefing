@@ -1,13 +1,17 @@
-<!-- README_SYNC: source=e97507d10080e05cff0df55be0b5805857a7782b; updated=2026-11-18 -->
+<!-- README_SYNC: source=a92e9101176daa0a876bd5aa8bfccf0032d6ca74; updated=2026-11-23 -->
 <p align="center">English · <a href="./README.md">简体中文</a></p>
 
 # EGAB · Evidence-Guided Agent Briefing
 
-Add a research collaborator to an existing tool-using agent. The main agent shares observations and supporting material; EGAB offers advice with sources and a record of its calls. The main agent still chooses what to do, acts in the environment, and submits the result.
+EGAB uses evidence from tool responses to advise an existing agent. The agent can share observations, check the evidence or ignore a suggestion, and decides what to do next and when to submit. [Research question](./research/evidence-guided-feedback.md) · [Benchmark selection](./research/evidence-feedback-benchmarks.md)
 
-**Research prototype.** The [research notes](./docs/RESEARCH_STATUS.md) are current to 2026-11-14. The repository also ships a separate SQLite coverage contract, `ECC v2.1`, which uses execution receipts to check queries and answers without calling a verifier model.
+**Research update (2026-11-23).** `egab run --problem-prior` retrieves relevant passages from supplied manuals before the task and records predictions, observations and revisions for that problem. With `--problem-evidence-tool`, the agent can inspect the evidence on demand. [Usage and examples](./research/scientific-problem-prior.md). The [full AutomationBench comparison](./research/automationbench-adviser-evaluation.md) uses Qwen2.5-7B-Instruct in both the original agent and the agent with EGAB. [ToolHop is the next evaluation](./research/decisions/0018-test-evidence-use-on-toolhop.md): does the agent use evidence from one call correctly in the next? We have no local ToolHop results yet.
+
+**AppWorld.** With the same pagination instruction in both arms, adding page receipts increased Qwen3.5-27B's success count from 115/168 to 128/168 on Test Normal and from 204/417 to 226/417 on Test Challenge. It also increased API attempts. The agent chooses whether to read the next page. [Runner](./research/appworld-selective-pages.md#pagination-receipts-with-action-recovery-and-read-reuse) · [Demo](./docs/defense/README.md) · [Paired results](./paper/results/appworld-agent-pagination-instruction-20261120.md) · [Reproduction](./paper/acl-appworld/REPRODUCE.md)
 
 [Integration guide](./docs/quickstart.md) · [System design](./docs/system.md) · [SQLite coverage contract](./docs/epistemic-coverage-contracts.md) · [Experiment archive](./experiments/README.md) · [Paper](./paper/README.md) · [Apache-2.0](./LICENSE)
+
+[Research notes](./docs/RESEARCH_STATUS.md) · [Agent skill](./SKILL.md)
 
 ## Run the offline demos
 
@@ -89,6 +93,8 @@ Use the same model configuration. Send one JSON record per line to stdin and rec
 
 The [frozen evaluation](./paper/epistemic-coverage-contracts.md) covered 390 questions across 44 databases from CL-BENCH, Spider, and BIRD-SQL Mini-Dev. It paired each question with Qwen3-8B and Gemma-4-31B in reasoning mode, for 780 question-model pairs. ECC solved 575/780; native execution solved 491/780, execution gating 562/780, and an LLM verifier 557/780. ECC made 0 verifier calls; the LLM verifier baseline made 1,067. The [reproducible ledger](./paper/results/epistemic-coverage-contract-20261113.md) has the comparisons, statistical methods, and eight-arm ablation. The result is limited to the evaluated structured SQLite receipts.
 
+Separate SQLite studies held execution checks fixed. When prices moved from dollars to cents, execution checks, generic review and targeted feedback solved 13/80, 38/80 and 59/80 cases respectively. All three solved 80/80 when units stayed the same. [Ten-database comparison](./paper/results/ecc-retry-control-20261118.md). The [semantic-migration pilot](./paper/results/ecc-semantic-migration-20261118.md) also reports extra query cost. When only identifiers changed and both arms shared the same evidence, execution checks solved 195/222 and adding ECC solved 190/222. [Matched-stage results](./paper/results/ecc-matched-stage-20261118.md). Changes in partitioning and broader transfer across databases remain open.
+
 ## Stand-alone collaboration experiments
 
 Each study pins its model, code, budget, and tasks. The paper's compact experience condition and the stand-alone collaborator were evaluated separately. The studies have yet to establish a net improvement in task performance from adding the collaborator.
@@ -116,6 +122,8 @@ make docs
 make self-test
 make test
 ```
+
+Before publishing a release, run `make release-check` to verify the package and its release manifest.
 
 Both the SQLite coverage contract ledger and the instruction-placement analysis of 216 archived episodes can be recalculated offline. Code checks, synthetic demos, and recalculation support reproducibility and auditing; they do not replace full task evaluation.
 

@@ -1,0 +1,97 @@
+\section{Development follow-up on completion and receipts}
+\label{sec:completion-dev}
+
+The official ReAct prompt asks the actor to omit the completion answer
+for requests to perform actions. Its demonstration ends by submitting a
+count. We examined the original Dev traces with a conservative rule on
+the public request text. The rule identified 36 of the 39 native
+action-only tasks and selected none of the 18 tasks that requested an
+answer. We applied it to the saved states. For each selected episode
+with an answer, we invoked the native completion implementation on an
+isolated copy with an empty answer and the original status. The change
+logs for all other applications agreed byte for byte. The native
+evaluator raised ReAct from 17 to 34 full completions. This replay holds
+the application actions fixed and uses a rule derived on Dev.
+
+In a live follow-up, every arm starts from the same ReAct prompt with a
+public endpoint index and an example showing how to finish an action-only
+request. Guided ReAct executes each proposed cell directly. The other
+policies can hold the first proposed application write and the first
+proposed completion, once at each stage. The same actor can acquire
+observations and revise or repeat the cell. Review supplies the pending
+cell and asks the actor to check its sources and intended effects.
+Review with counts adds request totals by endpoint and status. Review
+with receipts also shows full pages with no observed successor and
+applications written to with no later successful read. These signals
+point to possible omissions. A subsequent read can concern a different
+record from the write.
+
+All policies share the native environment, model and budget ceilings.
+The five policies that review at every eligible stage share the first
+proposed cell and executed prefix. The first checkpoint occurs at a
+write on 33 tasks and at completion on 23. One task reaches neither.
+Adding page gaps to counts wins ten tasks and loses one against counts
+alone ($+15.8$ points, descriptive 95\% scenario bootstrap interval
+$[1.8,33.3]$). Adding only the write/read signal wins one and loses two.
+With both signals, the actor completes 40 tasks, compared with 41
+with counts and page gaps. These contrasts include changes in input
+length.
+
+In three further policies, the runtime requests review only when a
+full page has no observed successor in the same request scope. It
+considers reads across apps and can review once before a write and
+once before completion. As in the other review arms, two turns must
+remain after the proposal. The selective arms share a first checkpoint
+on 25 tasks, 17 at writes and eight at submission. The other 32
+execute the same cells and obtain the same outcomes as Guided ReAct.
+The selective counts arm controls for when the actor reviews the
+proposed action. Selective review with counts and page gaps wins
+11 tasks and loses none against this control ($+19.3$ points,
+$[5.3,35.1]$). Six wins come from two Spotify scenarios. Four cross-app
+wins involve Phone and Venmo. In two payment-reminder variants, the
+counts arm stops after the first list request and sends no reminders.
+Given the page receipts, the actor makes 16 and 19 list requests
+and sends seven and 16 reminders, respectively.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Policy & TGC & SGC & Cross-app \\
+\midrule
+Guided ReAct & 32/57 & 8/19 & 11/21 \\
+Plain review & 32/57 & 7/19 & 12/21 \\
+Counts & 32/57 & 8/19 & 11/21 \\
+Counts and write/read & 31/57 & 7/19 & 11/21 \\
+Counts and page gaps & 41/57 & 10/19 & 14/21 \\
+Full receipts & 40/57 & 10/19 & 14/21 \\
+\midrule
+\multicolumn{4}{@{}l}{\textit{Selective review}} \\
+Counts & 31/57 & 8/19 & 10/21 \\
+Full receipts & 41/57 & 11/19 & 13/21 \\
+Counts and page gaps & 42/57 & 11/19 & 14/21 \\
+\bottomrule
+\end{tabular}
+\caption{Follow-up on the complete AppWorld Dev split. The last column
+is TGC for tasks whose required-app labels include multiple apps.}
+\label{tab:commit-dev}
+\end{table}
+
+With counts and page gaps, selective review changes 91 held cells to
+41 and 828 model calls to 786. Prompt tokens fall from 7.04 to 6.59
+million and generated tokens from 117,452 to 111,292. Native API calls
+rise from 3,032 to 3,069. One selective episode exhausts its model turns,
+compared with two without the gate. Neither policy exhausts its API
+budget. Native task completion changes from 41 to 42, with one paired win
+and no losses ($+1.8$ points, $[0.0,5.3]$). The policies agree on every
+cross-app grade. The intervals resample scenarios and describe this
+development split and one seed.
+
+BlackSwan probes candidate actions and checks for missing work before
+completion \citep[Appendix B.1]{oh2026blackswan}. TraceGrant verifies
+observable postconditions against contracts set before execution
+\citep[Section 4.4]{liao2026tracegrant}. Our follow-up tests whether the
+actor can use a compact summary of its own observed requests. We ran
+the selective page-gap condition after inspecting the pagination ablation. All of
+these results are exploratory and use the Dev split.

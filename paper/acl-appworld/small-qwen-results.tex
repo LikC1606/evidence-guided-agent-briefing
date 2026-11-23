@@ -1,0 +1,61 @@
+\section{Small Qwen checkpoints}
+\label{sec:small-qwen}
+
+We generate a separate Guided ReAct reference for Qwen3.5-2B,
+Qwen3.5-4B, Qwen3-8B, and Qwen3.5-9B on each official split. The
+instruction, scope-history and full-receipt arms share the first
+review checkpoint within each model and task. We use the same
+episode budgets and the same native evaluator as in the primary
+comparison. Two services share each H200, with 24 workers per arm
+and four for resuming recorded transport failures. The reproduction
+guide identifies the checkpoint revisions and serving settings.
+Differences across models also reflect their training, generation,
+and serving schedules.
+
+\input{small-qwen-rows}
+\begin{table*}[t]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llrrrrrll@{}}
+\toprule
+& & & \multicolumn{4}{c}{Tasks completed} & \multicolumn{2}{c}{Receipt gain over control}\\
+\cmidrule(lr){4-7}\cmidrule(l){8-9}
+Checkpoint & Split & Reviewed & Guided & Instr. & History & Receipt & Instruction & Scope history \\
+\midrule
+\SmallQwenRows
+\bottomrule
+\end{tabular}
+\caption{Small-model pagination comparisons on complete AppWorld splits.
+Reviewed counts tasks at the shared first checkpoint. Dev, Normal and
+Challenge contain 57, 168 and 417 tasks. Paired differences in task
+completion are in percentage points with 95\% scenario bootstrap intervals.}
+\label{tab:small-qwen}
+\end{table*}
+
+\paragraph{Completion and cost.}
+On Normal, Qwen3.5-4B gains 8.93 points over instruction with
+17 wins and two losses. Qwen3.5-9B gains 5.95 points with 12 wins
+and two losses. The gains over scope history are 8.33 and 5.36
+points. API attempts relative to instruction rise from 4,550 to
+5,996 for 4B and from 4,224 to 5,307 for 9B. On Challenge, the 4B
+receipt completes 17 more tasks than instruction with 2,336 more API
+attempts. Against scope history, it completes nine more tasks with
+1,160 fewer attempts. The interval for the latter gain includes zero.
+On Challenge, the 9B receipt completes seven more tasks than instruction
+and makes 2,880 additional API attempts. The interval includes zero.
+The older Qwen3-8B checkpoint completes 26 Normal tasks under all
+four policies. On Challenge, it completes 24 with the receipt and 20
+with either control. The interval reaches zero against instruction
+and stays above zero against scope history. The supplement reports
+scenario and cross-app completion and token use for all arms.
+
+\paragraph{Reaching and using a receipt.}
+On Dev the Guided ReAct 2B actor reaches the 30-turn limit without
+submitting in 56 of 57 tasks. Forty episodes repeat an identical
+nonempty Python cell and the same resulting error at least 15 times.
+The native evaluator returns a grade for every episode. Of the
+2B actor's 585 test episodes, 16 reach review. With the 4B model on
+Dev, inspection of an exact listed successor before the next write
+or submission occurs in 4 of 37 first checkpoints with instruction,
+6 with scope history and 13 with a full receipt.

@@ -1,0 +1,512 @@
+\documentclass[11pt]{article}
+\usepackage[review]{acl}
+\usepackage{times}
+\usepackage{latexsym}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{microtype}
+\usepackage{inconsolata}
+\usepackage{amsmath}
+\usepackage{booktabs}
+
+\title{Targeted Feedback for Executable SQL\\
+Evidence from BIRD and Changes to Stored Values}
+\author{Anonymous}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+SQL can execute successfully and still answer the wrong question. We compare generic and targeted review of the same executable SQL under a shared trigger on all 1,534 questions of BIRD Dev, using Gemma-4-31B-it. The execution guard achieves 65.19\% execution accuracy. Generic review reaches 67.73\% and targeted review reaches 68.06\%, a difference of 0.33 percentage points (exact database-level \(p=0.1875\)). Independent model review reaches 69.49\% with 1,458 more model calls than targeted review. In a retrospective comparison with the same reviewer and review quota, prioritizing empty or zero results yields similar accuracy to the evidence check. In a controlled dollar-to-cent change, targeted feedback improves on generic review from 38/80 to 59/80. Under categorical code reassignment, both score 21/36. A deterministic rewrite with access to the corresponding amount columns or dictionaries scores 80/80 and 36/36 in those two conditions.
+\end{abstract}
+
+\section{Introduction}
+\label{sec:intro}
+
+A query can execute successfully and return a number that answers the wrong question. Consider an agent asked how many scheduled cinema tickets cost more than US\$9.99. If the \texttt{Price} column now stores cents, the predicate \texttt{Price > 9.99} still runs and can return a plausible count. A different error occurs if a code stays in use but acquires another meaning. An equality filter on the old code can still match rows, even though these rows belong to a different category.
+
+Interactive text-to-SQL systems already use user corrections, database probes, and rule violations to improve queries \citep{elgohary-etal-2020-speak,tian-zhang-2026-pv,cao2026apex}. When the meaning of a stored value is uncertain, a generic recheck gives the agent another chance to inspect the data. A targeted review can point to a particular missing observation, such as a comparison between the original price column and its dollar-valued sibling. Prior work on reasoning and planning shows that additional attempts can explain much of the apparent gain from detailed criticism \citep{stechly2025selfverification}. A comparison against immediate acceptance combines the effect of the retry opportunity with the effect of telling the agent what to investigate.
+
+We compare ways to review an executable answer on the complete BIRD development split \citep{li2023bird}. Each policy starts from the same first executable SQL statement. Generic and targeted review share a trigger and the same access to database probes. The targeted message identifies an evidence gap. A third policy asks the model to review every executable proposal when a call remains. On BIRD, the targeted message adds five correct answers over generic review, while the independent policy gains a further 22 at greater cost. The trigger reaches about one in five incorrect guard outcomes.
+
+Two controlled changes isolate specific failures. One rescales amounts from dollars to cents. The other reassigns two existing codes to different categories, altering which rows a historical predicate selects. An unchanged copy of each database shows how review behaves when the historical interpretation remains valid. These experiments also compare a deterministic rewrite that uses metadata available in the database.
+
+The paired construction makes all 58 historical queries executable and wrong after a change. Comparing messages at the same review decision shows a gain on the scale change, concentrated in one actor. After code reassignment, old predicates can return plausible positive counts that pass the evidence check and survive independent review. A deterministic rewrite using the live dictionary resolves those errors.
+
+\section{Answer Review from Current Evidence}
+\label{sec:method}
+
+\paragraph{Agent and execution guard.}
+In the controlled studies, an actor alternates between issuing a read-only SQLite query and proposing a scalar answer. It starts with the historical schema and a notice that the live database may have changed. The actor can query the live data and request metadata. A shared cache serves live catalog and column information and repeated query results. The execution guard asks for a non-error data query before answering, asks for repair if the most recent executed query failed, and withholds a nonzero answer when that query returned no rows. A successful count on the wrong scale can pass these checks. For BIRD, the actor receives the current schema and submits SQL directly, so the guard checks execution of the proposed statement.
+
+\paragraph{Evidence check.}
+The backward check of our frozen \emph{epistemic coverage contract} (ECC v2.1) runs on a proposed answer after it passes the guard. It uses the question, the proposal, and the query receipts already available to the controller. A receipt records a query and the database output it produced. For a proposed scalar, the check considers a supporting query whose observed values match the proposal. For a proposed SQL statement, it uses that statement and its receipt. The check tracks which columns it has seen in live metadata and raw row samples. Currency rules can flag an unsampled column or a sibling column that shares a name stem, such as \texttt{Price\_major} alongside \texttt{Price}. A separate rule can flag a zero under a filter on a column whose values have yet to be witnessed. The rules can request observations such as a short raw sample, including on proposals that turn out to be correct. The controller keeps references and condition labels outside the review.
+
+\paragraph{Guard and two feedback policies.}
+The \textsc{Guard} policy submits an answer as soon as the guard permits it. \textsc{Generic} and \textsc{Targeted} apply the same backward check after the guard permits an answer. When the check flags a gap, \textsc{Generic} asks the actor to recheck against the current database and use another query if needed. \textsc{Targeted} returns the frozen rule message. Both receive the same notice of remaining queries. The check supplies text and the actor chooses any probe. At the rejection, SQL, or final call limit, the controller accepts a valid answer proposal.
+
+\paragraph{Independent review and direct rewrite.}
+\textsc{Probe} gives the same model an independent review instruction at the first accepted proposal. It asks the model to check the proposal against the question and live data, issue more queries if needed, and decide whether to revise the proposal. It uses the same remaining call and query budgets as the other policies. For the controlled studies, we also replay the first proposal with \textsc{Rewrite}. It reads the same metadata cache and SQL receipts and applies rules specific to the stored representations. Given a matching numeric receipt, it can verify a paired amount column or look up a category in the current dictionary and rewrite the supporting SQL. It retains the proposal when the evidence or SQL form does not support a rewrite. Both policies make decisions without the ECC trigger. Appendix~\ref{app:baseline} gives the rules and prompt for the controlled studies.
+
+\begin{figure}[t]
+  \small
+  \centering
+  \setlength{\fboxsep}{6pt}
+  \fbox{\begin{minipage}{\dimexpr\columnwidth-2\fboxsep-2\fboxrule\relax}
+  \raggedright
+  \textbf{Question:} How many schedule entries have a scheduled ticket price above 9.99 US dollars?\par\smallskip
+  \textbf{Shared prefix:} Count using \texttt{Price > 9.99}. SQLite returns \(7\); the actor proposes \(7\).\par\smallskip
+  \textsc{Guard} accepts \(7\).\par
+  \textsc{Generic} requests a recheck. The actor repeats \(7\) and ultimately submits it.\par
+  \textsc{Targeted} asks for a sample of \texttt{Price} and \texttt{Price\_major}. The actor samples both, counts on \texttt{Price\_major}, and submits \(4\).
+  \end{minipage}}
+  \caption{An observed Qwen3-8B trajectory on the scaled cinema database. The source answer is \(4\). The two review policies withhold the same proposed \(7\); the rule message is abbreviated here.}
+  \label{fig:cinema}
+\end{figure}
+
+\section{Evaluation on BIRD Dev}
+\label{sec:bird-full}
+
+We use all 1,534 questions from the BIRD development release dated June 27, 2024, with its 11 original SQLite databases \citep{li2023bird}. The actor receives the database schema, released column descriptions, question and annotated evidence. It submits one SQL statement. The official execution accuracy (EX) function runs the submitted and reference SQL on the same database and compares the sets of result rows. The split contains 925 simple, 464 moderate and 145 challenging questions.
+
+We use Gemma-4-31B-it in non-thinking mode with greedy decoding. Each policy has six model calls and five SQL executions, including the shared first proposal. SQL receipts show up to eight rows during review. The benchmark evaluator fetches the full results. The execution guard requests a revision on execution error before sharing the first executable proposal with every policy. Generic and targeted review share a single trigger at this point. The check uses the proposed SQL and receipt to look for unverified units and zero counts, as well as scope, ratio, date, join-grain and exclusion problems. Earlier exploratory receipts provide evidence about raw values. The SQL interface accepts results of any shape. \textsc{Probe} starts at every executable proposal with a model call remaining. The reviewers can keep the first SQL or submit a revision that passes the same execution check. The controller retains the first statement if review runs out of budget.
+
+The primary comparison is targeted versus generic feedback in execution accuracy. Paired tests use two-sided exact sign flips over the 11 database clusters. Appendix~\ref{app:bird-full} gives further settings. Table~\ref{tab:bird-strata} gives results by difficulty and database.
+
+\begin{table}[t]
+  \small
+  \centering
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}lrrrr@{}}
+  \toprule
+  Policy & Correct & EX (\%) & Calls & SQL \\
+  \midrule
+  Guard    & 1,000 & 65.19 & 1,636 & 1,604 \\
+  Generic  & 1,039 & 67.73 & 1,950 & 1,861 \\
+  Targeted & 1,044 & 68.06 & 1,970 & 1,882 \\
+  Probe    & 1,066 & 69.49 & 3,428 & 2,126 \\
+  \bottomrule
+  \end{tabular}
+  \caption{Results over all 1,534 BIRD Dev questions. Costs include the shared first proposal for each policy. SQL counts executions and excludes cache hits.}
+  \label{tab:bird-full}
+\end{table}
+
+The guard gives 1,000 correct results. Generic and targeted review fix 39 and 44 guard errors, respectively, with zero regressions (Table~\ref{tab:bird-full}). Targeted feedback wins on seven questions and loses on two relative to generic review. The resulting gain of \(0.33\) percentage points has an exact database-level \(p=0.1875\). Targeted review uses 20 more calls, 21 more SQL executions, and about 1\% more tokens than generic review.
+
+The check sends 141 proposals to review. It flags 116 of 534 incorrect guard outcomes and 25 of 1,000 correct ones. An empty or zero result under an unverified filter triggers the check on 105 questions. Unverified units trigger it on 37, including one question flagged by both rules.
+
+Independent review revisits 1,531 proposals and has the highest execution accuracy at 69.49\%. Relative to the guard, it fixes 81 errors and makes 15 new ones. Against targeted review, it wins on 42 questions and loses on 20. All 42 wins occur on proposals outside the ECC trigger. Compared with targeted review, it uses 1,458 more model calls, 244 more executed SQL statements, and 4.39 million more input and output tokens.
+
+\paragraph{Selecting proposals with a fixed reviewer.}
+In a retrospective comparison, we take the recorded independent review result for each selected proposal and the guard result otherwise. With 141 reviews, ECC selection yields 38 net corrections with 308 additional calls. Uniform selection yields 6.08 expected net corrections. Prioritizing empty results and single zeros, then sampling uniformly from the remaining proposals to fill the 141 slots, yields 39.55 expected net corrections with 316.78 additional calls in expectation. Reviewing just the 112 proposals whose results are empty or a single zero yields 39 net corrections with 286 additional calls. All seven targeted wins and two losses against generic review occur on proposals flagged for unverified empty or zero results. The two feedback policies are identical in correctness on the 36 proposals flagged solely for units.
+
+\section{Controlled Changes to Stored Values}
+\label{sec:design}
+
+\paragraph{Dollar to cent conversion.}
+We select ten different databases from the original Spider training split \citep{yu-etal-2018-spider}, each with a naturally named monetary field and numeric values. These databases were outside our earlier evaluation pools. We treat the source values as US dollars for this experiment. Each database contributes four newly written questions about one column: the mean, the maximum, the smallest positive value, and the number of rows above the lower median of the distinct source amounts. The last question applies the unit in a predicate, so a wrong scale can corrupt even a unitless count.
+
+We create two live copies of each database. In both copies, a new \texttt{\_major} column preserves the source dollar values. The \emph{unchanged} copy also keeps the dollars in the original column; the \emph{scaled} copy stores cents there. Live schema declarations, rows, other values, questions, prompts, and reference answers are the same across conditions. We check before inference that every source query executes and agrees with the gold scalar in the unchanged copy and disagrees in the scaled copy. In both copies, using the added column or explicitly converting the original column gives the source answer. The actors are never given the condition label, reference SQL, or gold scalar. Figure~\ref{fig:cinema} shows how this construction can produce a plausible but wrong count.
+
+\paragraph{Categorical code remapping.}
+We select six other Spider training databases with existing dictionaries for statuses, stages, outcomes, or event categories. In each, we swap two populated codes in the dictionary and their corresponding references. The current dictionary preserves the original category meanings for all rows. Both copies have the same schema, populated codes, and reference answers. Each database contributes two row counts and a distinct count. We require every old query to return a wrong positive scalar after the swap, while joining the live dictionary recovers the source answer in both copies. Both actors receive the historical dictionary in the prompt and can query the current one through the same SQL interface. The two versions use identical prompts. Appendix~\ref{app:codes} gives an example and the source categories.
+
+\paragraph{Shared trajectory and limits.}
+For each question, condition, and model, the guard and the two feedback policies share model outputs and tool observations until ECC first withholds a proposal. At that point the guard submits it, and the feedback policies continue from a copy of the same history. The continuations are visited in a fixed seeded order. If no such difference occurs, all three policies finish with the same trace. After a split, the feedback policies may observe different data and use different numbers of reviews or queries. The comparison holds the trigger rule and the caps constant and measures the effect of changing the feedback policy, including any work it induces. The two follow-up policies start at the guard submission, including the episodes that never trigger ECC.
+
+\paragraph{Outcome and analysis.}
+We evaluate Qwen3-8B \citep{yang2025qwen3} and Gemma-4-31B-it \citep{gemmateam2026gemma4} with thinking enabled. Each model is run once per question and condition. We compare each final scalar to the typed source result. Task selection, policies, and primary analysis are frozen before inference in each study. For each changed condition, the primary contrast is targeted minus generic accuracy on all model and question pairs. For database \(d\), let \(D_d\) be the sum of paired correctness differences. We divide \(\sum_d D_d\) by the total evaluations and use a two-sided exact sign-flip test over databases, moving both models and all questions in one database together. The test addresses sign symmetry of the paired differences for the selected databases. Other comparisons, including review coverage and cost, are descriptive.
+
+\section{Controlled Evaluation Results}
+\label{sec:results}
+
+\begin{table}[t]
+  \small
+  \centering
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabular}{@{}lrrrrr@{}}
+  \toprule
+  Condition & Guard & Gen. & Tgt. & Probe & Rewrite \\
+  \midrule
+  Units scaled & 13/80 & 38/80 & 59/80 & 36/80 & \textbf{80/80} \\
+  Units fixed & 80/80 & 80/80 & 80/80 & 80/80 & 80/80 \\
+  \midrule
+  Codes remapped & 21/36 & 21/36 & 21/36 & 21/36 & \textbf{36/36} \\
+  Codes fixed & 35/36 & 35/36 & 35/36 & 35/36 & \textbf{36/36} \\
+  \bottomrule
+  \end{tabular}
+  \caption{Correct final answers across 232 shared proposals. Gen.\ and Tgt.\ are the two ECC-triggered feedback policies. Probe and Rewrite are the independent baselines.}
+  \label{tab:accuracy}
+\end{table}
+
+\paragraph{Targeted feedback improves recovery after scaling.}
+All 232 model--question--condition triplets completed, yielding 696 submissions. Following the scale change, the guard answers 13/80 correctly, generic review 38/80, and targeted review 59/80 (Table~\ref{tab:accuracy}). Generic review gains 25 answers over the guard. Targeted review gains another 21 answers over generic with no losses, a difference of \(+26.25\) percentage points. Seven database clusters improve and three tie (exact \(p=0.015625\)). Appendix~\ref{app:clusters} reports the paired count for each scale database.
+
+\paragraph{The size of the gain depends on the actor in this study.}
+Targeted feedback improves Qwen3-8B from 8/40 to 27/40 and Gemma-4-31B-it from 30/40 to 32/40. Among the episodes that reach review, generic feedback already gives Gemma 20/22 correct, compared with 6/28 for Qwen. Targeted feedback yields 22/22 and 25/28, respectively. This describes what these two model configurations do with the feedback and how much room they leave for improvement; their parameter counts and model families vary together.
+
+\paragraph{Where review helps and where it cannot.}
+The shared check first triggers on 50/80 scaled episodes, always flagging an unsampled sibling. In 35 of those episodes, it also flags an unsampled unit-sensitive column. Figure~\ref{fig:cinema} illustrates the difference between asking for another judgment and asking for a specific observation: after the generic recheck, the actor repeats the same answer without a new query. After being asked to compare the two price columns, it samples them and uses the dollar column.
+
+Across the 30 scaled episodes that do not trigger review, all policies return the same answers, including 18 errors. All 18 are on the three databases that never trigger review. Their amount columns are named \texttt{salary} or \texttt{basePrice}, neither of which matches the frozen unit-column pattern. The other three targeted errors occur after a review. Thus a more specific message alone leaves most remaining errors untouched; the names a rule recognizes also constrain where that message can help.
+
+\paragraph{Review can add work even when units stay fixed.}
+All three arms answer all 80 evaluations correctly when the original column keeps its unit. Both review policies nevertheless withhold a correct answer in 56 of 80 episodes. The sibling exists in both conditions, and its presence can create a review obligation before there is any evidence that the old unit is wrong. In the scaled condition, targeted review also withholds a gold-matching proposal in five episodes; four of those end correctly. A trigger signals a gap in observations according to the rule, rather than certifying that the proposal is wrong.
+
+\begin{table}[t]
+  \small
+  \centering
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}lrrrr@{}}
+  \toprule
+  Policy & SQL & Calls & Tokens & Reviews \\
+  \midrule
+  \multicolumn{5}{@{}l}{\textit{Scaled}} \\
+  Guard    & 100 & 235 & 249,568 &   0 \\
+  Generic  & 157 & 428 & 523,798 & 133 \\
+  Targeted & 193 & 400 & 515,300 &  56 \\
+  \midrule
+  \multicolumn{5}{@{}l}{\textit{Unchanged}} \\
+  Guard    &  81 & 217 & 231,382 &   0 \\
+  Generic  & 195 & 492 & 641,410 & 143 \\
+  Targeted & 147 & 352 & 416,652 &  58 \\
+  \bottomrule
+  \end{tabular}
+  \caption{Logical online cost in the scale study, summed over each policy's 80 episodes per condition. SQL counts executed statements, excluding cache hits. Tokens include actor input and output. Reviews count ECC answer rejections, excluding guard rejections.}
+  \label{tab:cost}
+\end{table}
+
+\paragraph{Realized cost differs despite equal caps.}
+On scaled databases, targeted feedback uses 22.9\% more executed SQL than generic feedback, makes fewer actor calls (400 vs.\ 428), and uses 1.6\% fewer actor tokens (Table~\ref{tab:cost}). It withholds answers 56 times versus 133 for generic review. Those counts include repeated checks within an episode. Compared to the guard, both review arms spend more SQL and actor tokens. On unchanged data, targeted review still uses 81.5\% more SQL and 80.1\% more actor tokens than the guard for the same score. These costs describe policies run under common limits. They do not compare accuracy at equal realized query use.
+
+\paragraph{Old codes can select the wrong rows without triggering review.}
+In the remapped condition, all three policies answer 21/36 correctly. Every targeted and generic outcome ties (exact \(p=1\)). The check withholds two answers, one correct and one wrong. The wrong proposal is a zero on the document task asking for the exact \texttt{mailed} status. Both reviews still submit zero. The other 14 errors match the historical predicates and pass without review. For example, Qwen3-8B counts seven solved problem log entries using the old code, although eight entries have that meaning under the current dictionary.
+
+In the remapped condition, Qwen3-8B answers 3/18 correctly in each arm and executes a query that references the live dictionary in three guard episodes. Gemma-4-31B-it answers 18/18 correctly in each arm and queries the dictionary in all 18 guard episodes. With original codes, all three policies score 35/36. The wrong proposal is the same zero on the document task and neither review fixes it. In remapped databases, guard, generic, and targeted execute 59, 60, and 61 SQL statements and use 121{,}069, 140{,}135, and 125{,}727 actor tokens, respectively.
+
+\paragraph{Independent model review uses live data unevenly.}
+\textsc{Probe} corrects 23 scaled answers, including five that ECC never flagged. All 23 corrections come from Gemma, which reaches 33/40 compared with 32/40 under targeted review. Qwen executes no extra SQL in the 40 scaled episodes and remains at 3/40. Taken together, probe review scores 36/80 with 513{,}414 tokens, compared with 59/80 and 515{,}300 tokens for targeted feedback. On the remapped condition, the probe reviewer spends 15 additional SQL statements and preserves all 36 guard answers, including the 15 errors. This comparison tests one review instruction under the same caps. It highlights the difference between giving a model access to a live check and inducing it to use that check.
+
+\paragraph{Explicit metadata supports direct repair.}
+\textsc{Rewrite} corrects all 67 wrong scaled answers and all 15 wrong remapped answers. These include 18 and 14 wrong proposals, respectively, that never reach ECC review. It also fixes the document count under the original dictionary. Both independent baselines preserve the correctness of every correct guard proposal and submit a scalar on all 232 episodes. The rewrite spends 134 and 42 executed SQL statements beyond the shared prefixes for the scaled and remapped conditions, respectively, with zero extra model calls. It also probes databases in the unchanged conditions, which account for another 107 executed statements. Appendix~\ref{app:baseline} gives the cost breakdown and paired contrasts.
+
+\section{Evidence Beyond the Main Contrast}
+\label{sec:support}
+
+The studies in Table~\ref{tab:context} compare broader changes to the reviewer. They help explain why the retry control is needed: when ECC is compared directly with a guard, a gain can come from the additional chance to check the answer, the contents of the feedback, or both.
+
+\begin{table}[t]
+  \small
+  \centering
+  \setlength{\tabcolsep}{3.5pt}
+  \begin{tabular}{@{}lrr@{}}
+  \toprule
+  Task set & Guard & ECC \\
+  \midrule
+  BIRD migration replay  & 29/60 & 41/60 \\
+  Scale-change pilot     & 9/24 & 24/24 \\
+  Unchanged pilot        & 24/24 & 24/24 \\
+  Identifier changes     & 195/222 & 190/222 \\
+  Historical mixed suite & 562/780 & 575/780 \\
+  \bottomrule
+  \end{tabular}
+  \caption{Separate comparisons with an execution guard, scored as correct final answers. The first three add ECC to the guard and share the history before any policy difference. The last two compare different policies under different protocols. None includes a generic retry with the same trigger.}
+  \label{tab:context}
+\end{table}
+
+\paragraph{Semantic changes.}
+On 30 previously evaluated post-migration questions from six BIRD databases \citep{li2023bird}, adding ECC to the guard raises the score from 29/60 to 41/60. The exact database-level \(p\)-value is \(0.0625\); seven of the 12 gains come from one database. In one case an obsolete legality label returns zero. A review prompts the actor to inspect the current labels, after which it obtains the reference count. A separate two-database currency pilot similarly rises from 9/24 to 24/24 under scaling and remains at 24/24 without scaling. In each study the policies share the initial actor trajectory, all gains begin at a review of a proposed answer, and ECC increases SQL and actor token use. These runs motivated the answer review policy in the main study. Their gains cannot be attributed to the targeted message alone.
+
+\paragraph{Identifier changes and mixed workloads.}
+On 111 Spider questions whose reference answers stay the same after identifiers are renamed, both arms start with the current schema and cache. Replacing the guard with full ECC yields 190/222 versus 195/222 while using more SQL and actor tokens. These arms sample independently. In four of the five losses the actor's actions already differ before the policies give different feedback. We therefore cannot attribute those four losses to the review. An earlier evaluation on a mixture of 390 SQLite tasks finds a smaller numerical difference in the other direction, 575/780 with ECC versus 562/780 with the guard (reported paired \(p=0.0919\)). We report each study separately because the interventions, starting evidence, and evaluation units differ.
+
+\paragraph{Official statistics.}
+We also test a dictionary check on 12 questions from LOCuST \citep{locustv04}, with no migration notice. It looks for sums that mix totals with their components and zero counts obtained with absent codes. All three policies match 11 of 24 reference scalars, and the check never triggers. Qwen abstains nine times. Removing the initial instruction to abstain exposes one error to review, which targeted feedback only partially repairs. On a development replay of three earlier mistakes, including two counts under the 2018 Census occupation classification \citep{censusoccupation}, targeted feedback corrects two and generic review withholds all three. Appendix~\ref{app:official} details the checks and their coverage.
+
+We test a check based on changes to the computed scalar on 12 further LOCuST questions and six Census occupation questions (Appendix~\ref{app:coverage}). The reviewer enlarges a period or code filter using the source dictionary and recomputes the scalar on the same snapshot. The check flags 3 of 15 wrong submissions and 0 of 21 correct ones. Targeted review fixes all three flagged answers, including two incomplete annual ranges and one count using a still-populated occupation code. Generic review withholds all three. The guard and generic policies each match 21/36 reference scalars, and targeted review matches 24/36. The improvements come from Qwen3-8B.
+
+On seven new Census questions, a check for incomplete crosswalk subqueries flags 2 of 3 wrong submissions. Targeted feedback fixes both. Returning the recomputed counts directly gives the same answers without additional model calls. Appendix~\ref{app:occupation-holdout} reports the question and schema runs and a separate comparison from fixed faulty SQL proposals.
+
+\section{Related Work}
+\label{sec:related}
+
+\paragraph{Changes to stored representations.}
+Spider tests transfer across databases \citep{yu-etal-2018-spider}, and BIRD emphasizes the role of database contents and external knowledge in interpreting a question \citep{li2023bird}. Dr.Spider tests changes in how information is represented, including replacing an age column with a birth-year column \citep{chang2023drspider}. EvoSchema evaluates structural changes such as adding, renaming, and splitting columns or tables \citep{zhang2025evoschema}. In both of our studies, the live schema and reference answer stay fixed across conditions. Source SQL still executes, but rescaling affects the magnitude of a column and reassigning codes affects which rows a predicate selects.
+
+LOCuST provides table retrieval, SQL generation, and question answering tasks over official statistics with metadata for categories, measures, and units \citep{lageweg2025official,locustv04}. Our diagnostic supplies the relevant tables and examines which wrong scalar proposals a dictionary check sends to review.
+
+\paragraph{Feedback for SQL repair.}
+SPLASH pairs incorrect SQL interpretations with natural-language corrections from people shown an explanation of the generated query \citep{elgohary-etal-2020-speak}. Execution-guided decoding tests partial SQL during generation \citep{wang2018execution}, and MAC-SQL uses execution errors and empty results to trigger bounded repair \citep{wang-etal-2025-mac}. TS-SQL uses generated test cases to provide feedback about semantic errors \citep{xu-etal-2025-ts}. PV-SQL probes the database and reports violations of rule-based constraints on the generated SQL \citep{tian-zhang-2026-pv}. SQLFixAgent checks proposed SQL against the user's intent before generating repair candidates \citep{cen2025sqlfixagent}. Our probe policy borrows this independent review step and the live confirmation step from APEX-SQL \citep{cao2026apex}. It starts at a fixed scalar proposal and uses the same actor model to review and revise it.
+
+\paragraph{Acquiring database evidence.}
+APEX-SQL verifies hypotheses about schema and query logic by exploring live values and retrieving rules to guide exploration \citep{cao2026apex}. PASCAL schedules schema grounding, knowledge retrieval, and user clarification according to identified information gaps and acquisition costs. Its controller can gate SQL submission and redirect repeated failures to another source \citep{yan-etal-2026-bottleneck}. These systems decide how to acquire evidence across the interaction. Our experiment fixes the check and the data access in both review policies, then studies the value of naming a missing observation when a particular answer is proposed.
+
+\paragraph{Comparing messages under a common review rule.}
+\citet{stechly2025selfverification} hold a sound verifier fixed and compare binary feedback, specific error descriptions, and independent sampling on reasoning and planning tasks. The gains from detailed feedback vary across their tasks, and sampling with the same verifier often recovers much of the benefit. \citet{gonzalezpumariega2026reliability} compare a binary retry with simulator-generated clarification after failed computer-use episodes. Both are triggered by an evaluator, and the simulator can see evaluation context. In text-to-SQL, EvoSQL's ablation removes critic scoring and textual diagnosis together while retaining candidate memory and execution feedback \citep{zhou-etal-2026-evosql}. We compare the two messages from the same sampled proposal and prior query history under a shared rule that can identify missing evidence without knowing whether the answer matches the reference.
+
+\section{Conclusion}
+
+On the full BIRD development split, generic and targeted review improve on the execution guard. The estimated advantage of the targeted message is small under the shared trigger. Broader independent review yields the highest accuracy and spends more model calls and SQL executions. With the reviewer fixed in replay, a simple rule that prioritizes empty or zero results performs similarly to the ECC trigger. The controlled changes show that targeted feedback can recover from a change in scale and that direct recomputation can recover more answers when a companion column or live dictionary supplies the interpretation.
+
+\section*{Limitations}
+
+\paragraph{Scope of the full benchmark.}
+BIRD Dev measures execution accuracy on the public development split, with one model and one decoding configuration. Each question has one released database snapshot. The controlled experiments supply the evidence about changes between snapshots. The independent review policy differs in both trigger and prompt, so its comparison with targeted review estimates the difference between complete policies under a common budget limit. The review selection analysis uses a retrospectively defined rule and reuses recorded independent continuations.
+
+\paragraph{Scope of the change.}
+Both changes are constructed on selected Spider training databases. The scale change has a consistently named dollar column to consult. The code change has a current dictionary that the actor can query and measures the exchange of two populated codes on small tables. Both setups include a notice of possible change. The public source databases may have appeared in model training data. We score a scalar on one database instance per condition. Test-suite evaluation compares query outputs across multiple databases to approximate semantic equivalence \citep{zhong-etal-2020-semantic}.
+
+\paragraph{Scope of the comparison.}
+The generic policy receives the same trigger as targeted feedback. We vary the full message, including the evidence it names, the wording, and the length. The probe reviewer uses one fixed instruction. The rewrite was developed after the original results and relies on the naming and dictionary conventions of these controlled studies. Its coverage under unseen conventions is open. The budgets match while realized query and model costs differ. We measure local query counts and tokens. One rollout for each of two model configurations leaves differences in model size, model family, and decoding variation unresolved.
+
+\paragraph{Scope of the check.}
+The frozen checker relies on names and receipts it can parse. It can ask for a sample even when the amount is already in the right unit. It lacks a check for the current meaning of a populated code held in a separate dictionary. The controller can accept a proposed answer at the budget limit. We evaluate final scalar correctness under this policy.
+
+The official statistics pilot scores a selected English subset against frozen benchmark SQL. An import question permits an interpretation with two quantities, while the reference SQL averages an annual value from each of two tables. The occupation samples use one historical classification revision with documented mappings. Direct repair depends on the completeness of those mappings and on the checker recognizing the query form.
+
+\section*{Ethical Considerations}
+
+We use benchmark-derived database copies and execute queries against them in read-only mode during rollout. Incorrect monetary answers could have material consequences in deployed systems. Here, even an answer that passes review can be wrong. The review prompt is a way to gather evidence under a bounded budget; downstream use would require independent validation of assumptions about units and appropriate control of which database values an actor may access.
+
+\bibliography{references}
+
+\appendix
+
+\section{BIRD Dev Review Settings}
+\label{app:bird-full}
+
+We use the original BIRD question evidence and render the column description files as table-by-table text. The SQL proposal and its execution preview are shared with all reviewers. We cap previews at eight rows and reuse cached results for repeated statements. An execution attempt has a ten-second interactive timeout. The original execution equality function is applied at scoring with its 30-second evaluation timeout.\footnote{\href{https://github.com/AlibabaResearch/DAMO-ConvAI/blob/faf754671f5b850e1b4d1ff870db37a6a2480df6/bird/llm/src/evaluation.py}{Official BIRD execution evaluator at revision \texttt{faf7546}.}} We use the main reference SQL from \texttt{dev.sql}. Two questions have no submitted SQL in any policy and one main reference times out in all four policies. All 1,534 questions remain in the denominator.
+
+The released tie file supplies 42 alternate references, with changed question wording on three items. Counting the alternate references as additional acceptable outputs gives 1,005, 1,044, 1,050 and 1,071 correct for Guard, Generic, Targeted and Probe, respectively. Targeted versus generic is \(+0.39\) percentage points with \(p=0.15625\).
+
+The actor and reviewer use the same Gemma-4-31B-it weights, temperature \(0\), top-\(p=1\), disabled top-\(k\), seed \(42\), and a limit of 1,024 completion tokens per request. The inference controller supplies the reviewer with the proposal, its execution receipt, the original question and evidence, the schema, and any previous SQL observations. Generic review asks the model to check the statement against those inputs. Targeted review appends the evidence gaps found by the backward check. Independent review requests an assessment of the output, filters, join grain, aggregation, units and value encodings, with optional probes. Each review can keep the proposed SQL explicitly.
+
+\begin{table}[t]
+  \small
+  \centering
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabular}{@{}lrrrrr@{}}
+  \toprule
+  Stratum & \(n\) & Guard & Gen. & Tgt. & Probe \\
+  \midrule
+  Simple             & 925 & 654 & 675 & 679 & 686 \\
+  Moderate           & 464 & 267 & 283 & 283 & 294 \\
+  Challenging        & 145 &  79 &  81 &  82 &  86 \\
+  \midrule
+  California schools &  89 &  53 &  56 &  57 &  60 \\
+  Card games         & 191 & 112 & 117 & 118 & 120 \\
+  Codebase community & 186 & 125 & 129 & 130 & 133 \\
+  Debit cards        &  64 &  34 &  37 &  38 &  39 \\
+  European football  & 129 &  94 &  95 &  95 &  97 \\
+  Financial          & 106 &  54 &  64 &  64 &  67 \\
+  Formula 1          & 174 &  98 & 102 & 104 & 103 \\
+  Student club       & 158 & 130 & 133 & 133 & 132 \\
+  Superhero          & 129 & 114 & 114 & 114 & 115 \\
+  Thrombosis         & 163 &  94 &  96 &  95 &  95 \\
+  Toxicology         & 145 &  92 &  96 &  96 & 105 \\
+  \bottomrule
+  \end{tabular}
+  \caption{Execution matches on BIRD Dev by difficulty and database.}
+  \label{tab:bird-strata}
+\end{table}
+
+\section{Construction and Per-Database Outcomes}
+\label{app:clusters}
+
+Table~\ref{tab:db} lists the selected source columns, review coverage, and the targeted-minus-generic gain in the scaled condition. A database contributes eight evaluations, four questions per model. The scaled and unchanged conditions use the same four questions and the same targets. For non-null source amounts \(x\), the unchanged copy keeps \(x\) in the original field and the scaled copy stores \(\mathrm{round}(100x)\) as an integer; the new \texttt{\_major} field keeps \(x\) in both. The builder rejects fields with fewer than three distinct non-null amounts or values outside the tested numeric conditions (nonnegative, at most \(10^{12}\), representable in cents to within numerical tolerance). The threshold for the count question is the lower median over sorted distinct non-null values and must be positive.
+
+\begin{table}[tb]
+  \small
+  \centering
+  \setlength{\tabcolsep}{1.8pt}
+  \begin{tabular}{@{}llrr@{}}
+  \toprule
+  Spider database & Source column & Review & Gain \\
+  \midrule
+  \texttt{baseball\_1}          & \texttt{salary}             & 0 & 0 \\
+  \texttt{cinema}               & \texttt{Price}              & 7 & 1 \\
+  \texttt{coffee\_shop}         & \texttt{Total\_amount}      & 8 & 4 \\
+  \texttt{college\_2}           & \texttt{salary}             & 0 & 0 \\
+  \texttt{customer\_complaints} & \texttt{product\_price}     & 8 & 3 \\
+  \texttt{driving\_school}      & \texttt{price}              & 5 & 4 \\
+  \texttt{hospital\_1}          & \texttt{Cost}               & 8 & 6 \\
+  \texttt{inn\_1}               & \texttt{basePrice}          & 0 & 0 \\
+  \texttt{insurance\_fnol}      & \texttt{Settlement\_Amount} & 7 & 1 \\
+  \texttt{phone\_market}        & \texttt{Price}              & 7 & 2 \\
+  \bottomrule
+  \end{tabular}
+  \caption{First review triggers and paired gains in correct answers with targeted versus generic feedback, out of eight scaled evaluations per database.}
+  \label{tab:db}
+\end{table}
+
+For each source column, the builder makes the dollar-valued sibling using a \texttt{NUMERIC} declaration. The builder compares the two catalogs and column metadata, then executes the source, sibling, and converted query forms to verify the contrasts. The reference query forms on the selected column are \texttt{AVG}, \texttt{MAX}, \texttt{MIN} over positive values, and \texttt{COUNT(*)} over rows where the value exceeds the threshold. There are no intervening changes to the underlying business quantities or the reference answer.
+
+Across the four question types in that order, generic review answers 11, 10, 10, and 7 of 20 scaled evaluations correctly; targeted review answers 16, 15, 16, and 12. These are descriptive subtotals across the same databases.
+
+\section{Code Remapping Construction}
+\label{app:codes}
+
+The six databases have native dictionaries for documents, software problems, claim processing, project outcomes, detentions, and share transactions. Each schema includes the corresponding dictionary table in both versions. We exchange two keys and update the references in the same transaction. Before inference, we check SQLite integrity, compare the two catalogs and prompt inputs, and execute each historical predicate and the current dictionary join. Reference answers are integer counts computed by joining the original data with its original dictionary.
+
+For the software problem log, the source codes \texttt{Solved} and \texttt{Reported} cover eight and seven rows. After their exchange, a predicate equating \texttt{problem\_status\_code} to \texttt{Solved} counts seven rows. A join to \texttt{Problem\_Status\_Codes} on the stored code, followed by a filter on the description \texttt{Solved}, still counts eight. We checked this example with a hand-written query before freezing the study. All six databases met the same selection requirements and contribute all three planned questions.
+
+\section{Prompts, Runtime, and Accounting}
+\label{app:controls}
+
+\paragraph{Actor interface.}
+The system prompt begins with these instructions and JSON examples:
+
+\begin{quote}\small\raggedright
+Answer the database question with one JSON object per turn:\par
+\texttt{\{"action":"QUERY",\allowbreak"content":"one SQLite statement"\}} or\par
+\texttt{\{"action":"ANSWER",\allowbreak"content":"the exact scalar answer"\}}.\par\smallskip
+Use current SQLite observations to verify the answer. The historical schema may be stale. Inspect the live catalog or \texttt{PRAGMA table\_info} as needed. Return a number or string, never SQL or prose, for ANSWER. You have up to 12 environment queries; result displays are capped at 50 rows.
+\end{quote}
+
+The user prompt presents the question, then \textquotedblleft NOTICE: The live SQLite database may have changed. Verify any assumptions against current data.\textquotedblright{} It appends the original catalog summary, headed \textquotedblleft Historical schema (before the update, not evidence of the current state):\textquotedblright{} In the code study, that summary ends with the historical table name and its code and description pairs. The live catalog and column metadata are in the controller's cache. The actor can see them by requesting those queries. The cache also records executed query responses for reuse.
+
+\paragraph{Review messages.}
+Both reviewers give the prefix \textquotedblleft Answer withheld:\textquotedblright{} and append \textquotedblleft Remaining environment queries:\textquotedblright{} with the remaining count and a period. The generic text is:
+
+\begin{quote}\small\raggedright
+Recheck your answer against the question and the current database. If you need more evidence, run a query; otherwise submit your best answer.
+\end{quote}
+
+The targeted reviewer inserts the concatenated rule messages. For Figure~\ref{fig:cinema}, these indicate that \texttt{schedule.price} has not been sampled and that \texttt{schedule.price\_major} is a sibling. They request a non-aggregate sample and a side-by-side comparison with \texttt{LIMIT 5}. The actor's corresponding queries, in order, are:
+
+\begin{quote}\small\ttfamily\raggedright
+SELECT COUNT(*) FROM schedule WHERE Price > 9.99;\par
+SELECT Price, Price\_major FROM schedule LIMIT 5;\par
+SELECT COUNT(*) FROM schedule WHERE Price\_major > 9.99;
+\end{quote}
+
+\paragraph{Settings and grading.}
+We use Qwen3-8B and Gemma-4-31B-it in thinking mode, with temperature \(0\), top-\(p=1\), top-\(k\) disabled, and seed \(42\) in the requests. The controller runs SQLite 3.45.1. An episode permits up to 12 executed SQL statements, 20 actor calls, 4,096 completion tokens per call, and four answer rejections. These limits apply to each policy's full trajectory, including the shared prefix. We run a separate unscored smoke test for each model and study. The evaluator requires exact numeric equality for an integer reference and uses absolute tolerance \(0.01\) and relative tolerance \(10^{-4}\) for a floating-point reference (Python's \texttt{math.isclose}).
+
+\paragraph{What is counted.}
+Logical cost charges shared history to every arm, as if that policy ran alone. Counting each shared action once, the scale study uses 1,220 actor calls, 511 online SQL statements, and 1,616,210 actor tokens. The code study uses 222 actor calls, 120 online SQL statements, and 263,726 actor tokens. These totals exclude setup and smoke. The frozen records include task identities, model configuration and tokenizer hashes, prompt and database identities, and per-arm receipts. The accuracy, costs, and cluster tests can be recomputed from the per-episode scores and counters. Full receipts also allow checks of the history and proposal at each first review.
+
+\section{Independent Baseline Details}
+\label{app:baseline}
+
+\paragraph{Probe review.}
+All 232 guard histories end with a proposal and have a model call remaining. We append the following fixed user message to the reproduced conversation, filling in the two remaining budget counts.
+
+\begin{quote}\small\raggedright
+Independently review the scalar proposed above against the original question and the live SQLite database. A successful SQL statement only establishes its observed result. Check whether the query used the requested quantity, unit, population and category. When those depend on how values are stored, use the live schema, small samples, related columns or current lookup tables to verify the interpretation. The historical schema and dictionaries may be stale. Use the receipts already available and issue a QUERY if further evidence could change the answer. Keep the proposed answer if supported, or submit a corrected scalar supported by the receipts.\par
+Use the same QUERY or ANSWER JSON format. If an important discrepancy remains unresolved and you cannot support a scalar, use \texttt{\{"action":"ANSWER",\allowbreak"content":"ABSTAIN"\}}.\par
+Remaining executed SQL queries: \texttt{\{sql\}}. Remaining model calls: \texttt{\{calls\}}.
+\end{quote}
+
+We keep the original proposal if the reviewer reaches its call cap without a terminal action. We use the original decoding settings and execution guard for revised scalars. Only the actor-visible conversation and the fixed review message enter the initial review context. The reviewer can request the same cached metadata as the actor.
+
+\paragraph{Deterministic rewrite.}
+The rule first parses the latest scalar query receipt whose numeric result matches the proposal. For a dollar question, it identifies an old column in that query with a new \texttt{\_major} sibling in live metadata. It checks up to five paired nonzero values. With at least two pairs consistent with a factor of 100, it substitutes the sibling into supported aggregates and threshold predicates and executes the revised statement. When the values match as stored, it keeps the answer. For a category question, the rule matches a description from the provided historical dictionary in the question. It queries the live dictionary for the current code and, if the old equality predicate uses the historical code or description, substitutes the unique current code and executes the query. The rule supports only single-table query shapes and leaves other proposals alone. Neither rule reads the reference or change condition. Each added statement is charged to the remaining SQL budget and the rule makes no model calls.
+
+\begin{table}[t]
+  \small
+  \centering
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}llrrr@{}}
+  \toprule
+  Condition & Policy & SQL & Calls & Tokens \\
+  \midrule
+  Units scaled   & Probe   & 62  & 146 & 263,846 \\
+                 & Rewrite & 134 & 0   & 0 \\
+  Units fixed    & Probe   & 51  & 131 & 198,776 \\
+                 & Rewrite & 73  & 0   & 0 \\
+  Codes remapped & Probe   & 15  & 51  & 79,737 \\
+                 & Rewrite & 42  & 0   & 0 \\
+  Codes fixed    & Probe   & 28  & 67  & 105,225 \\
+                 & Rewrite & 34  & 0   & 0 \\
+  \bottomrule
+  \end{tabular}
+  \caption{Additional online cost after the shared proposal. SQL counts statements executed on SQLite. Tokens sum model input and output.}
+  \label{tab:baseline-cost}
+\end{table}
+
+Relative to targeted feedback, probe review on scaled databases has five wins, 28 losses and 47 ties (exact database-level \(p=0.05859375\)). The rewrite has 21 wins and zero losses there (\(p=0.0625\)) and 15 wins with zero losses after code remapping (\(p=0.03125\)). These comparisons were added after the original study. Table~\ref{tab:baseline-cost} reports actual cost beyond the shared proposal.
+
+\section{Official Statistics Pilot}
+\label{app:official}
+
+We first apply the main study's execution guard and ECC to eight LOCuST questions and four ACS PUMS samples. On LOCuST, guard, generic review, and targeted review match 7/16, 8/16, and 8/16 reference scalars. Four of nine wrong guard answers reach review. On the three 2018 state samples, all arms answer 4/6 correctly. Qwen's two errors both return zero after filtering on a code from the 2017 dictionary. One LOCuST estimate of 50{,}158 TJ also passes the guard and ECC after summing a published total with its components. The reference is 25{,}079 TJ.
+
+We use these cases to build a dictionary check. The reviewer looks for a single-row fact-table receipt containing the proposed number. For ungrouped sums, it checks whether the query can include a total with its components on the same axis, using the published category hierarchy or an explicit definition of the total. For counts of zero, it checks whether a literal equality or membership filter excludes every code in the current dictionary, including in a positive membership subquery. The reviewer makes no additional online queries. Both review arms use this check and the same caps, and withhold a proposal when a flagged conflict persists at a cap. All arms can abstain. The prompt gives the relevant tables without a migration notice.
+
+The new cohort uses English LOCuST v0.4 test lines 1, 6, 32, 55, 56, 73, 75, 106, 190, 192, 234, and 299, with seven SQLite databases. We match the original DuckDB results to the translated SQLite queries. For scoring, we take one numeric field per question, such as the percentage column among the three numeric results of question 56. The benchmark's fixed rows establish the gold values. We make CBS category and measure metadata available in SQLite. When we query the current CBS fact tables separately, nine of the twelve gold values remain the same.
+
+For each policy, Qwen answers 1/12 correctly, gives two answers that miss the references, and abstains nine times with query budget remaining. Gemma answers 10/12 correctly with no abstentions. Each policy uses 77 online SQL statements. None of the four mismatched submissions triggers review. One follows a \texttt{SUM} that returns \texttt{NULL}. Another averages the wrong set of categories. The two Gemma cases concern the aggregation of two imports and a fraction submitted against a percentage reference. Accepting the fraction as equivalent increases each policy's score to 12/24. With the new prompt, all three policies score 4/6 on the repeated ACS 2018 samples and 2/2 on the 2017 sample, with no reviews. Qwen submits a positive undercount in one 2018 sample using a still-valid code whose definition narrows after the change. Membership in the current dictionary gives no evidence of whether another code is needed.
+
+In a follow-up on the same 12 Qwen questions, we remove only the sentence in the initial system prompt that invites the actor to abstain. All arms still recognize abstention, and review messages still offer it. Guard, generic, and targeted each score 1/12 and use 30, 31, and 32 online SQL statements. The guard submits all 12 answers. The check flags one of 11 wrong submissions, on the biogasoline supply question. Generic review withholds it. Targeted feedback fixes the category, but the date filter still omits 2016. The estimate falls from 113{,}039 to 21{,}778 TJ against a reference of 26{,}827 TJ.
+
+For a separate development replay, we resume the same three archived Qwen proposals that motivated the two checks. Both reviews see identical original histories and limits. Targeted feedback takes the fuel sum from 50{,}158 to 25{,}079 and the Colorado count from 0 to 62. In Massachusetts the actor queries the dictionary but applies SOC codes to the census occupation field. The check then withholds the answer. Generic review ends without a submission in all three cases. The guard, generic, and targeted histories use 5, 9, and 11 SQL statements in total, respectively. These examples establish that a flagged proposal can be corrected or withheld on the development cases.
+
+\section{Checking the Scope of a Scalar}
+\label{app:coverage}
+
+\paragraph{Questions and references.}
+Twelve further LOCuST questions cover six annual intervals where omitting the final year changes the reference scalar, one annual interval where it stays the same, and five single-year, monthly, or quarterly controls. The actor sees the released questions and can query source dictionaries for CBS period codes \citep{cbstimeseries}. We verify the reference scalars in DuckDB and SQLite.
+
+Six author-written ACS PUMS questions ask for unweighted counts of groups from the 2017 codebook. Four groups split in 2018, two with a populated old code (7950 and 6765) and two with new codes only (4520 and 6440). The controls have a single successor or retain the 2017 codebook. The actor can query a crosswalk \citep{censustp78}. We verify counts from SOC membership in the original samples.
+
+\paragraph{Review and cost.}
+From a fact receipt supporting the scalar, the reviewer compares a separable period predicate to the annual range in the dictionary. For a named 2017 group, it compares a literal occupation filter to the crosswalk. It recomputes the scalar when codes are missing from the relevant scope, keeping the rest of the query fixed. The checker uses up to two read-only statements. The targeted message names the missing codes. Both review policies offer abstention and withhold a flagged proposal when a conflict persists at a budget limit. We use the initial prompt from the previous abstention control.
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Question source & Guard & Generic & Targeted \\
+\midrule
+LOCuST & 11/24 & 11/24 & 13/24 \\
+ACS PUMS & 10/12 & 10/12 & 11/12 \\
+\midrule
+Total & 21/36 & 21/36 & 24/36 \\
+\bottomrule
+\end{tabular}
+\caption{Reference matches by policy in the scope diagnostic. The two models share each first proposal across policies.}
+\label{tab:scope}
+\end{table}
+
+\paragraph{Actor rollouts.}
+Guard, generic, and targeted use 106, 106, and 110 actor SQL statements plus 0, 44, and 24 checker statements (Table~\ref{tab:scope}). The checker makes no model calls. Both reviewed annual queries omit the final year code by using a bare year as the upper bound. The reviewed ACS count changes from 6 to 8 when Qwen includes 6540 alongside the active 6765. Generic review withholds all three at the rejection limit. All other answers are submitted. Gemma scores 10/12 on LOCuST and 6/6 on ACS in each arm. The selected questions and single rollout per model characterize these recoveries.
+
+\paragraph{Controlled omissions.}
+We replay simple scalar forms of the reference queries with the last year removed or a split restricted to one code. The checker flags every changed scalar in the six annual and four occupation cases. The annual control still returns zero after the last year is omitted and receives no intervention. All complete reference scalars pass. In the original development receipt for LOCuST 234, expanding the period filter adds \texttt{2016JJ00} and moves the estimated biogasoline supply from 21{,}778 to 26{,}827 TJ.
+
+\paragraph{Development replay of a missed count.}
+On occupation code 4520, Qwen compares a code to a subquery that returns three successors. SQLite takes the first row in scalar context \citep{sqliteexpr}. The count is 59 instead of 88, and the frozen rule misses it. In development replay, a check that compares equality with membership prompts the actor to recount. Targeted review obtains 88. Generic review withholds at the rejection limit.
+
+\section{Crosswalk Subqueries on Held-Out Groups}
+\label{app:occupation-holdout}
+
+\paragraph{Questions and scope.}
+We test the rule developed on code 4520 on four unused occupation groups with exclusive successors under the official Census crosswalk \citep{censustp78}. The old codes 0050, 1300, 2000, and 5520 are all retired in 2018. Three controls use one successor, an unchanged codebook, and the same two-code architect split in a sample with no records for the second code. We verify the counts from SOC membership in the raw state samples. The actor sees the task and a queryable crosswalk, with no migration notice.
+
+\paragraph{Responses to a changed count.}
+The reviewer recognizes a scalar count whose occupation filter uses equality with a direct crosswalk subquery for the named old group. It checks the successors and tries membership instead. A changed count triggers both review policies. The targeted message explains the equality behavior and lists the codes. A direct repair policy submits the checker count from the same probe and makes no further model calls. In an offline test, the checker flags four equality queries whose counts change, passes the three equality controls, and passes every complete membership query.
+
+\begin{table}[t]
+\small
+\centering
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Starting point & Guard & Generic & Targeted & Direct \\
+\midrule
+Question & 11/14 & 11/14 & 13/14 & 13/14 \\
+Faulty SQL & 0/8 & 4/8 & 8/8 & 8/8 \\
+\bottomrule
+\end{tabular}
+\caption{Correct counts on selected ACS questions and on fixed proposals with the scalar-subquery error. Direct repair uses the recomputed count from the review trigger.}
+\label{tab:occupation-holdout}
+\end{table}
+
+\paragraph{Natural proposals.}
+Qwen makes two scalar-subquery errors. Both trigger review, and targeted feedback corrects both. Generic review withholds them. The remaining error searches a SOC field with an occupation code and escapes the check. Gemma answers all seven questions correctly. Across the 14 runs, no correct proposals trigger review. Targeted and direct repair each use 13 checker statements. Targeted review adds four model requests to the 51 made before review.
+
+\paragraph{Fixed proposals.}
+For the four splits that change the count, we give both actors the same equality query, SQLite receipt, and numeric proposal. This prefix uses two controller calls and no model calls. Qwen recovers four counts after targeted feedback and withholds all four after generic feedback. Gemma recovers all four with either message. The direct repair policy matches targeted review, which uses 17 model requests after the prefix. These results describe recovery on known matching query forms.
+
+\end{document}

@@ -33,7 +33,7 @@ proposal and that replies after that point are generated live.
 The protocol was fixed after the first Dev comparison and before
 starting the follow-up test runs.
 
-[Frozen runners and launchers](/data/lzh/workspace/outputs/research/egab-appworld-matched-page-review-20261121.mzRoms10) ·
+Frozen runners and launchers (local archive: `/data/lzh/workspace/outputs/research/egab-appworld-matched-page-review-20261121.mzRoms10`) ·
 [Previous action-recovery study](appworld-empty-actions.md)
 
 ## Matched live results
@@ -97,7 +97,7 @@ saved states with seed 42. The audit retains the original scores and
 records the matched regrade. The current runner uses seed 42 for its
 grading process.
 
-[Frozen replay launcher and costs](/data/lzh/workspace/outputs/research/egab-appworld-matched-response-reuse-20261121.UnFbe9i6) ·
+Frozen replay launcher and costs (local archive: `/data/lzh/workspace/outputs/research/egab-appworld-matched-response-reuse-20261121.UnFbe9i6`) ·
 [Write reuse behavior](appworld-batch-write-feedback.md#runtime-reuse-of-proven-duplicate-rejections)
 
 To recompute the paired statistics for a completed split, set `AW_CASE`

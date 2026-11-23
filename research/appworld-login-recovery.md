@@ -44,7 +44,7 @@ points (95% scenario interval [0.00, 5.26]). The two task regressions
 followed successful login. One used an amount from an unrelated message,
 and one treated every fuzzy search result as identity confirmation.
 The option is available for cases where faster login recovery matters.
-[Paired audit](/data/lzh/workspace/outputs/research/egab-appworld-paper-20261120/login-recovery-dev.BeqIz6sZ/dev-audit.json) ·
+Paired audit (local archive: `/data/lzh/workspace/outputs/research/egab-appworld-paper-20261120/login-recovery-dev.BeqIz6sZ/dev-audit.json`) ·
 [Identity check experiment](appworld-identity-check.md)
 
 Prepare the engine and the Gemma instruction control on Dev with the

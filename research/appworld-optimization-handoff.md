@@ -19,8 +19,8 @@
 恢复组与保留失败反馈的对照组从同一失败点重新生成后续回复。两组共享待执行动作、
 规划回复和准备过程。两套测试使用 Qwen3.5-4B、生成种子 42、相同预算和相同并发上限，
 均在物理 GPU 0 上运行。
-[恢复协议](/data/lzh/workspace/outputs/research/egab-appworld-plan-audit-20261122.hCyw4SI4/feedback-isolation/study.md) ·
-[对照协议](/data/lzh/workspace/outputs/research/egab-appworld-plan-audit-20261122.hCyw4SI4/retained-feedback/study.md)
+恢复协议（本地归档：`/data/lzh/workspace/outputs/research/egab-appworld-plan-audit-20261122.hCyw4SI4/feedback-isolation/study.md`） ·
+对照协议（本地归档：`/data/lzh/workspace/outputs/research/egab-appworld-plan-audit-20261122.hCyw4SI4/retained-feedback/study.md`）
 
 | 原版 AppWorld 分集 | 归档分页回执 | 保留失败反馈 | 恢复规划前对话 | 恢复相对保留的差值，百分点 [95% 场景区间] |
 | --- | ---: | ---: | ---: | ---: |
@@ -32,16 +32,16 @@
 两套测试的完整通过场景分别由 6/56 增至 13/56、由 4/139 增至 9/139。
 相对归档分页回执，恢复组在 Normal 和 Challenge 的差值区间均包含零。
 Dev 的两组并发不同。保留组是在看到恢复组与归档旧执行的初步 Normal 结果后补设的对照。
-[Dev 配对审计](/data/lzh/workspace/outputs/research/egab-appworld-plan-audit-20261122.hCyw4SI4/retained-feedback/dev-paired.json) ·
-[Normal 配对审计](/data/lzh/workspace/outputs/research/egab-appworld-plan-audit-20261122.hCyw4SI4/retained-feedback/test_normal-paired.json) ·
-[Challenge 配对审计](/data/lzh/workspace/outputs/research/egab-appworld-plan-audit-20261122.hCyw4SI4/retained-feedback/test_challenge-paired.json)
+Dev 配对审计（本地归档：`/data/lzh/workspace/outputs/research/egab-appworld-plan-audit-20261122.hCyw4SI4/retained-feedback/dev-paired.json`） ·
+Normal 配对审计（本地归档：`/data/lzh/workspace/outputs/research/egab-appworld-plan-audit-20261122.hCyw4SI4/retained-feedback/test_normal-paired.json`） ·
+Challenge 配对审计（本地归档：`/data/lzh/workspace/outputs/research/egab-appworld-plan-audit-20261122.hCyw4SI4/retained-feedback/test_challenge-paired.json`）
 
 单独扣除相同的规划回合时，两套测试中原回执组的通过数从 56 和 79 降到
 54 和 76。CPU 重放重建并重新评分了 117 个被截短的终态，覆盖完整 Dev、Normal
 和 Challenge 的逐题对照。[扣轮实验](appworld-executable-action-plans.md#reserving-the-planning-turns-in-the-receipt-trajectory)
 
 论文附录记录了准备成功率、同一计划的独立复核对照、扣轮重放与两组实时续跑。
-[更新稿](/data/lzh/workspace/outputs/research/egab-appworld-plan-audit-20261122.hCyw4SI4/final-checks.O8uLTGhX/appworld-pagination-review.pdf) · [附录源码](../paper/acl-appworld/plan-failure-recovery.tex)
+更新稿（本地归档：`/data/lzh/workspace/outputs/research/egab-appworld-plan-audit-20261122.hCyw4SI4/final-checks.O8uLTGhX/appworld-pagination-review.pdf`） · [附录源码](../paper/acl-appworld/plan-failure-recovery.tex)
 
 在原运行环境中执行下面的命令。复算在 CPU 上完成，配对审计和扣轮重放都写入新目录。
 
@@ -79,7 +79,7 @@ printf '%s\n' "$AW_NEW"
 在原版 AppWorld 上比较四种 Agent 策略。分页回执基线继续由 Actor 写代码。
 其余三组在同一待执行动作处共享计划、准备过程的 API 响应和待发参数，分别直接执行、
 把资料交回 Actor 重写，或交独立模型复核后按决定执行。三组使用相同的单题预算。
-本轮推理仅用物理 GPU 0。[冻结协议](/data/lzh/workspace/outputs/research/egab-appworld-executable-plan-compat-20261122.dQnNdkig/study.md)
+本轮推理仅用物理 GPU 0。冻结协议（本地归档：`/data/lzh/workspace/outputs/research/egab-appworld-executable-plan-compat-20261122.dQnNdkig/study.md`）
 
 Qwen3.5-4B 在完整 Dev 的四组通过数依次为 **21、20、19、20 / 57**，
 在完整 Test Normal 为 **56、42、40、41 / 168**，在完整 Test Challenge 为
@@ -156,7 +156,7 @@ Qwen3.5-27B 相对明确的分页指令在 Normal 通过 115/168 → 128/168，
 1,284 次严格回放。两套完整测试集的实际 API 派发从 39,013 降至 35,586（−8.78%），
 比旧版缓存再少 1,305 次。逐题工具观察、原生请求日志、终态数据库和官方评分一致。
 [分集结果和运行方式](appworld-selective-pages.md#pagination-receipts-with-action-recovery-and-read-reuse) ·
-[完整审计](/data/lzh/workspace/outputs/research/egab-appworld-selective-default-20261121.UPhUNsPl/aggregate.json)
+完整审计（本地归档：`/data/lzh/workspace/outputs/research/egab-appworld-selective-default-20261121.UPhUNsPl/aggregate.json`）
 
 此前在分页回执轨迹上的固定账号资料缓存实验有独立记录。它在两个完整测试集上
 将实际派发从 40,280 降至 36,057（−10.48%）。
@@ -167,7 +167,7 @@ Qwen3.5-27B 相对明确的分页指令在 Normal 通过 115/168 → 128/168，
 两次配对任务差值的 95% 场景区间都在零之上。
 将新版缓存接入同一组动作恢复轨迹后，585 道测试题的通过判定逐题一致，
 两套完整测试集的实际派发从实时对照的 19,746 降至 18,169（−7.99%）。
-[组合版逐题审计](/data/lzh/workspace/outputs/research/egab-appworld-supervisor-read-reuse-20261121.2vCBOAaW/verified-action-recovery/aggregate.json) ·
+组合版逐题审计（本地归档：`/data/lzh/workspace/outputs/research/egab-appworld-supervisor-read-reuse-20261121.2vCBOAaW/verified-action-recovery/aggregate.json`） ·
 [实时对照与共享前缀](appworld-action-recovery-handoff.md)
 
 复核后开启 512 token 推理在三套分集的对照都已完成。Normal 上 4B 通过
@@ -177,7 +177,7 @@ Qwen3.5-27B 相对明确的分页指令在 Normal 通过 115/168 → 128/168，
 [实验协议、分集指标和复算命令](appworld-review-reasoning.md)
 
 本轮 50 项 AppWorld 回归测试通过，覆盖缓存预设、关闭缓存和复核后推理的启用范围。
-[缓存实验对应的历史稿](/data/lzh/workspace/outputs/research/egab-appworld-paper-20261120/acl-default-cache.bPTbnZfS/appworld-pagination-review.pdf)
+缓存实验对应的历史稿（本地归档：`/data/lzh/workspace/outputs/research/egab-appworld-paper-20261120/acl-default-cache.bPTbnZfS/appworld-pagination-review.pdf`）
 
 ## 恢复和复算
 

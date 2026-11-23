@@ -48,8 +48,8 @@ arms completed 40 and 44 tasks, respectively.
 The audit verified all 504 native grades and the 96 matched first
 checkpoints. Model calls were 1,803 with counts and 1,805 with receipts.
 API attempts were 5,216 and 5,318.
-[Normal audit](/data/lzh/workspace/outputs/research/egab-appworld-paper-20261120/gemma/heldout-continuation.Cq7dfk/test_normal-audit.json) ·
-[Frozen campaign](/data/lzh/workspace/outputs/research/egab-appworld-paper-20261120/gemma/heldout-continuation.Cq7dfk/run.sh)
+Normal audit (local archive: `/data/lzh/workspace/outputs/research/egab-appworld-paper-20261120/gemma/heldout-continuation.Cq7dfk/test_normal-audit.json`) ·
+Frozen campaign (local archive: `/data/lzh/workspace/outputs/research/egab-appworld-paper-20261120/gemma/heldout-continuation.Cq7dfk/run.sh`)
 
 ## Test Challenge result
 
@@ -66,7 +66,7 @@ With Gemma the gain over counts was smaller on both official test
 splits than with Qwen3.5-27B, whose matched comparison gained 10.12
 points on Normal and 6.24 on Challenge. Gemma Challenge's interval
 includes zero.
-[Challenge audit](/data/lzh/workspace/outputs/research/egab-appworld-paper-20261120/gemma/heldout-replicas.XqhhEZ/test_challenge/test_challenge-audit.json)
+Challenge audit (local archive: `/data/lzh/workspace/outputs/research/egab-appworld-paper-20261120/gemma/heldout-replicas.XqhhEZ/test_challenge/test_challenge-audit.json`)
 
 ## Challenge serving schedule
 
@@ -123,7 +123,7 @@ checkpoints. The instruction and receipt arms completed 46 and 45 of
 interval [−5.26, 0.00]). Before the next write or submission, one task
 in the instruction arm and three in the receipt arm checked a listed
 successor. API attempts rose from 3,960 to 4,029.
-[Dev audit](/data/lzh/workspace/outputs/research/egab-appworld-paper-20261120/gemma/page-instruction.CkadDYJo/dev-audit.json)
+Dev audit (local archive: `/data/lzh/workspace/outputs/research/egab-appworld-paper-20261120/gemma/page-instruction.CkadDYJo/dev-audit.json`)
 
 On Test Normal, instruction alone completed **99/168** tasks and
 the full receipt completed **107/168** (eight paired wins and zero
@@ -132,7 +132,7 @@ Scenario completion rose from 24 to 27 of 56. On the 90 cross-app
 tasks, completion rose from 39 to 46. The arms shared 96 first review
 checkpoints and used 1,797 and 1,810 model calls and 5,207 and 5,576
 API attempts. The audit checked all 504 native grades.
-[Normal audit](/data/lzh/workspace/outputs/research/egab-appworld-paper-20261120/gemma/page-instruction.CkadDYJo/test_normal-audit.json)
+Normal audit (local archive: `/data/lzh/workspace/outputs/research/egab-appworld-paper-20261120/gemma/page-instruction.CkadDYJo/test_normal-audit.json`)
 
 On Test Challenge, Guided ReAct completed **184/417**, instruction alone
 completed **187/417**, and the instruction with receipts completed
@@ -145,7 +145,7 @@ their full Guided ReAct trajectories. Model calls rose from 5,683 to
 5,743 and API attempts from 15,301 to 18,550 (+21.2%). The audit checked
 all 1,251 native grades. The two test splits thus show gains of 4.76 and
 2.16 points. The Challenge interval reaches zero.
-[Challenge audit](/data/lzh/workspace/outputs/research/egab-appworld-paper-20261120/gemma/page-instruction.CkadDYJo/test_challenge-audit.json)
+Challenge audit (local archive: `/data/lzh/workspace/outputs/research/egab-appworld-paper-20261120/gemma/page-instruction.CkadDYJo/test_challenge-audit.json`)
 
 The instruction comparison used an estimated 5.49 H200 hours for its
 new continuations across all three splits. The estimate sums the elapsed

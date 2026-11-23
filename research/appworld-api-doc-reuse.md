@@ -46,8 +46,8 @@ require a live comparison.
 The archive preserves the replay launcher, frozen runner and six
 audits alongside the per-task traces. Recompute each audit offline
 from the repository root with the archived control and replay.
-[Launcher](/data/lzh/workspace/outputs/research/egab-appworld-api-doc-reuse-20261121.gCDskRho/run.sh) ·
-[Runner checksums](/data/lzh/workspace/outputs/research/egab-appworld-api-doc-reuse-20261121.gCDskRho/frozen.sha256) ·
+Launcher (local archive: `/data/lzh/workspace/outputs/research/egab-appworld-api-doc-reuse-20261121.gCDskRho/run.sh`) ·
+Runner checksums (local archive: `/data/lzh/workspace/outputs/research/egab-appworld-api-doc-reuse-20261121.gCDskRho/frozen.sha256`) ·
 [Audit code](../paper/analysis/appworld_api_doc_reuse_results.py)
 
 ```bash

@@ -86,4 +86,4 @@ grades, model and API ledgers, the matched prefix, checkpoint eligibility,
 and the receipt message. [Normal audit](appworld-agent-selective-normal-20261119.json) ·
 [Challenge audit](appworld-agent-selective-challenge-20261119.json) ·
 [Audit script](../analysis/appworld_commit_results.py) ·
-[Run archive](/data/lzh/workspace/outputs/research/egab-appworld-agent-20261119/selective-eval-v1)
+Run archive (local archive: `/data/lzh/workspace/outputs/research/egab-appworld-agent-20261119/selective-eval-v1`)

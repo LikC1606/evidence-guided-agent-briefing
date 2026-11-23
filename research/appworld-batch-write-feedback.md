@@ -122,7 +122,7 @@ tasks. Qwen repeated confirmed likes 191 times in the control and 33
 times with counts. With counts, it submitted after completing only
 part of a batch in one task. Per-target history recovered that task at
 higher total API cost. The feedback variants remain opt-in.
-[Paired Dev audit](/data/lzh/workspace/outputs/research/egab-appworld-paper-20261120/batch-write-progress-dev.UMqKHZdT/audit.json)
+Paired Dev audit (local archive: `/data/lzh/workspace/outputs/research/egab-appworld-paper-20261120/batch-write-progress-dev.UMqKHZdT/audit.json`)
 
 | Model | Official split | Tasks passed in both runs | Native dispatches, before → after |
 | --- | --- | ---: | ---: |
@@ -142,13 +142,13 @@ The optimization avoids 336 dispatches on Dev and 8 across the two
 models' held-out splits. The held-out dispatch reduction is 0.02%.
 This makes it an optional runtime optimization for repeated batches.
 [Aggregate evidence](../paper/results/appworld-write-reuse-20261120.json) ·
-[Native behavior check](/data/lzh/workspace/outputs/research/egab-appworld-paper-20261120/duplicate-write-replay.ktziKZPO/native-smoke.SFWUNrjb/smoke.json)
+Native behavior check (local archive: `/data/lzh/workspace/outputs/research/egab-appworld-paper-20261120/duplicate-write-replay.ktziKZPO/native-smoke.SFWUNrjb/smoke.json`)
 
 A live Qwen run through `--mode selective-pages` used one reused
 rejection. Reexecuting the same cells with reuse disabled produced
 the same observations, final database and score of four out of five
 native assertions. Both made 62 logical attempts. Actual dispatches
-fell from 62 to 61. [Live run and paired check](/data/lzh/workspace/outputs/research/egab-appworld-paper-20261120/write-reuse-live.yvnMO5V3/paired-audit.json)
+fell from 62 to 61. Live run and paired check (local archive: `/data/lzh/workspace/outputs/research/egab-appworld-paper-20261120/write-reuse-live.yvnMO5V3/paired-audit.json`)
 
 ## Run and reproduce
 
@@ -165,8 +165,8 @@ For a live Dev comparison, use `--batch-write-feedback instruction`,
 `receipts`, or `progress` with the matching pagination receipt control
 as `--model-replay`. The frozen campaign scripts load the model, prompt
 and reference from the archived control manifest.
-[Instruction and counts run](/data/lzh/workspace/outputs/research/egab-appworld-paper-20261120/batch-write-feedback-dev.BY9jKuBa/run.sh) ·
-[Per-target history run](/data/lzh/workspace/outputs/research/egab-appworld-paper-20261120/batch-write-progress-dev.UMqKHZdT/run.sh)
+Instruction and counts run (local archive: `/data/lzh/workspace/outputs/research/egab-appworld-paper-20261120/batch-write-feedback-dev.BY9jKuBa/run.sh`) ·
+Per-target history run (local archive: `/data/lzh/workspace/outputs/research/egab-appworld-paper-20261120/batch-write-progress-dev.UMqKHZdT/run.sh`)
 
 Enable `--reuse-rejected-writes` on the AppWorld 0.1.3.post1 runner to
 reuse known duplicate rejections. The flag can also be used with
@@ -192,5 +192,5 @@ discrepancies with the pinned AppWorld scoring Python:
   --run "$AW_REUSE_ARCHIVE" --data "$AW_ROOT/data" --out "$AW_AGGREGATE"
 ```
 
-[Frozen write reuse run](/data/lzh/workspace/outputs/research/egab-appworld-paper-20261120/duplicate-write-replay.ktziKZPO) ·
+Frozen write reuse run (local archive: `/data/lzh/workspace/outputs/research/egab-appworld-paper-20261120/duplicate-write-replay.ktziKZPO`) ·
 [Batch feedback audit script](../paper/analysis/appworld_batch_write_feedback_results.py)

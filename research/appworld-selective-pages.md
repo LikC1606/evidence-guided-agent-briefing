@@ -93,7 +93,7 @@ replies and measures execution cost with the actor trajectory held fixed.
 A separate native file check verified fresh reads after a write, native
 authorization for a different token, and enforcement of the cell limit
 on cached reads.
-[Aggregate audit](/data/lzh/workspace/outputs/research/egab-appworld-paper-20261120/detail-reuse.CNAFjgNu/aggregate.json) ·
+Aggregate audit (local archive: `/data/lzh/workspace/outputs/research/egab-appworld-paper-20261120/detail-reuse.CNAFjgNu/aggregate.json`) ·
 [Reproduction guide](../paper/acl-appworld/REPRODUCE.md)
 
 ### Reusing reads with the explicit pagination receipt policy
@@ -145,7 +145,7 @@ grading of the two saved states in the same environment agrees.
 A live Gemma Dev run uses one cached detail response and passes all
 seven native assertions.
 
-The [frozen replay](/data/lzh/workspace/outputs/research/egab-appworld-paper-20261120/cached-receipts.P18z9uP1/run-split.sh)
+The frozen replay (local archive: `/data/lzh/workspace/outputs/research/egab-appworld-paper-20261120/cached-receipts.P18z9uP1/run-split.sh`)
 names the run directories by model and split. With its archive and
 the AppWorld scoring environment, aggregate the six runs and reconcile
 historical assertion counts:
@@ -156,7 +156,7 @@ historical assertion counts:
 ```
 
 [Aggregate evidence](../paper/results/appworld-receipt-read-reuse-20261120.json) ·
-[Live Gemma result](/data/lzh/workspace/outputs/research/egab-appworld-paper-20261120/cached-receipts-live.m8WXdNbM/live/6171bbc_2/summary.json)
+Live Gemma result (local archive: `/data/lzh/workspace/outputs/research/egab-appworld-paper-20261120/cached-receipts-live.m8WXdNbM/live/6171bbc_2/summary.json`)
 
 ### Combining app response and API documentation reuse
 
@@ -185,8 +185,8 @@ logical request log, final database bytes and native score, and reconciles
 physical dispatches with the three cache counters. The savings measure
 API dispatches under fixed actor trajectories.
 [Checkpoint and budget settings](appworld-small-qwen.md) ·
-[Replay launcher](/data/lzh/workspace/outputs/research/egab-appworld-receipt-doc-cache-20261121.R2B2SSG5/run.sh) ·
-[Audit launcher](/data/lzh/workspace/outputs/research/egab-appworld-receipt-doc-cache-20261121.R2B2SSG5/audit.sh)
+Replay launcher (local archive: `/data/lzh/workspace/outputs/research/egab-appworld-receipt-doc-cache-20261121.R2B2SSG5/run.sh`) ·
+Audit launcher (local archive: `/data/lzh/workspace/outputs/research/egab-appworld-receipt-doc-cache-20261121.R2B2SSG5/audit.sh`)
 
 | Model | Official split | Tasks passed in each arm | Native dispatches, control → all three caches | Reduction |
 | --- | --- | ---: | ---: | ---: |
@@ -208,9 +208,9 @@ A native check of repeated documentation search verified distinct keys
 for different pages and enforcement of the cell limit on hits. Two
 live Qwen3.5-4B Dev smoke episodes exercised the regular runner and
 produced page and detail hits.
-[Aggregate audit](/data/lzh/workspace/outputs/research/egab-appworld-receipt-doc-cache-20261121.R2B2SSG5/aggregate.json) ·
-[Native cache check](/data/lzh/workspace/outputs/research/egab-appworld-receipt-doc-cache-20261121.R2B2SSG5/native-doc-cache-smoke.json) ·
-[Live smoke results](/data/lzh/workspace/outputs/research/egab-appworld-receipt-doc-cache-20261121.R2B2SSG5/native-live/results.json)
+Aggregate audit (local archive: `/data/lzh/workspace/outputs/research/egab-appworld-receipt-doc-cache-20261121.R2B2SSG5/aggregate.json`) ·
+Native cache check (local archive: `/data/lzh/workspace/outputs/research/egab-appworld-receipt-doc-cache-20261121.R2B2SSG5/native-doc-cache-smoke.json`) ·
+Live smoke results (local archive: `/data/lzh/workspace/outputs/research/egab-appworld-receipt-doc-cache-20261121.R2B2SSG5/native-live/results.json`)
 
 ### Pagination receipts with action recovery and read reuse
 
@@ -264,10 +264,10 @@ from 39,013 to 35,586 (8.78%) and records 39,285 logical attempts. The
 earlier preset used 36,891 dispatches. Fixed supervisor responses and
 confirmed duplicate rejections account for the additional 1,305 saved
 dispatches.
-[Current audit](/data/lzh/workspace/outputs/research/egab-appworld-selective-default-20261121.UPhUNsPl/aggregate.json) ·
-[Earlier audit](/data/lzh/workspace/outputs/research/egab-appworld-selective-page-receipts-20261121.4NMyMw3D/aggregate.json) ·
+Current audit (local archive: `/data/lzh/workspace/outputs/research/egab-appworld-selective-default-20261121.UPhUNsPl/aggregate.json`) ·
+Earlier audit (local archive: `/data/lzh/workspace/outputs/research/egab-appworld-selective-page-receipts-20261121.4NMyMw3D/aggregate.json`) ·
 [Action recovery](appworld-empty-actions.md) ·
-[Frozen replay launcher](/data/lzh/workspace/outputs/research/egab-appworld-selective-default-20261121.UPhUNsPl/run.sh)
+Frozen replay launcher (local archive: `/data/lzh/workspace/outputs/research/egab-appworld-selective-default-20261121.UPhUNsPl/run.sh`)
 
 A fresh Qwen3.5-4B run with the earlier preset scored all 57 official
 Dev tasks, passed 21, and used 132 cached responses. An earlier fresh run
@@ -277,7 +277,7 @@ difference was a different model reply to the same input. This included
 all nine episodes with a different grade. The paired task difference
 was −5.26 percentage points, with a 95% scenario interval of
 [−15.79, 5.26].
-[Fresh Dev audit](/data/lzh/workspace/outputs/research/egab-appworld-selective-page-receipts-20261121.4NMyMw3D/qwen3.5-4b/dev/live-audit.json)
+Fresh Dev audit (local archive: `/data/lzh/workspace/outputs/research/egab-appworld-selective-page-receipts-20261121.4NMyMw3D/qwen3.5-4b/dev/live-audit.json`)
 
 ### Reusing empty pages after a short page
 
@@ -311,7 +311,7 @@ query and credential changes, and invalidation after a write.
 | Test Normal | 130/168 | 4,595 → 4,564 |
 | Test Challenge | 228/417 | 14,412 → 14,408 |
 
-[Aggregate audit](/data/lzh/workspace/outputs/research/egab-appworld-paper-20261120/empty-page-tails.GxmA4V2l/aggregate.json) · [Native Dev check](/data/lzh/workspace/outputs/research/egab-appworld-paper-20261120/empty-page-native-smoke.cQQeQw3t/smoke.json)
+Aggregate audit (local archive: `/data/lzh/workspace/outputs/research/egab-appworld-paper-20261120/empty-page-tails.GxmA4V2l/aggregate.json`) · Native Dev check (local archive: `/data/lzh/workspace/outputs/research/egab-appworld-paper-20261120/empty-page-native-smoke.cQQeQw3t/smoke.json`)
 
 ### Reusing a pagination review
 
@@ -341,6 +341,6 @@ remained incomplete. The two test splits use 149 fewer model calls
 and 2,069,490 fewer input tokens. The replay requires no fresh model
 generations. The totals count all replayed model turns.
 
-[Dev audit](/data/lzh/workspace/outputs/research/egab-appworld-review-reuse-20261120.mWaSbW/dev-audit.json) ·
-[Test Normal audit](/data/lzh/workspace/outputs/research/egab-appworld-review-reuse-20261120.mWaSbW/test_normal-audit.json) ·
-[Test Challenge audit](/data/lzh/workspace/outputs/research/egab-appworld-review-reuse-20261120.mWaSbW/test_challenge-audit.json)
+Dev audit (local archive: `/data/lzh/workspace/outputs/research/egab-appworld-review-reuse-20261120.mWaSbW/dev-audit.json`) ·
+Test Normal audit (local archive: `/data/lzh/workspace/outputs/research/egab-appworld-review-reuse-20261120.mWaSbW/test_normal-audit.json`) ·
+Test Challenge audit (local archive: `/data/lzh/workspace/outputs/research/egab-appworld-review-reuse-20261120.mWaSbW/test_challenge-audit.json`)

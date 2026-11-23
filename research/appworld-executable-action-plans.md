@@ -88,13 +88,13 @@ baseline grades. It checked the shared prefix, matched preparation
 and episode costs. Per-arm token totals and detailed counts are in the
 aggregate reports.
 
-[Frozen protocol and launcher](/data/lzh/workspace/outputs/research/egab-appworld-executable-plan-compat-20261122.dQnNdkig/study.md) ·
-[4B Dev audit](/data/lzh/workspace/outputs/research/egab-appworld-executable-plan-compat-20261122.dQnNdkig/qwen3.5-4b-dev-audit.json) ·
-[Dev native regrade](/data/lzh/workspace/outputs/research/egab-appworld-executable-plan-compat-20261122.dQnNdkig/qwen3.5-4b-dev-native-regrade.json) ·
-[Dev page replay](/data/lzh/workspace/outputs/research/egab-appworld-executable-plan-compat-20261122.dQnNdkig/qwen3.5-4b-dev-page-effects.json) ·
-[2B Dev audit](/data/lzh/workspace/outputs/research/egab-appworld-executable-plan-compat-20261122.dQnNdkig/qwen3.5-2b-dev-recomputed-audit.json) ·
-[Test Normal aggregate](/data/lzh/workspace/outputs/research/egab-appworld-executable-plan-compat-20261122.dQnNdkig/qwen3.5-4b-test-normal-audit.json) ·
-[Test Challenge aggregate](/data/lzh/workspace/outputs/research/egab-appworld-executable-plan-compat-20261122.dQnNdkig/qwen3.5-4b-test-challenge-audit.json) ·
+Frozen protocol and launcher (local archive: `/data/lzh/workspace/outputs/research/egab-appworld-executable-plan-compat-20261122.dQnNdkig/study.md`) ·
+4B Dev audit (local archive: `/data/lzh/workspace/outputs/research/egab-appworld-executable-plan-compat-20261122.dQnNdkig/qwen3.5-4b-dev-audit.json`) ·
+Dev native regrade (local archive: `/data/lzh/workspace/outputs/research/egab-appworld-executable-plan-compat-20261122.dQnNdkig/qwen3.5-4b-dev-native-regrade.json`) ·
+Dev page replay (local archive: `/data/lzh/workspace/outputs/research/egab-appworld-executable-plan-compat-20261122.dQnNdkig/qwen3.5-4b-dev-page-effects.json`) ·
+2B Dev audit (local archive: `/data/lzh/workspace/outputs/research/egab-appworld-executable-plan-compat-20261122.dQnNdkig/qwen3.5-2b-dev-recomputed-audit.json`) ·
+Test Normal aggregate (local archive: `/data/lzh/workspace/outputs/research/egab-appworld-executable-plan-compat-20261122.dQnNdkig/qwen3.5-4b-test-normal-audit.json`) ·
+Test Challenge aggregate (local archive: `/data/lzh/workspace/outputs/research/egab-appworld-executable-plan-compat-20261122.dQnNdkig/qwen3.5-4b-test-challenge-audit.json`) ·
 [Reproduction commands](appworld-optimization-handoff.md)
 
 ## Reserving the planning turns in the receipt trajectory
@@ -122,9 +122,9 @@ Preparing a plan can also change the receipt ledger, the actor's input,
 and the sequence of subsequent actions.
 
 [CPU replay script](../paper/analysis/appworld_plan_turn_cost.py) ·
-[Dev report](/data/lzh/workspace/outputs/research/egab-appworld-plan-audit-20261122.hCyw4SI4/turn-cost-4b-dev/report.json) ·
-[Normal report](/data/lzh/workspace/outputs/research/egab-appworld-plan-audit-20261122.hCyw4SI4/turn-cost-4b-test_normal/report.json) ·
-[Challenge report](/data/lzh/workspace/outputs/research/egab-appworld-plan-audit-20261122.hCyw4SI4/turn-cost-4b-test_challenge/report.json)
+Dev report (local archive: `/data/lzh/workspace/outputs/research/egab-appworld-plan-audit-20261122.hCyw4SI4/turn-cost-4b-dev/report.json`) ·
+Normal report (local archive: `/data/lzh/workspace/outputs/research/egab-appworld-plan-audit-20261122.hCyw4SI4/turn-cost-4b-test_normal/report.json`) ·
+Challenge report (local archive: `/data/lzh/workspace/outputs/research/egab-appworld-plan-audit-20261122.hCyw4SI4/turn-cost-4b-test_challenge/report.json`)
 
 ## Resuming the receipt conversation after preparation fails
 
@@ -165,11 +165,11 @@ bootstrap resamples at one generation seed. Relative to the archived
 receipt policy, restoration is +1.79 points on Normal [−3.57, 7.74]
 and +0.24 points on Challenge [−1.92, 2.40].
 
-[Restoration protocol](/data/lzh/workspace/outputs/research/egab-appworld-plan-audit-20261122.hCyw4SI4/feedback-isolation/study.md) ·
-[Live control protocol](/data/lzh/workspace/outputs/research/egab-appworld-plan-audit-20261122.hCyw4SI4/retained-feedback/study.md) ·
-[Dev paired report](/data/lzh/workspace/outputs/research/egab-appworld-plan-audit-20261122.hCyw4SI4/retained-feedback/dev-paired.json) ·
-[Normal paired report](/data/lzh/workspace/outputs/research/egab-appworld-plan-audit-20261122.hCyw4SI4/retained-feedback/test_normal-paired.json) ·
-[Challenge paired report](/data/lzh/workspace/outputs/research/egab-appworld-plan-audit-20261122.hCyw4SI4/retained-feedback/test_challenge-paired.json) ·
+Restoration protocol (local archive: `/data/lzh/workspace/outputs/research/egab-appworld-plan-audit-20261122.hCyw4SI4/feedback-isolation/study.md`) ·
+Live control protocol (local archive: `/data/lzh/workspace/outputs/research/egab-appworld-plan-audit-20261122.hCyw4SI4/retained-feedback/study.md`) ·
+Dev paired report (local archive: `/data/lzh/workspace/outputs/research/egab-appworld-plan-audit-20261122.hCyw4SI4/retained-feedback/dev-paired.json`) ·
+Normal paired report (local archive: `/data/lzh/workspace/outputs/research/egab-appworld-plan-audit-20261122.hCyw4SI4/retained-feedback/test_normal-paired.json`) ·
+Challenge paired report (local archive: `/data/lzh/workspace/outputs/research/egab-appworld-plan-audit-20261122.hCyw4SI4/retained-feedback/test_challenge-paired.json`) ·
 [Run audit](../paper/analysis/appworld_plan_feedback_results.py)
 
 ## Initial Dev comparison
@@ -227,4 +227,4 @@ The audits matched 456 native scores to individual trajectories and
 checked the shared prefix, plan inputs and budgets. Rerunning the official
 grader on the saved end states reproduced all 36 scores in the nine
 4B tasks with a changed pass flag across arms.
-[4B audit](/data/lzh/workspace/outputs/research/egab-appworld-executable-plans-20261122.rk1qDoaQ/audit-4b.json) · [2B audit](/data/lzh/workspace/outputs/research/egab-appworld-executable-plans-20261122.rk1qDoaQ/audit-2b.json) · [Audit script](/data/lzh/workspace/outputs/research/egab-appworld-executable-plans-20261122.rk1qDoaQ/audit_executable_plans.py) · [Frozen run launcher](/data/lzh/workspace/outputs/research/egab-appworld-executable-plans-20261122.rk1qDoaQ/run.sh)
+4B audit (local archive: `/data/lzh/workspace/outputs/research/egab-appworld-executable-plans-20261122.rk1qDoaQ/audit-4b.json`) · 2B audit (local archive: `/data/lzh/workspace/outputs/research/egab-appworld-executable-plans-20261122.rk1qDoaQ/audit-2b.json`) · Audit script (local archive: `/data/lzh/workspace/outputs/research/egab-appworld-executable-plans-20261122.rk1qDoaQ/audit_executable_plans.py`) · Frozen run launcher (local archive: `/data/lzh/workspace/outputs/research/egab-appworld-executable-plans-20261122.rk1qDoaQ/run.sh`)

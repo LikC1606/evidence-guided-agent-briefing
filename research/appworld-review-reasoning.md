@@ -48,7 +48,7 @@ on task and scenario completion and cost using both official splits.
 4B tests whether the cost change in Dev carries across splits. The 9B
 comparison also tests whether the Dev completion increase replicates.
 
-[Frozen launch and serving records](/data/lzh/workspace/outputs/research/egab-appworld-review-reasoning-20261121.KUnbyRQE) ·
+Frozen launch and serving records (local archive: `/data/lzh/workspace/outputs/research/egab-appworld-review-reasoning-20261121.KUnbyRQE`) ·
 [Qwen3.5 model card](https://huggingface.co/Qwen/Qwen3.5-4B/blob/main/README.md) ·
 [vLLM 0.25.0 thinking budget documentation](https://docs.vllm.ai/en/v0.25.0/features/reasoning_outputs/#thinking-budget-control)
 
@@ -77,8 +77,8 @@ The 9B Challenge control had three inference timeouts. The continuation
 replayed each saved prefix before resuming live generation. The audit
 verified that completed episodes retained their original scores and
 that all 834 native grades were present for each model.
-[4B Challenge audit](/data/lzh/workspace/outputs/research/egab-appworld-review-reasoning-20261121.KUnbyRQE/qwen3.5-4b/test_challenge/audit.json) ·
-[9B Challenge audit](/data/lzh/workspace/outputs/research/egab-appworld-review-reasoning-20261121.KUnbyRQE/qwen3.5-9b/test_challenge/audit.json)
+4B Challenge audit (local archive: `/data/lzh/workspace/outputs/research/egab-appworld-review-reasoning-20261121.KUnbyRQE/qwen3.5-4b/test_challenge/audit.json`) ·
+9B Challenge audit (local archive: `/data/lzh/workspace/outputs/research/egab-appworld-review-reasoning-20261121.KUnbyRQE/qwen3.5-9b/test_challenge/audit.json`)
 
 ## Recompute a pair
 

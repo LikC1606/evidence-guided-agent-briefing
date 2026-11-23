@@ -28,7 +28,7 @@ SDK 中可将 `ProblemPrior` 传给 `Agent.run(..., problem_prior=prior)`。在 
 
 早期一次开发运行中，物理 GPU 0 上的 Qwen2.5-7B-Instruct 作了 5 次模型调用、4 次工具调用。初始区间数为 12 和 48 时，比值分别为 1.97183、1.99303，均与 4 不符。原假设及其复测分别保留反证；第二个条件另有 2 次重复读取，系统只记一次独立反证。模型没有在第二个条件上预先登记一个接近 2 的替代预测。它在最终答复中列出了两个读数，却将其误称为“接近四”；这些读数实际更符合接近 2 的误差比。
 
-[本题的先验与观测](/data/lzh/workspace/outputs/research/egab-problem-prior-20261123/quadrature-qwen25-7b-dedup/problem-prior.json) · [最终运行轨迹](/data/lzh/workspace/outputs/research/egab-problem-prior-20261123/quadrature-qwen25-7b-dedup/trace.json) · [迭代与未成功尝试](/data/lzh/workspace/outputs/research/egab-problem-prior-20261123)
+本题的先验与观测（本地归档：`/data/lzh/workspace/outputs/research/egab-problem-prior-20261123/quadrature-qwen25-7b-dedup/problem-prior.json`） · 最终运行轨迹（本地归档：`/data/lzh/workspace/outputs/research/egab-problem-prior-20261123/quadrature-qwen25-7b-dedup/trace.json`） · 迭代与未成功尝试（本地归档：`/data/lzh/workspace/outputs/research/egab-problem-prior-20261123`）
 
 ## 把详细反馈放进每轮提示的配对结果（2026-11-23）
 
@@ -41,10 +41,10 @@ SDK 中可将 `ProblemPrior` 传给 `Agent.run(..., problem_prior=prior)`。在 
 
 两版在这两题上都没有完成合格的事前修正。弹簧手册允许固定偏移或仅改变增益两种解释；它们在 5 N 时分别预测 2.60 和 3.50 cm，在见到新读数前承诺其中任一数值都能区分解释。旧版积分答复与早期运行不同，即使温度为零也不能用一次历史生成代替成对记录。
 
-逐轮展开反馈的版本未设为默认。最初接入按需查询时，[离线回放两条旧版轨迹](/data/lzh/workspace/outputs/research/egab-problem-prior-numeric-20261123.Zk090786/default-replay.json) 验证了关闭该工具时 8 条模型请求与当时的旧版相同。这是改为一次性顾问提醒之前的兼容性检查。上表没有评测按需查询或顾问提醒的任务成功率。
+逐轮展开反馈的版本未设为默认。最初接入按需查询时，离线回放两条旧版轨迹（本地归档：`/data/lzh/workspace/outputs/research/egab-problem-prior-numeric-20261123.Zk090786/default-replay.json`） 验证了关闭该工具时 8 条模型请求与当时的旧版相同。这是改为一次性顾问提醒之前的兼容性检查。上表没有评测按需查询或顾问提醒的任务成功率。
 
-对上表四条原始轨迹（两道题）[回放顾问提醒](/data/lzh/workspace/outputs/research/egab-advisory-replay-20261123.gFGsRYdh/report.md)：冻结原始 Agent 行动后，23 次测量会产生 8 条提醒，另 15 次同条件同预测的重复测量均无提醒。这个结果只验证何时发言；论文的能力结论仍要比较同一官方 Agent 在相同预算下有无 EGAB 的完整评测成绩。
+对上表四条原始轨迹（两道题）回放顾问提醒（本地归档：`/data/lzh/workspace/outputs/research/egab-advisory-replay-20261123.gFGsRYdh/report.md`）：冻结原始 Agent 行动后，23 次测量会产生 8 条提醒，另 15 次同条件同预测的重复测量均无提醒。这个结果只验证何时发言；论文的能力结论仍要比较同一官方 Agent 在相同预算下有无 EGAB 的完整评测成绩。
 
 顾问版的[完整 AutomationBench 600 题对照](automationbench-adviser-evaluation.md)另行记录真实模型结果与提示使用情况。
 
-[积分冻结判据](/data/lzh/workspace/outputs/research/egab-problem-prior-numeric-20261123.Zk090786/rubric.md) · [积分旧版逐项评分](/data/lzh/workspace/outputs/research/egab-problem-prior-numeric-20261123.Zk090786/baseline/score.json) · [积分详细反馈逐项评分](/data/lzh/workspace/outputs/research/egab-problem-prior-numeric-20261123.Zk090786/candidate/score.json) · [弹簧冻结判据](/data/lzh/workspace/outputs/research/egab-prior-transfer-spring-20261123-Jx5JJ7/rubric.md) · [弹簧两版评分与原文](/data/lzh/workspace/outputs/research/egab-prior-transfer-spring-20261123-Jx5JJ7/scores.md)
+积分冻结判据（本地归档：`/data/lzh/workspace/outputs/research/egab-problem-prior-numeric-20261123.Zk090786/rubric.md`） · 积分旧版逐项评分（本地归档：`/data/lzh/workspace/outputs/research/egab-problem-prior-numeric-20261123.Zk090786/baseline/score.json`） · 积分详细反馈逐项评分（本地归档：`/data/lzh/workspace/outputs/research/egab-problem-prior-numeric-20261123.Zk090786/candidate/score.json`） · 弹簧冻结判据（本地归档：`/data/lzh/workspace/outputs/research/egab-prior-transfer-spring-20261123-Jx5JJ7/rubric.md`） · 弹簧两版评分与原文（本地归档：`/data/lzh/workspace/outputs/research/egab-prior-transfer-spring-20261123-Jx5JJ7/scores.md`）

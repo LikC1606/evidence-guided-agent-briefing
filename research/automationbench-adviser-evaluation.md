@@ -6,8 +6,8 @@
 
 主要指标是同题配对的官方任务成功率之差，报告获益和退步题数、分领域重采样的 95% 区间和精确 McNemar 检验，同时报告 partial credit、调用数和 token。按需回查、预测登记与实际提醒另计；总成功率的差异属于整个顾问系统。
 
-[7B 实时进度](/data/lzh/workspace/outputs/research/egab-automationbench-advisory-qwen25-7b-20261123/status.md) · [实验配置](/data/lzh/workspace/outputs/research/egab-automationbench-advisory-qwen25-7b-20261123/campaign.json) · [600 题清单](/data/lzh/workspace/outputs/research/egab-automationbench-advisory-qwen25-7b-20261123/public/manifest.json) · [工具调用和长输入校验](/data/lzh/workspace/outputs/research/egab-automationbench-advisory-qwen25-7b-20261123/live-tool-check.json)。只有 600 对任务的共 1,200 个终态全部用官方评分器复核后才报告总体差异。
+[7B 完整结果](../paper/results/automationbench-7b-adviser-20261123.md)：两组各完成 600 道题，原版和顾问版均有 **0/600** 道整题通过。1,200 个终态已由官方评分器复核。仓内另有[运行和评分代码](../scripts/benchmark_automationbench_baseline.py)。本地运行归档 `egab-automationbench-advisory-qwen25-7b-20261123/` 保存了配置 `campaign.json`、任务清单 `public/manifest.json`、端点检查 `live-tool-check.json` 和原始轨迹。
 
-[27B 实验已停止](/data/lzh/workspace/outputs/research/egab-automationbench-advisory-qwen38-27b-20261123/status.md)，留下原版 6 条、顾问版 5 条轨迹，其中 4 题已配对。它们不计入 7B 结果，也不能用于判定哪种参数规模更好。
+27B 实验已停止，留下原版 6 条、顾问版 5 条轨迹，其中 4 题已配对（本地归档：`egab-automationbench-advisory-qwen38-27b-20261123/status.md`）。它们不计入 7B 结果，也不能用于判定哪种参数规模更好。
 
-早期的 [4B 顾问实验](/data/lzh/workspace/outputs/research/egab-automationbench-advisory-full-20261123/README.md)曾复用同权重的原生对照；该实验的轨迹单独保留，不计入本次比较。
+早期的 4B 顾问实验曾复用同权重的原生对照（本地归档：`egab-automationbench-advisory-full-20261123/README.md`），不计入本次比较。以上本地档案位于实验机的 `/data/lzh/workspace/outputs/research/` 下。

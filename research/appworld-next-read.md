@@ -64,8 +64,8 @@ Spotify library endpoints cannot sort by play count, so a catalog query
 with sorting cannot establish a ranking within those libraries by itself.
 The two trajectories have 72 and 81 GET attempts without a recorded
 status. Those attempts receive an unknown status in the audit.
-[Source coding, script and per-episode output](/data/lzh/workspace/outputs/research/egab-appworld-target-selection-20261122.gv8k3PNU/dev.json)
-· [Execution progress audit](/data/lzh/workspace/outputs/research/egab-appworld-dev-progress-20261122.brhjx7ig/result.zh.md)
+Source coding, script and per-episode output (local archive: `/data/lzh/workspace/outputs/research/egab-appworld-target-selection-20261122.gv8k3PNU/dev.json`)
+· Execution progress audit (local archive: `/data/lzh/workspace/outputs/research/egab-appworld-dev-progress-20261122.brhjx7ig/result.zh.md`)
 
 ## Complete Dev comparisons
 
@@ -85,8 +85,8 @@ variable that did not exist. Keying predictions by hypothesis ID and
 binding the episode's own login increased the number of episodes with a
 successful extra read from 8 to 38. Those two iterations regenerated the
 slates and continuations on Dev.
-[Initial audit](/data/lzh/workspace/outputs/research/egab-appworld-target-selection-20261122.gv8k3PNU/dev-audit.json) · [Keyed-prediction audit](/data/lzh/workspace/outputs/research/egab-appworld-next-read-20261122.cGZ9N1Ke/dev-audit.json)
-· [Continued-query audit](/data/lzh/workspace/outputs/research/egab-appworld-next-bound-20261122.epdO0tDD/dev-audit.json)
+Initial audit (local archive: `/data/lzh/workspace/outputs/research/egab-appworld-target-selection-20261122.gv8k3PNU/dev-audit.json`) · Keyed-prediction audit (local archive: `/data/lzh/workspace/outputs/research/egab-appworld-next-read-20261122.cGZ9N1Ke/dev-audit.json`)
+· Continued-query audit (local archive: `/data/lzh/workspace/outputs/research/egab-appworld-next-bound-20261122.epdO0tDD/dev-audit.json`)
 
 The keyed-prediction run tested every valid read from each generated
 slate. Fourteen distinct alternative reads were tried in addition to the
@@ -99,7 +99,7 @@ page of the album library also led to a pass. The four original
 hypotheses predicted different counting results and all carried the
 same effect label. This motivated comparing concrete target sets,
 arguments and answers in the final implementation.
-[Exhaustive candidate continuations](/data/lzh/workspace/outputs/research/egab-appworld-next-read-20261122.cGZ9N1Ke/dev-exhaustive-audit.json)
+Exhaustive candidate continuations (local archive: `/data/lzh/workspace/outputs/research/egab-appworld-next-read-20261122.cGZ9N1Ke/dev-exhaustive-audit.json`)
 
 The final version reached a choice point in 50 Dev tasks. It accepted a
 read in 40 and two reads in seven. The runtime offered continuation
@@ -118,11 +118,11 @@ failed and the information arm passed. Reusing the effect continuation
 for both policies on identical choices brings their Dev completion
 difference to zero. The information and effect policies chose different
 reads on one task, which both failed.
-[Final Dev audit](/data/lzh/workspace/outputs/research/egab-appworld-next-effect-20261122.yNZyLHzS/dev-audit.json)
+Final Dev audit (local archive: `/data/lzh/workspace/outputs/research/egab-appworld-next-effect-20261122.yNZyLHzS/dev-audit.json`)
 
 The final implementation and the full-test comparisons use the
-[frozen driver and launcher](/data/lzh/workspace/outputs/research/egab-appworld-next-effect-20261122.yNZyLHzS/run.sh).
-The [held-out protocol](/data/lzh/workspace/outputs/research/egab-appworld-next-effect-20261122.yNZyLHzS/held-out.md) specifies the two original
+frozen driver and launcher (local archive: `/data/lzh/workspace/outputs/research/egab-appworld-next-effect-20261122.yNZyLHzS/run.sh`).
+The held-out protocol (local archive: `/data/lzh/workspace/outputs/research/egab-appworld-next-effect-20261122.yNZyLHzS/held-out.md`) specifies the two original
 test splits, matched conditions and scoring.
 
 ## Complete held-out comparison
@@ -158,8 +158,8 @@ probe attempts on Normal. On Challenge each used 9,489 model calls,
 rollouts reused all direct replies after matching the input, with their
 cost counted in every arm. The Normal token totals differ slightly after
 the changed read.
-[Normal audit](/data/lzh/workspace/outputs/research/egab-appworld-next-effect-20261122.yNZyLHzS/test_normal-audit.json)
-· [Challenge audit](/data/lzh/workspace/outputs/research/egab-appworld-next-effect-20261122.yNZyLHzS/test_challenge-audit.json)
+Normal audit (local archive: `/data/lzh/workspace/outputs/research/egab-appworld-next-effect-20261122.yNZyLHzS/test_normal-audit.json`)
+· Challenge audit (local archive: `/data/lzh/workspace/outputs/research/egab-appworld-next-effect-20261122.yNZyLHzS/test_challenge-audit.json`)
 
 ## Candidate coverage diagnostics on complete Dev
 
@@ -169,8 +169,8 @@ None of the five failures with an alternative recovered. The best
 observed score across direct and alternative continuations stays at
 22/57. This result is conditional on the candidate lists and the
 sampled actor continuations.
-[Candidate exhaustion protocol](/data/lzh/workspace/outputs/research/egab-appworld-next-effect-20261122.yNZyLHzS/dev-exhaustive.md)
-· [Candidate exhaustion audit](/data/lzh/workspace/outputs/research/egab-appworld-next-effect-20261122.yNZyLHzS/dev-final-exhaustive-audit.json)
+Candidate exhaustion protocol (local archive: `/data/lzh/workspace/outputs/research/egab-appworld-next-effect-20261122.yNZyLHzS/dev-exhaustive.md`)
+· Candidate exhaustion audit (local archive: `/data/lzh/workspace/outputs/research/egab-appworld-next-effect-20261122.yNZyLHzS/dev-final-exhaustive-audit.json`)
 
 A separate arm tries the first runtime-bound successor missing from the
 valid model slate. It otherwise uses the model's direct choice. The
@@ -183,15 +183,15 @@ interval [−5.26, 8.77]). Scenario completion was 3/19 versus 4/19.
 Total model calls increased from 985 to 1,041, and native API
 dispatches fell from 2,500 to 2,483. The two supplementary arms
 added 114 grades to the 1,926 from the three main arms.
-[Omitted query protocol](/data/lzh/workspace/outputs/research/egab-appworld-next-effect-20261122.yNZyLHzS/dev-bound.md)
-· [Supplementary audit](/data/lzh/workspace/outputs/research/egab-appworld-next-effect-20261122.yNZyLHzS/dev-supplement-audit.json)
+Omitted query protocol (local archive: `/data/lzh/workspace/outputs/research/egab-appworld-next-effect-20261122.yNZyLHzS/dev-bound.md`)
+· Supplementary audit (local archive: `/data/lzh/workspace/outputs/research/egab-appworld-next-effect-20261122.yNZyLHzS/dev-supplement-audit.json`)
 
 The first omitted query matches an endpoint in the existing source
 coding for 24 of the 30 tasks. The coding comes from public task
 instructions and API documentation. It identifies plausible sources at
 the endpoint level. The selected page can still use the wrong scope or
 omit the needed records.
-[Endpoint overlap](/data/lzh/workspace/outputs/research/egab-appworld-next-effect-20261122.yNZyLHzS/dev-bound-source-overlap.json)
+Endpoint overlap (local archive: `/data/lzh/workspace/outputs/research/egab-appworld-next-effect-20261122.yNZyLHzS/dev-bound-source-overlap.json`)
 
 One recovered task counts unique songs across songs, albums and
 playlists. Both arms read the second playlist page. Direct changed

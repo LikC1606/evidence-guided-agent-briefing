@@ -45,7 +45,7 @@ the indicated sources before the next write or submission, logical API
 attempts, physical dispatches, and inference cost. A source read can
 improve grounding even if the task still fails the native grade.
 
-[Frozen driver and Dev runs](/data/lzh/workspace/outputs/research/egab-appworld-named-source-review-20261121.UeNmfUCY) ·
+Frozen driver and Dev runs (local archive: `/data/lzh/workspace/outputs/research/egab-appworld-named-source-review-20261121.UeNmfUCY`) ·
 [Archived pagination receipt controls](appworld-matched-page-review.md)
 
 ## Test protocol
@@ -72,8 +72,8 @@ actor read the relevant personal collection. The two Dev intervals
 touch zero. The controls clocked the same checkpoints and used fresh
 model replies after those points.
 
-[4B Dev audit](/data/lzh/workspace/outputs/research/egab-appworld-named-source-review-20261121.UeNmfUCY/qwen3.5-4b/dev/audit.json) ·
-[9B Dev audit](/data/lzh/workspace/outputs/research/egab-appworld-named-source-review-20261121.UeNmfUCY/qwen3.5-9b/dev/audit.json)
+4B Dev audit (local archive: `/data/lzh/workspace/outputs/research/egab-appworld-named-source-review-20261121.UeNmfUCY/qwen3.5-4b/dev/audit.json`) ·
+9B Dev audit (local archive: `/data/lzh/workspace/outputs/research/egab-appworld-named-source-review-20261121.UeNmfUCY/qwen3.5-9b/dev/audit.json`)
 
 ## Full test results
 
@@ -101,8 +101,8 @@ On the held-out splits, they reduced native dispatches from 40,249 to
 | Qwen3.5-4B | 6,110 → 4,944 | 14,209 → 13,490 |
 | Qwen3.5-9B | 5,030 → 4,785 | 14,900 → 14,086 |
 
-[All paired and cache audits](/data/lzh/workspace/outputs/research/egab-appworld-named-source-review-20261121.UeNmfUCY) ·
-[Frozen cache runner and evidence](/data/lzh/workspace/outputs/research/egab-appworld-source-review-reuse-20261121.ujXoM9Jt)
+All paired and cache audits (local archive: `/data/lzh/workspace/outputs/research/egab-appworld-named-source-review-20261121.UeNmfUCY`) ·
+Frozen cache runner and evidence (local archive: `/data/lzh/workspace/outputs/research/egab-appworld-source-review-reuse-20261121.ujXoM9Jt`)
 
 ## Recompute a full split
 

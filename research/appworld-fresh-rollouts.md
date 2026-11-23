@@ -12,8 +12,8 @@ worker，共用物理 GPU 0 的一副 H200 模型副本。
 两组共享待执行动作的消融见[分页回执配对实验](appworld-matched-page-review.md)。
 独立运行还包含首次复核前因模型输出产生的轨迹差异。
 
-[冻结协议和启动记录](/data/lzh/workspace/outputs/research/egab-appworld-fresh-matched-20261121.9IGXZFtv/protocol.md) ·
-[模型服务和物理 GPU 记录](/data/lzh/workspace/outputs/research/egab-appworld-fresh-matched-20261121.9IGXZFtv/service.txt) ·
+冻结协议和启动记录（本地归档：`/data/lzh/workspace/outputs/research/egab-appworld-fresh-matched-20261121.9IGXZFtv/protocol.md`） ·
+模型服务和物理 GPU 记录（本地归档：`/data/lzh/workspace/outputs/research/egab-appworld-fresh-matched-20261121.9IGXZFtv/service.txt`） ·
 [复现指南](../paper/acl-appworld/REPRODUCE.md#independent-rollouts-at-the-same-generation-seed)
 
 ## 已核验的结果
@@ -31,8 +31,8 @@ Normal 和 Challenge 分别有 111 和 234 题在两组均触发复核，其中�
 在首次复核时匹配模型输入、待执行代码与请求账本。同一推理种子下，独立复跑的
 整题差值包含复核前的轨迹差异。共享首提案的配对实验另行测量页码字段的作用。
 
-[Test Normal 聚合审计](/data/lzh/workspace/outputs/research/egab-appworld-fresh-matched-20261121.9IGXZFtv/test_normal/paired-audit.json) ·
-[Test Challenge 聚合审计](/data/lzh/workspace/outputs/research/egab-appworld-fresh-matched-20261121.9IGXZFtv/test_challenge/paired-audit.json)
+Test Normal 聚合审计（本地归档：`/data/lzh/workspace/outputs/research/egab-appworld-fresh-matched-20261121.9IGXZFtv/test_normal/paired-audit.json`） ·
+Test Challenge 聚合审计（本地归档：`/data/lzh/workspace/outputs/research/egab-appworld-fresh-matched-20261121.9IGXZFtv/test_challenge/paired-audit.json`）
 
 ## Dev 补读证据
 

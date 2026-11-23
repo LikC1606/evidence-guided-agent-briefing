@@ -56,7 +56,7 @@ for reproducing this comparison. The regular policy uses pagination
 receipts without the extra scope prompt.
 
 [Full Dev audit](../paper/results/appworld-search-scope-review-dev-20261120.json) ·
-[Frozen run and launch script](/data/lzh/workspace/outputs/research/egab-appworld-paper-20261120/search-scope-dev.tineTb21/run.sh)
+Frozen run and launch script (local archive: `/data/lzh/workspace/outputs/research/egab-appworld-paper-20261120/search-scope-dev.tineTb21/run.sh`)
 
 Audit a model's complete archived comparison:
 

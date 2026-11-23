@@ -1,0 +1,89 @@
+{
+  "tasks": 600,
+  "wins": 0,
+  "losses": 0,
+  "ties": 600,
+  "difference": 0.0,
+  "bootstrap_ci95": [
+    0.0,
+    0.0
+  ],
+  "mcnemar_exact_p": 1.0,
+  "by_domain": {
+    "hr": {
+      "tasks": 100,
+      "baseline": 0,
+      "baseline-egab": 0
+    },
+    "finance": {
+      "tasks": 100,
+      "baseline": 0,
+      "baseline-egab": 0
+    },
+    "support": {
+      "tasks": 100,
+      "baseline": 0,
+      "baseline-egab": 0
+    },
+    "marketing": {
+      "tasks": 100,
+      "baseline": 0,
+      "baseline-egab": 0
+    },
+    "operations": {
+      "tasks": 100,
+      "baseline": 0,
+      "baseline-egab": 0
+    },
+    "sales": {
+      "tasks": 100,
+      "baseline": 0,
+      "baseline-egab": 0
+    }
+  },
+  "wins_ids": [],
+  "loss_ids": [],
+  "baseline": {
+    "passed": 0,
+    "partial_credit": 0.014011397247179317,
+    "model_turns": 15.721666666666666,
+    "tool_calls": 15.09,
+    "prompt_tokens": 160070.09333333332,
+    "completion_tokens": 2103.5983333333334,
+    "actor_tool_calls": 15.09,
+    "automatic_searches": 0,
+    "automatic_target_reads": 0,
+    "evidence_reads": 0,
+    "prior_catalog_lookups": 0,
+    "prior_manual_lookups": 0,
+    "prior_setup_seconds": 0,
+    "prior_proposal_calls": 0,
+    "stop_reasons": {
+      "no_tools_called": 542,
+      "max_turns_reached": 57,
+      "prompt_too_long": 1
+    }
+  },
+  "baseline-egab": {
+    "passed": 0,
+    "partial_credit": 0.012216572607245981,
+    "model_turns": 15.225,
+    "tool_calls": 15.213333333333333,
+    "prompt_tokens": 130693.94666666667,
+    "completion_tokens": 2395.653333333333,
+    "actor_tool_calls": 15.213333333333333,
+    "automatic_searches": 0,
+    "automatic_target_reads": 0,
+    "evidence_reads": 0.44666666666666666,
+    "prior_catalog_lookups": 1.715,
+    "prior_manual_lookups": 0,
+    "prior_setup_seconds": 0.0041736916666666665,
+    "prior_proposal_calls": 0.365,
+    "stop_reasons": {
+      "no_tools_called": 549,
+      "max_turns_reached": 50,
+      "prompt_too_long": 1
+    }
+  },
+  "native_grades_recomputed": 1200
+}

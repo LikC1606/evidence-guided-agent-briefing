@@ -38,4 +38,4 @@ triggered Dev trajectories and reproduces its 32 saved dispatches.
 [Aggregate audit](appworld-agent-observed-pages-20261119.json) ·
 [Frozen protocol](../../research/appworld-observed-page-replay.md) ·
 [Replay script](../analysis/appworld_agent_replay.py) ·
-[Run archive](/data/lzh/workspace/outputs/research/egab-appworld-agent-20261119/observed-page-replay-v1)
+Run archive (local archive: `/data/lzh/workspace/outputs/research/egab-appworld-agent-20261119/observed-page-replay-v1`)

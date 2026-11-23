@@ -42,9 +42,9 @@ literal arguments offer no such code path. The diagnostic helps decide how
 much of the original agent could benefit from substituting a list and replaying
 its pending cell.
 [Audit script](../paper/analysis/appworld_action_dependency.py) ·
-[Dev totals](/data/lzh/workspace/outputs/research/egab-appworld-action-dependency-20261122.AFa2tGYb/dependency.json) ·
-[Normal totals](/data/lzh/workspace/outputs/research/egab-appworld-action-dependency-test-20261122.aufcmQqf/test_normal.json) ·
-[Challenge totals](/data/lzh/workspace/outputs/research/egab-appworld-action-dependency-test-20261122.aufcmQqf/test_challenge.json)
+Dev totals (local archive: `/data/lzh/workspace/outputs/research/egab-appworld-action-dependency-20261122.AFa2tGYb/dependency.json`) ·
+Normal totals (local archive: `/data/lzh/workspace/outputs/research/egab-appworld-action-dependency-test-20261122.aufcmQqf/test_normal.json`) ·
+Challenge totals (local archive: `/data/lzh/workspace/outputs/research/egab-appworld-action-dependency-test-20261122.aufcmQqf/test_challenge.json`)
 
 ## Fixed expression over the same bound query
 
@@ -74,9 +74,9 @@ instructions. Restricting the next cell to a preview or a bare skip caused
 filters and sample records supplied 33 plan turns and attempted a preview
 in each. Across the evidence arm, including actor retries, 13 requests
 successfully read a successor. Five of the 13 changed the expression result.
-[Optional tool](/data/lzh/workspace/outputs/research/egab-appworld-action-preview-20261122.axD6RiMF/audit.json) ·
-[Tool as first option](/data/lzh/workspace/outputs/research/egab-appworld-action-preview-primary-20261122.0eaJmQNd/audit.json) ·
-[Constrained next action](/data/lzh/workspace/outputs/research/egab-appworld-action-preview-structured-20261122.b4DRzPM1/audit.json)
+Optional tool (local archive: `/data/lzh/workspace/outputs/research/egab-appworld-action-preview-20261122.axD6RiMF/audit.json`) ·
+Tool as first option (local archive: `/data/lzh/workspace/outputs/research/egab-appworld-action-preview-primary-20261122.0eaJmQNd/audit.json`) ·
+Constrained next action (local archive: `/data/lzh/workspace/outputs/research/egab-appworld-action-preview-structured-20261122.b4DRzPM1/audit.json`)
 
 | AppWorld Dev policy | Tasks passed | Scenarios passed | Model calls | API attempts |
 | --- | ---: | ---: | ---: | ---: |
@@ -103,9 +103,9 @@ queries, but issued none. Its 21/57 task count reflects this pagination-aware
 4B adaptation. An independent reviewer that receives the same newly read
 records would give a stronger comparison of what each policy does with
 identical evidence.
-[Matched audit of 228 grades](/data/lzh/workspace/outputs/research/egab-appworld-action-preview-planner-20261122.EYSVmdVR/audit-with-verifier.json) ·
-[Frozen projection runner and launcher](/data/lzh/workspace/outputs/research/egab-appworld-action-preview-planner-20261122.EYSVmdVR) ·
-[Frozen independent reviewer](/data/lzh/workspace/outputs/research/egab-appworld-matched-verifier-20261122.77cJA7Qk)
+Matched audit of 228 grades (local archive: `/data/lzh/workspace/outputs/research/egab-appworld-action-preview-planner-20261122.EYSVmdVR/audit-with-verifier.json`) ·
+Frozen projection runner and launcher (local archive: `/data/lzh/workspace/outputs/research/egab-appworld-action-preview-planner-20261122.EYSVmdVR`) ·
+Frozen independent reviewer (local archive: `/data/lzh/workspace/outputs/research/egab-appworld-matched-verifier-20261122.77cJA7Qk`)
 
 The new experiment supports the runtime's ability to detect changes to its
 input expression on a real query. It yields no completion gain from disclosing

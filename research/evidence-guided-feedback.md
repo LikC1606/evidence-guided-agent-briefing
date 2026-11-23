@@ -106,6 +106,6 @@ request summary helps when both actors already see the original error.
 It does not establish the effect of feedback that exposes the specific
 blocked prerequisite.
 
-[Frozen run and audit](/data/lzh/workspace/outputs/research/egab-appworld-tool-feedback-20261122.Z69kboNp/dev/audit.json) ·
+Frozen run and audit (local archive: `/data/lzh/workspace/outputs/research/egab-appworld-tool-feedback-20261122.Z69kboNp/dev/audit.json`) ·
 [Audit script](../paper/analysis/appworld_tool_feedback_results.py) ·
 [Comparison of additional environments](evidence-feedback-benchmarks.md)

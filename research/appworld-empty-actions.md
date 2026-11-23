@@ -49,7 +49,7 @@ Recovery is enabled by default in `selective-pages`. Use
 
 [Audit script](../paper/analysis/appworld_action_recovery.py) ·
 [AppWorld run instructions](appworld-selective-pages.md) ·
-[Run archive and per-split audits](/data/lzh/workspace/outputs/research/egab-appworld-action-recovery-20261120)
+Run archive and per-split audits (local archive: `/data/lzh/workspace/outputs/research/egab-appworld-action-recovery-20261120`)
 
 ## Small Qwen models with pagination receipts
 
@@ -76,15 +76,15 @@ grade. Report 95% intervals from 10,000 paired scenario resamples.
 A Dev ablation prefills the start of the Python fence during the
 recovery turn. It also passed 23/57 and 28/57 on 4B and 9B, respectively.
 The complete test splits use the ordinary recovery instruction.
-[4B Dev audit](/data/lzh/workspace/outputs/research/egab-appworld-receipt-action-recovery-20261121.GbZ1tEF2/qwen3.5-4b/dev/audit.json) ·
-[9B Dev audit](/data/lzh/workspace/outputs/research/egab-appworld-receipt-action-recovery-20261121.GbZ1tEF2/qwen3.5-9b/dev/audit.json) ·
-[Prefill ablation](/data/lzh/workspace/outputs/research/egab-appworld-receipt-code-prefill-20261121.AaM6H8jf)
+4B Dev audit (local archive: `/data/lzh/workspace/outputs/research/egab-appworld-receipt-action-recovery-20261121.GbZ1tEF2/qwen3.5-4b/dev/audit.json`) ·
+9B Dev audit (local archive: `/data/lzh/workspace/outputs/research/egab-appworld-receipt-action-recovery-20261121.GbZ1tEF2/qwen3.5-9b/dev/audit.json`) ·
+Prefill ablation (local archive: `/data/lzh/workspace/outputs/research/egab-appworld-receipt-code-prefill-20261121.AaM6H8jf`)
 
 For 9B, the regenerated control also uses the original replies through
 the first unusable reply and starts live generation from the next turn
 on the same model service. It keeps the original behavior for empty
 actions. This comparison tests the effect of the recovery intervention
 with both continuations generated live.
-[Treatment launcher](/data/lzh/workspace/outputs/research/egab-appworld-receipt-action-recovery-20261121.GbZ1tEF2/run.sh) ·
-[Regenerated control launcher](/data/lzh/workspace/outputs/research/egab-appworld-receipt-live-control-20261121.FceFL4Po/run.sh) ·
+Treatment launcher (local archive: `/data/lzh/workspace/outputs/research/egab-appworld-receipt-action-recovery-20261121.GbZ1tEF2/run.sh`) ·
+Regenerated control launcher (local archive: `/data/lzh/workspace/outputs/research/egab-appworld-receipt-live-control-20261121.FceFL4Po/run.sh`) ·
 [Complete results and reproduction commands](appworld-action-recovery-handoff.md)

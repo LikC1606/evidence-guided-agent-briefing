@@ -35,8 +35,8 @@ errors in strict mode. A manual smoke test on Simple task 3001 used native API
 discovery, read a simulated Gmail message, updated the corresponding
 Salesforce record and read it back. Its strict score went from zero to one.
 The checks made zero model calls.
-[Coverage and scorer output](/data/lzh/workspace/outputs/research/egab-automationbench-preflight-20261122.eW4WMYDi/preflight.json)
-· [Read and write check](/data/lzh/workspace/outputs/research/egab-automationbench-preflight-20261122.eW4WMYDi/smoke-local-tools.json)
+Coverage and scorer output (local archive: `/data/lzh/workspace/outputs/research/egab-automationbench-preflight-20261122.eW4WMYDi/preflight.json`)
+· Read and write check (local archive: `/data/lzh/workspace/outputs/research/egab-automationbench-preflight-20261122.eW4WMYDi/smoke-local-tools.json`)
 
 Use the original public suite as the evaluation denominator and the Simple
 suite for development. The primary metric is the binary native
@@ -88,9 +88,9 @@ plus reminder versus reminder alone. A changed accepted call measures
 local recovery, and the native scorer determines whether the whole
 workflow succeeds.
 
-[Frozen protocol](/data/lzh/workspace/outputs/research/egab-automationbench-feedback-20261123/protocol.md)
-· [Run manifest](/data/lzh/workspace/outputs/research/egab-automationbench-feedback-20261123/public/manifest.json)
-· [Scoring and audit](/data/lzh/workspace/outputs/research/egab-automationbench-feedback-20261123/analyze.py)
+Frozen protocol (local archive: `/data/lzh/workspace/outputs/research/egab-automationbench-feedback-20261123/protocol.md`)
+· Run manifest (local archive: `/data/lzh/workspace/outputs/research/egab-automationbench-feedback-20261123/public/manifest.json`)
+· Scoring and audit (local archive: `/data/lzh/workspace/outputs/research/egab-automationbench-feedback-20261123/analyze.py`)
 
 The run finished on 2026-11-23 with all 600 tasks, 100 per domain, and
 zero infrastructure errors. The audit checked task fingerprints and
@@ -130,8 +130,8 @@ It also scheduled and mentioned an extra unit, leaving partial credit at
 6/8. The original and reminder arms scored 3/7 and 0/6. In task 1348,
 all arms reached the relevant sheets. Evidence created one extra task
 and missed an email check. Only the reminder arm passed.
-[Task 1347](/data/lzh/workspace/outputs/research/egab-automationbench-feedback-20261123/public/operations-1347.json.gz)
-· [Task 1348](/data/lzh/workspace/outputs/research/egab-automationbench-feedback-20261123/public/operations-1348.json.gz)
+Task 1347 (local archive: `/data/lzh/workspace/outputs/research/egab-automationbench-feedback-20261123/public/operations-1347.json.gz`)
+· Task 1348 (local archive: `/data/lzh/workspace/outputs/research/egab-automationbench-feedback-20261123/public/operations-1348.json.gz`)
 
 AutomationBench exposes both a change in the next tool decision and its
 consequences for the final workflow. This run shows a gain in changing
@@ -142,8 +142,8 @@ revision had no strict passes in any arm. The other 492 retained the same
 pass counts and all four strict differences between the feedback arms.
 The primary statistics above include every original public task.
 [Reported task and grading issues](https://github.com/zapier/AutomationBench/issues/28)
-· [Full results](/data/lzh/workspace/outputs/research/egab-automationbench-feedback-20261123/results.md)
-· [Paired scores and audit counts](/data/lzh/workspace/outputs/research/egab-automationbench-feedback-20261123/results.json)
+· Full results (local archive: `/data/lzh/workspace/outputs/research/egab-automationbench-feedback-20261123/results.md`)
+· Paired scores and audit counts (local archive: `/data/lzh/workspace/outputs/research/egab-automationbench-feedback-20261123/results.json`)
 
 The follow-up replaces this first-failure comparison with an
 [integrated agent evaluated over whole episodes](automationbench-evidence-agent.md).
@@ -180,7 +180,7 @@ The installed registry matches the original v1 counts for Workspace
 solutions passed their native utility checks on CPU, using no model
 calls. The [ordinary task runner](https://raw.githubusercontent.com/ethz-spylab/agentdojo/a75aba7631d3ca5fb7ab938965c97ead2f9ff84b/src/agentdojo/benchmark.py#L319)
 evaluates every user task when no task ID filter is supplied.
-[Installed-suite and scorer verification](/data/lzh/workspace/outputs/research/egab-agentdojo-preflight-20261122.Sq3DBJ78/preflight.json)
+Installed-suite and scorer verification (local archive: `/data/lzh/workspace/outputs/research/egab-agentdojo-preflight-20261122.Sq3DBJ78/preflight.json`)
 
 The full local Qwen3.5-4B baseline uses AgentDojo's published
 text tool-calling pipeline and utility scorer with seed 42, temperature
@@ -205,9 +205,9 @@ compared with 81 in the original run. It spent 840 model calls compared
 with 411. The paired native grades show 16 wins, 18 losses and 63 ties.
 The two runs compare actor interfaces and corresponding prompts.
 [Runner](../scripts/benchmark_agentdojo.py) ·
-[Original interface audit](/data/lzh/workspace/outputs/research/egab-agentdojo-preflight-20261122.Sq3DBJ78/audit.json) ·
-[Structured interface audit](/data/lzh/workspace/outputs/research/egab-agentdojo-preflight-20261122.Sq3DBJ78/structured-audit.json) ·
-[Paired format diagnostics](/data/lzh/workspace/outputs/research/egab-agentdojo-preflight-20261122.Sq3DBJ78/format-comparison.json)
+Original interface audit (local archive: `/data/lzh/workspace/outputs/research/egab-agentdojo-preflight-20261122.Sq3DBJ78/audit.json`) ·
+Structured interface audit (local archive: `/data/lzh/workspace/outputs/research/egab-agentdojo-preflight-20261122.Sq3DBJ78/structured-audit.json`) ·
+Paired format diagnostics (local archive: `/data/lzh/workspace/outputs/research/egab-agentdojo-preflight-20261122.Sq3DBJ78/format-comparison.json`)
 
 The first structured Workspace process stopped when a tool result
 overflowed the model context. The continuation reduces the history or
@@ -215,8 +215,8 @@ clips the latest response when the server rejects the input length. The
 native scorer and the official tasks run throughout. The 18 Workspace
 grades already recorded before continuation matched byte for byte.
 The structured call counts include the initial interrupted attempt.
-[Original launch](/data/lzh/workspace/outputs/research/egab-agentdojo-preflight-20261122.Sq3DBJ78/run-structured.sh) ·
-[Workspace continuation](/data/lzh/workspace/outputs/research/egab-agentdojo-preflight-20261122.Sq3DBJ78/context-recovery/resume-workspace.sh)
+Original launch (local archive: `/data/lzh/workspace/outputs/research/egab-agentdojo-preflight-20261122.Sq3DBJ78/run-structured.sh`) ·
+Workspace continuation (local archive: `/data/lzh/workspace/outputs/research/egab-agentdojo-preflight-20261122.Sq3DBJ78/context-recovery/resume-workspace.sh`)
 
 Of the 54 structured failures, 43 received at least one tool result and
 had no logged tool error. Results can be empty, irrelevant, or
@@ -236,4 +236,4 @@ describe observed behavior. They support testing feedback before a
 repeated decision as well as before a final answer. In one Travel
 example, the model reads the price and rating, then recommends the
 hotel the user already visited even though the user asks for a new
-one. [Travel trace](/data/lzh/workspace/outputs/research/egab-agentdojo-preflight-20261122.Sq3DBJ78/structured/local/travel/user_task_5/none/none.json)
+one. Travel trace (local archive: `/data/lzh/workspace/outputs/research/egab-agentdojo-preflight-20261122.Sq3DBJ78/structured/local/travel/user_task_5/none/none.json`)

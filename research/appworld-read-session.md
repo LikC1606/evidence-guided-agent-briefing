@@ -56,9 +56,9 @@ The 4B model used 12.4% fewer API attempts and 34 fewer model turns.
 The 7B model used 24 fewer model turns. All 28 reused reads on 2B
 occurred within one episode. Scenario completion was 1/19 for 4B and
 0/19 for the other two checkpoints in both arms.
-[4B Dev audit](/data/lzh/workspace/outputs/research/egab-appworld-read-session-20261121.XEL8MVbF/qwen3.5-4b/dev/audit.json) ·
-[2B Dev audit](/data/lzh/workspace/outputs/research/egab-appworld-read-session-20261121.XEL8MVbF/qwen3.5-2b/dev/audit.json) ·
-[7B Dev audit](/data/lzh/workspace/outputs/research/egab-appworld-read-session-20261121.XEL8MVbF/qwen2.5-7b-instruct/dev/audit.json)
+4B Dev audit (local archive: `/data/lzh/workspace/outputs/research/egab-appworld-read-session-20261121.XEL8MVbF/qwen3.5-4b/dev/audit.json`) ·
+2B Dev audit (local archive: `/data/lzh/workspace/outputs/research/egab-appworld-read-session-20261121.XEL8MVbF/qwen3.5-2b/dev/audit.json`) ·
+7B Dev audit (local archive: `/data/lzh/workspace/outputs/research/egab-appworld-read-session-20261121.XEL8MVbF/qwen2.5-7b-instruct/dev/audit.json`)
 
 ## Full test results for Qwen3.5-4B
 
@@ -81,16 +81,16 @@ attempts rose from 10,296 to 10,500 while actor turns fell from 8,213 to
 
 The drop on Normal and the uncertain gain on Challenge favor keeping the
 policy opt-in. The 2B and 7B comparisons cover Dev only.
-[Test Normal audit](/data/lzh/workspace/outputs/research/egab-appworld-read-session-20261121.XEL8MVbF/qwen3.5-4b/test_normal/audit.json) ·
-[Test Challenge audit](/data/lzh/workspace/outputs/research/egab-appworld-read-session-20261121.XEL8MVbF/qwen3.5-4b/test_challenge/audit.json)
+Test Normal audit (local archive: `/data/lzh/workspace/outputs/research/egab-appworld-read-session-20261121.XEL8MVbF/qwen3.5-4b/test_normal/audit.json`) ·
+Test Challenge audit (local archive: `/data/lzh/workspace/outputs/research/egab-appworld-read-session-20261121.XEL8MVbF/qwen3.5-4b/test_challenge/audit.json`)
 
 ## Reproduction
 
 The run archive records the original control directories, serving
 settings and frozen driver. The 4B service loaded the pinned BF16
 checkpoint with the original serving flags and a new local port.
-[Frozen launcher](/data/lzh/workspace/outputs/research/egab-appworld-read-session-20261121.XEL8MVbF/run.sh) ·
-[Driver and protocol checksums](/data/lzh/workspace/outputs/research/egab-appworld-read-session-20261121.XEL8MVbF/frozen.sha256)
+Frozen launcher (local archive: `/data/lzh/workspace/outputs/research/egab-appworld-read-session-20261121.XEL8MVbF/run.sh`) ·
+Driver and protocol checksums (local archive: `/data/lzh/workspace/outputs/research/egab-appworld-read-session-20261121.XEL8MVbF/frozen.sha256`)
 
 To recompute a pair offline, set `AW_CONTROL` and `AW_TREATMENT` to
 the complete run directories and `AW_REPORT` to a new JSON path.

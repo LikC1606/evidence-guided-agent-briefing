@@ -23,8 +23,8 @@ Verify the model and tool trajectory, logical API log, final database
 bytes and official grades for every task. Compare the new dispatch
 counts against the archived replay with the previous caches.
 
-[Frozen code and run records](/data/lzh/workspace/outputs/research/egab-appworld-supervisor-read-reuse-20261121.2vCBOAaW) ·
-[Previous cache audits](/data/lzh/workspace/outputs/research/egab-appworld-matched-response-reuse-20261121.UnFbe9i6)
+Frozen code and run records (local archive: `/data/lzh/workspace/outputs/research/egab-appworld-supervisor-read-reuse-20261121.2vCBOAaW`) ·
+Previous cache audits (local archive: `/data/lzh/workspace/outputs/research/egab-appworld-matched-response-reuse-20261121.UnFbe9i6`)
 
 ## Audited results
 
@@ -50,7 +50,7 @@ and task pass flags. The previous 4B Challenge cache archive contains
 one historical assertion count of 7/9 on a failing state. Both copies
 of that state scored 5/9 when regraded with hash seed 42. The aggregate
 records the matched regrade and the archived assertion counts.
-[Complete audit](/data/lzh/workspace/outputs/research/egab-appworld-supervisor-read-reuse-20261121.2vCBOAaW/aggregate.json)
+Complete audit (local archive: `/data/lzh/workspace/outputs/research/egab-appworld-supervisor-read-reuse-20261121.2vCBOAaW/aggregate.json`)
 
 ## Combining action recovery and the response caches
 
@@ -71,7 +71,7 @@ The combined policy completes 15 more tasks and makes 1,577 fewer
 native dispatches (7.99%) across the two test splits relative to the
 live control. The new supervisor cache accounts for 483 dispatches
 avoided on the recovered trajectories.
-[Paired outcome and dispatch audit](/data/lzh/workspace/outputs/research/egab-appworld-supervisor-read-reuse-20261121.2vCBOAaW/verified-action-recovery/aggregate.json) ·
+Paired outcome and dispatch audit (local archive: `/data/lzh/workspace/outputs/research/egab-appworld-supervisor-read-reuse-20261121.2vCBOAaW/verified-action-recovery/aggregate.json`) ·
 [Live completion comparison](appworld-action-recovery-handoff.md)
 
 ## Recompute the replay audit

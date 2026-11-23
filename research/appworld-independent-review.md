@@ -55,4 +55,4 @@ rise from 14 to 28. Default approvals rise from nine to 19.
 We recovered six inference timeouts in the receipt arm using the
 frozen runner. Recovery preserves existing grades and checks each
 replayed step before continuing.
-[Audit](/data/lzh/workspace/outputs/research/egab-appworld-paper-20261120/independent-verifier/dev-audit.json)
+Audit (local archive: `/data/lzh/workspace/outputs/research/egab-appworld-paper-20261120/independent-verifier/dev-audit.json`)

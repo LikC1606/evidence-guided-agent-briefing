@@ -48,7 +48,7 @@ difference includes zero.
 
 Keep both variants available for reproducing the Dev comparison. The
 `selective-pages` policy uses merged pagination and observed-page reuse.
-[Native grade and matched-prefix audit](/data/lzh/workspace/outputs/research/egab-appworld-agent-20261119/write-recovery-dev-v1/audit.json)
+Native grade and matched-prefix audit (local archive: `/data/lzh/workspace/outputs/research/egab-appworld-agent-20261119/write-recovery-dev-v1/audit.json`)
 
 ## Continuing a batch after a rejected write
 
@@ -75,4 +75,4 @@ The complete Dev run passes **42/57** tasks, with the same success flag
 as merged pagination on every task. Batch recovery uses **760** model
 calls and **2,971** API attempts, compared with **773** and **3,015**
 for merged pagination. It remains available through
-`--write-recovery batch`. [Audit](/data/lzh/workspace/outputs/research/egab-appworld-paper-20261120/batch-recovery-v2.ezb0TZeR/audit.json)
+`--write-recovery batch`. Audit (local archive: `/data/lzh/workspace/outputs/research/egab-appworld-paper-20261120/batch-recovery-v2.ezb0TZeR/audit.json`)

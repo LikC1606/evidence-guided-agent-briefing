@@ -26,7 +26,7 @@ Normal 和 Challenge 的场景通过分别为 13/56 → 16/56、21/139 → 26/13
 
 4B 原生登录助手使用两次全新 Dev 运行，双臂均退出 `0`。逐题复核了 114 份官方评分及轨迹计数。开启助手后通过数为 24/57 → 23/57（6 胜 7 负，95% 区间 [−10.53, 7.02] 个百分点），场景均为 4/19，模型调用为 868 → 837，API 尝试为 2,414 → 3,337。这组结果覆盖 Dev，助手通过模拟器公开接口执行登录。
 
-新版运行入口 `selective-page-receipts` 合用了普通恢复和三种读取缓存。4B 和 9B 在原版 Dev、Normal 和 Challenge 共完成 1,284 对固定回复回放，工具观察、原生请求日志、终态数据库和官方评分逐题一致。两套测试集的实际请求从 39,013 降至 36,891，减少 5.44%。4B 从头运行完整 Dev 时通过 21/57，先前无缓存实时对照通过 24/57，所有评分变化的题都从同一输入下的不同模型回复开始分叉。接手时可从冻结回放复算请求节省，后续实时比较可用同服务的多次配对运行来估计推理波动。[运行和复现说明](appworld-selective-pages.md#pagination-receipts-with-action-recovery-and-read-reuse) · [组合模式审计](/data/lzh/workspace/outputs/research/egab-appworld-selective-page-receipts-20261121.4NMyMw3D/aggregate.json)
+新版运行入口 `selective-page-receipts` 合用了普通恢复和三种读取缓存。4B 和 9B 在原版 Dev、Normal 和 Challenge 共完成 1,284 对固定回复回放，工具观察、原生请求日志、终态数据库和官方评分逐题一致。两套测试集的实际请求从 39,013 降至 36,891，减少 5.44%。4B 从头运行完整 Dev 时通过 21/57，先前无缓存实时对照通过 24/57，所有评分变化的题都从同一输入下的不同模型回复开始分叉。接手时可从冻结回放复算请求节省，后续实时比较可用同服务的多次配对运行来估计推理波动。[运行和复现说明](appworld-selective-pages.md#pagination-receipts-with-action-recovery-and-read-reuse) · 组合模式审计（本地归档：`/data/lzh/workspace/outputs/research/egab-appworld-selective-page-receipts-20261121.4NMyMw3D/aggregate.json`）
 
 ## 归档与复算
 

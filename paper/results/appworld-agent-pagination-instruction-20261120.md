@@ -51,7 +51,7 @@ history, for **+4.76 points** with a 95% scenario interval of
 Cross-app completion rises from 56/90 to 59/90. Model calls are
 2,426 with scope history and 2,461 with the full receipt. API attempts
 are 4,679 and 5,057. All 672 grades and the shared first checkpoints
-passed audit. [Normal aggregate](/data/lzh/workspace/outputs/research/egab-appworld-paper-20261120/pagination-prompt/heldout-history.lNHDjjrO/test_normal-audit.json)
+passed audit. Normal aggregate (local archive: `/data/lzh/workspace/outputs/research/egab-appworld-paper-20261120/pagination-prompt/heldout-history.lNHDjjrO/test_normal-audit.json`)
 
 On the complete Challenge split, the instruction, scope history, and
 full receipt complete **204, 213, and 226** of 417 tasks. Adding scope
@@ -62,7 +62,7 @@ Scenario completion rises from 54/139 to 59/139 and cross-app
 completion rises from 126/261 to 138/261. The history and receipt arms
 use 8,003 and 8,070 model calls and 12,838 and 14,830 API attempts.
 All 1,668 grades and shared first checkpoints passed audit.
-[Challenge aggregate](/data/lzh/workspace/outputs/research/egab-appworld-paper-20261120/pagination-prompt/heldout-history.lNHDjjrO/test_challenge-audit.json)
+Challenge aggregate (local archive: `/data/lzh/workspace/outputs/research/egab-appworld-paper-20261120/pagination-prompt/heldout-history.lNHDjjrO/test_challenge-audit.json`)
 
 On Dev the full receipt completes **44/57** against **37/57** with
 scope history. This is seven wins and zero losses, or **+12.28 points**

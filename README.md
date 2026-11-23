@@ -5,7 +5,7 @@
 
 EGAB 用工具返回的证据给已有 Agent 提建议。主 Agent 可以分享观察、查证或忽略提醒，自己决定下一步做什么、何时提交。[研究主线](./research/evidence-guided-feedback.md) · [评测选型](./research/evidence-feedback-benchmarks.md)
 
-**研究进展（2026-11-23）。** `egab run --problem-prior` 在解题前检索指定手册，在本题内持续记录预测、实测和修正；`--problem-evidence-tool` 允许 Agent 按需回查依据。[用法与示例](./research/scientific-problem-prior.md)。Qwen2.5-7B-Instruct 的[完整 AutomationBench 对照](./research/automationbench-adviser-evaluation.md)比较原版 Agent 和同一 Agent 加 EGAB。[下一轮选用 ToolHop](./research/decisions/0018-test-evidence-use-on-toolhop.md)，检验后一步调用是否用对前一步的证据；此项尚无本地成绩。
+**研究进展（2026-11-23）。** `egab run --problem-prior` 在解题前检索指定手册，在本题内持续记录预测、实测和修正；`--problem-evidence-tool` 允许 Agent 按需回查依据。[用法与示例](./research/scientific-problem-prior.md)。在完整 AutomationBench 上，Qwen2.5-7B-Instruct 的原版 Agent 和顾问版均为 **0/600 整题通过**，平均部分得分为 1.40% 和 1.22%。[完整结果](./paper/results/automationbench-7b-adviser-20261123.md)[下一轮选用 ToolHop](./research/decisions/0018-test-evidence-use-on-toolhop.md)，检验后一步调用是否用对前一步的证据；此项尚无本地成绩。
 
 **AppWorld。** 在分页提示相同的条件下，Qwen3.5-27B 加入分页回执后，在 Test Normal 上从 115/168 提高到 128/168，在 Test Challenge 上从 204/417 提高到 226/417，同时增加了 API 尝试。Agent 自己决定是否读下一页。[运行方式](./research/appworld-selective-pages.md#pagination-receipts-with-action-recovery-and-read-reuse) · [原型演示](./docs/defense/README.md) · [完整对照](./paper/results/appworld-agent-pagination-instruction-20261120.md) · [复现说明](./paper/acl-appworld/REPRODUCE.md)
 
@@ -97,7 +97,7 @@ SQLite 迁移实验单独比较固定执行检查下的反馈：美元转美分�
 
 ## 独立协作实验
 
-各组实验对应各自固定的模型、源码、预算和任务。论文的 compact 经验呈现和独立协作 Agent 分别评估；目前尚未建立加入独立协作 Agent 能提高任务表现的净收益。
+各组实验对应各自固定的模型、源码、预算和任务。论文的 compact 经验呈现和独立协作 Agent 分别评估；对于独立协作 Agent，当前尚未验证可推广的任务表现提升。[早期研究设计](./docs/egab-action-knowledge-research-20261016.md)记录了最初的假设和测量方式。
 
 | 实验 | 记录 | 能支持的结论 |
 | --- | --- | --- |

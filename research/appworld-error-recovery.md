@@ -57,8 +57,8 @@ In the 2B hint arm, 21 tasks end with an undefined authentication variable and
 16 end with a protected endpoint's 401 response without a successful login
 to that app. These failures remain a target for a separate capability test.
 
-[2B compaction audit](/data/lzh/workspace/outputs/research/egab-appworld-error-compaction-20261121.r0304sLL/qwen3.5-2b/compaction-audit.json) ·
-[7B compaction audit](/data/lzh/workspace/outputs/research/egab-appworld-error-compaction-20261121.r0304sLL/qwen2.5-7b-instruct/compaction-audit.json)
+2B compaction audit (local archive: `/data/lzh/workspace/outputs/research/egab-appworld-error-compaction-20261121.r0304sLL/qwen3.5-2b/compaction-audit.json`) ·
+7B compaction audit (local archive: `/data/lzh/workspace/outputs/research/egab-appworld-error-compaction-20261121.r0304sLL/qwen2.5-7b-instruct/compaction-audit.json`)
 
 ## Session recovery
 
@@ -81,7 +81,7 @@ that failure. Each arm includes all 57 official Dev tasks.
 The 7B code arm has one paired win and one loss against compaction. Its
 input tokens fall by 35.2%, model calls by 32.1% and API attempts by 4.8%.
 All arms have zero full scenarios. The audits verify the native grade and
-shared first failure in each comparison. [Frozen runner, launch script and six paired audits](/data/lzh/workspace/outputs/research/egab-appworld-session-recovery-20261121.0EWM3rm7)
+shared first failure in each comparison. Frozen runner, launch script and six paired audits (local archive: `/data/lzh/workspace/outputs/research/egab-appworld-session-recovery-20261121.0EWM3rm7`)
 
 ## Reproduce the compaction comparison
 
@@ -104,5 +104,5 @@ Dev run for the same checkpoint. Run from the project root.
 [Main reproduction guide](../paper/acl-appworld/REPRODUCE.md) ·
 [Runner](../scripts/benchmark_appworld_agent.py) ·
 [Audit script](../paper/analysis/appworld_error_recovery_results.py) ·
-[Hint and example run archive](/data/lzh/workspace/outputs/research/egab-appworld-error-recovery-20261121.Aj12inlP) ·
-[Compaction run archive](/data/lzh/workspace/outputs/research/egab-appworld-error-compaction-20261121.r0304sLL)
+Hint and example run archive (local archive: `/data/lzh/workspace/outputs/research/egab-appworld-error-recovery-20261121.Aj12inlP`) ·
+Compaction run archive (local archive: `/data/lzh/workspace/outputs/research/egab-appworld-error-compaction-20261121.r0304sLL`)

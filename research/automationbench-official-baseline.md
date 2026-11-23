@@ -22,7 +22,7 @@ actor still uses the official `api_search` and simulator dispatch. The
 controller receives the proposed tool call, the public API catalog and
 the episode's actual responses. Native assertions are evaluated by the
 benchmark after the rollout.
-[Frozen 4B tool adapter and runner](/data/lzh/workspace/outputs/research/egab-automationbench-official-baseline-20261123/frozen/scripts/benchmark_automationbench_baseline.py)
+Frozen 4B tool adapter and runner (local archive: `/data/lzh/workspace/outputs/research/egab-automationbench-official-baseline-20261123/frozen/scripts/benchmark_automationbench_baseline.py`)
 
 Both runs use Qwen3.5-4B BF16 at revision
 `851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a` on physical GPU 0. Sampling
@@ -42,7 +42,7 @@ The official baseline passed 3/7 and the official baseline with EGAB
 passed 6/7 on seven tasks from the unscored Simple practice set. Native
 rescoring reproduced all 14 terminal grades. EGAB rescued three tasks
 and both runs agreed on the other four.
-[Integration check](/data/lzh/workspace/outputs/research/egab-automationbench-official-baseline-20261123/smoke-v2/results.json)
+Integration check (local archive: `/data/lzh/workspace/outputs/research/egab-automationbench-official-baseline-20261123/smoke-v2/results.json`)
 
 In `simple-3112`, the baseline received 29 repeated 404 responses when
 creating the Jira issue. EGAB used the error to resurface the relevant
@@ -51,8 +51,8 @@ state passed. In `simple-3012`, both completed the task and EGAB used
 three more tool events to hold the write, read the target, and confirm the
 update. The comparison measures the combined effect of the adapter,
 including its instructions, evidence retrieval and tool feedback.
-[Jira trajectory](/data/lzh/workspace/outputs/research/egab-automationbench-official-baseline-20261123/smoke-v2/baseline-egab/simple-3112.json.gz)
-· [Target check trajectory](/data/lzh/workspace/outputs/research/egab-automationbench-official-baseline-20261123/smoke-v2/baseline-egab/simple-3012.json.gz)
+Jira trajectory (local archive: `/data/lzh/workspace/outputs/research/egab-automationbench-official-baseline-20261123/smoke-v2/baseline-egab/simple-3112.json.gz`)
+· Target check trajectory (local archive: `/data/lzh/workspace/outputs/research/egab-automationbench-official-baseline-20261123/smoke-v2/baseline-egab/simple-3012.json.gz`)
 
 The public suite was available for development of the earlier controller.
 This comparison measures the integrated EGAB system on the official
@@ -72,8 +72,8 @@ recorded episode errors at that point. All four controller unit tests
 passed and the frozen source hashes matched the manifest. The earlier
 `smoke/` attempt failed to serialize Verifiers messages. `smoke-v2/` is
 the completed run using the same source as the public run.
-[Public run manifest](/data/lzh/workspace/outputs/research/egab-automationbench-official-baseline-20261123/public/manifest.json)
-· [Progress log](/data/lzh/workspace/outputs/research/egab-automationbench-official-baseline-20261123/public.log)
+Public run manifest (local archive: `/data/lzh/workspace/outputs/research/egab-automationbench-official-baseline-20261123/public/manifest.json`)
+· Progress log (local archive: `/data/lzh/workspace/outputs/research/egab-automationbench-official-baseline-20261123/public.log`)
 
 The pair runner writes one compressed trajectory per episode and produces
 `public/results.json` after saving and regrading all 1,200 trajectories.
@@ -103,6 +103,6 @@ Add `--summarize` after both modes are complete to regrade the saved
 terminal states on CPU. The audit
 checks the official task fingerprint and prompt for both policies and
 recalculates each native assertion from the corresponding terminal state.
-[Source snapshot](/data/lzh/workspace/outputs/research/egab-automationbench-official-baseline-20261123/frozen/sources.sha256)
-· [Run manifest](/data/lzh/workspace/outputs/research/egab-automationbench-official-baseline-20261123/public/manifest.json)
-· [Run log](/data/lzh/workspace/outputs/research/egab-automationbench-official-baseline-20261123/public.log)
+Source snapshot (local archive: `/data/lzh/workspace/outputs/research/egab-automationbench-official-baseline-20261123/frozen/sources.sha256`)
+· Run manifest (local archive: `/data/lzh/workspace/outputs/research/egab-automationbench-official-baseline-20261123/public/manifest.json`)
+· Run log (local archive: `/data/lzh/workspace/outputs/research/egab-automationbench-official-baseline-20261123/public.log`)

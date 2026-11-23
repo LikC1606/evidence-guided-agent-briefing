@@ -58,9 +58,9 @@ score.
 
 [Policy](../scripts/automationbench_evidence.py) ·
 [Runner and scoring audit](../scripts/benchmark_automationbench_evidence.py) ·
-[Frozen source checksums](/data/lzh/workspace/outputs/research/egab-automationbench-agent-redesign-20261123/frozen-v2/sources.sha256) ·
-[Full run manifest](/data/lzh/workspace/outputs/research/egab-automationbench-agent-redesign-20261123/public/manifest.json) ·
-[Run log](/data/lzh/workspace/outputs/research/egab-automationbench-agent-redesign-20261123/public.log)
+Frozen source checksums (local archive: `/data/lzh/workspace/outputs/research/egab-automationbench-agent-redesign-20261123/frozen-v2/sources.sha256`) ·
+Full run manifest (local archive: `/data/lzh/workspace/outputs/research/egab-automationbench-agent-redesign-20261123/public/manifest.json`) ·
+Run log (local archive: `/data/lzh/workspace/outputs/research/egab-automationbench-agent-redesign-20261123/public.log`)
 
 ## Full public results
 
@@ -69,7 +69,7 @@ errors. Regrading reproduced all 600 new native scores and verified the
 original prompt and task fingerprint for each pair. Four unit tests
 passed for catalog progression, disconnected services, pre-write checks,
 and retrieval from stored evidence.
-[Paired scores and domain results](/data/lzh/workspace/outputs/research/egab-automationbench-agent-redesign-20261123/public/results.json)
+Paired scores and domain results (local archive: `/data/lzh/workspace/outputs/research/egab-automationbench-agent-redesign-20261123/public/results.json`)
 
 | Metric | Original agent | Redesigned agent |
 | --- | ---: | ---: |
@@ -104,8 +104,8 @@ catalog at E21 and found `conversations.setTopic`. The agent used that
 endpoint successfully in its next turn at E22. It also read, updated and
 read back the Salesforce account at E27–E29. Native partial credit went
 from 0.50 to 1.00.
-[Original trace](/data/lzh/workspace/outputs/research/egab-automationbench-feedback-20261123/public/sales-609.json.gz) ·
-[Redesigned agent trace](/data/lzh/workspace/outputs/research/egab-automationbench-agent-redesign-20261123/public/sales-609.json.gz)
+Original trace (local archive: `/data/lzh/workspace/outputs/research/egab-automationbench-feedback-20261123/public/sales-609.json.gz`) ·
+Redesigned agent trace (local archive: `/data/lzh/workspace/outputs/research/egab-automationbench-agent-redesign-20261123/public/sales-609.json.gz`)
 
 In Finance task 4073, both agents encountered disconnected accounting
 apps. The original agent reached Wave invoices on its seventh call.
@@ -114,8 +114,8 @@ CRM endpoints at E7, E9 and E11. It reached Wave at E47, and later
 notification requests returned payload errors at E55 and E57. Those
 errors fell outside the cases that trigger a catalog lookup. Native
 partial credit fell from 1.00 to 0.00.
-[Original trace](/data/lzh/workspace/outputs/research/egab-automationbench-feedback-20261123/public/finance-4073.json.gz) ·
-[Redesigned agent trace](/data/lzh/workspace/outputs/research/egab-automationbench-agent-redesign-20261123/public/finance-4073.json.gz)
+Original trace (local archive: `/data/lzh/workspace/outputs/research/egab-automationbench-feedback-20261123/public/finance-4073.json.gz`) ·
+Redesigned agent trace (local archive: `/data/lzh/workspace/outputs/research/egab-automationbench-agent-redesign-20261123/public/finance-4073.json.gz`)
 
 In Sales task 511, the pre-write check read the contact at E14 and the
 agent retrieved the evidence at E15. The record included a title freeze
@@ -123,7 +123,7 @@ note, which also appeared in a separate lookup at E18. The agent still
 submitted the update at E19, and the native scorer marked the task
 complete. Judging how to apply notes and exceptions remains an actor
 decision.
-[Redesigned agent trace](/data/lzh/workspace/outputs/research/egab-automationbench-agent-redesign-20261123/public/sales-511.json.gz)
+Redesigned agent trace (local archive: `/data/lzh/workspace/outputs/research/egab-automationbench-agent-redesign-20261123/public/sales-511.json.gz`)
 
 The failed traces leave two open questions for this mechanism. When an
 app is unavailable, can a lookup carry forward the exact business fact

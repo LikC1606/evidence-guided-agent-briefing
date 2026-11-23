@@ -52,7 +52,7 @@ the same task pass flags. The instruction used 65 fewer API attempts
 than receipts. Both remain opt-in. These results cover the official
 development split, with the same checkpoint on a second local replica
 used for new generations in both identity arms.
-[Paired audit](/data/lzh/workspace/outputs/research/egab-appworld-paper-20261120/identity-check-dev.HtaCKyOz/dev-audit.json)
+Paired audit (local archive: `/data/lzh/workspace/outputs/research/egab-appworld-paper-20261120/identity-check-dev.HtaCKyOz/dev-audit.json`)
 
 ## Reproduction
 

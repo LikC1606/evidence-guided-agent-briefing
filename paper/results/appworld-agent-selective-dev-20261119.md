@@ -112,4 +112,4 @@ the receipts, native scores, and the turn, token and API ledgers.
 
 [Audited JSON](appworld-agent-selective-dev-20261119.json) ·
 [Audit script](../analysis/appworld_commit_results.py) ·
-[Archived trajectories and drivers](/data/lzh/workspace/outputs/research/egab-appworld-agent-20261119/dev-receipt-ablation-v1)
+Archived trajectories and drivers (local archive: `/data/lzh/workspace/outputs/research/egab-appworld-agent-20261119/dev-receipt-ablation-v1`)

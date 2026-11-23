@@ -35,9 +35,9 @@ the automatic-read comparison, five calls returned 24 items. The next
 cell repeated the original code on all five tasks. Zero tasks used
 `egab_next_page`. The 7B check strictly replayed the archived control in
 all 57 tasks with zero new model calls. All arms passed zero scenarios.
-[2B feedback audit](/data/lzh/workspace/outputs/research/egab-appworld-repeated-reads-20261121.sPpU51ET/qwen3.5-2b/dev/audit.json) ·
-[2B automatic-read audit](/data/lzh/workspace/outputs/research/egab-appworld-read-successor-20261121.kvEy7L7k/qwen3.5-2b/dev/audit.json) ·
-[7B feedback audit](/data/lzh/workspace/outputs/research/egab-appworld-repeated-reads-20261121.sPpU51ET/qwen2.5-7b-instruct/dev/audit.json)
+2B feedback audit (local archive: `/data/lzh/workspace/outputs/research/egab-appworld-repeated-reads-20261121.sPpU51ET/qwen3.5-2b/dev/audit.json`) ·
+2B automatic-read audit (local archive: `/data/lzh/workspace/outputs/research/egab-appworld-read-successor-20261121.kvEy7L7k/qwen3.5-2b/dev/audit.json`) ·
+7B feedback audit (local archive: `/data/lzh/workspace/outputs/research/egab-appworld-repeated-reads-20261121.sPpU51ET/qwen2.5-7b-instruct/dev/audit.json`)
 
 ## Worked examples
 
@@ -70,10 +70,10 @@ two paired wins and two losses, with 17.6% more total input. Removing the
 example produced one paired win and two losses. The 7B original-example
 baseline for these comparisons is 2/57. The earlier read-recovery control
 passed 5/57 and reused 284 archived replies.
-[2B compact audit](/data/lzh/workspace/outputs/research/egab-appworld-compact-example-20261121.y7QnFR2j/qwen3.5-2b/compact-audit.json) ·
-[2B omission audit](/data/lzh/workspace/outputs/research/egab-appworld-fresh-example-20261121.kJfFpc72/qwen3.5-2b/fresh-omit-audit.json) ·
-[7B compact audit](/data/lzh/workspace/outputs/research/egab-appworld-compact-example-20261121.y7QnFR2j/qwen2.5-7b-instruct/compact-audit.json) ·
-[7B omission audit](/data/lzh/workspace/outputs/research/egab-appworld-fresh-example-20261121.kJfFpc72/qwen2.5-7b-instruct/fresh-omit-audit.json)
+2B compact audit (local archive: `/data/lzh/workspace/outputs/research/egab-appworld-compact-example-20261121.y7QnFR2j/qwen3.5-2b/compact-audit.json`) ·
+2B omission audit (local archive: `/data/lzh/workspace/outputs/research/egab-appworld-fresh-example-20261121.kJfFpc72/qwen3.5-2b/fresh-omit-audit.json`) ·
+7B compact audit (local archive: `/data/lzh/workspace/outputs/research/egab-appworld-compact-example-20261121.y7QnFR2j/qwen2.5-7b-instruct/compact-audit.json`) ·
+7B omission audit (local archive: `/data/lzh/workspace/outputs/research/egab-appworld-fresh-example-20261121.kJfFpc72/qwen2.5-7b-instruct/fresh-omit-audit.json`)
 
 The compact example changes both length and login code. The 2B compact
 and original runs overlapped on the same inference endpoint. These are
@@ -90,11 +90,11 @@ main reproduction guide covers setup for new rollouts.
 
 | Run | Frozen launcher |
 | --- | --- |
-| Read feedback | [run.sh](/data/lzh/workspace/outputs/research/egab-appworld-repeated-reads-20261121.sPpU51ET/run.sh) |
-| Automatic successor read | [run.sh](/data/lzh/workspace/outputs/research/egab-appworld-read-successor-20261121.kvEy7L7k/run.sh) |
-| Fresh full example | [run.sh](/data/lzh/workspace/outputs/research/egab-appworld-fresh-example-20261121.kJfFpc72/run.sh) |
-| Compact example | [run.sh](/data/lzh/workspace/outputs/research/egab-appworld-compact-example-20261121.y7QnFR2j/run.sh) |
-| Omitted example | [run.sh](/data/lzh/workspace/outputs/research/egab-appworld-omit-example-20261121.Sg4zvlOM/run.sh) |
+| Read feedback | run.sh (local archive: `/data/lzh/workspace/outputs/research/egab-appworld-repeated-reads-20261121.sPpU51ET/run.sh`) |
+| Automatic successor read | run.sh (local archive: `/data/lzh/workspace/outputs/research/egab-appworld-read-successor-20261121.kvEy7L7k/run.sh`) |
+| Fresh full example | run.sh (local archive: `/data/lzh/workspace/outputs/research/egab-appworld-fresh-example-20261121.kJfFpc72/run.sh`) |
+| Compact example | run.sh (local archive: `/data/lzh/workspace/outputs/research/egab-appworld-compact-example-20261121.y7QnFR2j/run.sh`) |
+| Omitted example | run.sh (local archive: `/data/lzh/workspace/outputs/research/egab-appworld-omit-example-20261121.Sg4zvlOM/run.sh`) |
 
 The following commands regenerate all seven pairwise audits offline from
 the archive. Run them from the repository root with `AW_AUDITS` set

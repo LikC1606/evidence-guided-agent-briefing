@@ -35,4 +35,4 @@ neither recovered a task that failed under merged pagination.
 [Run and replay commands](../../research/appworld-selective-pages.md) |
 [Selective pages runner](../../scripts/benchmark_appworld_agent.py) |
 [Write recovery audit](../../research/appworld-write-recovery.md) |
-[Run archive](/data/lzh/workspace/outputs/research/egab-appworld-agent-20261119/selective-pages-composed-v1)
+Run archive (local archive: `/data/lzh/workspace/outputs/research/egab-appworld-agent-20261119/selective-pages-composed-v1`)

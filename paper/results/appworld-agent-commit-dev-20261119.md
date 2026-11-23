@@ -17,7 +17,7 @@ with byte-identical change logs for all other apps. The same diagnostic
 raised generic review and automatic reads with reuse to 40 and 41.
 Both reached 11 of 21 cross-app tasks. This replay estimates sensitivity
 to the completion argument with the preceding actions held fixed.
-[Diagnostic scripts, native scores, and state audit](/data/lzh/workspace/outputs/research/egab-appworld-dev-diagnostics-20261119/README.md)
+Diagnostic scripts, native scores, and state audit (local archive: `/data/lzh/workspace/outputs/research/egab-appworld-dev-diagnostics-20261119/README.md`)
 
 In the live follow-up all policies share a ReAct prompt with a public
 endpoint index, an explicit example of submitting an action-only task,
@@ -94,4 +94,4 @@ runtime summary over the actor's actual requests. The local controls
 measure its incremental value in this actor. The external method remains
 a relevant comparison for a later evaluation. [BlackSwan, §§3–4 and Appendix B](https://arxiv.org/html/2611.02950v1#S3)
 
-[Audited JSON](appworld-agent-commit-dev-20261119.json) · [Audit script](../analysis/appworld_commit_results.py) · [Archived runs and driver snapshots](/data/lzh/workspace/outputs/research/egab-appworld-agent-20261119/dev-completion-v2)
+[Audited JSON](appworld-agent-commit-dev-20261119.json) · [Audit script](../analysis/appworld_commit_results.py) · Archived runs and driver snapshots (local archive: `/data/lzh/workspace/outputs/research/egab-appworld-agent-20261119/dev-completion-v2`)

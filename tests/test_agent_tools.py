@@ -198,6 +198,28 @@ class CommandToolTests(unittest.TestCase):
             with self.subTest(timeout=timeout), self.assertRaises(ValueError):
                 tool.execute({"command": [sys.executable, "-c", "pass"], "timeout": timeout})
 
+    def test_calculator_tool_fits_lines_solves_systems_and_blocks_unsafe_ast(self):
+        import math
+        from scripts.agent_tools import calculator_tool
+
+        calc = calculator_tool()
+        res = calc.execute({"expression": "fit_linear([1, 2, 4], [5.0, 8.0, 14.0])"})["result"]
+        self.assertAlmostEqual(res["slope"], 3.0)
+        self.assertAlmostEqual(res["intercept"], 2.0)
+        self.assertAlmostEqual(res["r2"], 1.0)
+        sol = calc.execute({"expression": "solve_linear([[2, 1], [1, 3]], [5, 10])"})["result"]
+        self.assertAlmostEqual(sol[0], 1.0)
+        self.assertAlmostEqual(sol[1], 3.0)
+        poly = calc.execute({"expression": "fit_poly2([0, 1, 2, 3], [1, 3, 9, 19])"})["result"]
+        self.assertAlmostEqual(poly["c0"], 1.0)
+        self.assertAlmostEqual(poly["c2"], 2.0)
+        val = calc.execute({"expression": "[exp(-0.3*x) for x in xs]", "variables": {"xs": [0, 10]}})["result"]
+        self.assertAlmostEqual(val[0], 1.0)
+        self.assertAlmostEqual(val[1], math.exp(-3.0), places=7)
+        for bad in ("__import__('os')", "(1).__class__", "2 ** 5000"):
+            with self.assertRaises(ValueError):
+                calc.execute({"expression": bad})
+
 
 if __name__ == "__main__":
     unittest.main()

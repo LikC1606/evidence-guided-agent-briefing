@@ -36,6 +36,14 @@ def parse_args(argv=None):
     parser.add_argument("--allow-shell", action="store_true", help="Enable argv commands with host permissions")
     parser.add_argument("--review", action="store_true", help="Enable internal decision review (default: off)")
     parser.add_argument("--review-interval", type=int, default=5, help="Review every N turns and before final answers")
+    parser.add_argument("--tool-argument-feedback", action="store_true",
+                        help="Add evidence-based guidance to supported argument errors")
+    parser.add_argument("--source-location-feedback", action="store_true",
+                        help="Cite a previously listed path when a workspace read fails")
+    parser.add_argument("--budget-feedback", action="store_true",
+                        help="Offer one evidence-based reminder when the execution budget runs low")
+    parser.add_argument("--silent-output-feedback", action="store_true",
+                        help="Point to a trailing expression when a Python -c command succeeds with empty stdout")
     parser.add_argument("--memory-bank", type=Path, help="Optional source-bound operation memory")
     parser.add_argument("--memory-sources", type=Path, help="Source root to audit (default: bank directory)")
     parser.add_argument("--problem-prior", action="store_true",
@@ -70,7 +78,11 @@ def main(argv=None):
             raise ValueError("Task must not be empty")
         config = AgentConfig(max_steps=args.max_steps, max_model_calls=args.max_model_calls,
                              timeout=args.timeout, review=args.review, review_interval=args.review_interval,
-                             problem_evidence_tool=args.problem_evidence_tool)
+                             problem_evidence_tool=args.problem_evidence_tool,
+                             tool_argument_feedback=args.tool_argument_feedback,
+                             source_location_feedback=args.source_location_feedback,
+                             budget_feedback=args.budget_feedback,
+                             silent_output_feedback=args.silent_output_feedback)
         model = OpenAICompatibleModel.from_env(base_url=args.base_url, model=args.model,
                                                max_tokens=args.max_tokens, timeout=args.request_timeout)
         bank, audit = None, None

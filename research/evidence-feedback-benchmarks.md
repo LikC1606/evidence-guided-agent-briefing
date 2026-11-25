@@ -9,7 +9,9 @@ actor and budget.
 
 ## Review of the eight benchmarks proposed on 2026-11-22
 
-AutomationBench is the recommended candidate for the next experiment. Its
+AutomationBench was the candidate for the archived business workflow experiments.
+The [current scope decision](decisions/0020-exclude-automationbench-from-current-optimization.md)
+excludes it from further optimization in this effort. Its
 public suite spans six business domains, and the agent can discover endpoints,
 read records, and update simulator state over multiple turns. It supports
 comparison against ordinary review with the same observations and budget.
@@ -17,7 +19,7 @@ The researcher excluded AgentDojo from this selection.
 
 | Benchmark | Published evaluation | Implication for this study |
 | --- | --- | --- |
-| AutomationBench v1.0.6 | 600 public scored tasks across Sales, Marketing, Operations, Support, Finance and HR. Native assertions grade final state. The Simple suite has 200 practice tasks. | First choice for testing feedback in business workflows. The official API toolset discovers endpoints and reads and writes simulated application state. [Upstream suite and scoring](https://github.com/zapier/AutomationBench#scoring) |
+| AutomationBench v1.0.6 | 600 public scored tasks across Sales, Marketing, Operations, Support, Finance and HR. Native assertions grade final state. The Simple suite has 200 practice tasks. | Used for the archived business workflow comparisons. The official API toolset discovers endpoints and reads and writes simulated application state. [Upstream suite and scoring](https://github.com/zapier/AutomationBench#scoring) |
 | Terminal-Bench 4.0 | The 4.1 release retains all 66 tasks, updates verifiers and also publishes a 63-task CPU suite. | Tests transfer from API responses to terminal observations. The full release includes GPU and multi-container tasks. [Release notes](https://www.tbench.ai/news/terminal-bench-4-1) · [Harbor dataset](https://hub.harborframework.com/datasets/terminal-bench/terminal-bench) |
 | FrontierCode 1.1 | Main has 100 tasks and Extended has 150. Cognition now reports a separate 132-task 2.0 suite. | The methodology and examples describe mergeability. The complete task set is private. [1.1 methodology](https://cognition.com/blog/frontier-code-1.1) · [AA evaluation](https://artificialanalysis.ai/evaluations/frontiercode) |
 | CursorBench 4.0 | Cursor publishes 4.0 results and a 4.1 revision for ambiguous, multi-file coding tasks. | The tasks come from internal Cursor sessions. A complete runnable task set and scorer were not located. [Leaderboard and changes](https://prod.cursor.com/evals) · [Task provenance](https://cursor.com/blog/cursorbench) |

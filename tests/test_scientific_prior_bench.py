@@ -11,6 +11,7 @@ from scripts.problem_prior import ProblemPrior
 from scripts.scientific_prior_bench import (
     DEFAULT_MANUALS_DIR,
     build_tasks,
+    build_tasks_v1,
     format_opening_excerpts,
     grade_episode,
     parse_scientific_answer,
@@ -216,6 +217,134 @@ class ScientificPriorBenchTests(unittest.TestCase):
              "extra_body": {}, "max_steps": 10, "max_model_calls": 14},
         )
         self.assertIn("EGAB Epistemic Ledger Audit", report)
+
+
+class ScientificPriorBenchV2Tests(unittest.TestCase):
+    def setUp(self):
+        self.manuals = DEFAULT_MANUALS_DIR.parent / "manuals_v2"
+
+    def test_v2_oracle_nominal_manuals_and_unreachable_heldout(self):
+        tasks = build_tasks("v2")
+        self.assertEqual(len(tasks), 12)
+        for t in tasks:
+            oracle = f"MECHANISM: {t.true_mechanism}\nPREDICTION: {t.true_prediction}\nREASONING: x"
+            nominal = f"MECHANISM: {t.nominal_mechanism}\nPREDICTION: {t.nominal_prediction}\nREASONING: x"
+            self.assertTrue(grade_episode(t, oracle)["strict_pass"], t.task_id)
+            self.assertFalse(grade_episode(t, nominal)["strict_pass"], t.task_id)
+            self.assertEqual(len(t.candidate_mechanisms), len(set(t.candidate_mechanisms)))
+            self.assertIn(t.true_mechanism, t.candidate_mechanisms)
+            sources = retrieve_task_sources(t, manuals_dir=self.manuals)
+            self.assertTrue(any(t.expected_manual in s["locator"] for s in sources), t.task_id)
+            self.assertNotIn("[excerpt shortened]", format_opening_excerpts(sources), t.task_id)
+            self.assertIn("at most 6 bench measurements", t.prompt)
+
+    def test_v2_noise_is_deterministic_bounded_and_budget_is_enforced(self):
+        a = {t.task_id: t for t in build_tasks("v2")}
+        b = {t.task_id: t for t in build_tasks("v2")}
+        t1, t2 = a["v2_enzyme_noisy"], b["v2_enzyme_noisy"]
+        r1 = t1.tool_fn({"substrate_mm": 10.0})
+        self.assertEqual(r1, t2.tool_fn({"substrate_mm": 10.0}))
+        self.assertLessEqual(abs(r1["rate_umol_min"] / (1200.0 / 22.5) - 1.0), 0.0151)  # true v(10) = 53.33
+        # repeating the same condition draws different noise; budget then runs out
+        self.assertNotEqual(r1, t1.tool_fn({"substrate_mm": 10.0}))
+        for s in (1.0, 2.0, 3.0, 4.0):
+            self.assertNotIn("error", t1.tool_fn({"substrate_mm": s}))
+        self.assertIn("exhausted", t1.tool_fn({"substrate_mm": 5.0})["error"])
+        # out-of-range probes do not consume budget
+        fresh = {t.task_id: t for t in build_tasks("v2")}["v2_enzyme_noisy"]
+        self.assertIn("outside", fresh.tool_fn({"substrate_mm": 160.0})["error"])
+        for s in (1, 2, 3, 4, 5, 6):
+            self.assertNotIn("error", fresh.tool_fn({"substrate_mm": float(s)}))
+
+    def test_v2_hidden_effects_are_only_in_edges_or_notes(self):
+        t = {x.task_id: x for x in build_tasks("v2")}
+        self.assertIn("6.5 cm", t["v2_spring_coil_bind"].tool_fn({"force_n": 2.0})["spec_note"])
+        self.assertIn("0.00316", t["v2_filter_feedthrough"].tool_fn({"freq_hz": 100.0})["spec_note"])
+        self.assertIn("halved", t["v2_drag_crisis"].tool_fn({"speed_ms": 2.0})["spec_note"])
+        self.assertEqual(t["v2_calorimeter_autorange"].tool_fn({"mass_g": 30.0, "delta_t_k": 5.0})["unit"], "mJ")
+        self.assertEqual(t["v2_calorimeter_autorange"].tool_fn({"mass_g": 100.0, "delta_t_k": 5.0})["unit"], "J")
+        self.assertTrue(t["v2_photodiode_noisy"].tool_fn({"distance_m": 1.0})["truncated"])
+        self.assertTrue(t["v2_ode_floor"].tool_fn({"dt": 0.3}).get("diverged"))
+
+    def test_v1_default_suite_is_unchanged(self):
+        self.assertEqual([x.task_id for x in build_tasks()], [x.task_id for x in build_tasks_v1()])
+        self.assertEqual(len(build_tasks_v1()), 12)
+
+    def test_controlled_json_evidence_and_non_retaining_runner(self):
+        task = {x.task_id: x for x in build_tasks("v2")}["v2_spring_coil_bind"]
+        model = _ScriptedModel(
+            {"tool": "review_problem_evidence", "arguments": {"hypothesis_id": "all"}},
+            'LEAKED_CALCULATION {"final":"MECHANISM: hooke_zero_offset_coil_bind\\nPREDICTION: 6.5\\nREASONING: ok"}',
+            {"final": "MECHANISM: hooke_zero_offset_coil_bind\nPREDICTION: 6.5\nREASONING: ok"},
+        )
+        ep = run_episode(
+            task,
+            "egab_prior",
+            model,
+            manuals_dir=self.manuals,
+            evidence_format="json",
+            retain_invalid_response=False,
+        )
+        self.assertTrue(ep["grade"]["strict_pass"])
+        obs = json.loads(model.requests[1][-1]["content"])["observation"]
+        self.assertIsInstance(obs["result"], dict)
+        self.assertNotIn("LEAKED_CALCULATION", json.dumps(model.requests[2]))
+
+
+class ScientificPriorBenchV3Tests(unittest.TestCase):
+    def setUp(self):
+        self.manuals = DEFAULT_MANUALS_DIR.parent / "manuals_v3"
+
+    def test_v3_24_tasks_oracle_nominal_budgets_and_manuals(self):
+        from scripts.scientific_prior_bench import build_task_bundles
+
+        bundles = build_task_bundles("v3")
+        self.assertEqual(len(bundles), 24)
+        self.assertEqual(len({b["task"].task_id for b in bundles}), 24)
+        self.assertEqual(len([b for b in bundles if b["archetype"] == "resumed_handoff_notebook"]), 6)
+        for b in bundles:
+            t = b["task"]
+            oracle = f"MECHANISM: {t.true_mechanism}\nPREDICTION: {t.true_prediction}\nREASONING: exact"
+            nominal = f"MECHANISM: {t.nominal_mechanism}\nPREDICTION: {t.nominal_prediction}\nREASONING: nominal"
+            self.assertTrue(grade_episode(t, oracle)["strict_pass"], t.task_id)
+            self.assertFalse(grade_episode(t, nominal)["strict_pass"], t.task_id)
+            srcs = retrieve_task_sources(t, manuals_dir=self.manuals, limit=4)
+            self.assertTrue(any(t.expected_manual in s["locator"] for s in srcs), t.task_id)
+            self.assertNotIn("[excerpt shortened]", format_opening_excerpts(srcs, limit=4), t.task_id)
+
+    def test_v3_runner_equips_calc_tool_to_all_arms_and_isolates_epistemic_review(self):
+        from scripts.scientific_prior_bench import build_task_bundles
+
+        bundle = next(b for b in build_task_bundles("v3") if b["task"].task_id == "v3_mfc_autorange")
+        task = bundle["task"]
+        m_plain = _ScriptedModel(
+            {"tool": "python_calc", "arguments": {"expression": "140*7 + 35"}},
+            {"final": "MECHANISM: autorange_sccm_slpm_tare\nPREDICTION: 1015\nREASONING: ok"},
+        )
+        ep_plain = run_episode(
+            task, "plain", m_plain, manuals_dir=self.manuals,
+            calc_tool=True, retain_invalid_response=False, source_limit=4,
+        )
+        self.assertTrue(ep_plain["grade"]["strict_pass"])
+        self.assertEqual(ep_plain["calc_calls"], 1)
+
+        m_egab = _ScriptedModel(
+            {"tool": "python_calc", "arguments": {"expression": "140*1 + 35"}},
+            {"tool": "cal_flow", "arguments": {"setpoint_v": 1.0}},
+            {"tool": "cal_flow", "arguments": {"setpoint_v": 4.0}},
+            {"final": "MECHANISM: sccm_zero_intercept\nPREDICTION: 1225\nREASONING: guess"},
+            {"final": "MECHANISM: autorange_sccm_slpm_tare\nPREDICTION: 1015\nREASONING: fixed after unit switch check"},
+        )
+        ep_egab = run_episode(
+            task, "egab_prior", m_egab, manuals_dir=self.manuals,
+            calc_tool=True, epistemic_review=True, screen_sources=True,
+            evidence_format="json", retain_invalid_response=False, source_limit=4,
+        )
+        self.assertTrue(ep_egab["grade"]["strict_pass"])
+        self.assertEqual(ep_egab["calc_calls"], 1)
+        self.assertEqual(ep_egab["epistemic_reviews"], 1)
+        # python_calc was NOT counted in ProblemPrior observations
+        self.assertEqual(ep_egab["prior_audit"]["observations_total"], 2)
 
 
 if __name__ == "__main__":

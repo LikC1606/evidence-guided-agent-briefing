@@ -321,6 +321,13 @@ class ProblemPrior:
         obs = {"id": oid, "tool": tool, "arguments_sha256": hashlib.sha256(args.encode()).hexdigest(),
                "arguments_preview": _short(args, 200), "ok": success,
                "incomplete": _incomplete(result), "summary": _excerpt(summary, 400), "updates": []}
+        if success and isinstance(result, dict):
+            unit = result.get("unit")
+            if isinstance(unit, str) and unit.strip():
+                obs["unit"] = _short(unit.strip(), 32)
+            notice = result.get("warning") or result.get("spec_note")
+            if isinstance(notice, str) and notice.strip():
+                obs["notice"] = _short(notice.strip(), 160)
         for h in state["hypotheses"]:
             if h["superseded_by"] or h["tool"] != tool or _json(h["arguments"]) != args:
                 continue
@@ -385,6 +392,18 @@ class ProblemPrior:
                    if o["tool"] == receipt["tool"] and o["arguments_sha256"] == receipt["arguments_sha256"]):
                 continue
             return _brief_finding(h, receipt, u)
+        prior_obs = history[:int(receipt["id"][1:]) - 1]
+        if receipt.get("unit"):
+            prior_units = [o.get("unit") for o in prior_obs if o.get("ok") and o.get("unit")]
+            if prior_units and receipt["unit"] != prior_units[-1]:
+                return _short(
+                    f"{receipt['id']} unit switched to '{receipt['unit']}' (earlier {prior_units[-1]}); convert values consistently.",
+                    180,
+                )
+        if receipt.get("incomplete") and not any(o.get("incomplete") for o in prior_obs):
+            return _short(f"{receipt['id']}: incomplete or truncated observation; avoid fitting clipped values.", 180)
+        if receipt.get("notice") and not any(o.get("notice") == receipt["notice"] for o in prior_obs):
+            return _short(f"{receipt['id']} notice: {receipt['notice']}", 180)
         return ""
 
     def resume_advisory(self):
@@ -404,12 +423,50 @@ class ProblemPrior:
             return f"{last['id']}: {_short(last['tool'], 35)} returned {_short(last['summary'], 100)}."
         return ""
 
-    def evidence_review(self, hypothesis_id):
+    def evidence_review(self, hypothesis_id, *, as_json: bool = False):
         """Read a hypothesis and its predecessor, a full source excerpt, or 'all' for an overview."""
         if not isinstance(hypothesis_id, str) or not hypothesis_id.strip():
             raise ValueError("Unknown hypothesis or source in this problem: empty identifier")
         target = hypothesis_id.strip()
         if target.lower() in ("all", "summary"):
+            if as_json:
+                state = self._state
+                return {
+                    "problem_id": state["problem_id"],
+                    "sources": [
+                        {"ref": s["ref"], "title": s["title"], "locator": s["locator"]}
+                        for s in state["sources"]
+                    ],
+                    "hypotheses": [
+                        {
+                            "id": h["id"],
+                            "status": h["status"],
+                            "claim": h["claim"],
+                            "tool": h["tool"],
+                            "arguments": deepcopy(h["arguments"]),
+                            "pointer": h["pointer"],
+                            "expected": h["expected"],
+                            "tolerance": h["tolerance"],
+                            "supersedes": h["supersedes"],
+                            "superseded_by": h["superseded_by"],
+                            "supporting": list(h["supporting"]),
+                            "contradicting": list(h["contradicting"]),
+                            "gaps": list(h["gaps"]),
+                        }
+                        for h in state["hypotheses"]
+                    ],
+                    "observations": [
+                        {
+                            "id": o["id"],
+                            "tool": o["tool"],
+                            "arguments": o.get("arguments_preview"),
+                            "ok": o["ok"],
+                            "incomplete": o["incomplete"],
+                            "summary": o["summary"],
+                        }
+                        for o in state["observations"]
+                    ],
+                }
             text = self.guidance()
             refs = [s["ref"] for s in self._state["sources"]]
             if refs:
@@ -417,6 +474,8 @@ class ProblemPrior:
             return text
         source = next((s for s in self._state["sources"] if s["ref"] == target), None)
         if source is not None:
+            if as_json:
+                return deepcopy(source)
             return f"{source['ref']} — {source['title']} ({source['locator']})\n{source['excerpt']}"
         check = next((h for h in self._state["hypotheses"] if h["id"] == target), None)
         if check is None:
@@ -424,6 +483,43 @@ class ProblemPrior:
         checks = [check]
         if check["supersedes"]:
             checks.insert(0, self._state["hypotheses"][int(check["supersedes"][1:]) - 1])
+        if as_json:
+            items = []
+            for h in checks:
+                evidence = sorted(h["supporting"] + h["contradicting"], key=lambda oid: int(oid[1:]))
+                findings = []
+                for oid in evidence:
+                    receipt = self._state["observations"][int(oid[1:]) - 1]
+                    update = next(u for u in receipt["updates"] if u["hypothesis"] == h["id"])
+                    findings.append({
+                        "observation": oid,
+                        "outcome": update["outcome"],
+                        "observed": update.get("observed"),
+                        "comparison": receipt.get("numeric_comparisons", {}).get(h["id"]),
+                    })
+                items.append({
+                    "id": h["id"],
+                    "status": h["status"],
+                    "claim": h["claim"],
+                    "check": h["check"],
+                    "tool": h["tool"],
+                    "arguments": deepcopy(h["arguments"]),
+                    "pointer": h["pointer"],
+                    "expected": h["expected"],
+                    "tolerance": h["tolerance"],
+                    "refs": list(h["refs"]),
+                    "previous_condition_observation": h.get("previous_condition_observation"),
+                    "findings": findings,
+                    "gaps": list(h["gaps"]),
+                })
+            return {
+                "problem_id": self._state["problem_id"],
+                "checks": items,
+                "referenced_sources": [
+                    deepcopy(s) for s in self._state["sources"]
+                    if any(s["ref"] in h["refs"] for h in checks)
+                ],
+            }
         lines = []
         for h in checks:
             lines.append(f"{h['id']} [{h['status']}] {h['claim']}")
@@ -559,3 +655,61 @@ class ProblemPrior:
             "incomplete_observations": incomplete_obs,
             "failed_observations": failed_obs,
         }
+
+    def epistemic_final_check(self, *, min_distinct_conditions: int = 3) -> list[str]:
+        """Run deterministic epistemic consistency checks over recorded receipts before finalizing."""
+        notes: list[str] = []
+        observations = self._state["observations"]
+        hypotheses = self._state["hypotheses"]
+
+        # 1. Active hypothesis unresolved or never verified after revision
+        active = [h for h in hypotheses if not h["superseded_by"]]
+        for h in reversed(active):
+            if h["status"] in ("contradicted", "mixed"):
+                notes.append(
+                    f"Active hypothesis {h['id']} is [{h['status']}]; revise it with 'supersedes' and test a fresh condition."
+                )
+                break
+            if h["status"] == "untested":
+                notes.append(
+                    f"Active hypothesis {h['id']} is untested; execute or verify against a clean observation before finalizing."
+                )
+                break
+
+        # 2. Unit transitions across observations
+        seen_units: list[str] = []
+        for o in observations:
+            u = o.get("unit")
+            if u and u not in seen_units:
+                seen_units.append(u)
+        if len(seen_units) > 1:
+            notes.append(
+                f"Measurement units varied across observations ({' vs '.join(seen_units)}); verify uniform unit conversion in calculations."
+            )
+
+        # 3. Incomplete / truncated measurements
+        incomp = [o["id"] for o in observations if o.get("incomplete")]
+        clean_ok = [o for o in observations if o["ok"] and not o.get("incomplete")]
+        if incomp and len(clean_ok) < min_distinct_conditions:
+            notes.append(
+                f"Observation(s) {', '.join(incomp)} were truncated/saturated with only {len(clean_ok)} clean measurement(s); ensure clipped points are excluded."
+            )
+
+        # 4. Instrument warnings / operating-limit notices
+        notices = []
+        for o in observations:
+            if o.get("notice") and o["notice"] not in notices:
+                notices.append(o["notice"])
+        if notices:
+            notes.append(
+                "Instrument notice recorded (" + "; ".join(_short(n, 90) for n in notices[:2]) + "); verify your extrapolation applies the stated limit/cutoff."
+            )
+
+        # 5. Distinct clean conditions coverage
+        distinct_clean = len({(o["tool"], o["arguments_sha256"]) for o in clean_ok})
+        if distinct_clean < min_distinct_conditions:
+            notes.append(
+                f"Only {distinct_clean} distinct clean operating condition(s) observed; confirm whether additional bench points are needed before extrapolating."
+            )
+
+        return notes

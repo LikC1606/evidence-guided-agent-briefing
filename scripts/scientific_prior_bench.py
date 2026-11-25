@@ -26,7 +26,7 @@ from typing import Any, Callable
 
 from .agent import Agent, AgentConfig
 from .agent_model import OpenAICompatibleModel
-from .agent_tools import Tool
+from .agent_tools import Tool, calculator_tool
 from .problem_prior import ProblemPrior
 from .problem_sources import select_problem_sources
 
@@ -125,7 +125,32 @@ def _format_task_prompt(
     )
 
 
-def build_tasks() -> list[ScientificTask]:
+def build_tasks(suite: str = "v1") -> list[ScientificTask]:
+    """Return fresh tasks (fresh tool state) for suite 'v1', 'v2', or 'v3'."""
+    if suite == "v1":
+        return build_tasks_v1()
+    if suite == "v2":
+        from .scientific_prior_bench_v2 import build_tasks_v2
+
+        return build_tasks_v2()
+    if suite == "v3":
+        from .scientific_prior_bench_v3 import build_tasks_v3
+
+        return build_tasks_v3()
+    raise ValueError(f"Unknown suite: {suite}")
+
+
+def build_task_bundles(suite: str = "v1") -> list[dict[str, Any]]:
+    """Return tasks paired with optional resumed-notebook prior_records."""
+    if suite == "v3":
+        from .scientific_prior_bench_v3 import build_tasks_v3_bundles
+
+        return [{"task": b.task, "prior_records": b.prior_records, "archetype": b.archetype}
+                for b in build_tasks_v3_bundles()]
+    return [{"task": t, "prior_records": (), "archetype": ""} for t in build_tasks(suite)]
+
+
+def build_tasks_v1() -> list[ScientificTask]:
     """Construct all 12 deterministic scientific benchmark tasks across 6 domains."""
 
     # 1. Numerical Quadrature Convergence Order
@@ -901,50 +926,80 @@ def run_episode(
     max_model_calls: int = 14,
     timeout: float = 180.0,
     ledger_path: Path | None = None,
+    evidence_format: str = "text",
+    retain_invalid_response: bool = True,
+    calc_tool: bool = False,
+    epistemic_review: bool = False,
+    screen_sources: bool = False,
+    source_limit: int = OPENING_SOURCE_LIMIT,
+    prior_records: tuple[dict[str, Any], ...] = (),
 ) -> dict[str, Any]:
     """Execute one task under one experimental arm ('plain', 'manual_only', or 'egab_prior')."""
     if arm not in ("plain", "manual_only", "egab_prior"):
         raise ValueError(f"Unknown arm: {arm}")
 
-    tool = Tool(task.tool_name, task.tool_description, task.tool_parameters, task.tool_fn)
+    bench_tool = Tool(task.tool_name, task.tool_description, task.tool_parameters, task.tool_fn)
+    tools = [bench_tool] + ([calculator_tool()] if calc_tool else [])
+    utility_names = ("python_calc",) if calc_tool else ()
+    calc_hint = (
+        " Use the python_calc tool for exact arithmetic, unit conversions, and linear/quadratic fits "
+        "(fit_linear, fit_poly2, solve_linear) instead of mental estimation."
+        if calc_tool else ""
+    )
     sources: list[dict[str, str]] = []
     prior: ProblemPrior | None = None
 
+    task_prompt = task.prompt
+    if prior_records:
+        task_prompt += (
+            "\n\nPrior operator logs (already executed; do not repeat failed/saturated inputs):\n"
+            + json.dumps(list(prior_records), ensure_ascii=False)
+        )
+
     if arm in ("manual_only", "egab_prior"):
-        sources = retrieve_task_sources(task, manuals_dir=manuals_dir, limit=OPENING_SOURCE_LIMIT)
+        sources = retrieve_task_sources(task, manuals_dir=manuals_dir, limit=source_limit)
 
     if arm == "egab_prior":
-        prior = ProblemPrior(task.task_id, task.prompt, path=ledger_path, sources=sources)
+        prior = ProblemPrior(task.task_id, task_prompt, path=ledger_path, sources=sources)
+        for rec in prior_records:
+            prior.observe(rec["tool"], rec["arguments"], rec["result"], ok=bool(rec.get("ok", True)))
         config = AgentConfig(
             max_steps=max_steps,
             max_model_calls=max_model_calls,
             timeout=timeout,
             problem_evidence_tool=True,
-            opening_source_limit=OPENING_SOURCE_LIMIT,
+            opening_source_limit=source_limit,
             opening_source_chars=OPENING_SOURCE_CHARS,
+            problem_evidence_format=evidence_format,
+            retain_invalid_response=retain_invalid_response,
+            utility_tools=utility_names,
+            epistemic_final_review=epistemic_review,
+            screen_opening_sources=screen_sources,
         )
         agent = Agent(
             model,
-            tools=[tool],
+            tools=tools,
             config=config,
-            instructions=EGAB_SCIENTIFIC_INSTRUCTIONS,
+            instructions=EGAB_SCIENTIFIC_INSTRUCTIONS + calc_hint,
         )
-        result = agent.run(task.prompt, task_id=task.task_id, problem_prior=prior)
+        result = agent.run(task_prompt, task_id=task.task_id, problem_prior=prior)
     elif arm == "manual_only":
         # Deliver the EXACT same opening excerpt text as egab_prior, without ProblemPrior.
-        excerpt_block = format_opening_excerpts(sources)
-        prompt_with_manual = task.prompt + ("\n\n" + excerpt_block if excerpt_block else "")
+        excerpt_block = format_opening_excerpts(sources, limit=source_limit)
+        prompt_with_manual = task_prompt + ("\n\n" + excerpt_block if excerpt_block else "")
         config = AgentConfig(
             max_steps=max_steps,
             max_model_calls=max_model_calls,
             timeout=timeout,
             problem_evidence_tool=False,
+            retain_invalid_response=retain_invalid_response,
+            utility_tools=utility_names,
         )
         agent = Agent(
             model,
-            tools=[tool],
+            tools=tools,
             config=config,
-            instructions=BASE_SCIENTIFIC_INSTRUCTIONS,
+            instructions=BASE_SCIENTIFIC_INSTRUCTIONS + calc_hint,
         )
         result = agent.run(prompt_with_manual, task_id=task.task_id)
     else:  # plain
@@ -953,14 +1008,16 @@ def run_episode(
             max_model_calls=max_model_calls,
             timeout=timeout,
             problem_evidence_tool=False,
+            retain_invalid_response=retain_invalid_response,
+            utility_tools=utility_names,
         )
         agent = Agent(
             model,
-            tools=[tool],
+            tools=tools,
             config=config,
-            instructions=BASE_SCIENTIFIC_INSTRUCTIONS,
+            instructions=BASE_SCIENTIFIC_INSTRUCTIONS + calc_hint,
         )
-        result = agent.run(task.prompt, task_id=task.task_id)
+        result = agent.run(task_prompt, task_id=task.task_id)
 
     grade = grade_episode(task, result.answer)
     bench_calls = sum(
@@ -970,6 +1027,13 @@ def run_episode(
     evidence_calls = sum(
         1 for e in result.events
         if e.get("event") == "tool_start" and e.get("action", {}).get("tool") == "review_problem_evidence"
+    )
+    calc_calls = sum(
+        1 for e in result.events
+        if e.get("event") == "tool_start" and e.get("action", {}).get("tool") == "python_calc"
+    )
+    epistemic_reviews = sum(
+        1 for e in result.events if e.get("event") == "epistemic_review_note"
     )
     # Pair each bench tool_result with its following problem_observation & delivered advisory
     delivered_obs: list[dict[str, Any]] = []
@@ -1017,6 +1081,8 @@ def run_episode(
         "tool_calls": result.tool_calls,
         "bench_calls": bench_calls,
         "evidence_calls": evidence_calls,
+        "calc_calls": calc_calls,
+        "epistemic_reviews": epistemic_reviews,
         "elapsed_s": result.elapsed_s,
         "usage": result.usage,
         "grade": grade,
@@ -1098,8 +1164,8 @@ def summarize_benchmark(episodes: list[dict[str, Any]]) -> dict[str, Any]:
     for arm_a, arm_b in pairs:
         if arm_a not in by_arm or arm_b not in by_arm:
             continue
-        map_a = {e["task_id"]: e for e in by_arm[arm_a]}
-        map_b = {e["task_id"]: e for e in by_arm[arm_b]}
+        map_a = {f"{e['task_id']}@{e.get('seed')}": e for e in by_arm[arm_a]}
+        map_b = {f"{e['task_id']}@{e.get('seed')}": e for e in by_arm[arm_b]}
         common = sorted(set(map_a) & set(map_b))
         wins = [t for t in common if map_a[t]["grade"]["strict_pass"] and not map_b[t]["grade"]["strict_pass"]]
         losses = [t for t in common if not map_a[t]["grade"]["strict_pass"] and map_b[t]["grade"]["strict_pass"]]
@@ -1127,7 +1193,7 @@ def render_markdown_report(
         "# EGAB Scientific Problem Prior Benchmark Report",
         "",
         f"- **Model**: `{meta.get('model')}`",
-        f"- **Decoding**: `temperature={meta.get('temperature')}`, `seed={meta.get('seed')}`, "
+        f"- **Decoding**: `temperature={meta.get('temperature')}`, `seeds={meta.get('seeds', meta.get('seed'))}`, "
         f"`max_tokens={meta.get('max_tokens')}`, `extra_body={json.dumps(meta.get('extra_body'))}`",
         f"- **Budget**: `max_steps={meta.get('max_steps')}`, `max_model_calls={meta.get('max_model_calls')}`",
         "",
@@ -1180,12 +1246,11 @@ def render_markdown_report(
             f"- Incomplete/truncated observations flagged: **{egab_audit['incomplete_observations']}**",
         ]
 
-    # Per-task matrix
+    # Per-task matrix (aggregated over seeds)
     task_ids = list(dict.fromkeys(e["task_id"] for e in episodes))
-    by_pair = {(e["task_id"], e["arm"]): e for e in episodes}
     lines += [
         "",
-        "## Per-Task Breakdown",
+        "## Per-Task Breakdown (strict passes / episodes; seeds aggregated)",
         "",
         "| Task | Domain | Truth | `plain` | `manual_only` | `egab_prior` |",
         "|---|---|---|---|---|---|",
@@ -1196,24 +1261,25 @@ def render_markdown_report(
         truth_str = f"`{g0['true_mechanism']}` / `{g0['true_prediction']:.5g}`"
         cells = []
         for arm in ("plain", "manual_only", "egab_prior"):
-            ep = by_pair.get((tid, arm))
-            if not ep:
+            eps = [e for e in episodes if e["task_id"] == tid and e["arm"] == arm]
+            if not eps:
                 cells.append("-")
                 continue
-            g = ep["grade"]
-            mark = "PASS" if g["strict_pass"] else "FAIL"
-            pm = g["parsed_mechanism"] or "none"
-            pp = f"{g['parsed_prediction']:.5g}" if g["parsed_prediction"] is not None else "none"
-            cells.append(f"**{mark}** (`{pm}`, `{pp}`, {ep['bench_calls']}c)")
+            ok = sum(1 for e in eps if e["grade"]["strict_pass"])
+            err = sum(1 for e in eps if e["status"] == "model_error")
+            bench = sum(e["bench_calls"] for e in eps) / len(eps)
+            extra = f", {err} model_error" if err else ""
+            cells.append(f"**{ok}/{len(eps)}** ({bench:.1f} bench calls{extra})")
         lines.append(f"| `{tid}` | {sample['domain']} | {truth_str} | {cells[0]} | {cells[1]} | {cells[2]} |")
     lines.append("")
     return "\n".join(lines)
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Run the EGAB 12-task Scientific Problem Prior benchmark.")
-    parser.add_argument("--list-tasks", action="store_true", help="List all 12 scientific tasks and exit.")
-    parser.add_argument("--verify-suite", action="store_true", help="Verify suite determinism, oracle, and nominal baseline.")
+    parser = argparse.ArgumentParser(description="Run the EGAB Scientific Problem Prior benchmark.")
+    parser.add_argument("--suite", choices=["v1", "v2", "v3"], default="v1")
+    parser.add_argument("--list-tasks", action="store_true", help="List the suite's tasks and exit.")
+    parser.add_argument("--verify-suite", action="store_true", help="Verify oracle, nominal baseline and manual retrieval.")
     parser.add_argument("--base-url", default=None, help="OpenAI-compatible /v1 base URL.")
     parser.add_argument("--model", default=None, help="Model name on the endpoint.")
     parser.add_argument("--api-key", default="", help="Optional API key (default empty for local vLLM).")
@@ -1222,7 +1288,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--tasks", nargs="*", default=None, help="Optional subset of task IDs to run.")
     parser.add_argument("--out-dir", type=Path, default=None, help="Directory to write raw traces, ledgers, and report.")
     parser.add_argument("--temperature", type=float, default=0.0)
-    parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--seeds", nargs="+", type=int, default=[42], help="One repeat per seed.")
+    parser.add_argument("--workers", type=int, default=1, help="Concurrent episodes.")
     parser.add_argument("--max-tokens", type=int, default=2048)
     parser.add_argument("--max-steps", type=int, default=10)
     parser.add_argument("--max-model-calls", type=int, default=14)
@@ -1230,13 +1297,33 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--request-timeout", type=float, default=120.0)
     parser.add_argument("--disable-thinking", action="store_true",
                         help="Pass chat_template_kwargs={'enable_thinking': False} in extra_body.")
-    parser.add_argument("--manuals-dir", type=Path, default=DEFAULT_MANUALS_DIR)
+    parser.add_argument("--evidence-format", choices=["text", "json"], default="text",
+                        help="Output format of review_problem_evidence tool ('text' or compact 'json').")
+    parser.add_argument("--no-retain-invalid", action="store_true",
+                        help="Discard non-JSON prose from history on protocol_error retries across all arms.")
+    parser.add_argument("--calc-tool", action="store_true",
+                        help="Enable identical python_calc utility tool for all 3 arms (auto-enabled on v3).")
+    parser.add_argument("--epistemic-review", action="store_true",
+                        help="Enable deterministic zero-LLM-call pre-final epistemic review & role screening on egab_prior (auto-enabled on v3).")
+    parser.add_argument("--source-limit", type=int, default=None,
+                        help="Max manual excerpts retrieved per task (default 3 for v1/v2, 4 for v3).")
+    parser.add_argument("--manuals-dir", type=Path, default=None)
     args = parser.parse_args(argv)
 
-    tasks = build_tasks()
+    default_manuals = {
+        "v1": DEFAULT_MANUALS_DIR,
+        "v2": DEFAULT_MANUALS_DIR.parent / "manuals_v2",
+        "v3": DEFAULT_MANUALS_DIR.parent / "manuals_v3",
+    }
+    manuals_dir = args.manuals_dir or default_manuals[args.suite]
+    calc_tool = args.calc_tool or (args.suite == "v3")
+    epistemic_review = args.epistemic_review or (args.suite == "v3")
+    screen_sources = args.epistemic_review or (args.suite == "v3")
+    source_limit = args.source_limit if args.source_limit is not None else (4 if args.suite == "v3" else OPENING_SOURCE_LIMIT)
+    tasks = build_tasks(args.suite)
     if args.list_tasks:
         for t in tasks:
-            print(f"{t.task_id:28s} | {t.domain:20s} | {t.true_mechanism:28s} | {t.true_prediction:.6g} +/- {t.tolerance:.4g}")
+            print(f"{t.task_id:28s} | {t.domain:20s} | {t.true_mechanism:36s} | {t.true_prediction:.6g} +/- {t.tolerance:.4g}")
         return 0
 
     if args.verify_suite:
@@ -1245,38 +1332,22 @@ def main(argv: list[str] | None = None) -> int:
             nominal = f"MECHANISM: {t.nominal_mechanism}\nPREDICTION: {t.nominal_prediction}\nREASONING: nominal"
             og = grade_episode(t, oracle)
             ng = grade_episode(t, nominal)
-            sources = retrieve_task_sources(t, manuals_dir=args.manuals_dir)
+            sources = retrieve_task_sources(t, manuals_dir=manuals_dir, limit=source_limit)
             assert og["strict_pass"], f"Oracle failed on {t.task_id}: {og}"
             assert not ng["strict_pass"], f"Nominal unexpectedly passed on {t.task_id}: {ng}"
             assert any(t.expected_manual in s["locator"] for s in sources), (
                 f"Expected manual {t.expected_manual} not retrieved for {t.task_id}: {[s['locator'] for s in sources]}"
             )
-        print(f"Verified all {len(tasks)} scientific tasks: oracle 12/12 PASS, nominal 0/12 PASS, manuals retrieved 12/12.")
+        n = len(tasks)
+        print(f"Verified suite {args.suite}: {n} tasks, oracle {n}/{n} PASS, nominal 0/{n} PASS, manuals retrieved {n}/{n}.")
         return 0
 
-    if args.tasks:
-        wanted = set(args.tasks)
-        tasks = [t for t in tasks if t.task_id in wanted]
-        if len(tasks) != len(wanted):
-            known = {t.task_id for t in build_tasks()}
-            raise SystemExit(f"Unknown task IDs: {sorted(wanted - known)}")
-
+    known = {t.task_id for t in tasks}
+    wanted_ids = list(args.tasks) if args.tasks else [t.task_id for t in tasks]
+    if set(wanted_ids) - known:
+        raise SystemExit(f"Unknown task IDs: {sorted(set(wanted_ids) - known)}")
     if not args.out_dir:
         raise SystemExit("--out-dir is required for benchmark runs.")
-
-    extra_body: dict[str, Any] = {"seed": args.seed}
-    if args.disable_thinking:
-        extra_body["chat_template_kwargs"] = {"enable_thinking": False}
-
-    model = OpenAICompatibleModel.from_env(
-        base_url=args.base_url,
-        model=args.model,
-        api_key=args.api_key,
-        max_tokens=args.max_tokens,
-        temperature=args.temperature,
-        timeout=args.request_timeout,
-        extra_body=extra_body,
-    )
 
     out_dir: Path = args.out_dir
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -1285,58 +1356,84 @@ def main(argv: list[str] | None = None) -> int:
     episodes_dir.mkdir(exist_ok=True)
     ledgers_dir.mkdir(exist_ok=True)
 
+    def make_model(seed: int) -> OpenAICompatibleModel:
+        extra: dict[str, Any] = {"seed": seed}
+        if args.disable_thinking:
+            extra["chat_template_kwargs"] = {"enable_thinking": False}
+        return OpenAICompatibleModel.from_env(
+            base_url=args.base_url, model=args.model, api_key=args.api_key,
+            max_tokens=args.max_tokens, temperature=args.temperature,
+            timeout=args.request_timeout, extra_body=extra,
+        )
+
     meta = {
-        "model": model.model,
-        "base_url": model.base_url,
+        "suite": args.suite,
+        "model": make_model(args.seeds[0]).model,
+        "base_url": args.base_url,
         "temperature": args.temperature,
-        "seed": args.seed,
+        "seeds": args.seeds,
         "max_tokens": args.max_tokens,
-        "extra_body": extra_body,
+        "extra_body": {"seed": "per-episode", **({"chat_template_kwargs": {"enable_thinking": False}} if args.disable_thinking else {})},
         "max_steps": args.max_steps,
         "max_model_calls": args.max_model_calls,
         "timeout": args.timeout,
+        "workers": args.workers,
+        "evidence_format": args.evidence_format,
+        "retain_invalid_response": not args.no_retain_invalid,
+        "calc_tool": calc_tool,
+        "epistemic_review": epistemic_review,
+        "screen_sources": screen_sources,
+        "source_limit": source_limit,
         "arms": args.arms,
-        "task_ids": [t.task_id for t in tasks],
+        "task_ids": wanted_ids,
         "started_at": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
     }
 
-    episodes: list[dict[str, Any]] = []
-    for idx, task in enumerate(tasks, 1):
-        for arm in args.arms:
-            ledger_path = (ledgers_dir / f"{task.task_id}.json") if arm == "egab_prior" else None
-            if ledger_path is not None and ledger_path.exists():
-                ledger_path.unlink()
-            print(f"[{idx:02d}/{len(tasks):02d}] {task.task_id:28s} | arm={arm:11s} ... ", end="", flush=True)
-            ep = run_episode(
-                task,
-                arm,
-                model,
-                manuals_dir=args.manuals_dir,
-                max_steps=args.max_steps,
-                max_model_calls=args.max_model_calls,
-                timeout=args.timeout,
-                ledger_path=ledger_path,
-            )
-            episodes.append(ep)
-            (episodes_dir / f"{task.task_id}__{arm}.json").write_text(
-                json.dumps(ep, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
-            )
-            g = ep["grade"]
-            verdict = "PASS" if g["strict_pass"] else "FAIL"
-            print(
-                f"{verdict} (mech={g['parsed_mechanism']}, pred={g['parsed_prediction']}, "
-                f"bench={ep['bench_calls']}, ev={ep['evidence_calls']}, {ep['elapsed_s']:.1f}s)",
-                flush=True,
-            )
+    jobs = [(tid, arm, seed) for seed in args.seeds for tid in wanted_ids for arm in args.arms]
+    total = len(jobs)
 
+    def execute(job):
+        tid, arm, seed = job
+        bundle = next(b for b in build_task_bundles(args.suite) if b["task"].task_id == tid)  # fresh tool state
+        task = bundle["task"]
+        ledger_path = (ledgers_dir / f"{tid}__s{seed}.json") if arm == "egab_prior" else None
+        if ledger_path is not None and ledger_path.exists():
+            ledger_path.unlink()
+        ep = run_episode(task, arm, make_model(seed), manuals_dir=manuals_dir, max_steps=args.max_steps,
+                         max_model_calls=args.max_model_calls, timeout=args.timeout, ledger_path=ledger_path,
+                         evidence_format=args.evidence_format, retain_invalid_response=not args.no_retain_invalid,
+                         calc_tool=calc_tool, epistemic_review=epistemic_review, screen_sources=screen_sources,
+                         source_limit=source_limit, prior_records=bundle["prior_records"])
+        ep["seed"] = seed
+        if bundle["archetype"]:
+            ep["archetype"] = bundle["archetype"]
+        (episodes_dir / f"{tid}__{arm}__s{seed}.json").write_text(
+            json.dumps(ep, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        return ep
+
+    episodes: list[dict[str, Any]] = []
+    done = 0
+    from concurrent.futures import ThreadPoolExecutor, as_completed
+
+    with ThreadPoolExecutor(max_workers=max(1, args.workers)) as pool:
+        futures = {pool.submit(execute, j): j for j in jobs}
+        for fut in as_completed(futures):
+            tid, arm, seed = futures[fut]
+            ep = fut.result()
+            episodes.append(ep)
+            done += 1
+            g = ep["grade"]
+            print(f"[{done:03d}/{total:03d}] {tid:28s} arm={arm:11s} seed={seed:<4d} "
+                  f"{'PASS' if g['strict_pass'] else 'FAIL'} status={ep['status']} mech={g['parsed_mechanism']} "
+                  f"pred={g['parsed_prediction']} bench={ep['bench_calls']} ev={ep['evidence_calls']} {ep['elapsed_s']:.0f}s",
+                  flush=True)
+
+    episodes.sort(key=lambda e: (e["seed"], wanted_ids.index(e["task_id"]), e["arm"]))
     summary = summarize_benchmark(episodes)
     meta["finished_at"] = time.strftime("%Y-%m-%dT%H:%M:%S%z")
     report_md = render_markdown_report(summary, episodes, meta)
-
     (out_dir / "summary.json").write_text(
-        json.dumps({"meta": meta, "summary": summary}, ensure_ascii=False, indent=2) + "\n",
-        encoding="utf-8",
-    )
+        json.dumps({"meta": meta, "summary": summary}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     (out_dir / "report.md").write_text(report_md, encoding="utf-8")
     print("\n" + report_md)
     return 0

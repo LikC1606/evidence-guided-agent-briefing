@@ -33,6 +33,134 @@ def action(tool, **arguments):
     return {"tool": tool, "arguments": arguments}
 
 
+def test_budget_advice_is_optional_and_surfaces_the_tighter_limit():
+    calls = []
+    tool = Tool("inspect", "Read a value", {"type": "object", "properties": {}},
+                lambda args: calls.append(args) or {"value": 21})
+
+    # A second run on the same agent gets an independent budget and advisory.
+    actor = Model(action("inspect"), action("inspect"), {"final": "21"},
+                  action("inspect"), action("inspect"), {"final": "21"})
+    agent = Agent(actor, tools=[tool], config=AgentConfig(max_steps=9, max_model_calls=3,
+                                                        budget_feedback=True))
+    for _ in range(2):
+        result = agent.run("Inspect the value")
+        assert result.status == "completed" and result.model_calls == 3 and result.tool_calls == 2
+        events = [event["note"] for event in result.events if event["event"] == "budget_advisory"]
+        assert len(events) == 1 and "1 of 3 model calls left" in events[0]
+        before = json.loads(actor.requests[-2]["messages"][-1]["content"])["observation"]
+        after = json.loads(actor.requests[-1]["messages"][-1]["content"])["observation"]
+        assert before == {"ok": True, "result": {"value": 21}}
+        assert after == before | {"budget_advisory": events[0]}
+    assert len(calls) == 4
+
+    actor = Model(action("inspect"), action("inspect"), {"final": "21"})
+    unassisted = Agent(actor, tools=[tool], config=AgentConfig(max_steps=9, max_model_calls=3))
+    assert unassisted.run("Inspect the value").status == "completed"
+    assert json.loads(actor.requests[-1]["messages"][-1]["content"])["observation"] == before
+
+
+def test_budget_advice_preserves_execution_when_the_agent_continues():
+    tool = Tool("inspect", "Read a value", {"type": "object", "properties": {}},
+                lambda _args: {"value": 21})
+    model = Model(*[action("inspect") for _ in range(5)], {"final": "21"})
+    result = Agent(model, tools=[tool], config=AgentConfig(max_steps=6, budget_feedback=True)).run("Inspect")
+    assert result.status == "completed" and result.tool_calls == 5
+    observations = [json.loads(request["messages"][-1]["content"])["observation"]
+                    for request in model.requests[1:]]
+    assert "2 of 6 decisions left" in observations[3]["budget_advisory"]
+    assert [i for i, receipt in enumerate(observations) if "budget_advisory" in receipt] == [3]
+
+
+def test_silent_output_advice_cites_real_command_receipt_once_and_leaves_execution_to_actor(tmp_path):
+    def run(code):
+        return action("run_command", command=[sys.executable, "-c", code])
+
+    def check_note(messages):
+        receipt = json.loads(messages[-1]["content"])["observation"]
+        assert receipt["result"]["stdout"] == ""
+        assert "Command receipt #3" in receipt["silent_output_advisory"]
+        assert "`sum(values)`" in receipt["silent_output_advisory"]
+        return run("values = [13, 29]\nsum(values)")
+
+    def show_value(messages):
+        receipt = json.loads(messages[-1]["content"])["observation"]
+        assert "silent_output_advisory" not in receipt and not receipt["result"]["stdout"]
+        return run("values = [13, 29]\nprint(sum(values))")
+
+    def finish(messages):
+        receipt = json.loads(messages[-1]["content"])["observation"]
+        assert receipt["result"]["stdout"].strip() == "42"
+        return {"final": "42"}
+
+    actor = Model(run("print(17)"), run("sum([None])"), run("values = [13, 29]\nsum(values)"),
+                  check_note, show_value, finish)
+    result = Agent(actor, workspace=tmp_path, allow_shell=True,
+                   config=AgentConfig(max_steps=6, max_model_calls=6, silent_output_feedback=True)).run("Find the sum")
+    assert (result.answer, result.tool_calls, result.model_calls) == ("42", 5, 6)
+    assert [event["event"] for event in result.events].count("silent_output_advisory") == 1
+
+
+@pytest.mark.parametrize("config", [AgentConfig(), AgentConfig(max_steps=1, silent_output_feedback=True)])
+def test_silent_output_advice_requires_opt_in_and_a_remaining_decision(tmp_path, config):
+    actor = Model(action("run_command", command=[sys.executable, "-c", "sum([1, 2])"]), {"final": "done"})
+    result = Agent(actor, workspace=tmp_path, allow_shell=True, config=config).run("Find the sum")
+    assert result.tool_calls == 1
+    assert not any(event["event"] == "silent_output_advisory" for event in result.events)
+
+
+def test_tight_history_keeps_feedback_and_receipt_from_a_noisy_command(tmp_path):
+    code = "import sys\nprint('context' * 250, file=sys.stderr)\nsum([13, 29])"
+
+    def display(messages):
+        content = messages[-1]["content"]
+        assert len(content) <= 450
+        message = json.loads(content)
+        assert message["tool"] == "run_command"
+        observation = message["observation"]
+        assert observation["ok"]
+        assert "Command receipt #1" in observation["silent_output_advisory"]
+        assert "`sum([13, 29])`" in observation["silent_output_advisory"]
+        assert observation["receipt"]["truncated"]
+        assert "returncode" in observation["receipt"]["excerpt"]
+        return action("run_command", command=[sys.executable, "-c", "print(sum([13, 29]))"])
+
+    model = Model(action("run_command", command=[sys.executable, "-c", code]), display, {"final": "42"})
+    result = Agent(model, workspace=tmp_path, allow_shell=True, config=AgentConfig(
+        max_history_chars=450, silent_output_feedback=True,
+    )).run("Display the calculation result.")
+    assert result.status == "completed"
+    receipts = [event["observation"]["result"] for event in result.events if event["event"] == "tool_result"]
+    assert "context" * 250 in receipts[0]["stderr"]
+    assert receipts[1]["stdout"].strip() == "42"
+
+
+def test_declared_tool_outcome_distinguishes_a_failed_operation_from_a_returned_response():
+    schema = {"type": "object", "properties": {}}
+    calls = []
+
+    def submit(_):
+        calls.append("submit")
+        return {"accepted": False, "reason": "The draft is missing a title"}
+
+    book = Tool("submit", "Submit the draft", schema, submit, success_field="accepted")
+    inspect = Tool("inspect", "Inspect the draft", schema, lambda _: {"accepted": False})
+
+    def reconsider(messages):
+        previous = json.loads(messages[-3]["content"])["observation"]
+        receipt = json.loads(messages[-1]["content"])["observation"]
+        assert "outcome_advisory" not in previous
+        assert receipt["ok"] and receipt["result"]["accepted"] is False
+        assert "Tool receipt #2" in receipt["outcome_advisory"]
+        assert "`accepted = false`" in receipt["outcome_advisory"]
+        return {"final": "The draft was rejected because it needs a title."}
+
+    model = Model(action("inspect"), action("submit"), reconsider)
+    result = Agent(model, tools=[book, inspect]).run("Submit the draft.")
+    assert result.status == "completed" and "rejected" in result.answer
+    assert calls == ["submit"]
+
+
 def test_complete_task_uses_real_workspace_and_command(tmp_path):
     (tmp_path / "input.txt").write_text("21")
 
@@ -81,6 +209,113 @@ def test_recover_from_protocol_unknown_tool_and_file_errors(tmp_path):
     assert result.usage["tokens"]["total_tokens"] is None
     assert result.usage["calls_with_token_counts"]["total_tokens"] == 0
     assert not result.usage["complete"]
+
+
+def test_workspace_path_feedback_uses_visible_listing_and_leaves_retry_to_actor(tmp_path):
+    folder = tmp_path / "reports"
+    folder.mkdir()
+    (folder / "summary.txt").write_text("Observed source", encoding="utf-8")
+
+    def retry(messages):
+        receipt = json.loads(messages[-1]["content"])["observation"]
+        assert not receipt["ok"]
+        note = receipt["source_location_advisory"]
+        assert "#1" in note and "reports/summary.txt" in note
+        return action("read_file", path="reports/summary.txt")
+
+    model = Model(action("list_files", path="reports"), action("read_file", path="summary.txt"),
+                  retry, {"final": "Read the summary."})
+    result = Agent(model, workspace=tmp_path, config=AgentConfig(source_location_feedback=True)).run("Read the summary")
+    assert result.tool_calls == 3
+    assert [event["note"] for event in result.events if event["event"] == "source_location_advisory"]
+
+
+def test_workspace_path_feedback_retains_entries_in_a_truncated_listing(tmp_path):
+    folder = tmp_path / "reports"
+    folder.mkdir()
+    for index in range(20):
+        (folder / f'summary-{index:02d}".txt').touch()
+
+    def choose_visible_file(messages):
+        listing = json.loads(messages[-1]["content"])["observation"]["result"]
+        assert listing["path"] == "reports"
+        assert listing["truncated"] is True
+        assert 0 < len(listing["entries"]) < 20
+        chosen = listing["entries"][0]["path"]
+        return action("read_file", path=Path(chosen).name)
+
+    def retry(messages):
+        receipt = json.loads(messages[-1]["content"])["observation"]
+        listing = json.loads(messages[-3]["content"])["observation"]["result"]
+        chosen = listing["entries"][0]["path"]
+        assert receipt["error_type"] == "FileNotFoundError"
+        assert repr(chosen) in receipt["source_location_advisory"]
+        return action("read_file", path=chosen)
+
+    model = Model(action("list_files", path="reports"), choose_visible_file, retry, {"final": "Read it."})
+    result = Agent(model, workspace=tmp_path, config=AgentConfig(
+        max_observation_chars=300, source_location_feedback=True,
+    )).run("Open a summary from reports.")
+    assert result.status == "completed"
+    assert result.tool_calls == 3
+
+
+def test_json_retry_advice_points_to_the_rejected_argument(tmp_path):
+    def deserialize(args):
+        return json.loads(args["payload"])
+
+    tool = Tool("decode", "Read a JSON value.", {"type": "object", "properties": {
+        "payload": {"type": "string"}, "other": {"type": "string"},
+    }}, deserialize)
+
+    def retry(messages):
+        observation = json.loads(messages[-1]["content"])["observation"]
+        assert observation["error_type"] == "JSONDecodeError"
+        assert "argument 'payload'" in observation["tool_argument_advisory"]
+        marker = "\nSame values with JSON escaping applied: "
+        candidate = observation["tool_argument_advisory"].split(marker)[1]
+        assert json.loads(candidate) == {"s": "one\ntwo"}
+        return action("decode", payload=candidate, other="unparsed scratch text")
+
+    model = Model(action("decode", payload='{"s": "one\ntwo"}', other="unparsed scratch text"), retry,
+                  {"final": "decoded"})
+    result = Agent(model, workspace=tmp_path, tools=[tool],
+                   config=AgentConfig(tool_argument_feedback=True)).run("Decode text.")
+    assert result.answer == "decoded"
+    assert result.tool_calls == 2
+
+
+def test_argument_placement_advice_requires_a_unique_source_and_leaves_retries_to_the_actor():
+    handled = []
+    tool = Tool("lookup", "Look up a record.", {
+        "type": "object", "properties": {
+            "selector": {"type": "object", "required": ["code"], "properties": {"code": {"type": "string"}}},
+            "options": {"type": "object", "additionalProperties": True},
+            "code": {"type": "string"},
+        },
+    }, lambda arguments: handled.append(arguments) or {"found": True})
+
+    def try_unique(messages):
+        observation = json.loads(messages[-1]["content"])["observation"]
+        assert observation["error_type"] == "ValueError"
+        assert "tool_argument_advisory" not in observation
+        return action("lookup", selector={}, options={"code": "A123"})
+
+    def actor_retry(messages):
+        observation = json.loads(messages[-1]["content"])["observation"]
+        assert observation["ok"] is False
+        assert observation["error"] == "arguments.selector: missing required arguments ['code']"
+        note = observation["tool_argument_advisory"]
+        assert all(text in note for text in ("#2", "arguments.selector", "arguments.options", "'code'"))
+        assert handled == []
+        return action("lookup", selector={"code": "A123"})
+
+    model = Model(action("lookup", selector={}, code="A123", options={"code": "B456"}),
+                  try_unique, actor_retry, {"final": "found"})
+    result = Agent(model, tools=[tool], config=AgentConfig(tool_argument_feedback=True)).run("Find A123.")
+    assert result.answer == "found"
+    assert result.tool_calls == 3
+    assert handled == [{"selector": {"code": "A123"}}]
 
 
 def test_review_reconsiders_before_execution_and_note_is_transient(tmp_path):
@@ -390,3 +625,72 @@ def test_configurable_opening_sources_and_on_demand_source_review():
     observations = [json.loads(r["messages"][-1]["content"])["observation"] for r in model.requests[1:]]
     assert observations[0]["ok"] and ("y" * 350) in observations[0]["result"]
     assert observations[1]["ok"] and "Available source refs: SRC-1, SRC-2, SRC-3." in observations[1]["result"]
+
+
+def test_json_evidence_format_and_non_retaining_invalid_response():
+    sources = [{"ref": "SRC-1", "title": "Manual", "locator": "doc.md#L1", "excerpt": "y = 2*x"}]
+    task = "Test protocol control."
+    prior = ProblemPrior("ctrl", task, sources=sources)
+    model = Model(
+        action("review_problem_evidence", hypothesis_id="all"),
+        'SECRET_SCRATCHPAD_MATH {"final":"Done."}',
+        {"final": "Done."},
+    )
+    cfg = AgentConfig(
+        problem_evidence_tool=True,
+        problem_evidence_format="json",
+        retain_invalid_response=False,
+    )
+    result = Agent(model, tools=[], config=cfg).run(task, problem_prior=prior)
+    assert result.status == "completed" and result.answer == "Done."
+    # First tool result is a compact JSON dict, not multi-line text
+    obs = json.loads(model.requests[1]["messages"][-1]["content"])["observation"]
+    assert obs["ok"] and isinstance(obs["result"], dict) and obs["result"]["problem_id"] == "ctrl"
+    # Second request triggered protocol_error; the leaked scratchpad MUST NOT appear in request 2 history
+    retry_history = json.dumps(model.requests[2]["messages"])
+    assert "SECRET_SCRATCHPAD_MATH" not in retry_history
+    assert "[Invalid non-JSON response omitted.]" in retry_history
+    assert any(e["event"] == "protocol_error" for e in result.events)
+
+
+def test_utility_tools_screened_sources_and_single_epistemic_final_review():
+    from scripts.agent_tools import calculator_tool
+
+    sources = [
+        {"ref": "SRC-1", "title": "Legacy Calibration (Deprecated)", "locator": "old.md#L1", "excerpt": "Old scaling y=10x."},
+        {"ref": "SRC-2", "title": "Unit Auto-Range Spec", "locator": "spec.md#L1", "excerpt": "Switches unit between mJ and J."},
+    ]
+    task = "Find the rate."
+    prior = ProblemPrior("rev-test", task, sources=sources)
+    calc = calculator_tool()
+    probe = Tool("probe", "Measure", {"type": "object", "properties": {"x": {"type": "number"}}, "required": ["x"]},
+                 lambda a: {"y": 2.0 * a["x"], "unit": "mJ" if a["x"] < 5 else "J"})
+    model = Model(
+        action("python_calc", expression="2 + 3"),
+        {**action("probe", x=1), "prediction": {"claim": "guess", "check": "x=1", "pointer": "/y", "expected": 9.0}},
+        action("probe", x=6),
+        {"final": "initial"},
+        {"final": "revised"},
+    )
+    cfg = AgentConfig(
+        problem_evidence_tool=True,
+        screen_opening_sources=True,
+        epistemic_final_review=True,
+        min_epistemic_conditions=3,
+        utility_tools=("python_calc",),
+        max_steps=8,
+        max_model_calls=8,
+    )
+    result = Agent(model, tools=[calc, probe], config=cfg).run(task, problem_prior=prior)
+    assert result.status == "completed" and result.answer == "revised"
+    # Opening brief screened SRC-2 before SRC-1
+    opening = model.requests[0]["messages"][-1]["content"]
+    assert "Evidence Brief (screened by role):" in opening
+    assert opening.index("SRC-2") < opening.index("SRC-1")
+    # Utility tool python_calc was NOT logged into ProblemPrior.observations
+    assert len(prior.snapshot()["observations"]) == 2
+    # Epistemic review fired once with unit transition + contradicted H1 + <3 conditions, and allowed revision
+    assert len([e for e in result.events if e["event"] == "epistemic_review_note"]) == 1
+    review_msg = model.requests[-1]["messages"][-1]["content"]
+    assert "Optional epistemic review" in review_msg
+    assert "mJ vs J" in review_msg

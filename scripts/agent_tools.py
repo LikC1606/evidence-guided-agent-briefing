@@ -6,11 +6,13 @@ tool runs an argv with a restricted environment; it is not an OS sandbox.
 
 from __future__ import annotations
 
+import ast
 import codecs
 from copy import deepcopy
 from dataclasses import dataclass
 import json
 import math
+import operator
 import os
 from pathlib import Path
 import selectors
@@ -32,6 +34,13 @@ _JSON_TYPES = {
 }
 
 
+class MissingRequiredArguments(ValueError):
+    def __init__(self, location, missing):
+        self.location = location
+        self.missing = missing
+        super().__init__(f"{location}: missing required arguments {sorted(missing)}")
+
+
 def _validate(value: Any, schema: dict, location: str) -> None:
     """Validate the basic JSON Schema types used by tool arguments."""
     kind = schema.get("type")
@@ -48,7 +57,7 @@ def _validate(value: Any, schema: dict, location: str) -> None:
         properties = schema.get("properties", {})
         missing = set(schema.get("required", [])) - value.keys()
         if missing:
-            raise ValueError(f"{location}: missing required arguments {sorted(missing)}")
+            raise MissingRequiredArguments(location, missing)
         additional = schema.get("additionalProperties", False)
         for key, item in value.items():
             if not isinstance(key, str):
@@ -90,6 +99,7 @@ class Tool:
     description: str
     parameters: dict
     handler: Callable[[dict], Any]
+    success_field: str | None = None
 
     def __post_init__(self) -> None:
         if not isinstance(self.name, str) or not self.name:
@@ -98,6 +108,10 @@ class Tool:
             raise ValueError("tool requires a description and callable handler")
         if not isinstance(self.parameters, dict) or self.parameters.get("type") != "object":
             raise ValueError("tool parameters must have type 'object'")
+        if self.success_field is not None and (
+            not isinstance(self.success_field, str) or not self.success_field.strip()
+        ):
+            raise ValueError("success_field must name a boolean field in the tool result")
         try:
             json.dumps(self.parameters, allow_nan=False)
         except (TypeError, ValueError) as error:
@@ -255,19 +269,22 @@ def workspace_tools(
     def list_files(arguments: dict) -> dict:
         path = resolve(arguments.get("path", "."))
         entries = []
-        used = 0
-        truncated = False
+        result = {"path": relative(path), "entries": entries, "truncated": False}
+        # The agent also caps the serialized result. Account for this envelope
+        # and list separators so the visible entries stay structured.
+        used = len(json.dumps(result, ensure_ascii=False))
         with os.scandir(path) as listing:
             for entry in listing:
                 kind = "symlink" if entry.is_symlink() else "directory" if entry.is_dir(follow_symlinks=False) else "file"
                 item = {"path": relative(path / entry.name), "type": kind}
-                size = len(json.dumps(item, ensure_ascii=False))
+                size = len(json.dumps(item, ensure_ascii=False)) + (2 if entries else 0)
                 if used + size > max_output_chars:
-                    truncated = True
+                    result["truncated"] = True
                     break
                 entries.append(item)
                 used += size
-        return {"path": relative(path), "entries": sorted(entries, key=lambda item: item["path"]), "truncated": truncated}
+        entries.sort(key=lambda item: item["path"])
+        return result
 
     def read_file(arguments: dict) -> dict:
         path = resolve(arguments["path"])
@@ -315,3 +332,194 @@ def workspace_tools(
             lambda arguments: _run_command(arguments["command"], root, float(arguments.get("timeout", command_timeout)), max_output_chars),
         ))
     return tools
+
+
+def _fit_linear(xs: list[float], ys: list[float]) -> dict[str, float]:
+    """Ordinary least squares fit y = slope * x + intercept."""
+    if len(xs) != len(ys) or len(xs) < 2:
+        raise ValueError("fit_linear requires matching sequences of length >= 2")
+    x_vals = [float(v) for v in xs]
+    y_vals = [float(v) for v in ys]
+    mx = sum(x_vals) / len(x_vals)
+    my = sum(y_vals) / len(y_vals)
+    sxx = sum((x - mx) ** 2 for x in x_vals)
+    if sxx <= 0:
+        raise ValueError("fit_linear requires at least two distinct x values")
+    slope = sum((x - mx) * (y - my) for x, y in zip(x_vals, y_vals)) / sxx
+    intercept = my - slope * mx
+    ss_tot = sum((y - my) ** 2 for y in y_vals)
+    ss_res = sum((y - (slope * x + intercept)) ** 2 for x, y in zip(x_vals, y_vals))
+    r2 = 1.0 - (ss_res / ss_tot) if ss_tot > 0 else 1.0
+    return {"slope": slope, "intercept": intercept, "r2": r2, "rmse": math.sqrt(ss_res / len(x_vals))}
+
+
+def _solve_linear(matrix: list[list[float]], rhs: list[float]) -> list[float]:
+    """Gaussian elimination with partial pivoting for small dense systems."""
+    n = len(matrix)
+    if n == 0 or n > 12 or len(rhs) != n or any(len(row) != n for row in matrix):
+        raise ValueError("solve_linear requires a nonempty square matrix (n <= 12) matching rhs")
+    aug = [[float(v) for v in row] + [float(rhs[i])] for i, row in enumerate(matrix)]
+    for col in range(n):
+        pivot = max(range(col, n), key=lambda r: abs(aug[r][col]))
+        if abs(aug[pivot][col]) < 1e-14:
+            raise ValueError("singular linear system")
+        aug[col], aug[pivot] = aug[pivot], aug[col]
+        div = aug[col][col]
+        for j in range(col, n + 1):
+            aug[col][j] /= div
+        for r in range(n):
+            if r != col and aug[r][col] != 0.0:
+                factor = aug[r][col]
+                for j in range(col, n + 1):
+                    aug[r][j] -= factor * aug[col][j]
+    return [aug[i][n] for i in range(n)]
+
+
+def _fit_poly2(xs: list[float], ys: list[float]) -> dict[str, Any]:
+    """Ordinary least squares quadratic fit y = c0 + c1*x + c2*x^2."""
+    if len(xs) != len(ys) or len(xs) < 3:
+        raise ValueError("fit_poly2 requires matching sequences of length >= 3")
+    x_vals = [float(v) for v in xs]
+    y_vals = [float(v) for v in ys]
+    sums = [sum(x ** k for x in x_vals) for k in range(5)]
+    rhs = [sum((x ** k) * y for x, y in zip(x_vals, y_vals)) for k in range(3)]
+    mat = [[sums[i + j] for j in range(3)] for i in range(3)]
+    c0, c1, c2 = _solve_linear(mat, rhs)
+    preds = [c0 + c1 * x + c2 * x * x for x in x_vals]
+    rmse = math.sqrt(sum((y - p) ** 2 for y, p in zip(y_vals, preds)) / len(y_vals))
+    return {"c0": c0, "c1": c1, "c2": c2, "rmse": rmse}
+
+
+def _eval_calc_expression(expression: str, variables: dict[str, Any] | None = None) -> dict[str, Any]:
+    """Safely evaluate one pure mathematical/regression expression without code execution."""
+    if not isinstance(expression, str) or not expression.strip() or len(expression) > 2000:
+        raise ValueError("expression must be a nonempty string up to 2000 chars")
+    tree = ast.parse(expression.strip(), mode="eval")
+    nodes = list(ast.walk(tree))
+    if len(nodes) > 400:
+        raise ValueError("expression exceeds AST complexity limit")
+
+    env: dict[str, Any] = {
+        "pi": math.pi, "e": math.e,
+        "abs": abs, "min": min, "max": max, "sum": sum, "len": len, "round": round,
+        "pow": pow, "sqrt": math.sqrt, "exp": math.exp, "log": math.log,
+        "log10": math.log10, "log2": math.log2, "sin": math.sin, "cos": math.cos, "tan": math.tan,
+        "fit_linear": _fit_linear, "fit_poly2": _fit_poly2, "solve_linear": _solve_linear,
+        "zip": lambda *args: list(zip(*args)), "range": lambda *args: list(range(*args)),
+    }
+    if variables is not None:
+        if not isinstance(variables, dict):
+            raise ValueError("variables must be an object")
+        for key, val in variables.items():
+            if not isinstance(key, str) or not key.isidentifier() or key in env:
+                raise ValueError(f"invalid variable name: {key!r}")
+            env[key] = val
+
+    bin_ops = {
+        ast.Add: operator.add, ast.Sub: operator.sub, ast.Mult: operator.mul,
+        ast.Div: operator.truediv, ast.FloorDiv: operator.floordiv, ast.Mod: operator.mod,
+    }
+    un_ops = {ast.UAdd: operator.pos, ast.USub: operator.neg}
+
+    def eval_node(node: ast.AST, scope: dict[str, Any]) -> Any:
+        if isinstance(node, ast.Expression):
+            return eval_node(node.body, scope)
+        if isinstance(node, ast.Constant):
+            if isinstance(node.value, (int, float, str, bool)):
+                return node.value
+            raise ValueError("unsupported constant type")
+        if isinstance(node, ast.Name):
+            if node.id not in scope:
+                raise ValueError(f"unknown identifier: {node.id}")
+            return scope[node.id]
+        if isinstance(node, ast.List):
+            return [eval_node(elt, scope) for elt in node.elts]
+        if isinstance(node, ast.Tuple):
+            return tuple(eval_node(elt, scope) for elt in node.elts)
+        if isinstance(node, ast.Dict):
+            return {eval_node(k, scope): eval_node(v, scope) for k, v in zip(node.keys, node.values)}
+        if isinstance(node, ast.UnaryOp) and type(node.op) in un_ops:
+            return un_ops[type(node.op)](eval_node(node.operand, scope))
+        if isinstance(node, ast.BinOp):
+            left = eval_node(node.left, scope)
+            right = eval_node(node.right, scope)
+            if isinstance(node.op, ast.Pow):
+                if isinstance(right, (int, float)) and abs(right) > 1000:
+                    raise ValueError("exponent out of bounds")
+                return operator.pow(left, right)
+            if type(node.op) in bin_ops:
+                return bin_ops[type(node.op)](left, right)
+            raise ValueError(f"unsupported binary operator: {type(node.op).__name__}")
+        if isinstance(node, ast.Subscript):
+            container = eval_node(node.value, scope)
+            sl = node.slice
+            if isinstance(sl, ast.Slice):
+                lo = None if sl.lower is None else eval_node(sl.lower, scope)
+                hi = None if sl.upper is None else eval_node(sl.upper, scope)
+                st = None if sl.step is None else eval_node(sl.step, scope)
+                return container[lo:hi:st]
+            return container[eval_node(sl, scope)]
+        if isinstance(node, ast.ListComp) and len(node.generators) == 1:
+            gen = node.generators[0]
+            if gen.is_async or gen.ifs or not isinstance(gen.target, ast.Name):
+                raise ValueError("only simple single-variable list comprehensions are allowed")
+            seq = list(eval_node(gen.iter, scope))
+            if len(seq) > 1000:
+                raise ValueError("comprehension sequence too large")
+            out = []
+            for item in seq:
+                inner = {**scope, gen.target.id: item}
+                out.append(eval_node(node.elt, inner))
+            return out
+        if isinstance(node, ast.Attribute) and isinstance(node.value, ast.Name) and node.value.id == "math":
+            if node.attr.startswith("_") or node.attr not in env:
+                raise ValueError(f"unsupported math attribute: {node.attr}")
+            return env[node.attr]
+        if isinstance(node, ast.Call):
+            fn = eval_node(node.func, scope)
+            if fn not in env.values() or not callable(fn):
+                raise ValueError("only built-in math/fitting functions may be called")
+            if node.keywords:
+                raise ValueError("keyword arguments are not supported")
+            args = [eval_node(a, scope) for a in node.args]
+            return fn(*args)
+        raise ValueError(f"disallowed syntax: {type(node).__name__}")
+
+    value = eval_node(tree, env)
+
+    def sanitize(v: Any) -> Any:
+        if isinstance(v, bool) or isinstance(v, str) or isinstance(v, int) or v is None:
+            return v
+        if isinstance(v, float):
+            if not math.isfinite(v):
+                raise ValueError("result is not finite")
+            return round(v, 10) if abs(v) >= 1e-12 else v
+        if isinstance(v, (list, tuple)):
+            return [sanitize(item) for item in v]
+        if isinstance(v, dict):
+            return {str(k): sanitize(val) for k, val in v.items()}
+        raise ValueError("unsupported result type")
+
+    return {"result": sanitize(value)}
+
+
+def calculator_tool(name: str = "python_calc") -> Tool:
+    """Create a deterministic math & regression utility tool safe for all benchmark arms."""
+    return Tool(
+        name,
+        "Evaluate pure mathematical expressions, unit conversions, and fits using math functions "
+        "(exp, log, log10, sqrt, sin, cos), fit_linear(xs, ys), fit_poly2(xs, ys), solve_linear(A, b), "
+        "sum, min, max, len, and simple list comprehensions `[f(x) for x in xs]`.",
+        _object(
+            {
+                "expression": {"type": "string", "description": "Math expression, e.g. 'fit_linear([1,2,4],[2.1,3.9,8.1])'."},
+                "variables": {
+                    "type": "object",
+                    "additionalProperties": True,
+                    "description": "Optional dictionary of named numeric arrays or scalars.",
+                },
+            },
+            ("expression",),
+        ),
+        lambda args: _eval_calc_expression(args["expression"], args.get("variables")),
+    )

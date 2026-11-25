@@ -17,6 +17,29 @@ export EGAB_BASE_URL=http://127.0.0.1:8000/v1
 export EGAB_MODEL=local-model
 ```
 
+独立 Agent 可用 `egab run --tool-argument-feedback` 开启参数纠错提示。
+SDK 对应 `AgentConfig(tool_argument_feedback=True)`。当工具报告必填字段缺失，
+且同一字段只出现在请求的一个其他位置时，EGAB 会引用原始回执和字段位置。
+主 Agent 自己决定是否修改并重试。
+
+用 `egab run --source-location-feedback` 或 `AgentConfig(source_location_feedback=True)`
+启用工作区路径提示。读取失败时，若此前的列表中只有一个同名文件，EGAB 会引用
+列表回执和文件路径。Agent 自己决定是否读取。
+
+`egab run --budget-feedback` 或 `AgentConfig(budget_feedback=True)` 会在决策或模型调用
+预算剩余不超过三分之一时给出一次建议。Agent 根据已观察到的结果决定继续查证还是提交。
+
+`egab run --allow-shell --silent-output-feedback` 或
+`AgentConfig(silent_output_feedback=True)` 可以提示一次未显示的 Python 表达式。
+内置命令工具通过 `python -c` 成功运行但标准输出为空时，EGAB 引用原始表达式。
+Agent 决定是否另行显示它的值。
+
+工具回执超出 Agent 的近期历史上限时，建议和回执状态会优先保留，工具输出按剩余空间截取。
+
+自定义工具如果用布尔字段表示操作是否成功，可在 `Tool` 上设定
+`success_field="accepted"`。收到该字段为 `false` 的回执时，EGAB 会提示一次，
+由 Agent 根据原因决定是否再查证或重试。
+
 ## 在主 Agent 中按需聊天
 
 资料目录可省略；若使用 knowledge="./knowledge"，该目录须已存在。

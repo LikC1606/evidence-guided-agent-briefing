@@ -98,3 +98,57 @@ def select_problem_sources(
         ref = hashlib.sha256(f"{locator}\0{excerpt}".encode()).hexdigest()[:20]
         result.append({"ref": f"SRC-{ref}", "title": title, "locator": locator, "excerpt": excerpt})
     return result
+
+
+_CAUTION_RE = re.compile(
+    r"\b(?:legacy|deprecated|obsolete|superseded|archived|historical|outdated|"
+    r"batch[-_\s]?[a0-2]\b|previous\s+(?:rig|model|instrument)|do\s+not\s+use\s+for|"
+    r"wrong\s+(?:regime|domain)|mismatch)\b",
+    re.I,
+)
+_CONSTRAINT_RE = re.compile(
+    r"\b(?:limit|ceiling|threshold|saturat\w*|truncat\w*|runaway|cutoff|switch\w*|"
+    r"auto[-_\s]?rang\w*|unit\w*|must\s+not|valid\s+only|tare|offset|margin)\b",
+    re.I,
+)
+
+
+def classify_source_role(source: dict[str, str]) -> str:
+    """Heuristically classify a retrieved source snippet by its epistemic role without touching task ground truth."""
+    title = str(source.get("title") or "")
+    body = str(source.get("excerpt") or "")
+    combined = f"{title} {body}"
+    if _CAUTION_RE.search(title) or _CAUTION_RE.search(body[:220]):
+        return "LEGACY_OR_CAUTION"
+    if _CONSTRAINT_RE.search(combined):
+        return "LOCAL_CONSTRAINT"
+    return "MODEL_OR_METHOD"
+
+
+def compile_evidence_brief(sources: Iterable[dict[str, str]], *, max_chars_per_item: int = 900) -> str:
+    """Compile retrieved passages into a role-separated evidence brief (constraints first, legacy cautions quarantined)."""
+    grouped: dict[str, list[dict[str, str]]] = {
+        "LOCAL_CONSTRAINT": [],
+        "MODEL_OR_METHOD": [],
+        "LEGACY_OR_CAUTION": [],
+    }
+    for src in sources:
+        grouped[classify_source_role(src)].append(dict(src))
+
+    sections = []
+    labels = [
+        ("LOCAL_CONSTRAINT", "[Validated Constraints & Telemetry Rules]"),
+        ("MODEL_OR_METHOD", "[Candidate Mechanisms & Diagnostic Equations]"),
+        ("LEGACY_OR_CAUTION", "[Legacy / Scope Cautions — verify applicability before relying]"),
+    ]
+    for role, header in labels:
+        items = grouped[role]
+        if not items:
+            continue
+        lines = [header]
+        for s in items:
+            excerpt = str(s["excerpt"])
+            tail = " [excerpt shortened]" if len(excerpt) > max_chars_per_item else ""
+            lines.append(f"- {s['ref']} ({s['title']}): {excerpt[:max_chars_per_item]}{tail}")
+        sections.append("\n".join(lines))
+    return "Evidence Brief (screened by role):\n" + "\n\n".join(sections) if sections else ""

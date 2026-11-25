@@ -120,6 +120,10 @@ egab run "查看目录中的文件，整理一份 summary.md" --workspace ./work
 | `--allow-shell` | 增加按 argv 执行的 `run_command` 工具，默认关闭 |
 | `--review` | 开启内部决策复查，默认关闭 |
 | `--review-interval N` | 复查间隔，默认每五次决策；最终提交前也触发 |
+| `--tool-argument-feedback` | 在支持的参数错误后引用回执并建议如何修正，默认关闭 |
+| `--source-location-feedback` | 工作区读取失败时提示先前列表中唯一匹配的文件路径，默认关闭 |
+| `--budget-feedback` | 执行预算接近上限时，提示剩余次数并建议优先核对会影响结果的证据，默认关闭 |
+| `--silent-output-feedback` | 内置命令工具成功执行 `python -c` 且标准输出为空时，提示未显示的末尾表达式，默认关闭 |
 | `--memory-bank PATH` | 使用已有操作经验库，默认关闭 |
 | `--memory-sources PATH` | 经验源根目录，默认是 bank 文件所在目录 |
 | `--environment-id ID` | 经验匹配的环境标识，默认 `workspace-v1` |

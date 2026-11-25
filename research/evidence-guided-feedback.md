@@ -31,9 +31,146 @@ several task families. A result confined to one environment supports
 claims about that environment. Generalization across environments
 requires an independent benchmark with the same feedback rule.
 
-The current AutomationBench adapter sends each actor-selected API call once to the official host. It stores returned evidence for optional inspection and does not initiate a target read or recovery search. The intended comparison remains the original API agent versus that agent with EGAB on the same 600 published tasks, with native scoring. The earlier [frozen official comparison](automationbench-official-baseline.md) used a controller that could hold writes and issue extra reads; its results do not measure this adviser. Use its frozen source for reproduction. [Earlier controller development](automationbench-evidence-agent.md)
+Development starts in the weakest environments. Identify shared failure modes
+in original task trajectories and test the same adviser across hosts. Adapter
+code translates native tool receipts and exposes public argument contracts.
+[Evaluation priorities](decisions/0019-prioritize-weak-environments-with-shared-feedback.md)
+
+The current optimization effort excludes AutomationBench. Its adapter and
+archived experiments remain available for reproduction. The earlier
+[frozen official comparison](automationbench-official-baseline.md) measured
+a controller that could hold writes and issue extra reads. The adviser
+comparison used the original API agent with native scoring on the 600
+published tasks. [Scope decision](decisions/0020-exclude-automationbench-from-current-optimization.md)
 
 ## Evidence from prior experiments
+
+A shared reminder distinguishes a failed tool request from a successful
+request in the same batch. From complete original archives, matched
+continuations with the existing EGAB adviser gained six native passes in
+BFCL (17 to 23 over 148 pairs) and lost one strict final answer in ToolHop
+(15 to 14 over 36 pairs). AppWorld Dev moved from 5 to 6 passes out of
+57, with 559 additional API attempts. The common rule remains experimental.
+It reached one of 101 episodes in the BixBench Python objective subset.
+[Mixed tool results and scope recovery](../paper/results/agent-receipt-scope-20261125.md)
+
+A focused version asks the actor to check one input or prerequisite.
+AppWorld Dev retained the same additional pass and used 2,703 API
+attempts, down from 3,332 under the earlier note and 2,773 in the control.
+BFCL passes stayed at 18 of 148 and ToolHop strict final answers went
+from 16 to 15 of 36. Later success on the same tool increased in both
+environments. The comparison keeps the feedback experimental.
+Rephrasing the sibling call as a separate observation corrected an
+overclaim about success. The revised wording gained three matched
+BFCL passes and lost one AppWorld task and six strict ToolHop answers
+with the same archived controls. Neither wording established shared
+improvement in whole-task completion.
+[Focused recovery check and audit](../paper/results/agent-receipt-recovery-20261125.md)
+
+The request comparison adviser cites a rejection and a later observation
+with different inputs. ToolHop gained five strict final answers, while
+BFCL lost nine native passes and AppWorld Dev lost one. Later usable
+responses from the same tool increased in both BFCL and ToolHop.
+The experiment gives completion and recovery counts separately.
+[Observed request comparison](../paper/results/agent-receipt-recovery-20261125.md#matching-recovery-to-the-observed-request)
+
+Feedback linking a rejected request to a later prerequisite receipt
+kept AppWorld Dev at 5/57 with 129 fewer API attempts. BFCL lost one
+native pass across 131 matched continuations. Archived BFCL actors
+already retried promptly at 294 of 303 eligible checkpoints.
+[Observed prerequisite comparison](../paper/results/agent-receipt-recovery-20261125.md#a-retry-after-an-observed-prerequisite-changes)
+
+Evidence about a returned value that survives a later access error
+increased next-cell reuse from 1 to 11 of 13 AppWorld Dev continuations.
+API attempts fell by 135 across the split and task completion stayed
+at 5/57.
+[Preserved return comparison](../paper/results/agent-receipt-recovery-20261125.md#reusing-a-returned-value-after-a-later-access-error)
+
+A separate rule surfaces the exact trailing expression from a Python
+script that finished with empty stdout. The same option gained five
+native passes in the 101-question BixBench Python objective subset and
+three native passes across 578 SciBench questions from the older 7B
+archive. SciBench explicit correct answers increased by six. The
+comparisons reused the archived controls and verified the prefixes
+before running the advised continuations. A second archived BixBench
+configuration produced a gain from 9 to 13 on the same 101 questions.
+On a second complete SciBench configuration with call repair and a
+compact final request, native score moved from 153 to 155 of 578.
+The next decision returned nonempty stdout more often, increasing
+from 109 to 145 of 300 pairs. The standalone Agent exposes the
+shared rule for inline Python commands.
+[Silent script output and matched results](../paper/results/agent-silent-output-feedback-20261125.md)
+
+A shared note reported when the executor received only part of the
+Agent's proposed operations. AppWorld Dev held at 5/57 with 950
+additional API attempts. BFCL Multi-Turn held at 177/800. The next
+decision did not pick up more of the omitted operations in either
+environment.
+[Dispatch feedback comparison](../paper/results/agent-dispatch-evidence-20261125.md)
+
+When a public contract defines a response field as indicating whether
+the operation succeeded, the adviser can cite an explicit unsuccessful
+value. The two BFCL configurations gained three and two whole-task
+passes across 800 tasks. All gains came from one verification
+operation. A replay variant that cites a nonzero Python exit in the
+presence of stdout gained one correct SciBench answer in one
+configuration and held steady in the other. The standalone Agent
+supports the boolean check for any custom tool that declares its field.
+[Explicit outcome comparison](../paper/results/agent-native-outcome-20261125.md)
+
+The same budget reminder ran in AppWorld, BFCL, ToolHop and SciBench.
+It reports the remaining decisions and asks which check still matters
+given the observed results. ToolHop gained seven strict final answers
+and used 109 fewer tool calls among 744 matched episodes. SciBench
+gained one explicit correct answer with the same native score.
+AppWorld and BFCL completion stayed flat. The standalone runtime
+exposes the reminder as an option.
+[Decision budget feedback comparison](../paper/results/agent-budget-feedback-20261125.md)
+
+For Qwen2.5-7B, parser feedback with a repair candidate increased
+SciBench numeric correctness from 42 to 62 of 578 over the original
+actor. With existing multiline call recovery, the matched comparison
+was 178 versus 177. AutomationBench strict success stayed at 0/600
+with either parser guidance or missing-prerequisite feedback. The SDK
+exposes the parser feedback with
+`AgentConfig(tool_argument_feedback=True)`.
+[Argument feedback comparison](../paper/results/agent-argument-feedback-20261125.md)
+
+An argument note linking an undocumented field and an omitted required
+field improved immediate AppWorld retries from zero to five of six
+matched tasks. Native completion fell from 5 to 4 of 57. The same
+trigger found no matching task in the 800-task BFCL archive.
+[Argument binding comparison](../paper/results/agent-argument-feedback-20261125.md#checking-a-supplied-value-against-the-required-argument)
+
+Argument feedback also links a missing required field to a single occurrence
+of that field elsewhere in the rejected request. On AutomationBench the
+next model turn issued an accepted query in 2 of 6 same-state continuations
+without the note and 4 of 6 with it. Both groups completed zero tasks. The
+ToolHop archive provided one independent case. The actor used the documented
+argument after the note and the lookup still returned an unresolved value.
+[Receipt feedback and matched results](../paper/results/agent-receipt-feedback-20261125.md)
+
+The source discovery adviser distinguishes a search of the tool
+documentation from a read of the requested source. On the full
+AutomationBench archive, 108 episodes qualified for continuation.
+Nonempty results from the suggested interfaces rose from 0 to 8 cases.
+The complete task score stayed at 0/600. A separate comparison tested
+using a previously observed identifier to repair a source read. It
+increased reads of source contents in AutomationBench and in the
+BixBench Python objective subset. The same binding rule also ran from
+the original BFCL multi-turn actor's archived prefixes. The advised
+actor read the target in 10 of 13 matched continuations, compared with
+zero in the fresh control. Native completion went from zero to two.
+One of those two had passed in the historical archive.
+On the stronger BFCL archive, the same binding note improved
+same-turn reads of the cited basename from 8 to 10 of 10 forks.
+The native score reconstructed from all 800 tasks moved from 177 to 178.
+Reconstructing the composed AutomationBench feedback on the archive
+raised mean partial credit from 1.4011% to 1.5806%. Fresh continuations
+from the 24 matched source and operation checkpoints lowered partial
+credit from 2.34% to 0.49% when the operation reminder was added.
+Strict completion stayed at zero in both comparisons.
+[Source discovery and read recovery results](../paper/results/agent-source-discovery-20261125.md)
 
 The clearest current intervention adds the exact unknown page indices to
 a feedback message. Model, checkpoint, budget, instructions and query

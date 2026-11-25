@@ -263,3 +263,12 @@ def test_extra_body_is_forwarded_without_clobbering_core_fields():
     assert body["stream"] is False
     with pytest.raises(AgentModelError):
         OpenAICompatibleModel("http://localhost:8000/v1", "m", extra_body=["not-a-dict"])
+
+
+def test_length_truncated_reasoning_without_content_is_a_clear_error():
+    response = {"choices": [{"finish_reason": "length", "message": {"content": None, "reasoning": "x" * 50}}]}
+    with local_endpoint(response=response) as (url, seen):
+        model = OpenAICompatibleModel(url, "local")
+        with pytest.raises(AgentModelError, match="max_tokens"):
+            model.generate([{"role": "user", "content": "go"}])
+    assert len(seen) == 1

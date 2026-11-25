@@ -6,15 +6,22 @@ from copy import deepcopy
 from dataclasses import asdict, dataclass, field
 import json
 import math
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 import time
 from typing import Any
 from uuid import uuid4
 
 from .agent_model import ModelReply
-from .agent_tools import Tool, workspace_tools
+from .agent_tools import MissingRequiredArguments, Tool, workspace_tools
+from .argument_placement_feedback import ArgumentPlacementFeedback
+from .budget_feedback import budget_note
 from .operation_memory import OperationRuntime, validate_bank
+from .outcome_evidence import outcome_note
+from .output_evidence import command_output_note
 from .problem_prior import ProblemPrior
+from .problem_sources import compile_evidence_brief
+from .source_binding_feedback import SourceBindings
+from .tool_argument_feedback import json_argument_advice
 
 
 _EVIDENCE_TOOL = "review_problem_evidence"
@@ -34,11 +41,21 @@ class AgentConfig:
     problem_evidence_tool: bool = False
     opening_source_limit: int = 2
     opening_source_chars: int = 200
+    problem_evidence_format: str = "text"
+    retain_invalid_response: bool = True
+    utility_tools: tuple[str, ...] = ()
+    epistemic_final_review: bool = False
+    screen_opening_sources: bool = False
+    min_epistemic_conditions: int = 3
+    tool_argument_feedback: bool = False
+    source_location_feedback: bool = False
+    budget_feedback: bool = False
+    silent_output_feedback: bool = False
 
     def __post_init__(self):
         for name in ("max_steps", "max_model_calls", "review_interval", "max_review_chars",
                      "max_observation_chars", "max_history_chars", "memory_chars",
-                     "opening_source_chars"):
+                     "opening_source_chars", "min_epistemic_conditions"):
             if type(getattr(self, name)) is not int or getattr(self, name) <= 0:
                 raise ValueError(f"{name} must be a positive integer")
         if type(self.opening_source_limit) is not int or self.opening_source_limit < 0:
@@ -46,10 +63,15 @@ class AgentConfig:
         if (isinstance(self.timeout, bool) or not isinstance(self.timeout, (int, float))
                 or not math.isfinite(self.timeout) or self.timeout <= 0):
             raise ValueError("timeout must be positive and finite")
-        if type(self.review) is not bool:
-            raise ValueError("review must be a boolean")
-        if type(self.problem_evidence_tool) is not bool:
-            raise ValueError("problem_evidence_tool must be a boolean")
+        for flag in ("review", "problem_evidence_tool", "retain_invalid_response",
+                     "epistemic_final_review", "screen_opening_sources", "tool_argument_feedback",
+                     "source_location_feedback", "budget_feedback", "silent_output_feedback"):
+            if type(getattr(self, flag)) is not bool:
+                raise ValueError(f"{flag} must be a boolean")
+        if self.problem_evidence_format not in ("text", "json"):
+            raise ValueError("problem_evidence_format must be 'text' or 'json'")
+        if not isinstance(self.utility_tools, tuple) or any(not isinstance(t, str) or not t for t in self.utility_tools):
+            raise ValueError("utility_tools must be a tuple of nonempty tool names")
 
 
 @dataclass
@@ -124,6 +146,7 @@ class Agent:
         self.model = model
         self.workspace = Path(workspace).expanduser().resolve()
         self.config = config or AgentConfig()
+        self.uses_workspace_tools = tools is None
         selected = (workspace_tools(self.workspace, allow_shell=allow_shell,
                                     max_output_chars=self.config.max_observation_chars)
                     if tools is None else list(tools))
@@ -183,13 +206,14 @@ class _Session:
         self.prior = problem_prior
         self.tools = agent.tools
         if self.config.problem_evidence_tool:
+            as_json = self.config.problem_evidence_format == "json"
             lookup = Tool(_EVIDENCE_TOOL,
                           "Read this problem's recorded evidence for a hypothesis ID (e.g. H1), "
                           "a full background source ref (e.g. SRC-...), or 'all' for a ledger overview. "
                           "No new measurement or prediction.",
                           {"type": "object", "properties": {"hypothesis_id": {"type": "string"}},
                            "required": ["hypothesis_id"], "additionalProperties": False},
-                          lambda args: self.prior.evidence_review(args["hypothesis_id"]))
+                          lambda args: self.prior.evidence_review(args["hypothesis_id"], as_json=as_json))
             self.tools = {**self.tools, lookup.name: lookup}
         self.started = time.monotonic()
         self.deadline = self.started + self.config.timeout
@@ -197,6 +221,14 @@ class _Session:
         self.steps = self.calls = self.actor_calls = self.tool_calls = 0
         self.usages = []
         self.handoff_only = False
+        self._epistemic_reviewed = False
+        self._budget_note_sent = False
+        self._output_note_sent = False
+        self._outcome_note_sent = False
+        self.argument_placement = ArgumentPlacementFeedback() if self.config.tool_argument_feedback else None
+        self.source_bindings = (
+            SourceBindings() if agent.uses_workspace_tools and self.config.source_location_feedback else None
+        )
         self.observations = deepcopy(observations or {})
         self.memory = (OperationRuntime(agent.memory_bank, task_id=task_id, task_group_id=group,
                                        environment_id=environment, query=task,
@@ -229,11 +261,17 @@ class _Session:
             resume = self.prior.resume_advisory()
             if resume:
                 self.history.append({"role": "user", "content": "Saved evidence: " + resume})
-            elif sources := self.prior.sources[:self.config.opening_source_limit]:
+            if (not resume or self.config.screen_opening_sources) and (
+                sources := self.prior.sources[:self.config.opening_source_limit]
+            ):
                 limit = self.config.opening_source_chars
-                excerpts = [f"{s['ref']}: " + s['excerpt'][:limit] +
-                            (" [excerpt shortened]" if len(s['excerpt']) > limit else "") for s in sources]
-                self.history.append({"role": "user", "content": "Background excerpts:\n" + "\n".join(excerpts)})
+                if self.config.screen_opening_sources:
+                    content = compile_evidence_brief(sources, max_chars_per_item=limit)
+                else:
+                    excerpts = [f"{s['ref']}: " + s['excerpt'][:limit] +
+                                (" [excerpt shortened]" if len(s['excerpt']) > limit else "") for s in sources]
+                    content = "Background excerpts:\n" + "\n".join(excerpts)
+                self.history.append({"role": "user", "content": content})
         if observations:
             self.history.append({"role": "user", "content": "Initial visible observations:\n" +
                                  json.dumps(observations, ensure_ascii=False, allow_nan=False)})
@@ -404,6 +442,56 @@ class _Session:
             return {"truncated": True, "excerpt": encoded[:self.config.max_observation_chars]}
         return value
 
+    def tool_message(self, name, observation):
+        message = {"tool": name, "observation": observation}
+        content = json.dumps(message, ensure_ascii=False)
+        limit = self.config.max_history_chars
+        if len(content) <= limit:
+            return content
+        advice = {key: value for key, value in observation.items()
+                  if key == "advisory" or key.endswith("_advisory")}
+        if not advice:
+            return content
+
+        # Keep the receipt status with the advice. The trace retains the
+        # receipt before this history compaction.
+        compact = {key: observation[key] for key in ("ok", "error_type") if key in observation}
+        compact.update(advice)
+        evidence = {key: value for key, value in observation.items() if key not in compact}
+        message["observation"] = compact
+        excerpt = {"truncated": True, "excerpt": ""}
+        compact["receipt"] = excerpt
+        minimal = json.dumps(message, ensure_ascii=False)
+        remaining = limit - len(minimal)
+        if remaining < 0:
+            return minimal
+        preview = json.dumps(evidence, ensure_ascii=False)[:remaining]
+        while preview:
+            excerpt["excerpt"] = preview
+            shortened = json.dumps(message, ensure_ascii=False)
+            if len(shortened) <= limit:
+                return shortened
+            preview = preview[:len(preview) // 2]
+        return minimal
+
+    def workspace_source_note(self, name, arguments, result, error_type):
+        bindings = self.source_bindings
+        if bindings is None:
+            return None
+        if name in {"run_command", "write_file"}:
+            bindings.clear()
+        elif name == "list_files" and result["ok"]:
+            for entry in result["result"].get("entries", ()):
+                if entry["type"] == "file":
+                    path = entry["path"]
+                    bindings.remember(PurePosixPath(path).name, path, ref=f"#{self.tool_calls}")
+        elif name == "read_file" and error_type == "FileNotFoundError":
+            path = PurePosixPath(arguments["path"])
+            if binding := bindings.resolve(path.name, str(path)):
+                location, ref = binding
+                return f"File listing {ref} returned {location!r}. If this is the intended source, use that path."
+        return None
+
     def execute(self, action, memory_call):
         self.remaining()
         name, arguments = action["tool"], deepcopy(action["arguments"])
@@ -419,7 +507,8 @@ class _Session:
             self.emit("tool_rejected", action=action, observation=result)
         else:
             evidence_lookup = self.config.problem_evidence_tool and name == _EVIDENCE_TOOL
-            experiment = self.prior is not None and not evidence_lookup
+            utility_call = name in self.config.utility_tools
+            experiment = self.prior is not None and not evidence_lookup and not utility_call
             timeout_schema = self.tools[name].parameters.get("properties", {}).get("timeout")
             if name == "run_command" and timeout_schema:
                 remaining = self.remaining()
@@ -431,8 +520,8 @@ class _Session:
             hypothesis = None
             if self.prior is not None and "prediction" in action:
                 try:
-                    if evidence_lookup:
-                        raise ValueError("An evidence lookup is not a measurement.")
+                    if evidence_lookup or utility_call:
+                        raise ValueError("An evidence lookup or utility calculation is not a measurement.")
                     if not isinstance(action["prediction"], dict):
                         raise ValueError("prediction must be an object")
                     hypothesis = self.prior.propose(tool=name, arguments=action["arguments"],
@@ -444,6 +533,7 @@ class _Session:
                     self.emit("prediction_registered", hypothesis=hypothesis)
             self.tool_calls += 1
             self.emit("tool_start", action={"tool": name, "arguments": arguments})
+            argument_note = None
             try:
                 value = self.tools[name].execute(arguments)
                 result = {"ok": True, "result": value if name in self.agent.handoff_tools
@@ -456,9 +546,26 @@ class _Session:
                     if error_type:
                         result.update(ok=False, error_type=error_type)
             except Exception as exc:
+                error_type = "ValueError" if isinstance(exc, MissingRequiredArguments) else type(exc).__name__
                 result = {"ok": False, "error": str(exc)[:self.config.max_observation_chars],
-                          "error_type": type(exc).__name__}
-                error_type = type(exc).__name__
+                          "error_type": error_type}
+                if self.config.tool_argument_feedback and isinstance(exc, json.JSONDecodeError):
+                    fields = [key for key, raw in action["arguments"].items() if raw == exc.doc]
+                    if len(fields) == 1:
+                        argument_note = json_argument_advice(exc.doc, str(exc),
+                                                            ref=f"#{self.tool_calls}", argument=fields[0],
+                                                            include_candidate=True)
+                elif self.argument_placement is not None and isinstance(exc, MissingRequiredArguments):
+                    supplied = {"arguments": arguments}
+                    supplied.update({f"arguments.{key}": value for key, value in arguments.items()
+                                     if isinstance(value, dict)})
+                    if exc.location in supplied:
+                        for field in sorted(exc.missing):
+                            argument_note = self.argument_placement.observe(
+                                name, field=field, expected=exc.location, supplied=supplied,
+                                ref=f"#{self.tool_calls}")
+                            if argument_note:
+                                break
             self.emit("tool_result", action={"tool": name, "arguments": arguments}, observation=result)
             note = ""
             if experiment:
@@ -473,6 +580,31 @@ class _Session:
                 result["advisory"] = note
             elif prediction_issue is not None:
                 result["advisory"] = "Prediction not recorded: " + prediction_issue[:150]
+            if argument_note:
+                self.emit("tool_argument_advisory", note=argument_note)
+                result["tool_argument_advisory"] = argument_note
+            if source_note := self.workspace_source_note(name, arguments, result, error_type):
+                self.emit("source_location_advisory", note=source_note)
+                result["source_location_advisory"] = source_note
+            success_field = self.tools[name].success_field
+            if (success_field is not None and name not in self.agent.handoff_tools
+                    and not self._outcome_note_sent and result["ok"] and isinstance(value, dict)
+                    and value.get(success_field) is False and self.steps < self.config.max_steps
+                    and self.calls < self.config.max_model_calls):
+                note = outcome_note(name, f"Tool receipt #{self.tool_calls}", success_field)
+                self._outcome_note_sent = True
+                result["outcome_advisory"] = note
+                self.emit("outcome_advisory", note=note)
+            if (self.config.silent_output_feedback and self.agent.uses_workspace_tools
+                    and name == "run_command" and result["ok"] and not self._output_note_sent):
+                decisions_left = min(self.config.max_steps - self.steps, self.config.max_model_calls - self.calls)
+                reserved = int(bool(self.agent.reserve_handoff_step and self.agent.handoff_tools))
+                if decisions_left > reserved:
+                    output_note = command_output_note(arguments["command"], value, f"Command receipt #{self.tool_calls}")
+                    if output_note:
+                        self._output_note_sent = True
+                        result["silent_output_advisory"] = output_note
+                        self.emit("silent_output_advisory", note=output_note)
         self.observations["last_tool"] = {"name": name, "ok": error_type is None, "observation": result}
         if (self.memory is not None and memory_call is not None and name in self.tools
                 and error_type != "HandoffCompletionReserved"):
@@ -511,20 +643,54 @@ class _Session:
                     revised = self.review(text, action)
                     if revised is not None:
                         text, action, memory_call = revised
-                self.history.append({"role": "assistant", "content": text})
                 if action is None:
-                    error = "Invalid action. " + self.action_instruction
                     self.emit("protocol_error", response=text)
+                    if self.config.retain_invalid_response:
+                        self.history.append({"role": "assistant", "content": text})
+                        error = "Invalid action. " + self.action_instruction
+                    else:
+                        self.history.append({"role": "assistant", "content": "[Invalid non-JSON response omitted.]"})
+                        error = "Invalid action (non-JSON text was discarded). " + self.action_instruction
                     self.history.append({"role": "user", "content": error})
                     continue
+                self.history.append({"role": "assistant", "content": text})
                 self.remaining()
                 if "final" in action:
+                    if (self.prior is not None and self.config.epistemic_final_review
+                            and not self._epistemic_reviewed and not self.handoff_only
+                            and self.calls + 1 <= self.config.max_model_calls
+                            and self.steps < self.config.max_steps):
+                        notes = self.prior.epistemic_final_check(
+                            min_distinct_conditions=self.config.min_epistemic_conditions
+                        )
+                        if notes:
+                            self._epistemic_reviewed = True
+                            self.emit("epistemic_review_note", notes=notes)
+                            self.history.append({"role": "user", "content": (
+                                "Optional epistemic review (advice only):\n- "
+                                + "\n- ".join(notes)
+                                + "\nReconsider once: use tools to verify calculations or probe a fresh condition if budget permits, "
+                                "or return {\"final\": ...} to confirm or update your answer."
+                            )})
+                            continue
                     return self.finish("completed", action["final"])
                 observation = self.execute(action, memory_call)
                 if action["tool"] in self.agent.handoff_tools and observation.get("ok"):
                     return self.finish("handoff", json.dumps(observation["result"], ensure_ascii=False))
-                self.history.append({"role": "user", "content": json.dumps(
-                    {"tool": action["tool"], "observation": observation}, ensure_ascii=False)})
+                if self.config.budget_feedback and not self._budget_note_sent:
+                    steps_left = self.config.max_steps - self.steps
+                    calls_left = self.config.max_model_calls - self.calls
+                    if calls_left and steps_left:
+                        if calls_left < steps_left:
+                            note = budget_note(calls_left, self.config.max_model_calls, "model calls")
+                        else:
+                            note = budget_note(steps_left, self.config.max_steps, "decisions")
+                        if note and not (self.agent.reserve_handoff_step and self.agent.handoff_tools
+                                         and min(steps_left, calls_left) == 1):
+                            self._budget_note_sent = True
+                            observation["budget_advisory"] = note
+                            self.emit("budget_advisory", note=note)
+                self.history.append({"role": "user", "content": self.tool_message(action["tool"], observation)})
             return self.finish("step_limit", error="Decision-step budget reached")
         except _Stopped as exc:
             return self.finish(exc.status, error=exc.error)

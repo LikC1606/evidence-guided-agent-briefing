@@ -277,6 +277,30 @@ class ProblemPriorTests(unittest.TestCase):
         self.assertEqual(audit["unique_tool_conditions"], 2)
         self.assertEqual(audit["repeated_tool_conditions"], 0)
 
+        # JSON-structured evidence_review leaves no multi-line prose formatting
+        all_json = prior.evidence_review("all", as_json=True)
+        self.assertEqual(all_json["problem_id"], "p-delta")
+        self.assertEqual([h["id"] for h in all_json["hypotheses"]], ["H1", "H2"])
+        src_json = prior.evidence_review(self.source["ref"], as_json=True)
+        self.assertEqual(src_json["ref"], self.source["ref"])
+        h2_json = prior.evidence_review("H2", as_json=True)
+        self.assertEqual([c["id"] for c in h2_json["checks"]], ["H1", "H2"])
+
+    def test_unit_switch_notice_advisories_and_epistemic_final_check(self):
+        prior = ProblemPrior("u-test", "check unit switches and final checks", sources=[self.source])
+        prior.propose(**self.prediction)
+        prior.observe("measure", self.args, {"results": [{"period": 2.9}], "unit": "mJ", "spec_note": "Saturates > 5"})
+        prior.observe("measure", {"length": 3}, {"results": [{"period": 4.2}], "truncated": True})
+        o3 = prior.observe("measure", {"length": 5}, {"results": [{"period": 6.0}], "unit": "J"})
+        self.assertIn("unit switched to 'J' (earlier mJ)", prior.advisory(o3))
+        notes = prior.epistemic_final_check(min_distinct_conditions=3)
+        joined = "\n".join(notes)
+        self.assertIn("[contradicted]", joined)
+        self.assertIn("mJ vs J", joined)
+        self.assertIn("truncated/saturated", joined)
+        self.assertIn("Instrument notice recorded", joined)
+        self.assertIn("Only 2 distinct clean", joined)
+
 
 if __name__ == "__main__":
     unittest.main()

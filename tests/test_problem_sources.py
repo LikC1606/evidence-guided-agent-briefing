@@ -75,3 +75,24 @@ class ProblemSourcesTests(unittest.TestCase):
         self.assertEqual(expected, select_problem_sources("optical bandwidth", reversed(files), limit=2))
         self.assertEqual([Path(row["locator"].split("#L")[0]).name for row in expected], ["a.md", "b.md"])
         self.assertTrue(all(re.fullmatch(r"SRC-[0-9a-f]{20}", row["ref"]) for row in expected))
+
+    def test_compile_evidence_brief_separates_constraints_models_and_legacy_cautions(self):
+        from scripts.problem_sources import classify_source_role, compile_evidence_brief
+
+        srcs = [
+            {"ref": "SRC-1", "title": "Legacy Batch A Calibration (Deprecated)", "locator": "a.md#L1",
+             "excerpt": "Old rig followed y = 5*x."},
+            {"ref": "SRC-2", "title": "Safety Ceiling and Unit Rule", "locator": "b.md#L1",
+             "excerpt": "Valid only below cutoff 400 C; unit switches to mJ below 1 J."},
+            {"ref": "SRC-3", "title": "Reaction Decay Model", "locator": "c.md#L1",
+             "excerpt": "Reversible decay follows Ceq + (C0 - Ceq)*exp(-k*t)."},
+        ]
+        self.assertEqual(classify_source_role(srcs[0]), "LEGACY_OR_CAUTION")
+        self.assertEqual(classify_source_role(srcs[1]), "LOCAL_CONSTRAINT")
+        self.assertEqual(classify_source_role(srcs[2]), "MODEL_OR_METHOD")
+        brief = compile_evidence_brief(srcs)
+        self.assertIn("[Validated Constraints & Telemetry Rules]", brief)
+        self.assertIn("[Candidate Mechanisms & Diagnostic Equations]", brief)
+        self.assertIn("[Legacy / Scope Cautions", brief)
+        self.assertLess(brief.index("SRC-2"), brief.index("SRC-3"))
+        self.assertLess(brief.index("SRC-3"), brief.index("SRC-1"))

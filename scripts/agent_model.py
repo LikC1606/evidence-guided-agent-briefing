@@ -215,6 +215,20 @@ class OpenAICompatibleModel:
         except (UnicodeDecodeError, json.JSONDecodeError, RecursionError):
             raise AgentModelError("Model response is not valid JSON.") from None
         try:
+            choice = payload["choices"][0]
+            if (
+                isinstance(choice, dict)
+                and choice.get("finish_reason") == "length"
+                and choice.get("message", {}).get("content") is None
+            ):
+                raise AgentModelError(
+                    "Model reached max_tokens before emitting final content (reasoning exhausted the budget)."
+                )
+        except AgentModelError:
+            raise
+        except (KeyError, IndexError, TypeError, AttributeError):
+            pass
+        try:
             text = payload["choices"][0]["message"]["content"]
             usage = payload.get("usage")
             model = payload.get("model")

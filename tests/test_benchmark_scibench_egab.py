@@ -8,6 +8,7 @@ from scripts import benchmark_scibench_egab as runner
 from scripts.benchmark_scibench_egab import SciBenchEvidenceAdviser, _exec_python, load_scibench_problems
 
 
+@pytest.mark.skipif(not runner.SCIBENCH_DIR.is_dir(), reason="requires the local SciBench download")
 def test_load_scibench_problems():
     probs = load_scibench_problems()
     assert len(probs) == 578

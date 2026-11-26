@@ -1,6 +1,9 @@
 import json
 from pathlib import Path
 import sys
+
+import pytest
+
 from scripts import benchmark_bixbench_egab as bixbench
 from scripts.benchmark_bixbench_egab import (
     BixBenchEvidenceAdviser,
@@ -8,6 +11,12 @@ from scripts.benchmark_bixbench_egab import (
     load_clean_bixbench_tasks,
     verify_bixbench,
 )
+
+BIXBENCH_PYTHON = "/data/lzh/workspace/venvs/bixbench/bin/python"
+requires_bixbench_data = pytest.mark.skipif(
+    not bixbench.BIXBENCH_DIR.is_dir(), reason="requires the local BixBench download")
+requires_bixbench_python = pytest.mark.skipif(
+    not Path(BIXBENCH_PYTHON).exists(), reason="requires the local BixBench Python environment")
 
 def test_reserved_final_turn_surfaces_successful_python_evidence(monkeypatch, tmp_path):
     responses = []
@@ -75,6 +84,8 @@ def test_silent_output_note_leaves_the_reserved_handoff_available(monkeypatch, t
     assert result["correct"] and result["python_runs"] == 2
 
 
+@requires_bixbench_data
+@requires_bixbench_python
 def test_clean_bixbench_tasks_loaded_without_notebooks():
     tasks = load_clean_bixbench_tasks()
     assert len(tasks) >= 95
@@ -84,7 +95,7 @@ def test_clean_bixbench_tasks_loaded_without_notebooks():
         if cap in seen_caps:
             continue
         seen_caps.add(cap)
-        ws = CapsuleWorkspace(Path(t["_capsule_dir"]), python_bin="/data/lzh/workspace/venvs/bixbench/bin/python")
+        ws = CapsuleWorkspace(Path(t["_capsule_dir"]), python_bin=BIXBENCH_PYTHON)
         try:
             listing = ws.list_files()
             assert ".ipynb" not in listing
@@ -195,8 +206,9 @@ def test_preview_failure_cites_only_a_unique_current_location():
     assert disabled.observe_call("read_preview", request, missing) is None
 
 
+@requires_bixbench_python
 def test_structured_table_preview_preserves_headers_when_rows_exceed_cap(tmp_path):
-    python_bin = "/data/lzh/workspace/venvs/bixbench/bin/python"
+    python_bin = BIXBENCH_PYTHON
     from subprocess import run
 
     run(
@@ -240,10 +252,12 @@ def test_verify_bixbench_strict_and_reversed_intervals():
     )
 
 
+@requires_bixbench_data
+@requires_bixbench_python
 def test_capsule_workspace_executes_pandas_and_openpyxl():
     tasks = load_clean_bixbench_tasks()
     csv_task = next(t for t in tasks if t["data_folder"] == "CapsuleFolder-0f14ffa7-f02a-4d20-8142-dfc404195e56.zip")
-    ws = CapsuleWorkspace(Path(csv_task["_capsule_dir"]), python_bin="/data/lzh/workspace/venvs/bixbench/bin/python")
+    ws = CapsuleWorkspace(Path(csv_task["_capsule_dir"]), python_bin=BIXBENCH_PYTHON)
     try:
         res = ws.run_python("import pandas as pd, pathlib; csvs = sorted(pathlib.Path('.').glob('*.csv')); print('COUNT', len(csvs)); df = pd.read_csv(csvs[0]); print('ROWS', len(df))")
         assert '"returncode": 0' in res

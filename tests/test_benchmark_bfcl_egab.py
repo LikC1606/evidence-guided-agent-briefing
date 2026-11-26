@@ -2,14 +2,19 @@ import json
 
 import pytest
 
-from scripts.benchmark_bfcl_egab import (
-    BfclEvidenceAdviser,
-    CATEGORIES,
-    catalog_change_note,
-    compile_bfcl_tools,
-    decode_fc_to_python_calls,
-    load_bfcl_category,
-)
+try:
+    from scripts.benchmark_bfcl_egab import (
+        BfclEvidenceAdviser,
+        CATEGORIES,
+        catalog_change_note,
+        compile_bfcl_tools,
+        decode_fc_to_python_calls,
+        load_bfcl_category,
+    )
+except ModuleNotFoundError as exc:
+    if not (exc.name or "").startswith("bfcl_eval"):
+        raise
+    pytest.skip("requires the local BFCL checkout (bfcl_eval)", allow_module_level=True)
 
 
 def test_bfcl_loads_all_categories_and_compiles_tools():

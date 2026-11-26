@@ -42,9 +42,9 @@ The feedback stays in the experiment archive. Both benchmarks
 had the same task completion totals and the note increased AppWorld
 execution cost.
 
-[AppWorld native grades and replay audit](/data/lzh/workspace/outputs/research/egab-partial-action-dispatch-20261125.1bF6lvj7/appworld-audit.json)
-· [AppWorld next-decision audit](/data/lzh/workspace/outputs/research/egab-partial-action-dispatch-20261125.1bF6lvj7/appworld-local.json)
-· [BFCL matched results](/data/lzh/workspace/outputs/research/egab-partial-action-dispatch-20261125.1bF6lvj7/dispatch-bfcl/summary.json)
+AppWorld native grades and replay audit (local archive: `/data/lzh/workspace/outputs/research/egab-partial-action-dispatch-20261125.1bF6lvj7/appworld-audit.json`)
+· AppWorld next-decision audit (local archive: `/data/lzh/workspace/outputs/research/egab-partial-action-dispatch-20261125.1bF6lvj7/appworld-local.json`)
+· BFCL matched results (local archive: `/data/lzh/workspace/outputs/research/egab-partial-action-dispatch-20261125.1bF6lvj7/dispatch-bfcl/summary.json`)
 
 ## Citing the one omitted operation
 
@@ -67,13 +67,13 @@ and whether the next decision sent an exact omitted request agreed
 at all six matched checkpoints. The next decision sent such a
 request in four cases in each arm.
 
-[AppWorld audit](/data/lzh/workspace/outputs/research/egab-missing-action-receipt-20261125.tKTY6YPw/appworld-audit.json)
-· [AppWorld next-decision audit](/data/lzh/workspace/outputs/research/egab-missing-action-receipt-20261125.tKTY6YPw/appworld-local.json)
-· [BFCL audit](/data/lzh/workspace/outputs/research/egab-missing-action-receipt-20261125.tKTY6YPw/dispatch-bfcl/summary.json)
+AppWorld audit (local archive: `/data/lzh/workspace/outputs/research/egab-missing-action-receipt-20261125.tKTY6YPw/appworld-audit.json`)
+· AppWorld next-decision audit (local archive: `/data/lzh/workspace/outputs/research/egab-missing-action-receipt-20261125.tKTY6YPw/appworld-local.json`)
+· BFCL audit (local archive: `/data/lzh/workspace/outputs/research/egab-missing-action-receipt-20261125.tKTY6YPw/dispatch-bfcl/summary.json`)
 
 We also checked replies that explicitly name one intended tool in
 prose without sending a call. A narrow prose pattern found three
 BFCL episodes with a named tool declared at the time. It found no
 matches in the AppWorld Dev, ToolHop, SciBench, or BixBench Python
 objective archives. We did not add a replay variant for those cases.
-[Coverage audit](/data/lzh/workspace/outputs/research/egab-missing-action-receipt-20261125.tKTY6YPw/intended-lookup-audit.json)
+Coverage audit (local archive: `/data/lzh/workspace/outputs/research/egab-missing-action-receipt-20261125.tKTY6YPw/intended-lookup-audit.json`)

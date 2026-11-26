@@ -105,12 +105,12 @@ One additional ToolHop continuation succeeded on the cited tool.
 The narrow trigger covered few tasks and showed no whole-task gain
 against the archived controls.
 
-[Run archive and paired scores](/data/lzh/workspace/outputs/research/egab-focused-receipt-recovery-20261125.PfrDksOm)
-· [AppWorld audit](/data/lzh/workspace/outputs/research/egab-focused-receipt-recovery-20261125.PfrDksOm/appworld-audit.json)
-· [Overlap audit](/data/lzh/workspace/outputs/research/egab-focused-receipt-recovery-20261125.PfrDksOm/overlap-audit.json)
-· [Outcome wording audit](/data/lzh/workspace/outputs/research/egab-receipt-outcome-20261125.0PViDuDG/outcome-audit.json)
-· [Focused instruction with the corrected outcome description](/data/lzh/workspace/outputs/research/egab-receipt-wording-isolated-20261125.pFjgt7tB/outcome-audit.json)
-· [Repeated rejection and unchanged input](/data/lzh/workspace/outputs/research/egab-retry-premise-20261125.dokVlHNX)
+Run archive and paired scores (local archive: `/data/lzh/workspace/outputs/research/egab-focused-receipt-recovery-20261125.PfrDksOm`)
+· AppWorld audit (local archive: `/data/lzh/workspace/outputs/research/egab-focused-receipt-recovery-20261125.PfrDksOm/appworld-audit.json`)
+· Overlap audit (local archive: `/data/lzh/workspace/outputs/research/egab-focused-receipt-recovery-20261125.PfrDksOm/overlap-audit.json`)
+· Outcome wording audit (local archive: `/data/lzh/workspace/outputs/research/egab-receipt-outcome-20261125.0PViDuDG/outcome-audit.json`)
+· Focused instruction with the corrected outcome description (local archive: `/data/lzh/workspace/outputs/research/egab-receipt-wording-isolated-20261125.pFjgt7tB/outcome-audit.json`)
+· Repeated rejection and unchanged input (local archive: `/data/lzh/workspace/outputs/research/egab-retry-premise-20261125.dokVlHNX`)
 
 ## Matching recovery to the observed request
 
@@ -149,10 +149,10 @@ responses irrespective of whether they address the original target.
 The feedback remains an archived experiment. Both priority benchmarks
 lost whole-task passes.
 
-[Same-tool experiment](/data/lzh/workspace/outputs/research/egab-after-recovery-20261125.krXR7VLE)
-· [Request comparison and replay code](/data/lzh/workspace/outputs/research/egab-recovery-request-20261125.CFfP4VxM)
-· [BFCL and ToolHop audit](/data/lzh/workspace/outputs/research/egab-recovery-request-20261125.CFfP4VxM/paired-audit.json)
-· [AppWorld audit](/data/lzh/workspace/outputs/research/egab-recovery-request-20261125.CFfP4VxM/appworld-audit.json)
+Same-tool experiment (local archive: `/data/lzh/workspace/outputs/research/egab-after-recovery-20261125.krXR7VLE`)
+· Request comparison and replay code (local archive: `/data/lzh/workspace/outputs/research/egab-recovery-request-20261125.CFfP4VxM`)
+· BFCL and ToolHop audit (local archive: `/data/lzh/workspace/outputs/research/egab-recovery-request-20261125.CFfP4VxM/paired-audit.json`)
+· AppWorld audit (local archive: `/data/lzh/workspace/outputs/research/egab-recovery-request-20261125.CFfP4VxM/appworld-audit.json`)
 
 ## A retry after an observed prerequisite changes
 
@@ -178,8 +178,8 @@ control retried 294 on the next decision, retried two later in the
 turn, and omitted seven. The whole-task results support leaving this
 version in the experiment archive.
 
-[AppWorld audit](/data/lzh/workspace/outputs/research/egab-pending-prerequisite-20261125.P0bG87m7/appworld-audit.json)
-· [BFCL paired scores](/data/lzh/workspace/outputs/research/egab-pending-prerequisite-20261125.P0bG87m7/bfcl-existing/summary.json)
+AppWorld audit (local archive: `/data/lzh/workspace/outputs/research/egab-pending-prerequisite-20261125.P0bG87m7/appworld-audit.json`)
+· BFCL paired scores (local archive: `/data/lzh/workspace/outputs/research/egab-pending-prerequisite-20261125.P0bG87m7/bfcl-existing/summary.json`)
 
 ## Reusing a returned value after a later access error
 
@@ -200,8 +200,8 @@ The test used Qwen2.5-7B-Instruct on physical GPU 0. The rule remains
 in the experiment archive. It requires a host that retains bindings
 after a failed command.
 
-[AppWorld replay audit](/data/lzh/workspace/outputs/research/egab-preserved-return-20261125.h1lown50/appworld-audit.json)
-· [Next decision counts](/data/lzh/workspace/outputs/research/egab-preserved-return-20261125.h1lown50/local-recovery.json)
+AppWorld replay audit (local archive: `/data/lzh/workspace/outputs/research/egab-preserved-return-20261125.h1lown50/appworld-audit.json`)
+· Next decision counts (local archive: `/data/lzh/workspace/outputs/research/egab-preserved-return-20261125.h1lown50/local-recovery.json`)
 
 ## Citing a compatible field from the object that raised an error
 
@@ -214,4 +214,4 @@ Five of 57 AppWorld Dev tasks qualified. Their first checkpoints
 all occurred in one application. Native task completion fell from
 5/57 to 4/57, and API attempts rose from 2,971 to 3,083. The variant
 remains in the experiment archive.
-[AppWorld field audit](/data/lzh/workspace/outputs/research/egab-observed-field-20261125.9h_w1ozz/appworld-audit.json)
+AppWorld field audit (local archive: `/data/lzh/workspace/outputs/research/egab-observed-field-20261125.9h_w1ozz/appworld-audit.json`)

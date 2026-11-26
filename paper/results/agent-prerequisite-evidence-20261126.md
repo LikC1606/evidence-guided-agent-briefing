@@ -74,7 +74,7 @@ The local archive is
 `/data/lzh/workspace/outputs/research/egab-prerequisite-parameter-20261126.LEDPSSDO`.
 It contains the BFCL continuation scripts, native grade summaries,
 first-retry audits, normal-entry-point parity check and AppWorld
-review. [BFCL later results](/data/lzh/workspace/outputs/research/egab-prerequisite-parameter-20261126.LEDPSSDO/affirmative-round5/summary.json)
-· [BFCL earlier results](/data/lzh/workspace/outputs/research/egab-prerequisite-parameter-20261126.LEDPSSDO/affirmative-round4/summary.json)
-· [AppWorld native scores](/data/lzh/workspace/outputs/research/egab-prerequisite-parameter-20261126.LEDPSSDO/appworld/audit.json)
-· [AppWorld authentication audit](/data/lzh/workspace/outputs/research/egab-prerequisite-parameter-20261126.LEDPSSDO/appworld/login-audit.json)
+review. BFCL later results (local archive: `/data/lzh/workspace/outputs/research/egab-prerequisite-parameter-20261126.LEDPSSDO/affirmative-round5/summary.json`)
+· BFCL earlier results (local archive: `/data/lzh/workspace/outputs/research/egab-prerequisite-parameter-20261126.LEDPSSDO/affirmative-round4/summary.json`)
+· AppWorld native scores (local archive: `/data/lzh/workspace/outputs/research/egab-prerequisite-parameter-20261126.LEDPSSDO/appworld/audit.json`)
+· AppWorld authentication audit (local archive: `/data/lzh/workspace/outputs/research/egab-prerequisite-parameter-20261126.LEDPSSDO/appworld/login-audit.json`)

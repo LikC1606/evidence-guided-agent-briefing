@@ -41,8 +41,8 @@ integration. The benchmark results describe the decision-budget rule.
 The option defaults to off while the completion benefit remains small
 and uneven across environments.
 
-[Full run archive](/data/lzh/workspace/outputs/research/egab-budget-feedback-20261125.ZR3ymK8x)
-· [AppWorld audit](/data/lzh/workspace/outputs/research/egab-budget-feedback-20261125.ZR3ymK8x/appworld-audit.json)
-· [BFCL matched summary](/data/lzh/workspace/outputs/research/egab-budget-feedback-20261125.ZR3ymK8x/bfcl-existing/summary.json)
-· [ToolHop matched summary](/data/lzh/workspace/outputs/research/egab-budget-feedback-20261125.ZR3ymK8x/toolhop-existing/summary.json)
-· [SciBench matched summary](/data/lzh/workspace/outputs/research/egab-budget-feedback-20261125.ZR3ymK8x/scibench/round5/summary.json)
+Full run archive (local archive: `/data/lzh/workspace/outputs/research/egab-budget-feedback-20261125.ZR3ymK8x`)
+· AppWorld audit (local archive: `/data/lzh/workspace/outputs/research/egab-budget-feedback-20261125.ZR3ymK8x/appworld-audit.json`)
+· BFCL matched summary (local archive: `/data/lzh/workspace/outputs/research/egab-budget-feedback-20261125.ZR3ymK8x/bfcl-existing/summary.json`)
+· ToolHop matched summary (local archive: `/data/lzh/workspace/outputs/research/egab-budget-feedback-20261125.ZR3ymK8x/toolhop-existing/summary.json`)
+· SciBench matched summary (local archive: `/data/lzh/workspace/outputs/research/egab-budget-feedback-20261125.ZR3ymK8x/scibench/round5/summary.json`)

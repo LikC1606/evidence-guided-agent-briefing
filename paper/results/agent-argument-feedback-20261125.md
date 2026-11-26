@@ -116,5 +116,5 @@ had zero eligible tasks out of 800. In the existing EGAB archive,
 125 unexpected-keyword receipts had a visible schema and all required
 fields were already supplied. This variant remains experimental.
 
-[AppWorld replay audit](/data/lzh/workspace/outputs/research/egab-argument-binding-20261125.ax83hnbo/appworld-audit.json)
-· [BFCL coverage audit](/data/lzh/workspace/outputs/research/egab-bfcl-argument-binding-20261125.I0amFxpd/REPORT.md)
+AppWorld replay audit (local archive: `/data/lzh/workspace/outputs/research/egab-argument-binding-20261125.ax83hnbo/appworld-audit.json`)
+· BFCL coverage audit (local archive: `/data/lzh/workspace/outputs/research/egab-bfcl-argument-binding-20261125.I0amFxpd/REPORT.md`)

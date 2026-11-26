@@ -96,7 +96,7 @@ patterns, and seven episode IDs also appeared in the earlier
 comparison. This replication supports the local read result with a
 stronger actor configuration. The change in whole-task completion
 is uncertain.
-[Matched prefixes, native grades, and results](/data/lzh/workspace/outputs/research/egab-bfcl-source-binding-replication-20261125.DuGXaimU/summary.json)
+Matched prefixes, native grades, and results (local archive: `/data/lzh/workspace/outputs/research/egab-bfcl-source-binding-replication-20261125.DuGXaimU/summary.json`)
 
 ## Connecting source records to a requested operation
 

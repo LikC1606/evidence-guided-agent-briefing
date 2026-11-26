@@ -39,7 +39,7 @@ reconstructed from the archives and the new native grades.
 Both runners expose `--cite-silent-output`. The option leaves task and
 tool budgets in place. It uses the shared
 [receipt and expression check](../../scripts/output_evidence.py).
-[Frozen replay, paired scores, and continuations](/data/lzh/workspace/outputs/research/egab-output-evidence-20261125.cv6RkE2E)
+Frozen replay, paired scores, and continuations (local archive: `/data/lzh/workspace/outputs/research/egab-output-evidence-20261125.cv6RkE2E`)
 
 ## Replication with a second archived configuration
 
@@ -52,7 +52,7 @@ stdout from a successful Python call in 37 of 56 continuations, up
 from 18. Thirty-nine questions triggered in both rounds and two of
 them gained a correct answer in both. The replication uses the same
 questions under a different archived configuration.
-[Replication archive](/data/lzh/workspace/outputs/research/egab-silent-output-replication-20261125.LusLA58D/bix-summary.json)
+Replication archive (local archive: `/data/lzh/workspace/outputs/research/egab-silent-output-replication-20261125.LusLA58D/bix-summary.json`)
 
 The standalone Agent also exposes `--silent-output-feedback` for the
 built-in workspace command tool. It uses the same expression and
@@ -76,8 +76,8 @@ exact cited expression and returned nonempty stdout in 14/300, up
 from 1/300. The outcome differences are small compared with their
 paired variability. The two-sided exact paired p-values are 0.878
 for native score and 1.000 for explicit correct answers.
-[Replication native grades](/data/lzh/workspace/outputs/research/egab-silent-scibench-replication-20261125.a6ndpfjs/scibench/summary.json)
-· [Next decision audit](/data/lzh/workspace/outputs/research/egab-silent-scibench-replication-20261125.a6ndpfjs/local-recovery.json)
+Replication native grades (local archive: `/data/lzh/workspace/outputs/research/egab-silent-scibench-replication-20261125.a6ndpfjs/scibench/summary.json`)
+· Next decision audit (local archive: `/data/lzh/workspace/outputs/research/egab-silent-scibench-replication-20261125.a6ndpfjs/local-recovery.json`)
 
 ## Suggesting the exact display expression
 
@@ -90,7 +90,7 @@ from 109 to 159. Across all 578 tasks, native score fell from 153 to 150
 and explicit correct answers fell from 151 to 145. The standalone
 Agent uses the shorter note that cites the expression and lets the
 actor choose how to inspect it.
-[Print-line candidate results](/data/lzh/workspace/outputs/research/egab-silent-print-candidate-20261125.puczrmia)
+Print-line candidate results (local archive: `/data/lzh/workspace/outputs/research/egab-silent-print-candidate-20261125.puczrmia`)
 
 ## Feedback when a draft has no visible calculation output
 
@@ -110,8 +110,8 @@ The stronger configuration had six strict wins and four losses.
 Both configurations reuse the same 578 questions. The feedback
 remains experimental because its effect on completion is small
 relative to the additional decisions it uses.
-[Original configuration](/data/lzh/workspace/outputs/research/egab-review-missing-output-20261125.eav_cbwj/original/summary.json)
-· [Compact final request](/data/lzh/workspace/outputs/research/egab-review-missing-output-20261125.eav_cbwj/compact/summary.json)
+Original configuration (local archive: `/data/lzh/workspace/outputs/research/egab-review-missing-output-20261125.eav_cbwj/original/summary.json`)
+· Compact final request (local archive: `/data/lzh/workspace/outputs/research/egab-review-missing-output-20261125.eav_cbwj/compact/summary.json`)
 
 In a live standalone smoke test, the Agent received the note on a
 successful inline command with empty stdout. The task asked for a
@@ -120,8 +120,8 @@ on its next call and returned the observed value, 28.5. With the same
 initial command and no explicit stdout requirement, another run
 received the note and returned an incorrect value directly. The
 advice makes the evidence gap visible, and the actor can disregard it.
-[Standalone demonstration](/data/lzh/workspace/outputs/research/egab-workspace-output-demo-20261125.hyzJ5gTu/run/events.jsonl)
-· [Unsupported final answer trace](/data/lzh/workspace/outputs/research/egab-workspace-output-demo-20261125.gTNhwZir/run/events.jsonl)
+Standalone demonstration (local archive: `/data/lzh/workspace/outputs/research/egab-workspace-output-demo-20261125.hyzJ5gTu/run/events.jsonl`)
+· Unsupported final answer trace (local archive: `/data/lzh/workspace/outputs/research/egab-workspace-output-demo-20261125.gTNhwZir/run/events.jsonl`)
 
 ## Preserving feedback when the receipt exceeds the history limit
 
@@ -134,7 +134,7 @@ next decision receives the advice and receipt within 450 characters.
 A smoke test on Qwen2.5-7B-Instruct delivered the advice in 491 of
 600 characters. The actor still skipped the requested display
 call and answered 53.5 for an expression that evaluates to 28.5.
-[Smoke test trace](/data/lzh/workspace/outputs/research/egab-feedback-history-smoke-20261125.h3F0kq6o/events.jsonl)
+Smoke test trace (local archive: `/data/lzh/workspace/outputs/research/egab-feedback-history-smoke-20261125.h3F0kq6o/events.jsonl`)
 
 ## Related transport experiment
 
@@ -145,4 +145,4 @@ each arm. ToolHop passed 1 of 3 under its native metric and 0 of 3 under
 the strict metric in each arm. SciBench passed 0 of 7 in each arm. The
 ToolHop and SciBench checks added the tool name to an existing review.
 The transport feedback stays in the experimental archive.
-[Evaluation code and paired scores](/data/lzh/workspace/outputs/research/egab-unexecuted-action-20261125.cp3G8zvj)
+Evaluation code and paired scores (local archive: `/data/lzh/workspace/outputs/research/egab-unexecuted-action-20261125.cp3G8zvj`)

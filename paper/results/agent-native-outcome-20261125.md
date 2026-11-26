@@ -51,11 +51,11 @@ In a standalone smoke test, the first tool call was fixed at a rejected
 request. Qwen2.5-7B-Instruct received the note and native rejection
 reason, changed the folder in its next request, and returned the
 accepted receipt ID. This demonstrates the SDK path with a declared
-custom tool. [Standalone trace](/data/lzh/workspace/outputs/research/egab-native-outcome-smoke-20261125.idLZL2fY/events.jsonl)
+custom tool. Standalone trace (local archive: `/data/lzh/workspace/outputs/research/egab-native-outcome-smoke-20261125.idLZL2fY/events.jsonl`)
 
-[Later BFCL scores](/data/lzh/workspace/outputs/research/egab-native-outcome-20261125.FDmdl00y/dispatch-bfcl/summary.json)
-· [Earlier BFCL scores](/data/lzh/workspace/outputs/research/egab-native-outcome-20261125.FDmdl00y/round4/dispatch-bfcl/summary.json)
-· [Runtime replay check](/data/lzh/workspace/outputs/research/egab-native-outcome-20261125.FDmdl00y/runtime-parity.json)
-· [Later SciBench scores](/data/lzh/workspace/outputs/research/egab-native-outcome-20261125.FDmdl00y/scibench/summary.json)
-· [Earlier SciBench scores](/data/lzh/workspace/outputs/research/egab-native-outcome-20261125.FDmdl00y/scibench-round4/summary.json)
-· [BixBench scores](/data/lzh/workspace/outputs/research/egab-native-outcome-20261125.FDmdl00y/bix-summary.json)
+Later BFCL scores (local archive: `/data/lzh/workspace/outputs/research/egab-native-outcome-20261125.FDmdl00y/dispatch-bfcl/summary.json`)
+· Earlier BFCL scores (local archive: `/data/lzh/workspace/outputs/research/egab-native-outcome-20261125.FDmdl00y/round4/dispatch-bfcl/summary.json`)
+· Runtime replay check (local archive: `/data/lzh/workspace/outputs/research/egab-native-outcome-20261125.FDmdl00y/runtime-parity.json`)
+· Later SciBench scores (local archive: `/data/lzh/workspace/outputs/research/egab-native-outcome-20261125.FDmdl00y/scibench/summary.json`)
+· Earlier SciBench scores (local archive: `/data/lzh/workspace/outputs/research/egab-native-outcome-20261125.FDmdl00y/scibench-round4/summary.json`)
+· BixBench scores (local archive: `/data/lzh/workspace/outputs/research/egab-native-outcome-20261125.FDmdl00y/bix-summary.json`)

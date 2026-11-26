@@ -9,32 +9,34 @@
 \usepackage{amsmath}
 \usepackage{tabularx}
 
-\title{When Does Tool Evidence Help an Agent Recover?\\
-A Matched Evaluation of Evidence-Guided Feedback}
+\title{Evidence-Guided Agent Briefing:\\
+Runtime Feedback from Observed Tool Results}
 \author{Anonymous submission}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-A tool call can succeed while leaving an agent without the evidence it
-needs for its next decision. We study whether showing that gap to the
-same agent improves task completion. Evidence-Guided Agent Briefing
-(EGAB) uses public tool contracts and observed requests and responses
-to provide short feedback. The agent chooses whether to check the
-evidence, revise its action, or proceed. On the original AppWorld test
-splits, Qwen3.5-27B with pagination feedback completes 128/168 Normal
-and 226/417 Challenge tasks, versus 115/168 and 204/417 with the same
-pagination instruction. Against a control that also shows the observed
-page history, listing unchecked successor pages adds 8 and 13
-completions. The paired 95\% scenario interval excludes zero on
-Challenge and includes zero on Normal. A live continuation with action
-recovery in both arms gives a corresponding Normal gain for Qwen3.5-9B,
-at a higher tool cost. In exploratory studies on function calling, data analysis, and
-scientific computation, feedback changes the targeted tool behavior
-more than the final score: native scores rise by 2 and 8 of 800
-function-calling tasks, 4 and 5 of 101 data-analysis questions, and
-2 and 3 of 578 computation problems.
+A tool-using agent often stops, guesses, or submits while its own tool
+record shows that evidence is missing or unused. Evidence-Guided Agent
+Briefing (EGAB) is a rule-based runtime adviser that reads public tool
+contracts and the requests and responses observed in an episode and
+adds short notes at the agent's next decision. It makes no model call
+and sees no gold answers or hidden state, and the agent decides whether
+to act on each note. We compare native agents with the same agents plus
+EGAB under the same prompt, tools, model, and budgets. With
+Qwen2.5-7B-Instruct, EGAB raises the official ToolHop score from 129 to
+209 of 995 queries and strict final-answer accuracy from 103 to 186
+(exact McNemar $p<10^{-7}$), BFCL v4 Multi-Turn from 132 to 151 of 800
+tasks ($p=0.048$), and BixBench from 2 to 10 of 101 questions. SciBench
+moves from 42 to 47 of 578 ($p=0.55$). On AppWorld, pagination feedback
+raises Qwen3.5-27B task completion over Guided ReAct from 117 to 128 of
+168 Normal and from 203 to 226 of 417 Challenge tasks, and matched
+controls attribute this gain to naming the unchecked successor pages.
+The rules were developed on these benchmarks. Excluding the diagnostic
+tasks leaves the ToolHop gain intact and makes the BFCL gain
+nonsignificant. Gains shrink for a 27B actor on BFCL and BixBench, and
+ToolHop token use nearly doubles.
 \end{abstract}
 
 \section{Introduction}
@@ -48,25 +50,33 @@ the procedure. At the point of action, the model still has to work out
 which query was left incomplete, sometimes from API calls made inside a
 Python cell whose output never displayed the request details.
 
-We ask whether feedback grounded in tool evidence helps the same agent
-complete more tasks. We present Evidence-Guided Agent Briefing (EGAB),
-an adviser that selects a narrow gap from an episode's tool record and
-shows its source at a decision where the agent can use it. An observed
-full page can yield a specific successor to check. A successful script
-with empty output can yield the exact expression whose value remains
-unseen. The actor sees the original observations and decides whether to
-acquire more evidence, change its action, or finish.
+Similar gaps appear in other tool environments. A multi-hop question
+can be answered before the entity it depends on has been retrieved. A
+file operation can fail because the agent never changed into the
+directory it listed. A data-analysis script can finish without output,
+after which the agent reports a number it never printed. In each case
+the tool record already contains what a careful observer would point
+out. We present Evidence-Guided Agent Briefing (EGAB), an adviser that
+selects such a gap from the episode's tool record and shows its source
+at a decision where the agent can use it. The rules use public tool
+contracts and observations available to the agent, and they make no
+model call. The actor sees the original observations and decides
+whether to acquire more evidence, change its action, or finish.
 
-The main evaluation isolates what the feedback adds to an existing
-ReAct agent. On both complete AppWorld test splits, we compare actors
-that share the same prefix and proposed action. They receive the same
-general instruction and, in a tighter comparison, the same account of
-pages already observed. The remaining difference is whether the
-feedback identifies the successor pages explicitly. We measure native
-task completion, completion of all variants of a scenario, and realized
-tool cost. We then ask whether other evidence signals change the
-targeted tool behavior and whether those changes carry through to the
-native task score.
+We evaluate EGAB in two ways. First, we compare a native agent with the
+same agent plus EGAB on five public benchmarks: ToolHop, BFCL v4
+Multi-Turn, BixBench, SciBench, and AppWorld. Prompts, tools, model
+weights, decoding, and budgets are the same in both arms. With
+Qwen2.5-7B-Instruct, EGAB raises strict ToolHop accuracy from 10.4\%
+to 18.7\% and BFCL Multi-Turn from 16.5\% to 18.9\%. Second, we use
+AppWorld to ask which part of the feedback is responsible. On both
+complete test splits, actors share the same prefix and proposed action.
+They receive the same general instruction and, in a tighter comparison,
+the same account of pages already observed. The remaining difference is
+whether the feedback names the unchecked successor pages. Because the
+rules were developed on the same benchmarks, we also report results
+without the diagnostic tasks, along with costs and the settings in
+which EGAB does not help.
 
 \section{Related Work}
 
@@ -98,7 +108,7 @@ Self-Harness derives reusable harness instructions from failed AppWorld
 rollouts, including instructions to exhaust relevant pages
 \citep{zhang2026selfharness}. Symbolic Constraint Agents derive
 tool constraints from documents and traces to detect invalid calls
-\citep{lee2026symbolic}. Our primary comparison holds the pagination
+\citep{lee2026symbolic}. Our AppWorld attribution study holds the pagination
 instruction fixed and tests the additional effect of pointing to a gap
 in a specific observed query. The adviser computes the gap without a
 model call or a new observation.
@@ -124,10 +134,33 @@ an existing decision checkpoint. In the AppWorld comparison the
 runtime pauses before executing the first eligible proposed write or
 submission. The review message shows the pending proposal and asks the
 actor to decide again. The feedback does not issue a read or dispatch
-the proposal. In the output experiment it follows the ordinary tool
-result and is emitted at most once per episode. The different hosts
+the proposal. In the other hosts a note follows the ordinary tool
+result or a proposed final answer. The different hosts
 share the adviser role and evidence requirements. Each rule has a
 condition tied to its own public contract and observations.
+
+\paragraph{Rules in the baseline comparisons.}
+Each benchmark host bundles several rules. On ToolHop the adviser
+keeps a numbered ledger of tool results and responds to three events.
+When a computation tool is called before any retrieval, it names the
+unused retrieval tools. After an error or empty lookup, it suggests
+from the tool schema dropping optional filters, using the core entity
+name, enabling a fuzzy-match parameter, or calling an unused retrieval
+tool. After a repeated call, or a final answer while observed values
+remain unused, it defers the answer at most twice, lists the observed
+values, and repairs tool calls emitted as raw text. On BFCL it tracks
+the observed working directory, listings, and moves. It points out the
+documented rule that paths are local to the current directory, names
+unused tools of the same API that match an error message, flags
+repeated failed calls, and adds at most one reminder when a turn ends
+after one or two failures. On BixBench and SciBench it flags repeated
+failing scripts and gives column and file checks after
+\texttt{KeyError}, \texttt{FileNotFoundError}, and parse errors. It
+also warns about empty output and \texttt{NaN} and checks a final
+answer at most twice: whether Python has run successfully, whether the
+last run raised an error, and whether the reported number appears in
+the printed output. Deferring an answer is the only rule that withholds
+an action. Every other note is appended to an observation.
 
 \paragraph{AppWorld pagination.}
 A successful list response to a documented paginated GET supplies the
@@ -174,35 +207,44 @@ whether to read it and whether to revise the proposed action.}
 \label{fig:feedback}
 \end{figure}
 
-\begin{table*}[t]
-\centering
-\small
-\setlength{\tabcolsep}{5pt}
-\begin{tabular}{@{}lrrrrll@{}}
-\toprule
-\multicolumn{5}{c}{Native task completions} &
-  \multicolumn{2}{c}{Receipt gain (pp)} \\
-\cmidrule(lr){1-5}\cmidrule(lr){6-7}
-Split & Guided ReAct & Instruction & History & Receipt &
-  vs.\ Instruction & vs.\ History \\
-\midrule
-Normal ($n=168$) & 117 & 115 & 120 & \textbf{128} &
- $+7.74\ [1.79,14.88]$ & $+4.76\ [-0.60,11.31]$ \\
-Challenge ($n=417$) & 203 & 204 & 213 & \textbf{226} &
- $+5.28\ [1.92,9.11]$ & $+3.12\ [0.48,6.24]$ \\
-\bottomrule
-\end{tabular}
-\caption{Native task completions for Qwen3.5-27B on both complete
-AppWorld test splits. Differences are percentage points with paired
-95\% scenario bootstrap intervals. Guided ReAct supplies the common
-prefix. Instruction, history, and receipt share the review trigger.}
-\label{tab:main}
-\end{table*}
-
 \section{Evaluation}
 \label{sec:eval}
 
-\paragraph{Benchmark and actors.}
+\paragraph{Baseline comparisons.}
+Each comparison runs a benchmark's native agent and the same agent with
+EGAB on every task, once per arm, at temperature zero with seed 42.
+ToolHop has 995 multi-hop queries with executable tools
+\citep{ye2025toolhop}. We use its official Free tool-calling prompt,
+the tools and sandbox executor of each query, nine turns, and 1,024
+tokens per turn. We report the official score and a strict score that
+does not credit an answer found only in a tool reply. BFCL v4
+Multi-Turn has 800 stateful tasks in four categories, graded by the
+official state and response checker \citep{patil2025bfcl}. The actor
+has 20 steps per user turn and a 65,536-token context. For BixBench we
+use 101 objective questions from 30 capsules that can be solved in
+Python, with the reference notebooks removed
+\citep{mitchener2025bixbench}. The actor can list files, preview them,
+and run Python for 12 turns. SciBench has 578 quantitative problems
+graded at 1\% relative tolerance \citep{wang2024scibench}. The actor
+can run Python with NumPy, SciPy, and SymPy for six turns. These four
+comparisons use Qwen2.5-7B-Instruct served with vLLM. We repeat BixBench
+and a 200-task BFCL subset (every fourth task, 50 per category) with
+Qwen3.8-27B without thinking mode. On AppWorld the baseline is the
+Guided ReAct agent described below and EGAB is the full pagination
+receipt. Paired differences use an exact two-sided McNemar test.
+
+\paragraph{Development on the same tasks.}
+We developed the rules by reading trajectories on these benchmarks.
+The BFCL rules were revised over four diagnostic runs that covered 76
+of the 800 tasks, and a 50-query ToolHop diagnostic run preceded the
+full comparison. No diagnostic subset is recorded for BixBench and
+SciBench, so we treat both benchmarks as development data. No rule refers to a task identifier or answer, but the choice of
+rules is not independent of the test tasks. We therefore also report
+ToolHop and BFCL without the diagnostic tasks. After auditing every
+BixBench pass, we removed one string match in which a refusal contained
+the answer text.
+
+\paragraph{AppWorld attribution study.}
 AppWorld tasks use executable APIs for a simulated collection of apps
 and a native scorer that checks final state and the submitted answer
 where applicable \citep{trivedi2024appworld}. We use the original data
@@ -248,6 +290,111 @@ variation under the recorded actor configuration and inference seed.
 
 \section{Results}
 \label{sec:results}
+
+\subsection{Baseline versus Baseline with EGAB}
+\label{sec:system}
+
+\begin{table*}[t]
+\centering
+\small
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+Benchmark & Actor & Tasks & Baseline & +EGAB & Wins/losses & $p$ & Token ratio \\
+\midrule
+ToolHop, official score & Qwen2.5-7B & 995 & 129 & 209 & 147/67 & $4.7\times10^{-8}$ & 1.92 \\
+\quad without diagnostic queries & Qwen2.5-7B & 945 & 122 & 198 & 140/64 & $1.1\times10^{-7}$ & 1.90 \\
+ToolHop, strict final answer & Qwen2.5-7B & 995 & 103 & 186 & 138/55 & $2.0\times10^{-9}$ & 1.92 \\
+\quad without diagnostic queries & Qwen2.5-7B & 945 & 97 & 175 & 131/53 & $8.3\times10^{-9}$ & 1.90 \\
+BFCL v4 Multi-Turn & Qwen2.5-7B & 800 & 132 & 151 & 51/32 & 0.048 & 1.05 \\
+\quad without diagnostic tasks & Qwen2.5-7B & 724 & 119 & 132 & 44/31 & 0.17 & 1.05 \\
+BixBench Python objective & Qwen2.5-7B & 101 & 2 & 10 & 10/2 & 0.039 & 1.31 \\
+SciBench & Qwen2.5-7B & 578 & 42 & 47 & 25/20 & 0.55 & 2.21 \\
+\midrule
+BFCL v4 Multi-Turn subset & Qwen3.8-27B & 200 & 100 & 98 & 5/7 & 0.77 & 1.02 \\
+BixBench Python objective & Qwen3.8-27B & 101 & 25 & 29 & 5/1 & 0.22 & 1.03 \\
+\midrule
+AppWorld Test Normal & Qwen3.5-27B & 168 & 117 & 128 & 18/7 & 0.043 & 1.22 \\
+AppWorld Test Challenge & Qwen3.5-27B & 417 & 203 & 226 & 33/10 & $6.1\times10^{-4}$ & 1.14 \\
+\bottomrule
+\end{tabular}
+\caption{Native agent (baseline) versus the same agent with EGAB.
+Counts are tasks passed by the native grader. Wins and losses count
+tasks that only one arm passes, and $p$ is an exact two-sided McNemar
+test. The token ratio divides mean tokens per task with EGAB by the
+baseline mean. Diagnostic tasks were inspected during development. The
+AppWorld McNemar test ignores shared scenarios, and
+Section~\ref{sec:attribution} gives paired scenario intervals.}
+\label{tab:system}
+\end{table*}
+
+Table~\ref{tab:system} summarizes the comparisons. On ToolHop the
+strict score, which ignores answers present only in a tool reply, rises
+from 103 to 186. Removing the 50 diagnostic queries leaves both scores
+significant. Date answers change most, from 2 to 32 of 165. Number
+answers rise from 83 to 137 of 602, while letter answers fall from 24
+to 18 of 41. With EGAB the actor calls more distinct tools per query
+(1.88 to 2.71) and takes more turns (4.3 to 6.9). In a post-hoc audit
+of calls that could reuse the preceding tool's output, the share that
+pass a returned value forward rises from 44\% (331 of 758) to 53\% (986
+of 1,862).
+
+On BFCL Multi-Turn, EGAB gains in all four categories: base 45 to 48,
+missing function 24 to 31, missing parameter 31 to 35, and long context
+32 to 37. Episodes stopped at the 20-step cap fall from 29 to 12, and
+tool errors per task fall from 3.10 to 2.74. Six of the 19 added passes
+come from the 76 diagnostic tasks. On the remaining 724 tasks the count
+moves from 119 to 132 ($p=0.17$). On BixBench, episodes without a
+successful Python run fall from 36 to 24. Range-verified questions rise
+from 1 to 7 of 58 and string-verified questions from 1 to 3 of 43. On
+SciBench the baseline answers 335 problems without running Python.
+EGAB makes 776 pre-answer checks and more than doubles token use, and
+its 25 wins and 20 losses leave the score nearly unchanged.
+
+The 27B actor gains less. Qwen3.8-27B makes 0.95 tool errors per BFCL
+task, against 3.10 for the 7B actor, so the error-driven rules fire
+less often. Its BFCL score falls from 100 to 98 of 200. In six of its
+seven losses, and two of its five wins, the actor received a note
+listing related unused tools. On BixBench the 27B actor rises from 25
+to 29 with 3.5\% more tokens ($p=0.22$).
+
+\subsection{What the AppWorld Receipt Adds}
+\label{sec:attribution}
+
+\begin{table*}[t]
+\centering
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lrrrrll@{}}
+\toprule
+\multicolumn{5}{c}{Native task completions} &
+  \multicolumn{2}{c}{Receipt gain (pp)} \\
+\cmidrule(lr){1-5}\cmidrule(lr){6-7}
+Split & Guided ReAct & Instruction & History & Receipt &
+  vs.\ Instruction & vs.\ History \\
+\midrule
+Normal ($n=168$) & 117 & 115 & 120 & \textbf{128} &
+ $+7.74\ [1.79,14.88]$ & $+4.76\ [-0.60,11.31]$ \\
+Challenge ($n=417$) & 203 & 204 & 213 & \textbf{226} &
+ $+5.28\ [1.92,9.11]$ & $+3.12\ [0.48,6.24]$ \\
+\bottomrule
+\end{tabular}
+\caption{Native task completions for Qwen3.5-27B on both complete
+AppWorld test splits. Differences are percentage points with paired
+95\% scenario bootstrap intervals. Guided ReAct supplies the common
+prefix. Instruction, history, and receipt share the review trigger.}
+\label{tab:main}
+\end{table*}
+
+Against Guided ReAct the full receipt gains 6.55 points on Normal
+$[-0.60,14.29]$ and 5.52 points on Challenge $[1.68,9.59]$, with
+scenario completion rising from 31 to 34 of 56 and from 52 to 59 of
+139. The instruction control alone changes task completion by $-1.19$
+and $+0.24$ points (Table~\ref{tab:main}). With smaller Qwen actors,
+each with its own Guided ReAct prefix, the receipt moves Normal
+completion from 46 to 60 (Qwen3.5-4B), 73 to 82 (Qwen3.5-9B), and 26 to
+26 (Qwen3-8B), and Challenge completion from 64 to 80, 128 to 130, and
+22 to 24. Qwen3.5-2B completes no task in any arm.
 
 \paragraph{Task completion with receipts.}
 The full receipt adds 13 Normal and 22 Challenge completions over
@@ -329,122 +476,64 @@ zero (Table~\ref{tab:small}). On Dev, Ministral 3 8B reads a
 listed successor before acting in 24 episodes with receipts versus
 10 with history, while completion drops from 16 to 13 of 57.
 
-\section{Evidence Feedback in Other Environments}
-\label{sec:transfer}
-
-We examine whether the adviser can surface useful evidence in other
-interactive settings. These experiments scan the stated benchmark
-archives and fork at eligible checkpoints. Local outcomes use the
-matched cases. Reconstructed benchmark scores combine native grades
-of newly generated continuations with archived grades of unmodified
-episodes. Some comparisons reuse the archived control continuation.
-A second actor configuration on the same tasks tests sensitivity to
-that configuration. We report counts separately for each comparison.
-
-\begin{table*}[t]
-\centering
-\small
-\begin{tabularx}{\textwidth}{@{}lrlXr@{}}
-\toprule
-Benchmark & Forks & Evidence & Local outcome & Native score \\
-\midrule
-BFCL A & 199 & Catalog change & Accepted use $114\to161$ & $163\to165$ / 800 \\
-BFCL B & 198 & Catalog change & Accepted use $111\to155$ & $177\to185$ / 800 \\
-BixBench A & 62 & Silent output & Next visible output $33\to39$ & $6\to11$ / 101 \\
-BixBench B & 56 & Silent output & Next visible output $18\to37$ & $9\to13$ / 101 \\
-SciBench A & 183 & Silent output & --- & $47\to50$ / 578 \\
-SciBench B & 300 & Silent output & Next visible output $109\to145$ & $153\to155$ / 578 \\
-\bottomrule
-\end{tabularx}
-\caption{Exploratory matched continuations with Qwen2.5-7B-Instruct.
-Native scores include unaffected archive tasks. A and B are different
-archived actor configurations on the same tasks within each benchmark.
-BFCL covers the full Multi-Turn suite, SciBench the complete
-quantitative set, and BixBench a 101-question Python objective subset.}
-\label{tab:transfer}
-\end{table*}
-
-\paragraph{A tool becomes available.}
-BFCL Multi-Turn includes user turns in which the public tool list adds
-a tool that was previously unavailable \citep{patil2025bfcl}. The
-adviser names the additions alongside the new user turn. Accepted
-execution of a newly exposed tool before the next user turn rises
-by 47 and 44 episodes in two actor configurations, while the native
-scores rise by two and eight out of 800. The benchmark tasks are
-shared across those configurations. Some extra calls duplicate
-previous results. In the cases with a matching earlier receipt,
-citing it cuts identical repeats from 7 to 3 of 25 and from 6 to 2
-of 21. Substituting these continuations into the catalog comparisons
-gives 165 and 186 passes out of 800.
-
-\paragraph{A completed script leaves a value unseen.}
-The same silent-output rule applies to BixBench and SciBench.
-A script that exits normally with empty standard output can still
-have evaluated a trailing expression such as \texttt{df.head()}.
-The adviser cites that expression and lets the actor decide how to
-inspect it. We compare on the BixBench Python objective subset and
-the complete SciBench quantitative set
-\citep{mitchener2025bixbench,wang2024scibench}. The gains in native
-score are small (Table~\ref{tab:transfer}). In the second SciBench
-configuration, a more directive note that provides the exact print
-line raises the next exact display from 1 to 48 of 300, while native
-score drops from 153 to 150 of 578. The actor can expose the requested
-value and still fail to solve the problem.
-
-\paragraph{Feedback can help recovery and hurt completion.}
-A shared rule notes a failed request in a batch that also contains
-a successful operation. Among eligible cases from the archived EGAB
-actors, later success on the failed tool rises from 65 to 74 of
-148 on BFCL and from 4 to 6 of 36 on ToolHop
-\citep{ye2025toolhop}. Whole-task passes rise from 17 to 23 on BFCL,
-while strict ToolHop final answers go from 15 to 14.
-The recovery metric tracks tool identity and may include a different
-target. The same rule on AppWorld Dev moves from 5 to 6 passes out
-of 57 while adding 559 API attempts. These results show why a local
-recovery metric and a native final grade answer different questions.
-
 \section{Discussion}
 
-The AppWorld result identifies a circumstance in which the adviser
-helps. The task has an observable gap, the receipt points to a
-specific action the actor can take, and the actor can use the result
-before committing. When the actor already sees the relevant scope
-history, the action-level hint still changes page selection, but the
-extra completion gain depends on the actor and task split. The
-difference between task and scenario counts on Challenge shows how
-aggregate gains can coexist with regressions among related task
-variants.
+The largest gains occur where the native agent stops early or answers
+without the evidence its tools could provide. The 7B ToolHop baseline
+answers date questions almost never, and the BFCL baseline exhausts
+its step limit in 29 episodes. In these cases a note that names an
+unused retrieval tool, a directory rule, or an unseen value gives the
+actor a concrete next step. SciBench offers little to cite, since most
+problems are answered without a tool call. A stronger actor makes fewer
+of these errors, so the rules fire less often, and a broad suggestion
+of related tools can then add state changes that the BFCL checker
+penalizes.
+
+Each baseline comparison bundles several rules, and some rules add
+turns or defer an answer within the same budget. The system
+comparisons therefore show what the adviser adds as a whole and leave
+the credit among its rules open. The AppWorld controls address this
+question for one rule. Giving the same actor the same pagination
+instruction changes completion by at most 1.2 points, while naming the
+unchecked successors adds 13 Normal and 22 Challenge completions over
+that instruction. Showing the observed page history accounts for part of
+that gain, and the successor index adds 13 more Challenge completions
+with an interval above zero. Single-rule continuations in the other benchmarks
+(Appendix~\ref{app:single}) often change the targeted behavior much
+more than the native score. A rule that alters the next action has to
+be judged by the full trajectory.
 
 An exploratory Dev comparison also adds the same receipts to a
 separate reviewer with read-only probes. Native task completions
 increase from 29 to 34 of 57 and scenario completions fall from
-7 to 6 of 19. The comparison estimates the incremental value of
-the evidence within that reviewer. Appendix~\ref{app:independent}
-describes the protocol and costs.
-
-The cross-environment studies test the same role for the adviser
-under different tool contracts. They also reveal different ways
-that recovery can fail to carry through. A newly available tool
-can be called on a different target or with redundant arguments.
-Displaying a computed value leaves the reasoning and final answer
-to the model. These outcomes support a distinction between changing
-an immediate decision and improving the full trajectory. A portable
-adviser interface and a portable completion improvement require
-separate evidence.
+7 to 6 of 19. Appendix~\ref{app:independent} describes the protocol
+and costs.
 
 \section{Conclusion}
 
-A compact note about observed tool evidence can improve completion
-when it points to a specific unresolved read at a pending decision.
-On the complete AppWorld test splits, Qwen3.5-27B benefits from
-pagination receipts over a matched instruction control. The tighter
-comparison with scope history shows a smaller gain that is clearest
-on Challenge. Recovery after feedback can also increase without
-improving native task completion. Evaluating the adviser requires
-looking at the next action, the final outcome, and the resources
-used to get there.
+Notes built from public tool contracts and the episode's own tool
+record raise native task scores on four of five benchmarks without a
+model call in the adviser. The gains are largest for a 7B actor that
+otherwise stops or answers early, and they cost more tokens and tool
+calls. On AppWorld, matched controls show that naming the specific
+unchecked pages matters beyond instructing the actor to check them.
+Because the rules were developed on the same benchmarks, the next test
+is a set of tasks and actors not used during development.
 
 \section*{Limitations}
+
+We developed the rules on the benchmarks we report. Without the 76
+diagnostic tasks the BFCL gain is no longer significant, and BixBench
+and SciBench have no held-out subset. Each arm ran once with one seed.
+Regenerating the same BFCL control at 148 forks changed 11 task
+outcomes, with a net difference of one pass, so differences of a few
+tasks, as on SciBench and the 27B runs, are within this variation. The
+27B BFCL result uses a 200-task subset. The archived trajectories
+record every note shown to the actor, but the adviser source used for
+the ToolHop, BixBench, and SciBench runs was recorded only by hash.
+Later configurations of the adviser were developed further on the
+same tasks and have no matched baseline run, so we do not report them
+as baseline comparisons.
 
 The pagination rule cannot identify a collection the actor never
 queries or determine the user's intended filters from a full page
@@ -453,23 +542,13 @@ prefix. Changes to the underlying collection can also change page
 boundaries. The implementation detects direct mutation calls and can
 miss writes through aliases or helper functions. A mixed read/write
 cell can also execute a write before its new observations become
-available for review.
-
-The main comparisons estimate the effect of the evidence shown at a
-shared checkpoint under equal resource limits. Actors can choose to
-use more resources afterward. The scenario intervals capture
-variation across benchmark scenarios at one inference seed and do
-not measure variability across independent full runs. The history
-contrast was collected after the primary held-out comparison.
-The transfer studies are exploratory replays, some with archived
-controls. Their absolute scores depend on the actor configuration
-and benchmark metric. Regenerating the same BFCL control at the same
-148 forks changed 11 task outcomes, with a net difference of one
-pass. The treatment arms were run once, so net differences of a few
-tasks in Table~\ref{tab:transfer} are within this variation.
-We screened many feedback variants on the same archives
-(Appendix~\ref{app:screened}), and the reported transfer results
-were selected from them.
+available for review. The AppWorld scenario intervals capture
+variation across benchmark scenarios at one inference seed and do not
+measure variability across independent full runs. The history
+contrast was collected after the primary held-out comparison. We
+screened many single-rule variants on the same archives
+(Appendix~\ref{app:screened}), and the continuations reported in
+Appendix~\ref{app:single} were selected from them.
 
 \section*{Ethical Considerations}
 
@@ -547,6 +626,80 @@ giving $+8.77$ points with a paired scenario interval of
 $[0.00,19.30]$. Model calls rise from 863 to 1,000 and API
 attempts rise from 3,012 to 3,230. The policy and allocation of
 the model budget differ from the actor-only study.
+
+\section{Single-Rule Continuations}
+\label{app:single}
+
+These experiments add one rule at a time to archived EGAB
+trajectories. They scan the stated benchmark archives and fork at
+eligible checkpoints. Local outcomes use the
+matched cases. Reconstructed benchmark scores combine native grades
+of newly generated continuations with archived grades of unmodified
+episodes. Some comparisons reuse the archived control continuation.
+A second actor configuration on the same tasks tests sensitivity to
+that configuration. We report counts separately for each comparison.
+
+\begin{table*}[t]
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}lrlXr@{}}
+\toprule
+Benchmark & Forks & Evidence & Local outcome & Native score \\
+\midrule
+BFCL A & 199 & Catalog change & Accepted use $114\to161$ & $163\to165$ / 800 \\
+BFCL B & 198 & Catalog change & Accepted use $111\to155$ & $177\to185$ / 800 \\
+BixBench A & 62 & Silent output & Next visible output $33\to39$ & $6\to11$ / 101 \\
+BixBench B & 56 & Silent output & Next visible output $18\to37$ & $9\to13$ / 101 \\
+SciBench A & 183 & Silent output & --- & $47\to50$ / 578 \\
+SciBench B & 300 & Silent output & Next visible output $109\to145$ & $153\to155$ / 578 \\
+\bottomrule
+\end{tabularx}
+\caption{Exploratory matched continuations with Qwen2.5-7B-Instruct.
+Native scores include unaffected archive tasks. A and B are different
+archived actor configurations on the same tasks within each benchmark.
+BFCL covers the full Multi-Turn suite, SciBench the complete
+quantitative set, and BixBench a 101-question Python objective subset.}
+\label{tab:transfer}
+\end{table*}
+
+\paragraph{A tool becomes available.}
+BFCL Multi-Turn includes user turns in which the public tool list adds
+a tool that was previously unavailable \citep{patil2025bfcl}. The
+adviser names the additions alongside the new user turn. Accepted
+execution of a newly exposed tool before the next user turn rises
+by 47 and 44 episodes in two actor configurations, while the native
+scores rise by two and eight out of 800. The benchmark tasks are
+shared across those configurations. Some extra calls duplicate
+previous results. In the cases with a matching earlier receipt,
+citing it cuts identical repeats from 7 to 3 of 25 and from 6 to 2
+of 21. Substituting these continuations into the catalog comparisons
+gives 165 and 186 passes out of 800.
+
+\paragraph{A completed script leaves a value unseen.}
+The same silent-output rule applies to BixBench and SciBench.
+A script that exits normally with empty standard output can still
+have evaluated a trailing expression such as \texttt{df.head()}.
+The adviser cites that expression and lets the actor decide how to
+inspect it. We compare on the BixBench Python objective subset and
+the complete SciBench quantitative set
+\citep{mitchener2025bixbench,wang2024scibench}. The gains in native
+score are small (Table~\ref{tab:transfer}). In the second SciBench
+configuration, a more directive note that provides the exact print
+line raises the next exact display from 1 to 48 of 300, while native
+score drops from 153 to 150 of 578. The actor can expose the requested
+value and still fail to solve the problem.
+
+\paragraph{Feedback can help recovery and hurt completion.}
+A shared rule notes a failed request in a batch that also contains
+a successful operation. Among eligible cases from the archived EGAB
+actors, later success on the failed tool rises from 65 to 74 of
+148 on BFCL and from 4 to 6 of 36 on ToolHop
+\citep{ye2025toolhop}. Whole-task passes rise from 17 to 23 on BFCL,
+while strict ToolHop final answers go from 15 to 14.
+The recovery metric tracks tool identity and may include a different
+target. The same rule on AppWorld Dev moves from 5 to 6 passes out
+of 57 while adding 559 API attempts. These results show why a local
+recovery metric and a native final grade answer different questions.
 
 \section{Exploratory Scoring Details}
 \label{app:exploration}

@@ -30,9 +30,11 @@ page history, listing unchecked successor pages adds 8 and 13
 completions. The paired 95\% scenario interval excludes zero on
 Challenge and includes zero on Normal. A live continuation with action
 recovery in both arms gives a corresponding Normal gain for Qwen3.5-9B,
-at a higher tool cost. Exploratory studies in function calling and
-computational problem solving show that feedback can change the
-targeted tool behavior while leaving final outcomes nearly unchanged.
+at a higher tool cost. In exploratory studies on function calling, data analysis, and
+scientific computation, feedback changes the targeted tool behavior
+more than the final score: native scores rise by 2 and 8 of 800
+function-calling tasks, 4 and 5 of 101 data-analysis questions, and
+2 and 3 of 578 computation problems.
 \end{abstract}
 
 \section{Introduction}
@@ -74,10 +76,17 @@ ReAct interleaves actions and observations with model reasoning
 feedback on an output and revise it \citep{madaan2023selfrefine}.
 Reflexion uses verbal feedback from earlier trials to guide subsequent
 attempts \citep{shinn2023reflexion}. ACE updates a playbook of strategies
-across episodes \citep{zhang2025ace}. EGAB's evaluated runtime rules
-produce feedback directly from the current trajectory. An optional
-research record persists across sessions on a single problem and
-links prospectively recorded predictions to measurements.
+across episodes \citep{zhang2025ace}. Intrinsic self-correction
+without external feedback often fails to improve reasoning
+\citep{huang2024cannot}, while CRITIC revises outputs using
+feedback from external tools \citep{gou2024critic}. EGAB's feedback
+also comes from outside the model, but from the tool record already
+observed in the current trajectory rather than from new tool calls.
+SWE-agent shows that the design of the agent-computer interface,
+including explicit messages when a command prints nothing, changes
+agent performance \citep{yang2024sweagent}. EGAB adds such messages
+on top of an existing interface and measures each one against a
+matched control.
 
 \paragraph{Verification and observation gaps.}
 ACCORD gathers prior observations relevant to a proposed action and can
@@ -268,7 +277,11 @@ would cover the same positions under stable ordering gives 5, 12,
 and 17. Four of the seven tasks won by the receipt over scope
 history show positional coverage only with the receipt. This
 trajectory analysis documents a change in evidence acquisition and
-leaves the contribution of other downstream decisions open.
+leaves the contribution of other downstream decisions open. The Dev
+scope-history arm was served with six concurrent workers and the
+other two arms with 24. Batched serving can change generations, so
+the Dev counts also compare different serving loads. On Normal
+all three arms used 24.
 
 \paragraph{The actor spends more requests.}
 On Normal, instruction, history, and receipt use 4,366, 4,679,
@@ -450,10 +463,13 @@ not measure variability across independent full runs. The history
 contrast was collected after the primary held-out comparison.
 The transfer studies are exploratory replays, some with archived
 controls. Their absolute scores depend on the actor configuration
-and benchmark metric. The single-problem research record is supported
-by an implementation and small development examples
-(Appendix~\ref{app:prior}), with no estimate of its effect on the
-main benchmark results.
+and benchmark metric. Regenerating the same BFCL control at the same
+148 forks changed 11 task outcomes, with a net difference of one
+pass. The treatment arms were run once, so net differences of a few
+tasks in Table~\ref{tab:transfer} are within this variation.
+We screened many feedback variants on the same archives
+(Appendix~\ref{app:screened}), and the reported transfer results
+were selected from them.
 
 \section*{Ethical Considerations}
 
@@ -560,34 +576,75 @@ public contract along with the question holds the official
 score at 306/995, with 28 eligible forks. A related note
 quoting the request after an AppWorld documentation read goes
 from 5 to 4 passes out of 57 Dev tasks, with 14 eligible forks.
-These variants target different host events. We report them
-as design checks on how much material to show the actor.
+These variants target different host events. In BFCL, quoting the
+entire preceding user request after the catalog note gave 174 and
+182 of 800 in the two configurations, against 165 and 185 for the
+catalog note alone. We report them as design checks on how much
+material to show the actor.
 
-\section{Evidence Across Sessions on One Problem}
-\label{app:prior}
+\section{Screened Feedback Variants}
+\label{app:screened}
 
-The optional research record retrieves short, attributed excerpts
-from designated public documentation or manuals before work begins.
-The actor may register a prediction with the tool, conditions,
-expected field or value, and tolerance before running a measurement.
-The runtime links a comparable successful observation to the
-prediction. Missing or invalid evidence leaves the prediction
-unresolved. A repeated measurement under identical registered
-conditions is recorded without repeatedly prompting the actor.
-The record belongs to one problem and can resume when the same
-problem identifier and state file are supplied. The host actor
-retains control of hypotheses, experiments, and conclusions.
+Table~\ref{tab:screened} lists the feedback variants we screened on
+the archived Qwen2.5-7B-Instruct trajectories, including those not
+discussed in the main text. Scores are native and combine
+regenerated continuations with archived grades for untriggered
+episodes, except where marked as matched episodes only. Pairs of
+values for one benchmark refer to the two archived configurations.
+The largest changes are a gain of 20 SciBench numeric answers from
+an argument repair candidate and a loss of 15 SciBench problems from
+parser feedback in a fresh treatment run that shared the archived
+prefix in only 9 of 58 feedback episodes.
 
-In a development example, an agent tested whether halving a grid
-spacing would reduce integration error by a factor of four. The
-observed ratios were 1.972 and 1.993 under two starting resolutions.
-The record preserved both disagreements with the prediction. In a
-small two-problem comparison, expanding the numerical feedback into
-every decision made the actor exhaust its decision budget without
-an answer on either problem. Both brief and expanded versions
-failed the criterion for a valid prospective revision. These
-examples document behavior of the research record and motivate
-concise feedback. They provide no benchmark estimate of scientific
-problem solving.
+\begin{table*}[t]
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.36\textwidth}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Feedback variant & Native score, control $\to$ feedback \\
+\midrule
+Failed request in a batch with a success, first note &
+ BFCL $17\to23$ (148 matched); ToolHop strict $15\to14$ (36 matched); AppWorld $5\to6$ \\
+\quad same, focused wording &
+ BFCL $18\to18$ and ToolHop strict $16\to15$ (matched); AppWorld $5\to6$ \\
+\quad same, ``returned a separate observation'' &
+ BFCL $18\to21$ and ToolHop strict $16\to10$ (matched); AppWorld $5\to4$ \\
+Same tool retried with changed input fields &
+ BFCL $177\to168$; ToolHop strict $286\to291$; AppWorld $5\to4$ \\
+Rejected request after a prerequisite changed &
+ BFCL $177\to176$; AppWorld $5\to5$ \\
+Remaining tool budget &
+ BFCL $177\to177$; ToolHop strict $286\to293$; SciBench $178\to178$; AppWorld $5\to5$ \\
+Batch only partly dispatched / one omitted operation named &
+ BFCL $177\to177$ / $177\to177$; AppWorld $5\to5$ / $5\to4$ \\
+Explicit native outcome of a call &
+ BFCL $177\to180$, $163\to165$; SciBench $178\to179$, $174\to174$; BixBench $6\to6$ \\
+Prerequisite setting, both labels / matching label &
+ BFCL $177\to178$, $163\to162$ / $177\to179$, $163\to166$ \\
+File moved to another location &
+ BFCL $177\to177$, $163\to163$ \\
+Newly available tool &
+ BFCL $163\to165$, $177\to185$ \\
+\quad with a prior-result citation / quoting the request &
+ BFCL $165$, $186$ / $174$, $182$ \\
+Expression evaluated without visible output &
+ BixBench $6\to11$, $9\to13$; SciBench $47\to50$, $153\to155$ \\
+\quad with the exact print line &
+ SciBench $153\to150$; BixBench $9\to13$ \\
+Argument error location / repair candidate &
+ SciBench numeric $42\to44$ / $42\to62$; AutomationBench $0\to0$ \\
+Parser feedback after failed call recovery &
+ SciBench $178\to163$ (fresh run) \\
+Source discovery for a missing identifier &
+ AutomationBench $0\to0$ (partial credit $1.40\to1.43\%$) \\
+Empty field, misplaced field, repeated candidates &
+ AutomationBench $0\to0$ (live pairs) \\
+\bottomrule
+\end{tabularx}
+\caption{Screened feedback variants with Qwen2.5-7B-Instruct.
+Denominators: AppWorld Dev 57, BFCL Multi-Turn 800, ToolHop 995,
+SciBench 578, BixBench 101, AutomationBench 600 strict successes.}
+\label{tab:screened}
+\end{table*}
 
 \end{document}

@@ -172,6 +172,34 @@ credit from 2.34% to 0.49% when the operation reminder was added.
 Strict completion stayed at zero in both comparisons.
 [Source discovery and read recovery results](../paper/results/agent-source-discovery-20261125.md)
 
+For a rejected local file read, BFCL can cite the matching move
+receipt and the file name accepted by the read tool. Replacing the
+generic movement history improved same-turn reads from 5 to 7 of
+10 continuations in the later archive and held at 9 of 10 in the
+earlier archive. Tool calls fell in both comparisons and native task
+completion held at 177/800 and 163/800. AppWorld Dev had no matching
+move cases. An AppWorld variant citing a confirmed write before a
+Python error held at 5/57 and increased API attempts.
+[Location and write recovery results](../paper/results/agent-state-change-20261126.md)
+
+After a native rejection names a prerequisite, the BFCL adviser can
+cite a single labeled setting from the public tool documentation.
+The first retry was accepted in 20 → 108 of 130 and 21 → 106 of 125
+matched continuations. Native completion increased by two and three
+passes across the respective 800-task archives. Listing both labeled
+ends of the range reduced first-retry success in both configurations.
+All matches involved the same simulator operation.
+[Documented prerequisite setting](../paper/results/agent-prerequisite-evidence-20261126.md)
+
+When BFCL makes previously unavailable tools visible, naming the additions
+increased accepted use from 114 to 161 and from 111 to 155 in the two archived
+actor configurations. Native task completion moved from 163 to 165 and from
+177 to 185 out of 800. An optional citation to the previous result reduced
+exact retries from 7 to 3 of 25 and from 6 to 2 of 21 matched episodes.
+Quoting the user request produced mixed task scores across BFCL, ToolHop,
+and AppWorld.
+[Tool catalog and prior result comparisons](../paper/results/agent-tool-catalog-change-20261126.md)
+
 The clearest current intervention adds the exact unknown page indices to
 a feedback message. Model, checkpoint, budget, instructions and query
 history match. Qwen3.5-9B passes 80 to 89 of 168 on Normal (+5.36

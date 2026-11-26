@@ -1,0 +1,593 @@
+\documentclass[11pt]{article}
+\usepackage[review]{acl}
+\usepackage{times}
+\renewcommand{\ttdefault}{lmtt}
+\usepackage{latexsym}
+\usepackage[T1]{fontenc}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{tabularx}
+
+\title{When Does Tool Evidence Help an Agent Recover?\\
+A Matched Evaluation of Evidence-Guided Feedback}
+\author{Anonymous submission}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A tool call can succeed while leaving an agent without the evidence it
+needs for its next decision. We study whether showing that gap to the
+same agent improves task completion. Evidence-Guided Agent Briefing
+(EGAB) uses public tool contracts and observed requests and responses
+to provide short feedback. The agent chooses whether to check the
+evidence, revise its action, or proceed. On the original AppWorld test
+splits, Qwen3.5-27B with pagination feedback completes 128/168 Normal
+and 226/417 Challenge tasks, versus 115/168 and 204/417 with the same
+pagination instruction. Against a control that also shows the observed
+page history, listing unchecked successor pages adds 8 and 13
+completions. The paired 95\% scenario interval excludes zero on
+Challenge and includes zero on Normal. A live continuation with action
+recovery in both arms gives a corresponding Normal gain for Qwen3.5-9B,
+at a higher tool cost. Exploratory studies in function calling and
+computational problem solving show that feedback can change the
+targeted tool behavior while leaving final outcomes nearly unchanged.
+\end{abstract}
+
+\section{Introduction}
+
+An agent asked to follow every artist represented in a music library can
+successfully follow all the artists it sees and still miss artists on
+later pages. Each search and write may return success. The agent needs
+to recognize that its observations leave an open question about the target
+set. A general instruction to process all relevant pages helps define
+the procedure. At the point of action, the model still has to work out
+which query was left incomplete, sometimes from API calls made inside a
+Python cell whose output never displayed the request details.
+
+We ask whether feedback grounded in tool evidence helps the same agent
+complete more tasks. We present Evidence-Guided Agent Briefing (EGAB),
+an adviser that selects a narrow gap from an episode's tool record and
+shows its source at a decision where the agent can use it. An observed
+full page can yield a specific successor to check. A successful script
+with empty output can yield the exact expression whose value remains
+unseen. The actor sees the original observations and decides whether to
+acquire more evidence, change its action, or finish.
+
+The main evaluation isolates what the feedback adds to an existing
+ReAct agent. On both complete AppWorld test splits, we compare actors
+that share the same prefix and proposed action. They receive the same
+general instruction and, in a tighter comparison, the same account of
+pages already observed. The remaining difference is whether the
+feedback identifies the successor pages explicitly. We measure native
+task completion, completion of all variants of a scenario, and realized
+tool cost. We then ask whether other evidence signals change the
+targeted tool behavior and whether those changes carry through to the
+native task score.
+
+\section{Related Work}
+
+\paragraph{Feedback for language agents.}
+ReAct interleaves actions and observations with model reasoning
+\citep{yao2023react}. Self-Refine uses the same model to generate
+feedback on an output and revise it \citep{madaan2023selfrefine}.
+Reflexion uses verbal feedback from earlier trials to guide subsequent
+attempts \citep{shinn2023reflexion}. ACE updates a playbook of strategies
+across episodes \citep{zhang2025ace}. EGAB's evaluated runtime rules
+produce feedback directly from the current trajectory. An optional
+research record persists across sessions on a single problem and
+links prospectively recorded predictions to measurements.
+
+\paragraph{Verification and observation gaps.}
+ACCORD gathers prior observations relevant to a proposed action and can
+issue extra probes through a verifier. Its AppWorld verifier can
+requery incomplete paginated results \citep{jiang2026accord}.
+BlackSwan uses a model to propose and test ways an action might fail,
+including omissions in a target set \citep{oh2026blackswan}.
+Self-Harness derives reusable harness instructions from failed AppWorld
+rollouts, including instructions to exhaust relevant pages
+\citep{zhang2026selfharness}. Symbolic Constraint Agents derive
+tool constraints from documents and traces to detect invalid calls
+\citep{lee2026symbolic}. Our primary comparison holds the pagination
+instruction fixed and tests the additional effect of pointing to a gap
+in a specific observed query. The adviser computes the gap without a
+model call or a new observation.
+
+\section{Evidence-Guided Agent Briefing}
+\label{sec:method}
+
+\paragraph{Evidence available to the adviser.}
+The host records relevant native requests, their execution outcomes,
+and returned fields or short excerpts. We call one such observation a
+\emph{receipt}. The adapter also exposes public tool contracts such as
+argument defaults or documented response fields. A rule identifies
+a gap licensed by the contracts and receipts. The note names the
+observed fact and its source and describes what remains unresolved.
+A successful receipt covers the observed request and scope. Whether
+that result suffices for the user's goal remains a decision for the actor.
+The benchmark's private task tests are visible to the evaluator after
+the episode.
+
+\paragraph{Where feedback appears.}
+Rules can append a short note to a native tool result or present it at
+an existing decision checkpoint. In the AppWorld comparison the
+runtime pauses before executing the first eligible proposed write or
+submission. The review message shows the pending proposal and asks the
+actor to decide again. The feedback does not issue a read or dispatch
+the proposal. In the output experiment it follows the ordinary tool
+result and is emitted at most once per episode. The different hosts
+share the adviser role and evidence requirements. Each rule has a
+condition tied to its own public contract and observations.
+
+\paragraph{AppWorld pagination.}
+A successful list response to a documented paginated GET supplies the
+endpoint, concrete path, request scope, effective page size and index,
+and item count. Omitted paging arguments take their documented defaults.
+Each scope $s$ groups the endpoint, path, digest of the non-paging
+arguments, and page size $m_s$. This keeps filters separate and avoids
+displaying credential values. Let $I_s$ denote observed page indices
+and $n_i$ the last successful item count at index $i$ within that scope.
+The rule computes the unchecked successors
+\begin{equation}
+G_s = \left\{i+1 \mid i\in I_s,\ 
+    n_i \geq m_s,\ i+1\notin I_s\right\}.
+\label{eq:gap}
+\end{equation}
+A member of $G_s$ is a candidate read. The successor can return zero
+items or results irrelevant to the current task. A read with different
+filters does not close the original scope.
+
+The runtime checks the ledger when a proposed cell directly calls
+a documented mutation or completion endpoint. A review requires
+a nonempty $G_s$ and at least
+two remaining model turns after the proposal. The runtime can pause
+once at each stage. We match the arms at the first eligible proposal.
+The review instruction asks the actor to check relevant pagination
+using the original filters and ordering and to stop when more pages
+cannot affect the action. The receipt lists up to twelve affected
+scopes with bounded page histories and successor lists.
+Figure~\ref{fig:feedback} illustrates the added information.
+
+\begin{figure}[t]
+\centering
+\fbox{\parbox{0.91\columnwidth}{\small\raggedright
+\textbf{Pending action}\quad Archive the matching messages.\\[4pt]
+\textbf{Shared instruction}\quad Check relevant pagination
+before committing.\\[4pt]
+\textbf{Scope history}\quad \texttt{mail.search}, scope
+\texttt{a91}, limit 5. Page 0 returned 5 items.\\[4pt]
+\textbf{Full receipt}\quad Adds unchecked successor page 1
+for the same scope.
+}}
+\caption{An illustrative review. Page 1 may be empty. The actor chooses
+whether to read it and whether to revise the proposed action.}
+\label{fig:feedback}
+\end{figure}
+
+\begin{table*}[t]
+\centering
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lrrrrll@{}}
+\toprule
+\multicolumn{5}{c}{Native task completions} &
+  \multicolumn{2}{c}{Receipt gain (pp)} \\
+\cmidrule(lr){1-5}\cmidrule(lr){6-7}
+Split & Guided ReAct & Instruction & History & Receipt &
+  vs.\ Instruction & vs.\ History \\
+\midrule
+Normal ($n=168$) & 117 & 115 & 120 & \textbf{128} &
+ $+7.74\ [1.79,14.88]$ & $+4.76\ [-0.60,11.31]$ \\
+Challenge ($n=417$) & 203 & 204 & 213 & \textbf{226} &
+ $+5.28\ [1.92,9.11]$ & $+3.12\ [0.48,6.24]$ \\
+\bottomrule
+\end{tabular}
+\caption{Native task completions for Qwen3.5-27B on both complete
+AppWorld test splits. Differences are percentage points with paired
+95\% scenario bootstrap intervals. Guided ReAct supplies the common
+prefix. Instruction, history, and receipt share the review trigger.}
+\label{tab:main}
+\end{table*}
+
+\section{Evaluation}
+\label{sec:eval}
+
+\paragraph{Benchmark and actors.}
+AppWorld tasks use executable APIs for a simulated collection of apps
+and a native scorer that checks final state and the submitted answer
+where applicable \citep{trivedi2024appworld}. We use the original data
+release 0.1.0 and API environment and scorer 0.1.3.post1. Dev has
+57 tasks in 19 scenarios. The complete Test Normal and Test Challenge
+splits have 168 tasks in 56 scenarios and 417 tasks in 139 scenarios.
+The host runs a persistent Python session with a guided ReAct prompt
+that includes a public endpoint index and an example of completing an
+action-only task. The primary model is Qwen3.5-27B in BF16
+\citep{qwen2026checkpoint}. We also report a Gemma 4 31B IT comparison
+and follow-ups with smaller actors \citep{google2026gemma}.
+
+\paragraph{Matched comparison.}
+We replay each task's recorded actor prefix in a fresh official world.
+We check the observations and the proposed action at the first review
+before replacing the continuation. \textbf{Instruction} shows the
+pending proposal, original request, native request counts, and the
+pagination instruction. \textbf{Scope history} additionally lists the
+affected queries, page sizes, and observed page indices and counts.
+\textbf{Full receipt} adds the unchecked successor indices to that
+history. The three variants use the same checkpoint rule. A task
+without a review retains its recorded reference trajectory. The
+history control on the test splits was collected as a follow-up
+using the existing prefixes after the primary comparison.
+
+The actor retains a budget of 30 turns, up to 1,536 generated tokens
+per turn, 800 native API attempts, and 200 tracked calls per Python
+cell. All variants charge their prefix against those limits. The original
+27B runs use temperature zero, seed 42, and a 32,768-token serving
+context. A follow-up on Qwen3.5-4B and 9B uses recovery from unusable
+action replies in both arms. Both continuations in that comparison
+are regenerated live on the same model service with response caches
+disabled.
+
+\paragraph{Outcomes.}
+Task Goal Completion (TGC) counts episodes that pass every native
+terminal test. Scenario Goal Completion (SGC) counts scenarios for
+which every variant passes. We report paired task differences as
+percentage points with 95\% percentile intervals from 10,000 paired
+resamples of whole scenarios. We record model calls and API attempts,
+including costs of the shared prefix. The intervals reflect scenario
+variation under the recorded actor configuration and inference seed.
+
+\section{Results}
+\label{sec:results}
+
+\paragraph{Task completion with receipts.}
+The full receipt adds 13 Normal and 22 Challenge completions over
+the instruction control (Table~\ref{tab:main}). It wins 16 tasks and
+loses three on Normal, and wins 30 and loses eight on Challenge.
+Scenario completion rises from 30 to 34 of 56 and from 52 to 59 of
+139. For the official subset of tasks requiring at least two apps,
+the counts move from 53 to 59 of 90 and from 124 to 138 of 261.
+The common trigger is reached on 115 Normal and 321 Challenge tasks.
+These comparisons use the full split as the denominator.
+
+\paragraph{What does the successor index add?}
+With scope history already visible, the full receipt wins 13 tasks
+and loses five on Normal and wins 21 and loses eight on Challenge.
+The Normal interval includes zero. On Challenge the estimated
+increment is 3.12 points with an interval of $[0.48,6.24]$.
+The history control itself adds nine Challenge completions over the
+instruction control, an increment of 2.16 points $[0.24,4.32]$.
+This separates the effect of surfacing observed history from the
+effect of making the gap explicit.
+
+On Dev, we trace 25 reviewed tasks and ask whether the actor reads
+an exact listed successor before the next write or submission.
+The counts are 1 with instruction, 5 with scope history, and 11
+with the full receipt. Counting reads with different page sizes that
+would cover the same positions under stable ordering gives 5, 12,
+and 17. Four of the seven tasks won by the receipt over scope
+history show positional coverage only with the receipt. This
+trajectory analysis documents a change in evidence acquisition and
+leaves the contribution of other downstream decisions open.
+
+\paragraph{The actor spends more requests.}
+On Normal, instruction, history, and receipt use 4,366, 4,679,
+and 5,057 API attempts. On Challenge, the same arms use 12,943,
+12,838, and 14,830. Model calls increase from 2,400 to 2,461
+on Normal and from 7,918 to 8,070 on Challenge between instruction
+and receipt. Constructing the receipt uses the existing ledger.
+The downstream behavior increases actual cost within the common cap.
+
+\begin{table*}[t]
+\centering
+\small
+\setlength{\tabcolsep}{7pt}
+\begin{tabular}{llrrlr}
+\toprule
+Model & Split & TGC & SGC & TGC change (pp) & API attempts \\
+\midrule
+Qwen3.5-4B & Normal & $49\to56$ & $6\to9$ &
+ $+4.17\ [0.00,8.93]$ & $5{,}147\to6{,}173$ \\
+ & Challenge & $72\to79$ & $7\to6$ &
+ $+1.68\ [-0.96,4.56]$ & $13{,}041\to14{,}225$ \\
+Qwen3.5-9B & Normal & $80\to89$ & $14\to16$ &
+ $+5.36\ [1.19,10.12]$ & $4{,}411\to5{,}006$ \\
+ & Challenge & $134\to141$ & $26\to25$ &
+ $+1.68\ [-0.48,4.08]$ & $11{,}778\to15{,}042$ \\
+\bottomrule
+\end{tabular}
+\caption{History to full receipt with live regeneration and the same
+action recovery in both arms. Normal has 168 tasks and 56 scenarios.
+Challenge has 417 tasks and 139 scenarios.}
+\label{tab:live}
+\end{table*}
+
+\paragraph{Model and metric differences.}
+Adding receipt feedback to the instruction raises Gemma 4 31B IT
+completion from 99 to 107 on Normal and from 187 to 196 on Challenge.
+The differences are 4.76 points $[1.19,9.52]$ and 2.16 points
+$[0.00,4.56]$. In the matched live comparison with action recovery,
+Qwen3.5-9B gains nine Normal tasks over scope history
+(Table~\ref{tab:live}). On Challenge, each of the 4B and 9B
+actors gains seven tasks and loses one full scenario. Their task
+intervals include zero. In four additional small checkpoints, all
+eight held-out intervals for the successor-index contrast contain
+zero (Table~\ref{tab:small}). On Dev, Ministral 3 8B reads a
+listed successor before acting in 24 episodes with receipts versus
+10 with history, while completion drops from 16 to 13 of 57.
+
+\section{Evidence Feedback in Other Environments}
+\label{sec:transfer}
+
+We examine whether the adviser can surface useful evidence in other
+interactive settings. These experiments scan the stated benchmark
+archives and fork at eligible checkpoints. Local outcomes use the
+matched cases. Reconstructed benchmark scores combine native grades
+of newly generated continuations with archived grades of unmodified
+episodes. Some comparisons reuse the archived control continuation.
+A second actor configuration on the same tasks tests sensitivity to
+that configuration. We report counts separately for each comparison.
+
+\begin{table*}[t]
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}lrlXr@{}}
+\toprule
+Benchmark & Forks & Evidence & Local outcome & Native score \\
+\midrule
+BFCL A & 199 & Catalog change & Accepted use $114\to161$ & $163\to165$ / 800 \\
+BFCL B & 198 & Catalog change & Accepted use $111\to155$ & $177\to185$ / 800 \\
+BixBench A & 62 & Silent output & Next visible output $33\to39$ & $6\to11$ / 101 \\
+BixBench B & 56 & Silent output & Next visible output $18\to37$ & $9\to13$ / 101 \\
+SciBench A & 183 & Silent output & --- & $47\to50$ / 578 \\
+SciBench B & 300 & Silent output & Next visible output $109\to145$ & $153\to155$ / 578 \\
+\bottomrule
+\end{tabularx}
+\caption{Exploratory matched continuations with Qwen2.5-7B-Instruct.
+Native scores include unaffected archive tasks. A and B are different
+archived actor configurations on the same tasks within each benchmark.
+BFCL covers the full Multi-Turn suite, SciBench the complete
+quantitative set, and BixBench a 101-question Python objective subset.}
+\label{tab:transfer}
+\end{table*}
+
+\paragraph{A tool becomes available.}
+BFCL Multi-Turn includes user turns in which the public tool list adds
+a tool that was previously unavailable \citep{patil2025bfcl}. The
+adviser names the additions alongside the new user turn. Accepted
+execution of a newly exposed tool before the next user turn rises
+by 47 and 44 episodes in two actor configurations, while the native
+scores rise by two and eight out of 800. The benchmark tasks are
+shared across those configurations. Some extra calls duplicate
+previous results. In the cases with a matching earlier receipt,
+citing it cuts identical repeats from 7 to 3 of 25 and from 6 to 2
+of 21. Substituting these continuations into the catalog comparisons
+gives 165 and 186 passes out of 800.
+
+\paragraph{A completed script leaves a value unseen.}
+The same silent-output rule applies to BixBench and SciBench.
+A script that exits normally with empty standard output can still
+have evaluated a trailing expression such as \texttt{df.head()}.
+The adviser cites that expression and lets the actor decide how to
+inspect it. We compare on the BixBench Python objective subset and
+the complete SciBench quantitative set
+\citep{mitchener2025bixbench,wang2024scibench}. The gains in native
+score are small (Table~\ref{tab:transfer}). In the second SciBench
+configuration, a more directive note that provides the exact print
+line raises the next exact display from 1 to 48 of 300, while native
+score drops from 153 to 150 of 578. The actor can expose the requested
+value and still fail to solve the problem.
+
+\paragraph{Feedback can help recovery and hurt completion.}
+A shared rule notes a failed request in a batch that also contains
+a successful operation. Among eligible cases from the archived EGAB
+actors, later success on the failed tool rises from 65 to 74 of
+148 on BFCL and from 4 to 6 of 36 on ToolHop
+\citep{ye2025toolhop}. Whole-task passes rise from 17 to 23 on BFCL,
+while strict ToolHop final answers go from 15 to 14.
+The recovery metric tracks tool identity and may include a different
+target. The same rule on AppWorld Dev moves from 5 to 6 passes out
+of 57 while adding 559 API attempts. These results show why a local
+recovery metric and a native final grade answer different questions.
+
+\section{Discussion}
+
+The AppWorld result identifies a circumstance in which the adviser
+helps. The task has an observable gap, the receipt points to a
+specific action the actor can take, and the actor can use the result
+before committing. When the actor already sees the relevant scope
+history, the action-level hint still changes page selection, but the
+extra completion gain depends on the actor and task split. The
+difference between task and scenario counts on Challenge shows how
+aggregate gains can coexist with regressions among related task
+variants.
+
+An exploratory Dev comparison also adds the same receipts to a
+separate reviewer with read-only probes. Native task completions
+increase from 29 to 34 of 57 and scenario completions fall from
+7 to 6 of 19. The comparison estimates the incremental value of
+the evidence within that reviewer. Appendix~\ref{app:independent}
+describes the protocol and costs.
+
+The cross-environment studies test the same role for the adviser
+under different tool contracts. They also reveal different ways
+that recovery can fail to carry through. A newly available tool
+can be called on a different target or with redundant arguments.
+Displaying a computed value leaves the reasoning and final answer
+to the model. These outcomes support a distinction between changing
+an immediate decision and improving the full trajectory. A portable
+adviser interface and a portable completion improvement require
+separate evidence.
+
+\section{Conclusion}
+
+A compact note about observed tool evidence can improve completion
+when it points to a specific unresolved read at a pending decision.
+On the complete AppWorld test splits, Qwen3.5-27B benefits from
+pagination receipts over a matched instruction control. The tighter
+comparison with scope history shows a smaller gain that is clearest
+on Challenge. Recovery after feedback can also increase without
+improving native task completion. Evaluating the adviser requires
+looking at the next action, the final outcome, and the resources
+used to get there.
+
+\section*{Limitations}
+
+The pagination rule cannot identify a collection the actor never
+queries or determine the user's intended filters from a full page
+alone. Full pages may be sufficient for tasks that request only a
+prefix. Changes to the underlying collection can also change page
+boundaries. The implementation detects direct mutation calls and can
+miss writes through aliases or helper functions. A mixed read/write
+cell can also execute a write before its new observations become
+available for review.
+
+The main comparisons estimate the effect of the evidence shown at a
+shared checkpoint under equal resource limits. Actors can choose to
+use more resources afterward. The scenario intervals capture
+variation across benchmark scenarios at one inference seed and do
+not measure variability across independent full runs. The history
+contrast was collected after the primary held-out comparison.
+The transfer studies are exploratory replays, some with archived
+controls. Their absolute scores depend on the actor configuration
+and benchmark metric. The single-problem research record is supported
+by an implementation and small development examples
+(Appendix~\ref{app:prior}), with no estimate of its effect on the
+main benchmark results.
+
+\section*{Ethical Considerations}
+
+The primary evaluation executes actions in isolated original benchmark
+environments. The runtime uses public contracts and native observations
+available to the actor, and the pagination note uses scope digests
+instead of raw authentication arguments. Tool traces in deployed
+settings may contain sensitive fields. A deployment should retain
+only the evidence needed to identify the gap and respect the host's
+existing permissions for access and execution.
+
+\bibliography{references}
+
+\appendix
+
+\section{Additional AppWorld Checkpoints}
+\label{app:extra}
+
+\begin{table*}[t]
+\centering
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{lrrrrll}
+\toprule
+& \multicolumn{2}{c}{Normal (168)} &
+\multicolumn{2}{c}{Challenge (417)} &
+\multicolumn{2}{c}{Receipt vs.\ history (pp)} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+Model & History & Receipt & History & Receipt & Normal & Challenge \\
+\midrule
+Qwen2.5-7B-Instruct & 6 & 7 & 11 & 10 &
+ $+0.60\ [0.00,1.79]$ & $-0.24\ [-1.20,0.48]$ \\
+Qwen3-4B-Instruct-2507 & 26 & 30 & 31 & 30 &
+ $+2.38\ [-1.19,7.14]$ & $-0.24\ [-1.20,0.72]$ \\
+Gemma 4 E4B IT & 35 & 35 & 31 & 37 &
+ $0.00\ [-2.38,2.38]$ & $+1.44\ [-0.24,3.36]$ \\
+Ministral 3 8B Instruct & 36 & 36 & 40 & 42 &
+ $0.00\ [-4.76,4.17]$ & $+0.48\ [-1.68,2.64]$ \\
+\bottomrule
+\end{tabular}
+\caption{Additional original test-split comparisons. The receipt adds
+unchecked successor indices. Intervals are paired by scenario.}
+\label{tab:small}
+\end{table*}
+
+The four additional small actors use the original AppWorld
+splits, public interface, and native evaluator. The matched history
+and receipt arms share the first proposal (Table~\ref{tab:small}).
+Against instruction alone the API attempt count increases in all
+eight held-out cases. Only Gemma 4 E4B IT on Challenge has a paired
+interval entirely above zero against that instruction
+($+2.16$ points, $[0.24,4.08]$). An additional Qwen3.5-2B run
+reaches the shared first review on 2 Normal and 14 Challenge tasks,
+with zero completions on both splits under all four policies.
+The receipt has limited reach when the actor frequently fails
+before the review checkpoint.
+
+\section{Evidence for an Independent Reviewer}
+\label{app:independent}
+
+We tested whether receipts also help a model in a reviewer role.
+This development comparison uses a controlled adaptation of
+ACCORD on all 57 AppWorld Dev tasks. Both policies review
+documented non-authentication writes and completion proposals.
+The reviewer has the user request, pending proposal, recent actor
+code and outputs, request counts, and an explicit pagination
+instruction. It can issue read-only probes and approve or reject
+the proposal. Both arms use Qwen3.5-27B and share a 30-call
+episode limit across the actor and reviewer. Fifty-six tasks reach
+the same first reviewed proposal. The receipt is the additional
+input to the reviewer.
+
+The receipt wins six tasks and loses one against counts only,
+giving $+8.77$ points with a paired scenario interval of
+$[0.00,19.30]$. Model calls rise from 863 to 1,000 and API
+attempts rise from 3,012 to 3,230. The policy and allocation of
+the model budget differ from the actor-only study.
+
+\section{Exploratory Scoring Details}
+\label{app:exploration}
+
+The first silent-output SciBench run gains 3 native passes from
+15 wins and 12 losses in 183 pairs. Its count of explicit correct
+answers moves from 39 to 45 out of 578. The corresponding BixBench
+run gains five passes with no paired losses, distributed across
+four capsules. The second BixBench configuration has six wins
+and two losses. These are repeated actor configurations on the
+same questions. More detailed prompts can improve the immediate
+use of the cited evidence with little effect on the end score.
+
+In BFCL, a separate check used a native rejection and the public
+parameter description to point to a prerequisite setting. It
+raised accepted first retries of the original request from 20
+to 108 of 130 and from 21 to 106 of 125 in the two archived
+configurations. Native completion moved from 177 to 179 and
+from 163 to 166 of 800. The matched cases all come from one
+operation family. The first-retry metric requires matching tool
+and arguments, which makes it a narrower measure of recovery
+than matching tool identity alone.
+
+Expanding feedback to quote a previous request has inconsistent
+effects. In the complete ToolHop archive, citing the changed
+public contract along with the question holds the official
+score at 306/995, with 28 eligible forks. A related note
+quoting the request after an AppWorld documentation read goes
+from 5 to 4 passes out of 57 Dev tasks, with 14 eligible forks.
+These variants target different host events. We report them
+as design checks on how much material to show the actor.
+
+\section{Evidence Across Sessions on One Problem}
+\label{app:prior}
+
+The optional research record retrieves short, attributed excerpts
+from designated public documentation or manuals before work begins.
+The actor may register a prediction with the tool, conditions,
+expected field or value, and tolerance before running a measurement.
+The runtime links a comparable successful observation to the
+prediction. Missing or invalid evidence leaves the prediction
+unresolved. A repeated measurement under identical registered
+conditions is recorded without repeatedly prompting the actor.
+The record belongs to one problem and can resume when the same
+problem identifier and state file are supplied. The host actor
+retains control of hypotheses, experiments, and conclusions.
+
+In a development example, an agent tested whether halving a grid
+spacing would reduce integration error by a factor of four. The
+observed ratios were 1.972 and 1.993 under two starting resolutions.
+The record preserved both disagreements with the prediction. In a
+small two-problem comparison, expanding the numerical feedback into
+every decision made the actor exhaust its decision budget without
+an answer on either problem. Both brief and expanded versions
+failed the criterion for a valid prospective revision. These
+examples document behavior of the research record and motivate
+concise feedback. They provide no benchmark estimate of scientific
+problem solving.
+
+\end{document}

@@ -1,8 +1,11 @@
 import json
 
+import pytest
+
 from scripts.benchmark_bfcl_egab import (
     BfclEvidenceAdviser,
     CATEGORIES,
+    catalog_change_note,
     compile_bfcl_tools,
     decode_fc_to_python_calls,
     load_bfcl_category,
@@ -27,6 +30,28 @@ def test_decode_fc_to_python_calls():
         {"function": {"name": "ls", "arguments": "{}"}},
     ])
     assert calls == ["cd(folder='document')", "ls()"]
+
+
+def test_catalog_cites_results_only_from_preceding_request():
+    def result(name, text):
+        return [
+            {"role": "assistant", "tool_calls": [{"id": name, "function": {"name": name}}]},
+            {"role": "tool", "tool_call_id": name, "content": text},
+        ]
+
+    history = [
+        {"role": "user", "content": "Previous request."},
+        *result("list_items", '{"items": [1]}'),
+        {"role": "user", "content": "Current request."},
+        *result("read_item", '{"item": 4}\n[EGAB Adviser] Observed result.'),
+        {"role": "user", "content": "[EGAB Recovery Check] Check the following tool."},
+        *result("list_items", '{"error": "Unavailable"}'),
+        *result("update_item", '{"success": false}'),
+    ]
+    added = ["list_items", "read_item", "update_item"]
+    note = catalog_change_note(added, history, cite_prior_results=True)
+    assert "Previous tool results for this request: `read_item` in E2." in note
+    assert "Previous tool results" not in catalog_change_note(added, history, cite_prior_results=False)
 
 
 def test_argument_feedback_uses_the_rejected_field_from_this_call():
@@ -73,6 +98,46 @@ def test_failed_read_cites_a_unique_path_until_the_directory_changes():
         assert batch(adviser, ("find", {"path": "."}, found)) is None
         assert batch(adviser, ("cat", {"file_name": "report.txt"}, failed), later_observation) is None
         assert batch(adviser, ("cat", {"file_name": "report.txt"}, failed)) is None
+
+
+@pytest.mark.parametrize("attempted", ["report.txt", "archive/report.txt"])
+def test_failed_read_cites_the_matching_move_in_local_argument_form(attempted):
+    tools = [{"function": {"name": name}} for name in ("cat", "cd", "mv")]
+    adviser = BfclEvidenceAdviser(tools)
+    moved = json.dumps({"result": "'report.txt' moved to 'archive/report.txt'"})
+    failed = json.dumps({"error": f"cat: '{attempted}': No such file or directory"})
+    adviser.observe_call("mv", {"source": "report.txt", "destination": "archive"}, moved)
+    assert adviser.cite_observed_move([moved], [{"content": moved}]) is None
+
+    adviser.start_turn()
+    note = adviser.observe_call("cat", {"file_name": attempted}, failed)
+    messages = [{"content": failed + "\n" + note}]
+    assert adviser.cite_observed_move([failed], messages) == 0
+    text = messages[0]["content"]
+    assert text.startswith(failed + "\n")
+    assert "E1 confirms the file moved into 'archive'" in text
+    assert "file_name='report.txt'" in text and "recent moves=" not in text
+
+
+@pytest.mark.parametrize(("name", "args", "payload"), [
+    ("cd", {"folder": "reports"}, {"current_working_directory": "reports"}),
+    ("touch", {"file_name": "report.txt"}, {"result": "'report.txt' created"}),
+    ("mv", {"source": "archive", "destination": "other"}, {"result": "'archive' moved to 'other'"}),
+])
+def test_later_filesystem_change_invalidates_move_feedback_in_the_same_batch(name, args, payload):
+    tools = [{"function": {"name": tool}} for tool in ("cat", "cd", "touch", "mv")]
+    adviser = BfclEvidenceAdviser(tools)
+    moved = json.dumps({"result": "'report.txt' moved to 'archive/report.txt'"})
+    adviser.observe_call("mv", {"source": "report.txt", "destination": "archive"}, moved)
+    adviser.cite_observed_move([moved], [{"content": moved}])
+
+    failed = json.dumps({"error": "cat: 'report.txt': No such file or directory"})
+    note = adviser.observe_call("cat", {"file_name": "report.txt"}, failed)
+    changed = json.dumps(payload)
+    adviser.observe_call(name, args, changed)
+    messages = [{"content": failed + "\n" + note}, {"content": changed}]
+    assert adviser.cite_observed_move([failed, changed], messages) is None
+    assert messages[0]["content"] == failed + "\n" + note
 
 
 def test_bfcl_adviser_tracks_state_and_recovers_errors():
@@ -206,3 +271,31 @@ def test_scoped_feedback_matches_explicit_prerequisites_within_api():
     assert missing_hint is None
     assert adviser.review_before_end_turn(step=1) is None
     assert adviser.explicit_prerequisite_hints == 2
+
+
+def test_prerequisite_setting_cites_only_the_documented_matching_state():
+    scope = "This tool belongs to the vehicle API. Tool description: "
+    tools = [
+        {"function": {"name": "startEngine", "description": scope + "Start the engine."}},
+        {"function": {
+            "name": "pressBrakePedal",
+            "description": scope + "Press the brake pedal.",
+            "parameters": {
+                "required": ["pedalPosition"],
+                "properties": {"pedalPosition": {
+                    "type": "number", "description": "Position between 0 (not pressed) and 1 (fully pressed).",
+                }},
+            },
+        }},
+    ]
+    adviser = BfclEvidenceAdviser(tools, scoped_error_feedback=True)
+    negative = json.dumps({"error": "The brake pedal must be released, not pressed, before starting the engine."})
+    note = adviser.observe_call("startEngine", {}, negative, cite_prerequisite_setting=True)
+    assert "matching pressBrakePedal" in note and "pedalPosition=" not in note
+
+    rejected = json.dumps({"error": "Brake pedal needs to be pressed when starting the engine."})
+    note = adviser.observe_call("startEngine", {}, rejected, cite_prerequisite_setting=True)
+    assert "[E2] The public pressBrakePedal documentation" in note
+    assert "pedalPosition=1" in note and "pedalPosition=0" not in note
+    assert adviser.prerequisite_setting_hints == 1
+    assert "pedalPosition=" not in adviser.observe_call("startEngine", {}, rejected, cite_prerequisite_setting=True)

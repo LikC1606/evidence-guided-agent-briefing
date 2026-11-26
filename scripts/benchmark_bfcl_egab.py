@@ -142,10 +142,59 @@ def _is_bfcl_error(res_str: str) -> bool:
     return False
 
 
+def catalog_change_note(added: list[str], history: list[dict[str, Any]], *, cite_prior_results: bool) -> str:
+    names = ", ".join(f"`{name}`" for name in added)
+    note = (
+        f"\n\n[EGAB] The available tool list now adds {names}. "
+        "Check the new tools against the preceding user request and continue any part still outstanding."
+    )
+    if not cite_prior_results:
+        return note
+
+    calls = {}
+    prior_results = {}
+    receipt_number = 0
+    for message in history:
+        role = message["role"]
+        if role == "user" and not message["content"].startswith("[EGAB"):
+            prior_results.clear()
+        elif role == "assistant":
+            calls = {call["id"]: call["function"]["name"] for call in message.get("tool_calls") or ()}
+        elif role == "tool":
+            receipt_number += 1
+            name = calls.get(message["tool_call_id"])
+            if name not in added:
+                continue
+            try:
+                output = json.loads(message["content"].partition("\n[EGAB")[0])
+            except ValueError:
+                continue
+            if isinstance(output, (dict, list)) and output and not (
+                isinstance(output, dict) and ("error" in output or any(value is False for value in output.values()))
+            ):
+                prior_results[name] = receipt_number
+    if prior_results:
+        receipts = ", ".join(f"`{name}` in E{number}" for name, number in sorted(prior_results.items()))
+        note += (
+            f" Previous tool results for this request: {receipts}. "
+            "If a result still applies, use it and focus on what remains outstanding."
+        )
+    return note
+
+
 _INSPECT_WORDS = frozenset("ls pwd cd find get list search read cat head tail grep display check status info".split())
 _LARGE_EVIDENCE_CHARS = 1024
 _LOCAL_FILE_READS = frozenset({"cat", "grep", "head", "tail", "wc", "sort"})
 _FILESYSTEM_READS = _LOCAL_FILE_READS | {"find", "pwd", "ls", "diff"}
+_FILE_MUTATION_TARGET = {
+    "touch": "file_name", "mkdir": "dir_name", "echo": "file_name",
+    "cp": "destination", "rm": "file_name", "rmdir": "dir_name",
+}
+_LABELED_RANGE = re.compile(
+    r"\bbetween (-?\d+(?:\.\d+)?) \(([^()\n]{1,45})\) and (-?\d+(?:\.\d+)?) \(([^()\n]{1,45})\)",
+    re.IGNORECASE,
+)
+_NEGATION = re.compile(r"\b(?:not|no|never)\b")
 
 
 class BfclEvidenceAdviser:
@@ -177,6 +226,7 @@ class BfclEvidenceAdviser:
         self.large_list_result_chars_saved = 0
         self.advisories_emitted = 0
         self.explicit_prerequisite_hints = 0
+        self.prerequisite_setting_hints = 0
         self.reviews_used = 0
         self.turn_reviews_used = 0
         self.turn_error_count = 0
@@ -185,9 +235,86 @@ class BfclEvidenceAdviser:
         self.last_recovery_cands: list[str] = []
         self.file_locations = SourceBindings()
         self.file_location_hints = 0
+        self.confirmed_moves: dict[str, tuple[str, str]] = {}
+        self.observed_move_hints = 0
         self.update_tools(tools)
 
-    def file_location_note(self, results: list[str]) -> tuple[int, str] | None:
+    def cite_observed_move(self, results: list[str], tool_messages: list[dict[str, Any]]) -> int | None:
+        """Replace generic move history with the relevant receipt at the first failed read."""
+        if self.observed_move_hints or not tool_messages:
+            return None
+        candidates = []
+        records = self.records[-len(tool_messages):]
+        for index, (record, raw) in enumerate(zip(records, results, strict=True)):
+            name, args = record["tool"], record["args"]
+            history = record.get("move_history")
+            if (
+                not isinstance(args, dict)
+                or (not history and name not in _FILE_MUTATION_TARGET and name not in {"cd", "mv"})
+            ):
+                continue
+            try:
+                payload = json.loads(raw)
+            except ValueError:
+                continue
+            if not isinstance(payload, dict) or not payload:
+                continue
+            if "error" in payload:
+                attempted = args.get("file_name")
+                if not history or name not in _LOCAL_FILE_READS or not isinstance(attempted, str):
+                    continue
+                error = payload["error"]
+                not_found = error in (
+                    f"{name}: '{attempted}': No such file or directory",
+                    f"{name}: {attempted}: No such file or directory",
+                )
+                for source, (path, receipt) in self.confirmed_moves.items():
+                    folder, _, filename = path.rpartition("/")
+                    stale = attempted == source and not_found
+                    wrong_scope = folder and attempted == path and (
+                        not_found or error == f"{name}: '{attempted}': Invalid character"
+                    )
+                    if (stale or wrong_scope) and (not folder or "cd" in self.schemas):
+                        candidates.append((index, source, path, receipt, folder, filename))
+            elif name == "cd" and "current_working_directory" in payload:
+                self.confirmed_moves.clear()
+                candidates.clear()
+            elif name == "mv" or name in _FILE_MUTATION_TARGET:
+                source, dest = args.get("source"), args.get("destination")
+                touched = (source, dest) if name == "mv" else (args.get(_FILE_MUTATION_TARGET[name]),)
+                self.confirmed_moves = {
+                    old: binding for old, binding in self.confirmed_moves.items()
+                    if old not in touched and binding[0].split("/")[0] not in touched
+                }
+                if name == "mv" and source != dest and all(
+                    isinstance(part, str) and part not in ("", ".", "..") and "/" not in part
+                    for part in (source, dest)
+                ):
+                    for path in (dest, f"{dest}/{source}"):
+                        if payload.get("result") == f"'{source}' moved to '{path}'":
+                            self.confirmed_moves[source] = path, record["eid"]
+                            break
+
+        for index, source, path, receipt, folder, filename in candidates:
+            if self.confirmed_moves.get(source) != (path, receipt):
+                continue
+            record, message = records[index], tool_messages[index]
+            name, history = record["tool"], record["move_history"]
+            raw, marker, advice = message["content"].rpartition("\n[EGAB Adviser] ")
+            ledger = f"[{record['eid']}] State ledger: {history}."
+            advice = advice.replace(ledger, "", 1).replace(f"; {history}.", ".", 1).strip()
+            if folder:
+                citation = (f"{receipt} confirms the file moved into {folder!r}. "
+                            f"If retrying {name}, verify the folder with cd, then use file_name={filename!r}.")
+            else:
+                citation = (f"{receipt} confirms the file is now named {filename!r}. "
+                            f"If retrying {name}, check that name.")
+            message["content"] = raw + marker + " ".join(filter(None, (advice, citation)))
+            self.observed_move_hints += 1
+            return index
+        return None
+
+    def file_location_note(self, results: list[str], *, covered_index: int | None = None) -> tuple[int, str] | None:
         """Find a still-current location for a failed local read in this tool batch."""
         if self.file_location_hints or not results:
             return None
@@ -199,7 +326,7 @@ class BfclEvidenceAdviser:
             if record["is_err"]:
                 filename = args.get("file_name")
                 if (
-                    candidate is not None or name not in _LOCAL_FILE_READS
+                    index == covered_index or candidate is not None or name not in _LOCAL_FILE_READS
                     or not {name, "cd"} <= self.schemas.keys()
                     or not isinstance(filename, str) or "/" in filename
                     or "No such file" not in raw_result
@@ -238,9 +365,11 @@ class BfclEvidenceAdviser:
             "The cd tool accepts one folder level per call. Check this location before searching again.",
         )
 
-    def update_tools(self, tools: list[dict[str, Any]]) -> None:
+    def update_tools(self, tools: list[dict[str, Any]]) -> list[str]:
+        previous_names = self.schemas.keys()
         self.schemas = {t["function"]["name"]: t["function"] for t in tools}
         self.tool_names = [t["function"]["name"] for t in tools]
+        return sorted(self.schemas.keys() - previous_names)
 
     def start_turn(self) -> None:
         self.turn_reviews_used = 0
@@ -373,7 +502,48 @@ class BfclEvidenceAdviser:
                 matches.append(name)
         return matches[0] if len(matches) == 1 else None
 
-    def observe_call(self, tool_name: str, raw_args: Any, res_str: str) -> str | None:
+    def _documented_prerequisite_setting(self, tool: str, receipt: str, eid: str) -> str | None:
+        parameters = self.schemas[tool].get("parameters") or {}
+        required = parameters.get("required") or []
+        if len(required) != 1:
+            return None
+        argument = required[0]
+        field = (parameters.get("properties") or {}).get(argument, {})
+        if field.get("type") not in {"integer", "float", "number"}:
+            return None
+        bounds = _LABELED_RANGE.search(field.get("description") or "")
+        if not bounds:
+            return None
+        try:
+            payload = json.loads(receipt)
+        except ValueError:
+            return None
+        error = payload.get("error") if isinstance(payload, dict) else None
+        if not isinstance(error, str):
+            return None
+        condition = re.split(r"\b(?:before|when)\b", error.casefold(), maxsplit=1)[0]
+        if _NEGATION.search(condition):
+            return None
+
+        low, low_label, high, high_label = bounds.groups()
+        if float(low) >= float(high) or low_label.casefold() == high_label.casefold():
+            return None
+        tokens = self._stem_tokens(condition)
+        choices = [
+            (number, label) for number, label in ((low, low_label), (high, high_label))
+            if not _NEGATION.search(label.casefold()) and tokens & self._stem_tokens(label)
+        ]
+        if len(choices) != 1:
+            return None
+        number, label = choices[0]
+        return (
+            f"[{eid}] The public {tool} documentation labels "
+            f"{argument}={number} as {label!r}. Check this setting against the rejection."
+        )
+
+    def observe_call(
+        self, tool_name: str, raw_args: Any, res_str: str, *, cite_prerequisite_setting: bool = False,
+    ) -> str | None:
         eid = f"E{len(self.records) + 1}"
         try:
             parsed_args = json.loads(raw_args) if isinstance(raw_args, str) else dict(raw_args)
@@ -483,7 +653,9 @@ class BfclEvidenceAdviser:
                         latest_dir = self.cwd if self.cwd in self.dir_contents else next(reversed(self.dir_contents))
                         state_bits.append(f"ls({latest_dir!r})={self.dir_contents[latest_dir][:12]}")
                     if self.move_notes:
-                        state_bits.append(f"recent moves={self.move_notes[-2:]}")
+                        move_history = f"recent moves={self.move_notes[-2:]}"
+                        self.records[-1]["move_history"] = move_history
+                        state_bits.append(move_history)
                     if state_bits:
                         notes.append(f"[{eid}] State ledger: " + "; ".join(state_bits) + ".")
                     elif "ls" in self.schemas and not has_slash:
@@ -496,12 +668,23 @@ class BfclEvidenceAdviser:
                         if desc:
                             schema_clues.append(f"{pk}: {desc[:160]}")
                     matching_text = res_str if self.grounded_recovery else res_str + " " + " ".join(schema_clues)
-                    prerequisite = self._explicit_prerequisite(tool_name, low_err) if self.scoped_error_feedback else None
+                    prerequisite = None
+                    if self.scoped_error_feedback or cite_prerequisite_setting:
+                        prerequisite = self._explicit_prerequisite(tool_name, low_err)
+                    setting = None
+                    if prerequisite and cite_prerequisite_setting and not self.prerequisite_setting_hints:
+                        setting = self._documented_prerequisite_setting(prerequisite, res_str, eid)
+                    if not self.scoped_error_feedback and not setting:
+                        prerequisite = None
                     candidates = [prerequisite] if prerequisite else self._matching_unused_tools(tool_name, matching_text)
                     self.last_recovery_cands = candidates
                     if prerequisite:
                         self.explicit_prerequisite_hints += 1
-                        notes.append(f"[{eid}] The error describes a prerequisite matching {prerequisite}. Check its declared parameters against the requested action and observed state.")
+                        if setting:
+                            notes.append(setting)
+                            self.prerequisite_setting_hints += 1
+                        else:
+                            notes.append(f"[{eid}] The error describes a prerequisite matching {prerequisite}. Check its declared parameters against the requested action and observed state.")
                     elif schema_clues:
                         notes.append(f"[{eid}] Schema fields: {'; '.join(schema_clues[:3])}.")
                     if candidates and not prerequisite:
@@ -614,6 +797,10 @@ def run_bfcl_episode(
     precise_argument_feedback: bool = False,
     cite_file_location: bool = False,
     cite_explicit_outcome: bool = False,
+    cite_observed_move: bool = False,
+    cite_prerequisite_setting: bool = False,
+    cite_tool_catalog_change: bool = False,
+    cite_catalog_prior_results: bool = False,
 ) -> dict[str, Any]:
     t0 = time.monotonic()
     test_entry = copy.deepcopy(entry)
@@ -650,6 +837,7 @@ def run_bfcl_episode(
     recovered_text_calls: list[dict[str, Any]] = []
     outcome_note_sent = False
     outcome_contracts = {}
+    catalog_change_hints = 0
 
     def register_outcome_contracts(functions):
         for function in functions:
@@ -666,11 +854,13 @@ def run_bfcl_episode(
                 if adviser is not None and cite_explicit_outcome:
                     register_outcome_contracts(holdout_fn[str(turn_idx)])
                 tools = compile_bfcl_tools(test_entry["function"])
+                follow_up = DEFAULT_USER_PROMPT_FOR_ADDITIONAL_FUNCTION_FC
                 if adviser is not None:
-                    adviser.update_tools(tools)
-                turn_msgs = [
-                    {"role": "user", "content": DEFAULT_USER_PROMPT_FOR_ADDITIONAL_FUNCTION_FC}
-                ]
+                    added = adviser.update_tools(tools)
+                    if (cite_tool_catalog_change or cite_catalog_prior_results) and turn_idx > 0 and added:
+                        follow_up += catalog_change_note(added, messages, cite_prior_results=cite_catalog_prior_results)
+                        catalog_change_hints += 1
+                turn_msgs = [{"role": "user", "content": follow_up}]
             messages.extend(turn_msgs)
             if adviser is not None:
                 adviser.start_turn()
@@ -739,6 +929,8 @@ def run_bfcl_episode(
                             tool_name,
                             (tc.get("function") or {}).get("arguments", "{}"),
                             res_str,
+                            cite_prerequisite_setting=cite_prerequisite_setting and len(tcs) == 1
+                            and step < MAXIMUM_STEP_LIMIT,
                         )
                         if reuse_large_tool_evidence:
                             out_content = adviser.reuse_large_tool_evidence(tool_name, res_str)
@@ -760,11 +952,20 @@ def run_bfcl_episode(
                                 outcome_note_sent = True
                     messages.append({"role": "tool", "content": out_content, "tool_call_id": tc["id"]})
 
-                if adviser is not None and cite_file_location and len(messages) > batch_start and step < MAXIMUM_STEP_LIMIT:
-                    location = adviser.file_location_note(exec_results[:len(messages) - batch_start])
-                    if location is not None:
-                        offset, note = location
-                        messages[batch_start + offset]["content"] += "\n" + note
+                if (
+                    adviser is not None and (cite_observed_move or cite_file_location)
+                    and len(messages) > batch_start and step < MAXIMUM_STEP_LIMIT
+                ):
+                    batch_messages = messages[batch_start:]
+                    batch_results = exec_results[:len(batch_messages)]
+                    move_index = None
+                    if cite_observed_move:
+                        move_index = adviser.cite_observed_move(batch_results, batch_messages)
+                    if cite_file_location:
+                        location = adviser.file_location_note(batch_results, covered_index=move_index)
+                        if location is not None:
+                            offset, note = location
+                            batch_messages[offset]["content"] += "\n" + note
 
                 step += 1
                 if step > MAXIMUM_STEP_LIMIT:
@@ -822,8 +1023,11 @@ def run_bfcl_episode(
             "large_list_results_reused": adviser.large_list_results_reused if adviser else 0,
             "large_list_result_chars_saved": adviser.large_list_result_chars_saved if adviser else 0,
             "explicit_prerequisite_hints": adviser.explicit_prerequisite_hints if adviser else 0,
+            "prerequisite_setting_hints": adviser.prerequisite_setting_hints if adviser else 0,
+            "catalog_change_hints": catalog_change_hints,
             "precise_argument_hints": adviser.precise_argument_hints if adviser else 0,
             "file_location_hints": adviser.file_location_hints if adviser else 0,
+            "observed_move_hints": adviser.observed_move_hints if adviser else 0,
             "outcome_hints": int(outcome_note_sent),
         },
         "decoded_turns": decoded_turns,
@@ -851,6 +1055,14 @@ def main() -> int:
                     help="Cite a unique observed location after a local file read fails.")
     ap.add_argument("--cite-explicit-outcome", action="store_true",
                     help="Cite a false outcome explicitly defined by the public response schema.")
+    ap.add_argument("--cite-observed-move", action="store_true",
+                    help="Cite the matching move receipt and local filename after a rejected file read.")
+    ap.add_argument("--cite-prerequisite-setting", action="store_true",
+                    help="Cite a documented setting that matches a tool's stated prerequisite.")
+    ap.add_argument("--cite-tool-catalog-change", action="store_true",
+                    help="Name newly available tools when the user revisits the preceding request.")
+    ap.add_argument("--cite-catalog-prior-results", action="store_true",
+                    help="Name newly available tools and cite their prior results for the preceding request.")
     ap.add_argument("--reuse-large-tool-evidence", action="store_true",
                     help="Reference earlier identical large JSON fields in EGAB tool results.")
     ap.add_argument("--reuse-large-list-results", action="store_true",
@@ -887,6 +1099,10 @@ def main() -> int:
             "precise_argument_feedback": args.precise_argument_feedback,
             "cite_file_location": args.cite_file_location,
             "cite_explicit_outcome": args.cite_explicit_outcome,
+            "cite_observed_move": args.cite_observed_move,
+            "cite_prerequisite_setting": args.cite_prerequisite_setting,
+            "cite_tool_catalog_change": args.cite_tool_catalog_change,
+            "cite_catalog_prior_results": args.cite_catalog_prior_results,
         },
         "arms": {},
     }
@@ -923,6 +1139,10 @@ def main() -> int:
                         precise_argument_feedback=args.precise_argument_feedback,
                         cite_file_location=args.cite_file_location,
                         cite_explicit_outcome=args.cite_explicit_outcome,
+                        cite_observed_move=args.cite_observed_move,
+                        cite_prerequisite_setting=args.cite_prerequisite_setting,
+                        cite_tool_catalog_change=args.cite_tool_catalog_change,
+                        cite_catalog_prior_results=args.cite_catalog_prior_results,
                     ): entry["id"]
                     for cat, entry, gt in todo
                 }
@@ -957,6 +1177,9 @@ def main() -> int:
             "large_list_results_reused": sum(r["adviser_stats"].get("large_list_results_reused", 0) for r in rows),
             "large_list_result_chars_saved": sum(r["adviser_stats"].get("large_list_result_chars_saved", 0) for r in rows),
             "explicit_prerequisite_hints": sum(r["adviser_stats"].get("explicit_prerequisite_hints", 0) for r in rows),
+            "prerequisite_setting_hints": sum(r["adviser_stats"].get("prerequisite_setting_hints", 0) for r in rows),
+            "catalog_change_hints": sum(r["adviser_stats"].get("catalog_change_hints", 0) for r in rows),
+            "observed_move_hints": sum(r["adviser_stats"].get("observed_move_hints", 0) for r in rows),
             "by_category": by_cat,
         }
     (args.out_dir / "summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")

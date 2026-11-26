@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import asyncio
 from collections import Counter
+from functools import cache
 import gzip
 import hashlib
 import json
@@ -17,6 +18,7 @@ import subprocess
 import time
 import traceback
 from importlib.metadata import version
+from urllib.parse import parse_qsl, quote, unquote, urlsplit
 
 from automationbench.clients import RetryingOpenAIChatCompletionsClient
 from automationbench.domains import PUBLIC_DOMAINS, get_domain_dataset
@@ -28,7 +30,15 @@ from automationbench.utils.bm25 import BM25Scorer
 from verifiers.types import ClientConfig, ToolMessage
 
 from scripts.automationbench_evidence import Catalog, Evidence, json_value, preview, terms, wire
+from scripts.argument_placement_feedback import ArgumentPlacementFeedback
 from scripts.benchmark_automationbench_evidence import BENCHMARK_COMMIT, comparison, digest, native_service
+from scripts.capability_feedback import CapabilityFeedback
+from scripts.effect_feedback import EffectFeedback
+from scripts.retrieval_feedback import RetrievalFeedback
+from scripts.retry_feedback import RetryFeedback
+from scripts.source_binding_feedback import SourceBindings
+from scripts.source_discovery_feedback import SourceActionFeedback, SourceDiscoveryFeedback
+from scripts.tool_argument_feedback import json_argument_advice
 
 
 MODES = ("baseline", "baseline-egab")
@@ -206,6 +216,316 @@ def native_event(name, args, index, turn, response):
     if error:
         event["native_error"] = error
     return event
+
+
+def retry_note(adviser, call, content, *, turn, ref):
+    args = json_value(call.arguments)
+    event = native_event(call.name, args, 0, turn, content)
+    error = event.get("native_error")
+    failure = error["message"] if error else None
+    if error and error["code"] is not None:
+        failure = f"{error['code']}: {failure}"
+    return adviser.observe(call.name, args if isinstance(args, dict) else {}, failure=failure,
+                           turn=turn, ref=ref)
+
+
+def json_note(adviser, call, content, *, turn, ref, include_candidate=False):
+    # api_fetch's public contract declares two arguments as JSON strings.
+    if call.name != "api_fetch":
+        return None
+    args = json_value(call.arguments)
+    error = native_event(call.name, args, 0, turn, content).get("native_error")
+    if not isinstance(args, dict) or not error:
+        return None
+    for field in ("params", "body"):
+        if note := json_argument_advice(args.get(field), error["message"], ref=ref, argument=field,
+                                       include_candidate=include_candidate):
+            return note
+    return None
+
+
+def json_candidate_note(adviser, call, content, *, turn, ref):
+    note = json_note(adviser, call, content, turn=turn, ref=ref, include_candidate=True)
+    return note if note and "\nSame values with JSON escaping applied: " in note else None
+
+
+def capability_note(adviser, call, content, *, turn, ref):
+    event = native_event(call.name, {}, 0, turn, content)
+    error = event.get("native_error")
+    if not error or error["code"] != 401:
+        return None
+    match = re.fullmatch(r"No ([\w.-]+) account is connected to this workspace "
+                         r"\(no credentials configured for this service\)\.?", error["message"])
+    if match:
+        return adviser.observe(match[1], ref=ref, reason="the workspace has no connected account")
+    return None
+
+
+def effect_note(adviser, call, content, *, turn, ref):
+    if call.name != "api_fetch":
+        return None
+    args = json_value(call.arguments)
+    if not isinstance(args, dict) or args.get("method") not in ("POST", "PUT", "PATCH"):
+        return None
+    if args.get("body") not in (None, "", "{}"):
+        return None
+    params = json_value(args.get("params"))
+    result = json_value(content)
+    if not isinstance(params, dict) or not params or not isinstance(result, dict):
+        return None
+    if (native_event(call.name, args, 0, turn, content)["outcome"] != "returned"
+            or result.get("errors") or result.get("Fault")
+            or isinstance(result.get("code"), int) and result["code"] >= 400):
+        return None
+    # Compare request values with a matching object, allowing a single response wrapper.
+    # Do not guess a resource object when multiple children could match.
+    shared = params.keys() & result.keys()
+    wrapped = [(key, node) for key, node in result.items()
+               if isinstance(node, dict) and params.keys() & node.keys()]
+    if shared:
+        path, entity = (), result
+    elif len(wrapped) == 1:
+        (key, entity), = wrapped
+        path = (key,)
+    else:
+        return None
+    return adviser.observe((args["method"], args.get("url", "").split("?", 1)[0]),
+                           params, entity, ref=ref, input_label="params", response_path=path,
+                           context="The request supplied query parameters and no request body. ")
+
+
+def argument_placement_note(adviser, call, content, *, turn, ref):
+    if call.name != "api_fetch":
+        return None
+    args = json_value(call.arguments)
+    error = native_event(call.name, args, 0, turn, content).get("native_error")
+    if not isinstance(args, dict) or not error or not isinstance(args.get("url"), str):
+        return None
+    required = re.fullmatch(r"Missing query parameter '([\w.-]+)'\.?", error["message"])
+    if not required:
+        return None
+    field = required[1]
+    params = json_value(args.get("params"))
+    if params not in (None, "") and (not isinstance(params, dict) or field in params):
+        return None
+    try:
+        url = urlsplit(args["url"])
+        values = [value for key, value in parse_qsl(url.query, keep_blank_values=True, errors="strict")
+                  if key == field]
+    except ValueError:
+        return None
+    if len(values) != 1:
+        return None
+    # The public api_fetch schema declares a dedicated JSON-encoded query argument.
+    return adviser.observe((args.get("method"), url.netloc, url.path), field=field,
+                           expected="the dedicated `params` JSON argument",
+                           supplied={"the URL query": {field: values[0]}}, ref=ref)
+
+
+def retrieval_note(adviser, call, content, *, turn, ref):
+    args = json_value(call.arguments)
+    receipt = json_value(content)
+    rows = receipt.get("results") if isinstance(receipt, dict) else None
+    if (call.name != "api_search" or not isinstance(args, dict)
+            or not isinstance(args.get("query"), str) or not isinstance(rows, list)
+            or not all(isinstance(row, dict) and isinstance(row.get("id"), str) for row in rows)):
+        adviser.reset()
+        return None
+    return adviser.observe(call.name, args["query"], (row["id"] for row in rows), ref=ref)
+
+
+@cache
+def source_lookup_contracts():
+    """Translate the public schemas for text and title lookups into advisory options."""
+    candidates = []
+    for service, schema in _load_schemas().items():
+        for endpoint in schema["endpoints"]:
+            doc = endpoint.get("description", "")
+            if endpoint["method"] != "GET" or not re.search(r"\b(?:files|documents|messages)\b", doc, re.I):
+                continue
+            for name, spec in endpoint.get("parameters", {}).items():
+                if spec.get("location") != "query" or spec.get("type") != "string":
+                    continue
+                description = spec.get("description", "")
+                if not re.search(r"\b(?:name contains|search expression|filter messages by a query)\b",
+                                 description, re.I):
+                    continue
+                parameters = endpoint["parameters"]
+                if any(key != name and p.get("required") and "default" not in p
+                       for key, p in parameters.items()):
+                    continue
+                url = _compute_url(service, schema.get("baseUrl", ""), endpoint["path"])
+                for key, param in parameters.items():
+                    if param.get("location") == "path" and "default" in param:
+                        url = url.replace("{" + key + "}", str(param["default"]))
+                if "{" in url:
+                    continue
+                # Prefer an explicit title filter, then a workspace text search.
+                priority = 0 if "name contains" in description else (1 if "workspace" in doc else 2)
+                filter_doc = description.split(". ", 1)[0].rstrip(".")
+                if "name contains" in description:
+                    filter_doc = next(part for part in description.split(". ") if "name contains" in part)
+                candidates.append((priority, endpoint["id"], url,
+                                   f"`GET {url}` with `{name}` in `params`. {filter_doc}"))
+    return tuple(row[3] for row in sorted(candidates)[:2])
+
+
+def source_discovery_note(adviser, call, content, *, turn, ref):
+    args = json_value(call.arguments)
+    receipt = json_value(content)
+    if not isinstance(args, dict) or not isinstance(receipt, dict):
+        return None
+    if (call.name == "api_fetch" and args.get("method", "GET") == "GET"
+            and not native_event(call.name, args, 0, turn, content).get("native_error")):
+        adviser.observe_data_read()
+    if call.name == "api_search" and isinstance(receipt.get("results"), list):
+        return adviser.observe_search(turn=turn, ref=ref)
+    return None
+
+
+@cache
+def typed_source_reads():
+    """Index public single-ID read contracts by the resource type they retrieve."""
+    reads = {}
+    for service, schema in _load_schemas().items():
+        for endpoint in schema["endpoints"]:
+            doc = endpoint.get("description", "")
+            match = re.match(r"Retrieve (?:a|an) (\w+) by its ID\.", doc, re.I)
+            if not match or endpoint["method"] != "GET":
+                continue
+            params = endpoint.get("parameters", {})
+            required = [key for key, spec in params.items() if spec.get("required")]
+            if len(required) != 1 or params[required[0]].get("location") != "path":
+                continue
+            url = _compute_url(service, schema.get("baseUrl", ""), endpoint["path"])
+            if re.findall(r"\{([^{}]+)\}", url) != required:
+                continue
+            reads.setdefault(match[1].casefold(), []).append((url, required[0], doc))
+    return reads
+
+
+class SourceFollowthroughFeedback(SourceDiscoveryFeedback):
+    def __init__(self, objective, lookups):
+        super().__init__(objective, lookups)
+        self.bindings = SourceBindings()
+        self.reported = set()
+
+
+def source_followthrough_note(adviser, call, content, *, turn, ref):
+    if note := source_discovery_note(adviser, call, content, turn=turn, ref=ref):
+        return note
+    if call.name != "api_fetch":
+        return None
+    args, reply = json_value(call.arguments), json_value(content)
+    if not isinstance(args, dict) or not isinstance(reply, dict) or args.get("method", "GET") != "GET":
+        return None
+    error = native_event(call.name, args, 0, turn, content).get("native_error")
+    files = reply.get("files")
+    if error is None and isinstance(files, list):
+        for item in files:
+            if not isinstance(item, dict):
+                continue
+            identifier, kind = item.get("id"), item.get("mimeType")
+            if not isinstance(identifier, str) or not re.fullmatch(r"[\w.-]+", identifier) or not isinstance(kind, str):
+                continue
+            resource = kind.rsplit(".", 1)[-1].casefold()
+            for template, slot, doc in typed_source_reads().get(resource, ()):
+                location = template.replace("{" + slot + "}", quote(identifier, safe=""))
+                adviser.bindings.remember(identifier, (location, resource, doc), ref=ref)
+    if not error or error["code"] != 404 or not isinstance(args.get("url"), str):
+        return None
+    try:
+        url = urlsplit(args["url"])
+    except ValueError:
+        return None
+    attempted = url._replace(query="", fragment="").geturl().rstrip("/")
+    matches = []
+    for part in unquote(url.path).split("/"):
+        if binding := adviser.bindings.resolve(part, None):
+            (location, resource, doc), source_ref = binding
+            if location != attempted and part not in adviser.reported:
+                matches.append((part, location, resource, doc, source_ref))
+    if len(matches) != 1:
+        return None
+    identifier, location, resource, doc, source_ref = matches[0]
+    adviser.reported.add(identifier)
+    return (f"Receipt {source_ref} listed {identifier!r} as a {resource}. "
+            f"If this is the source you meant to read, the public contract uses `GET {location}`. {doc}")
+
+
+class SourceActionAdviser(SourceFollowthroughFeedback):
+    def __init__(self, objective, lookups):
+        super().__init__(objective, lookups)
+        self.action_feedback = SourceActionFeedback(objective)
+
+
+def source_action_note(adviser, call, content, *, turn, ref):
+    if note := source_followthrough_note(adviser, call, content, turn=turn, ref=ref):
+        return note
+    args, reply = json_value(call.arguments), json_value(content)
+    if call.name != "api_fetch" or not isinstance(args, dict) or not isinstance(reply, dict):
+        return None
+    event = native_event(call.name, args, 0, turn, content)
+    if event["outcome"] != "returned":
+        return None
+    if args.get("method") in {"POST", "PUT", "PATCH", "DELETE"}:
+        adviser.action_feedback.observe_effect()
+    rows = reply.get("values")
+    if (args.get("method") == "GET" and isinstance(rows, list) and len(rows) > 1
+            and isinstance(rows[0], list) and any(isinstance(row, list) and row for row in rows[1:])):
+        return adviser.action_feedback.observe_records(ref=ref, fields=rows[0])
+    return None
+
+
+def receipt_adviser(factory, prompt):
+    if issubclass(factory, SourceDiscoveryFeedback):
+        return factory(problem_objective(prompt), source_lookup_contracts())
+    return factory()
+
+
+RECEIPT_ADVISERS = {
+    "retry": (retry_note, RetryFeedback),
+    "json": (json_note, RetryFeedback),
+    "json-candidate": (json_candidate_note, RetryFeedback),
+    "capability": (capability_note, CapabilityFeedback),
+    "effect": (effect_note, EffectFeedback),
+    "argument-placement": (argument_placement_note, ArgumentPlacementFeedback),
+    "retrieval": (retrieval_note, RetrievalFeedback),
+    "source-discovery": (source_discovery_note, SourceDiscoveryFeedback),
+    "source-followthrough": (source_followthrough_note, SourceFollowthroughFeedback),
+    "source-action": (source_action_note, SourceActionAdviser),
+}
+
+
+class RetryAutomationBenchEnv(AutomationBenchEnv):
+    """Add receipt comparison to the native rollout without changing tool definitions."""
+
+    def __init__(self, *args, feedback="retry", **kwargs):
+        super().__init__(*args, **kwargs)
+        self.feedback, self.adviser_factory = RECEIPT_ADVISERS[feedback]
+
+    async def setup_state(self, state, **kwargs):
+        state = await super().setup_state(state, **kwargs)
+        state["_receipt_adviser"] = receipt_adviser(self.adviser_factory, saved_messages(state["prompt"]))
+        state["_egab_events"] = []
+        return state
+
+    async def env_response(self, messages, state, **kwargs):
+        responses = await super().env_response(messages, state, **kwargs)
+        calls = {call.id: call for call in messages[-1].tool_calls}
+        turn = len(state["trajectory"])
+        for position, response in enumerate(responses, 1):
+            ref = f"{turn}.{position}"
+            call = calls[response.tool_call_id]
+            note = self.feedback(state["_receipt_adviser"], call, response.content, turn=turn, ref=ref)
+            if note:
+                state["_egab_events"].append({
+                    "via": "retry_advisory", "name": call.name, "ref": ref, "note": note,
+                })
+                responses[position - 1] = response.model_copy(update={
+                    "content": response.content + "\n\nEGAB advisory: " + note,
+                })
+        return responses
 
 
 class EvidenceAutomationBenchEnv(AutomationBenchEnv):
